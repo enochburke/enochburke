@@ -955,12 +955,177 @@
     }
   }
 
-  /* ================= economy / UI (next pass) ================= */
+  /* ================= economy + UI ================= */
 
-  function renderHud() {}
-  function renderShop() {}
-  function buildShop() {}
-  function doCashout() {}
+  var hudCoins = document.getElementById('hud-coins');
+  var hudServed = document.getElementById('hud-served');
+  var hudGoal = document.getElementById('hud-goal');
+  var hudLife = document.getElementById('hud-life');
+  var hudBB = document.getElementById('hud-bb');
+  var cashoutBtn = document.getElementById('cashout');
+  var goalFill = document.getElementById('goal-fill');
+  var bannerCount = document.getElementById('banner-count');
+
+  function renderHud() {
+    hudCoins.textContent = save.coins.toLocaleString('en-US');
+    hudServed.textContent = save.served.toLocaleString('en-US');
+    hudGoal.textContent = Math.min(save.served, GOAL) + ' / ' + GOAL;
+    bannerCount.textContent = Math.min(save.served, GOAL);
+    goalFill.style.width = Math.min(100, (save.served / GOAL) * 100) + '%';
+    hudLife.textContent = 'Lifetime earnings ' + save.lifetime.toLocaleString('en-US') + ' coins';
+    var n = cashable();
+    cashoutBtn.disabled = n < 1;
+    cashoutBtn.textContent = n >= 1 ? 'CASH OUT +' + n + ' BB' : 'CASH OUT';
+    updateBB();
+  }
+
+  function updateBB() {
+    hudBB.textContent = BB.fmt(BB.getWallet());
+  }
+
+  function doCashout() {
+    var n = cashable();
+    if (n < 1) {
+      sfx('bad');
+      BBUI.toast('Earn at least ' + CASH_RATIO + ' cafe coins first', 'bad');
+      return;
+    }
+    save.coins -= n * CASH_RATIO;
+    BB.addBB(n, 'tycoon-cashout');
+    persist();
+    var p = player.group.position;
+    floatText(p.x, 3.2, p.z, '+' + n + ' BB', 'gold');
+    sfx('cash');
+    BBUI.toast('+' + n + ' BurkeBucks banked', 'gold');
+    renderHud();
+    renderShop();
+  }
+
+  function buildShop() {
+    var shopEl = document.getElementById('shop');
+    UPGRADES.forEach(function (up) {
+      var card = document.createElement('div');
+      card.className = 'shop-card';
+      var head = document.createElement('div');
+      head.className = 'sc-head';
+      var name = document.createElement('span');
+      name.className = 'sc-name';
+      name.textContent = up.name;
+      var price = document.createElement('span');
+      price.className = 'pill price';
+      price.textContent = up.price;
+      head.appendChild(name);
+      head.appendChild(price);
+      var desc = document.createElement('div');
+      desc.className = 'sc-desc';
+      desc.textContent = up.desc;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn sm primary buy';
+      btn.textContent = 'Buy';
+      btn.addEventListener('click', function () { buy(up, card); });
+      card.appendChild(head);
+      card.appendChild(desc);
+      card.appendChild(btn);
+      card.addEventListener('animationend', function () { card.classList.remove('shake'); });
+      shopEl.appendChild(card);
+      up.card = card;
+      up.btn = btn;
+    });
+  }
+
+  function renderShop() {
+    UPGRADES.forEach(function (up) {
+      if (has(up.id)) {
+        up.card.classList.add('owned');
+        up.card.classList.remove('locked');
+        up.btn.disabled = true;
+        up.btn.textContent = 'Owned ✓';
+        return;
+      }
+      up.card.classList.remove('owned');
+      up.card.classList.toggle('locked', save.coins < up.price);
+      up.btn.disabled = false;
+      up.btn.textContent = 'Buy';
+    });
+  }
+
+  function buy(up, card) {
+    if (has(up.id)) return;
+    if (save.coins < up.price) {
+      sfx('bad');
+      BBUI.toast('Need ' + (up.price - save.coins) + ' more coins for ' + up.name, 'bad');
+      card.classList.add('shake');
+      return;
+    }
+    save.coins -= up.price;
+    save.upgrades[up.id] = true;
+    persist();
+    applyUpgrade(up.id);
+    sfx('buy');
+    BBUI.toast(up.name + ' installed!', 'gold');
+    renderHud();
+    renderShop();
+  }
+
+  function applyUpgrade(id) {
+    if (id === 'tables') refreshSlotMarks();
+    else if (id === 'bot') ensureBot();
+    else if (secretMeshes[id]) secretMeshes[id].visible = true;
+  }
+
+  /* ================= UI wiring ================= */
+
+  window.addEventListener('bb:change', updateBB);
+  cashoutBtn.addEventListener('click', doCashout);
+  promptEl.addEventListener('click', doAction);
+
+  var serveBtn = document.getElementById('serve-btn');
+  serveBtn.addEventListener('click', function () {
+    gestured = true;
+    if (promptState === 'serve') serveFront('player');
+    else if (promptState === 'cash') doCashout();
+    else sfx('click');
+  });
+
+  var joyEl = document.getElementById('joystick');
+  var knobEl = document.getElementById('joy-knob');
+  var joyId = null, joyCX = 0, joyCY = 0;
+
+  function joyMove(e) {
+    var dx = e.clientX - joyCX, dy = e.clientY - joyCY;
+    var d = Math.hypot(dx, dy);
+    var max = 42;
+    if (d > max) { dx = (dx / d) * max; dy = (dy / d) * max; }
+    joy.x = dx / max;
+    joy.y = -dy / max;
+    knobEl.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+  }
+  function joyEnd(e) {
+    if (e.pointerId !== joyId) return;
+    joyId = null;
+    joy.x = 0;
+    joy.y = 0;
+    knobEl.style.transform = '';
+  }
+  joyEl.addEventListener('pointerdown', function (e) {
+    gestured = true;
+    joyId = e.pointerId;
+    var r = joyEl.getBoundingClientRect();
+    joyCX = r.left + r.width / 2;
+    joyCY = r.top + r.height / 2;
+    joyEl.setPointerCapture(joyId);
+    joyMove(e);
+  });
+  joyEl.addEventListener('pointermove', function (e) { if (e.pointerId === joyId) joyMove(e); });
+  joyEl.addEventListener('pointerup', joyEnd);
+  joyEl.addEventListener('pointercancel', joyEnd);
+
+  UPGRADES.forEach(function (up) { if (has(up.id)) applyUpgrade(up.id); });
+  if (save.served >= GOAL) setBannerDone();
+  buildShop();
+  renderShop();
+  renderHud();
 
   /* ================= main loop ================= */
 
