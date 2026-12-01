@@ -238,38 +238,30 @@
     }
     return m;
   }
-  function box(w, h, d, hex, x, y, z, opts) {
-    opts = opts || {};
-    var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), opts.mat || lambert(hex, opts));
+  function prep(m, x, y, z, opts) {
     m.position.set(x, y, z);
-    if (opts.ry) m.rotation.y = opts.ry;
     m.castShadow = !!opts.cast;
     m.receiveShadow = !!opts.recv;
     scene.add(m);
     return m;
+  }
+  function box(w, h, d, hex, x, y, z, opts) {
+    opts = opts || {};
+    var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), lambert(hex, opts));
+    if (opts.ry) m.rotation.y = opts.ry;
+    return prep(m, x, y, z, opts);
   }
   function cyl(rt, rb, h, hex, x, y, z, opts) {
     opts = opts || {};
-    var m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, opts.seg || 18), opts.mat || lambert(hex, opts));
-    m.position.set(x, y, z);
-    m.castShadow = !!opts.cast;
-    m.receiveShadow = !!opts.recv;
-    scene.add(m);
-    return m;
+    var m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, opts.seg || 18), lambert(hex, opts));
+    return prep(m, x, y, z, opts);
   }
-  function flat(w, h, mat, x, y, z, opts) {
-    opts = opts || {};
-    var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  function flat(w, h, mat, x, y, z) {
+    var m = prep(new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat), x, y, z, {});
     m.rotation.x = -Math.PI / 2;
-    if (opts.rz) m.rotation.z = opts.rz;
-    m.position.set(x, y, z);
-    m.receiveShadow = !!opts.recv;
-    scene.add(m);
     return m;
   }
-  function obstacle(x, z, hw, hd) {
-    obstacles.push({ x: x, z: z, hw: hw, hd: hd });
-  }
+  function obstacle(x, z, hw, hd) { obstacles.push({ x: x, z: z, hw: hw, hd: hd }); }
 
   /* ================= world ================= */
 
@@ -294,7 +286,6 @@
       m.rotation.y = ry;
       m.receiveShadow = true;
       scene.add(m);
-      return m;
     }
     wall(ROOM.hw * 2, ROOM.wallH, 0, ROOM.wallH / 2, -ROOM.hd, 0);
     wall(19.5, ROOM.wallH, -3.25, ROOM.wallH / 2, ROOM.hd, Math.PI);
@@ -316,7 +307,7 @@
     box(0.35, 5.2, 0.35, 0x7c4a2a, 6.5, 2.6, ROOM.hd, { cast: true });
     box(0.35, 5.2, 0.35, 0x7c4a2a, 9.5, 2.6, ROOM.hd, { cast: true });
     box(3.7, 0.4, 0.35, 0x7c4a2a, 8, 5.4, ROOM.hd, { cast: true });
-    flat(2.6, 1.5, lambert(0x8a3a3a), 8, 0.012, 8.9, {});
+    flat(2.6, 1.5, lambert(0x8a3a3a), 8, 0.012, 8.9);
 
     // counter
     box(6, 2.2, 1.6, 0x8a5a33, -6, 1.1, -6.5, { cast: true, recv: true });
@@ -324,20 +315,19 @@
     box(6, 0.34, 0.06, 0xff5f8f, -6, 1.72, -5.66, {});
     obstacle(-6, -6.5, 3.25, 0.95);
 
-    // espresso machines (second one arrives with the upgrade)
-    function espressoMachine(x) {
-      var topY = 2.42;
-      box(1.05, 1.15, 0.85, 0x39404f, x, topY + 0.575, -6.5, { cast: true });
-      box(0.75, 0.2, 0.6, 0x2b3140, x, topY + 1.25, -6.5, { cast: true });
-      box(0.12, 0.2, 0.12, 0x2b3140, x, topY + 0.28, -6.1, {});
-      box(0.24, 0.2, 0.24, 0xf3e6d0, x + 0.28, topY + 0.1, -6.05, {});
+    // espresso machines (the second arrives with the upgrade)
+    function espressoMachine() {
+      var g = new THREE.Group();
+      g.add(meshAt(new THREE.BoxGeometry(1.05, 1.15, 0.85), lambert(0x39404f), 0, 0.575, 0, true));
+      g.add(meshAt(new THREE.BoxGeometry(0.75, 0.2, 0.6), lambert(0x2b3140), 0, 1.25, 0, true));
+      g.add(meshAt(new THREE.BoxGeometry(0.12, 0.2, 0.12), lambert(0x2b3140), 0, 0.28, 0.4, false));
+      g.add(meshAt(new THREE.BoxGeometry(0.24, 0.2, 0.24), lambert(0xf3e6d0), 0.28, 0.1, 0.45, false));
+      return g;
     }
-    espressoMachine(-7.7);
-    var machine2 = new THREE.Group();
-    machine2.add(meshAt(new THREE.BoxGeometry(1.05, 1.15, 0.85), lambert(0x39404f), 0, 0.575, 0, true));
-    machine2.add(meshAt(new THREE.BoxGeometry(0.75, 0.2, 0.6), lambert(0x2b3140), 0, 1.25, 0, true));
-    machine2.add(meshAt(new THREE.BoxGeometry(0.12, 0.2, 0.12), lambert(0x2b3140), 0, 0.28, 0.4, false));
-    machine2.add(meshAt(new THREE.BoxGeometry(0.24, 0.2, 0.24), lambert(0xf3e6d0), 0.28, 0.1, 0.45, false));
+    var machine1 = espressoMachine();
+    machine1.position.set(-7.7, 2.42, -6.5);
+    scene.add(machine1);
+    var machine2 = espressoMachine();
     machine2.position.set(-8.8, 2.42, -6.5);
     machine2.visible = false;
     scene.add(machine2);
@@ -430,9 +420,9 @@
     });
 
     // cash-out pad
-    flat(3.6, 2.8, lambert(0x2b3140), PAD.x, 0.016, PAD.z, {});
+    flat(3.6, 2.8, lambert(0x2b3140), PAD.x, 0.016, PAD.z);
     padMat = lambert(0xffc23d, { emissive: 0xffc23d, emi: 0.55 });
-    flat(3.2, 2.4, padMat, PAD.x, 0.026, PAD.z, {});
+    flat(3.2, 2.4, padMat, PAD.x, 0.026, PAD.z);
     var signCanvas = makeCanvas(256, 80);
     var sctx = signCanvas.getContext('2d');
     sctx.fillStyle = '#ffc23d';
@@ -442,7 +432,7 @@
     sctx.fillText('CASH OUT', 128, 40);
     var signTex = new THREE.CanvasTexture(signCanvas);
     var signMat = new THREE.MeshLambertMaterial({ map: signTex, transparent: true });
-    flat(2.5, 0.78, signMat, PAD.x, 0.036, PAD.z, { rz: 0 });
+    flat(2.5, 0.78, signMat, PAD.x, 0.036, PAD.z);
 
     // queue floor marks
     for (var i = 0; i < 5; i++) {
@@ -569,7 +559,7 @@
   });
 
   function doAction() {
-    if (promptState === 'serve') serveFront('player');
+    if (promptState === 'serve') serveFront();
     else if (promptState === 'cash') doCashout();
   }
 
@@ -660,12 +650,12 @@
     var g = BBAvatar.build(THREE, cfg, { shadows: true });
     g.position.set(DOOR.x + (Math.random() * 1.6 - 0.8), 0, DOOR.z + 0.8);
     g.rotation.y = Math.PI;
+    var s = freeSlot();
     var c = {
-      group: g, slot: freeSlot(), state: 'walkIn', path: [],
+      group: g, slot: s, state: 'walkIn', path: [slotPos(s)],
       speed: 4.2 + Math.random() * 1.6, t: Math.random() * 10,
       hopT: 0, happy: false, bubble: null, moving: false, patienceMax: 1, patienceLeft: 1
     };
-    c.path = [slotPos(c.slot)];
     scene.add(g);
     customers.push(c);
   }
@@ -699,8 +689,7 @@
   function showBubble(c) {
     var cv = makeCanvas(256, 128);
     var tex = new THREE.CanvasTexture(cv);
-    var mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
-    var spr = new THREE.Sprite(mat);
+    var spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
     spr.scale.set(3.1, 1.55, 1);
     spr.position.y = 7.5;
     c.group.add(spr);
@@ -790,7 +779,7 @@
       c.moving = false;
       if (c.state !== 'ordering' && c.path.length) {
         if (stepAlong(c, dt)) {
-          if (c.state === 'walkIn') c.state = 'queue';
+          if (c.state === 'walkIn') { c.state = 'queue'; promote(); }
           else if (c.state === 'toCounter') startOrdering(c);
           else if (c.state === 'leaving') { removeCustomer(i); continue; }
         }
@@ -814,7 +803,7 @@
 
   /* ================= serving ================= */
 
-  function serveFront(source) {
+  function serveFront() {
     var c = orderingCustomer();
     if (!c) return;
     var pay = payout();
@@ -897,7 +886,7 @@
       if (!bot.target || bot.target.state !== 'ordering') {
         bot.state = 'return';
       } else if (moveToward(bot.group, bot.target.group.position.x, bot.target.group.position.z - 0.9, 9, dt)) {
-        serveFront('bot');
+        serveFront();
         bot.flash = 0.25;
         bot.state = 'return';
         bot.cd = BOT_CD;
@@ -922,7 +911,7 @@
     espressoCd -= dt;
     if (espressoCd <= 0) {
       espressoCd = 6;
-      serveFront('machine');
+      serveFront();
     }
   }
 
@@ -932,11 +921,10 @@
   var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
 
   function updatePrompt() {
-    var st = null;
     var c = orderingCustomer();
     var p = player.group.position;
-    if (c && dist2(p.x, p.z, COUNTER_SPOT.x, COUNTER_SPOT.z) <= SERVE_DIST * SERVE_DIST) st = 'serve';
-    else if (dist2(p.x, p.z, PAD.x, PAD.z) <= PAD_DIST * PAD_DIST) st = 'cash';
+    var st = c && dist2(p.x, p.z, COUNTER_SPOT.x, COUNTER_SPOT.z) <= SERVE_DIST * SERVE_DIST ? 'serve'
+      : dist2(p.x, p.z, PAD.x, PAD.z) <= PAD_DIST * PAD_DIST ? 'cash' : null;
     if (st === promptState) return;
     promptState = st;
     var btn = document.getElementById('serve-btn');
@@ -946,13 +934,10 @@
       return;
     }
     promptEl.hidden = false;
-    if (st === 'serve') {
-      promptEl.textContent = isTouch ? 'Tap SERVE to take the order' : 'Press E to serve';
-      promptEl.classList.remove('gold');
-    } else {
-      promptEl.textContent = (isTouch ? 'Tap here to cash out +' : 'Press E to cash out +') + cashable() + ' BB';
-      promptEl.classList.add('gold');
-    }
+    promptEl.classList.toggle('gold', st === 'cash');
+    promptEl.textContent = st === 'serve'
+      ? (isTouch ? 'Tap SERVE to take the order' : 'Press E to serve')
+      : (isTouch ? 'Tap here to cash out +' : 'Press E to cash out +') + cashable() + ' BB';
   }
 
   /* ================= economy + UI ================= */
@@ -967,11 +952,12 @@
   var bannerCount = document.getElementById('banner-count');
 
   function renderHud() {
+    var served = Math.min(save.served, GOAL);
     hudCoins.textContent = save.coins.toLocaleString('en-US');
     hudServed.textContent = save.served.toLocaleString('en-US');
-    hudGoal.textContent = Math.min(save.served, GOAL) + ' / ' + GOAL;
-    bannerCount.textContent = Math.min(save.served, GOAL);
-    goalFill.style.width = Math.min(100, (save.served / GOAL) * 100) + '%';
+    hudGoal.textContent = served + ' / ' + GOAL;
+    bannerCount.textContent = served;
+    goalFill.style.width = (served / GOAL) * 100 + '%';
     hudLife.textContent = 'Lifetime earnings ' + save.lifetime.toLocaleString('en-US') + ' coins';
     var n = cashable();
     cashoutBtn.disabled = n < 1;
@@ -1006,27 +992,13 @@
     UPGRADES.forEach(function (up) {
       var card = document.createElement('div');
       card.className = 'shop-card';
-      var head = document.createElement('div');
-      head.className = 'sc-head';
-      var name = document.createElement('span');
-      name.className = 'sc-name';
-      name.textContent = up.name;
-      var price = document.createElement('span');
-      price.className = 'pill price';
-      price.textContent = up.price;
-      head.appendChild(name);
-      head.appendChild(price);
-      var desc = document.createElement('div');
-      desc.className = 'sc-desc';
-      desc.textContent = up.desc;
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'btn sm primary buy';
-      btn.textContent = 'Buy';
+      card.innerHTML =
+        '<div class="sc-head"><span class="sc-name">' + up.name + '</span>' +
+        '<span class="pill price">' + up.price + '</span></div>' +
+        '<div class="sc-desc">' + up.desc + '</div>' +
+        '<button type="button" class="btn sm primary buy">Buy</button>';
+      var btn = card.querySelector('button');
       btn.addEventListener('click', function () { buy(up, card); });
-      card.appendChild(head);
-      card.appendChild(desc);
-      card.appendChild(btn);
       card.addEventListener('animationend', function () { card.classList.remove('shake'); });
       shopEl.appendChild(card);
       up.card = card;
@@ -1083,7 +1055,7 @@
   var serveBtn = document.getElementById('serve-btn');
   serveBtn.addEventListener('click', function () {
     gestured = true;
-    if (promptState === 'serve') serveFront('player');
+    if (promptState === 'serve') serveFront();
     else if (promptState === 'cash') doCashout();
     else sfx('click');
   });
