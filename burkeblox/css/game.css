@@ -1,0 +1,111 @@
+/* BurkeBlox obby — game shell & HUD */
+
+html, body { height: 100%; overflow: hidden; }
+body.game-body { background: #0e1014; }
+
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; font-family: inherit; }
+#hud .hud-panel {
+  background: rgba(10, 12, 16, 0.62); border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px; backdrop-filter: blur(6px); color: var(--text);
+}
+#hud-left { position: absolute; top: 14px; left: 14px; padding: 10px 16px; }
+#hud-stage { font-weight: 800; font-size: 15px; letter-spacing: 0.2px; }
+.hud-row { display: flex; gap: 14px; margin-top: 6px; }
+.hud-stat { display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--muted); }
+.hud-stat b { color: var(--text); font-size: 14.5px; font-variant-numeric: tabular-nums; }
+.ic { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+.ic-time { background: linear-gradient(180deg, #9fc7ff, #4f8cff); }
+.ic-coin { background: radial-gradient(circle at 35% 30%, #ffe9a8, #ffc23d 60%, #c98a00); border-radius: 50%; }
+.ic-skull { background: #4b5563; border-radius: 50% 50% 40% 40%; position: relative; }
+
+#hud-right { position: absolute; top: 14px; right: 14px; display: flex; gap: 8px; pointer-events: auto; }
+.hud-btn {
+  width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(10, 12, 16, 0.62); color: var(--text); font-size: 15px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; text-decoration: none; backdrop-filter: blur(6px);
+}
+.hud-btn:hover { background: rgba(35, 42, 58, 0.8); }
+
+#auto-badge {
+  position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+  background: rgba(255, 194, 61, 0.15); border: 1px solid rgba(255, 194, 61, 0.45);
+  color: var(--gold); font-weight: 800; font-size: 11.5px; letter-spacing: 2px;
+  padding: 5px 12px; border-radius: 999px;
+}
+
+#center-toast {
+  position: absolute; top: 22%; left: 50%; transform: translateX(-50%);
+  font-weight: 900; font-size: 26px; color: #fff; text-align: center;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.45), 0 0 24px rgba(79, 140, 255, 0.45);
+  opacity: 0; transition: opacity 0.25s ease, transform 0.25s ease; white-space: nowrap;
+}
+#center-toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
+#center-toast.small { font-size: 18px; }
+
+#hint {
+  position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+  color: rgba(255, 255, 255, 0.85); font-size: 13.5px; font-weight: 600;
+  background: rgba(10, 12, 16, 0.55); border-radius: 999px; padding: 8px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.08); transition: opacity 0.6s ease; white-space: nowrap;
+}
+#hint.gone { opacity: 0; }
+
+/* overlays */
+.overlay {
+  position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center;
+  background: rgba(6, 8, 12, 0.72); backdrop-filter: blur(5px); padding: 18px;
+}
+.overlay.hidden { display: none; }
+.ov-card {
+  background: var(--card); border: 1px solid var(--line2); border-radius: 22px;
+  padding: 34px 40px; max-width: 560px; width: 100%; text-align: center; box-shadow: var(--shadow);
+  animation: pop-in 0.18s ease;
+}
+.ov-kicker { color: var(--accent2); font-weight: 900; font-size: 12px; letter-spacing: 3px; margin-bottom: 8px; }
+.ov-kicker.gold { color: var(--gold); }
+.ov-card h1 { margin: 0 0 10px; font-size: 44px; letter-spacing: -1px; line-height: 1; }
+.ov-card h1 em { font-style: normal; color: #ff8a3d; text-shadow: 2px 2px 0 rgba(255, 138, 61, 0.3); }
+.ov-sub { color: var(--muted); font-size: 15px; margin: 0 0 18px; line-height: 1.5; }
+.ov-controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
+.ov-controls span { background: var(--bg2); border: 1px solid var(--line); border-radius: 9px; padding: 6px 11px; font-size: 12.5px; color: var(--muted); }
+.ov-controls b { color: var(--text); }
+.ov-best { color: var(--gold); font-weight: 800; font-size: 14px; margin-bottom: 8px; min-height: 18px; }
+.ov-gear { color: var(--accent2); font-weight: 700; font-size: 13px; margin-bottom: 16px; min-height: 17px; }
+.ov-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
+
+.win-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 8px 0 16px; }
+.win-grid .wcell { background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 8px; }
+.win-grid .wcell small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 700; letter-spacing: 0.5px; }
+.win-grid .wcell b { font-size: 21px; }
+.win-grid .newbest { color: var(--gold); }
+.win-earn {
+  background: var(--gold-soft); border: 1px solid rgba(255, 194, 61, 0.4); color: var(--gold);
+  border-radius: 12px; padding: 12px; font-weight: 800; font-size: 15px; margin-bottom: 18px; line-height: 1.6;
+}
+
+/* touch controls */
+#touch-ui { display: none; position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+#touch-stick {
+  position: absolute; left: 22px; bottom: 26px; width: 118px; height: 118px; border-radius: 50%;
+  background: rgba(10, 12, 16, 0.4); border: 2px solid rgba(255, 255, 255, 0.22); pointer-events: auto;
+}
+#touch-knob {
+  position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35); transform: translate(-50%, -50%);
+}
+#touch-jump {
+  position: absolute; right: 26px; bottom: 40px; width: 86px; height: 86px; border-radius: 50%;
+  background: rgba(79, 140, 255, 0.4); border: 2px solid rgba(255, 255, 255, 0.3); color: #fff;
+  font-weight: 900; font-size: 15px; pointer-events: auto;
+}
+@media (pointer: coarse) { #touch-ui { display: block; } #hint { display: none; } }
+
+@media (max-width: 640px) {
+  #hud-left { padding: 8px 12px; }
+  #hud-stage { font-size: 13px; }
+  .ov-card { padding: 24px 20px; }
+  .ov-card h1 { font-size: 32px; }
+  #center-toast { font-size: 20px; }
+}

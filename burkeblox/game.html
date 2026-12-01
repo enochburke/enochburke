@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>BurkeBlox — Enoch's Obby</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%23ff7a2e'/%3E%3Ctext x='16' y='23' font-size='18' font-weight='900' text-anchor='middle' fill='white' font-family='Arial'%3E▶%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/shared.css">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div id="hud">
+  <div class="hud-panel" id="hud-left">
+    <div id="hud-stage">Stage 1/12 — First Steps</div>
+    <div class="hud-row">
+      <span class="hud-stat" title="Time"><i class="ic ic-time"></i><b id="hud-time">0:00</b></span>
+      <span class="hud-stat" title="Coins"><i class="ic ic-coin"></i><b id="hud-coins">0/41</b></span>
+      <span class="hud-stat" title="Deaths"><i class="ic ic-skull"></i><b id="hud-deaths">0</b></span>
+    </div>
+  </div>
+  <div id="hud-right">
+    <a class="hud-btn" href="index.html" title="Back to BurkeBlox">⌂</a>
+    <button class="hud-btn" id="btn-sound" title="Sound on/off">♪</button>
+    <button class="hud-btn" id="btn-pause" title="Menu (Esc)">❚❚</button>
+  </div>
+  <div id="auto-badge" hidden>AUTOPILOT</div>
+  <div id="center-toast"></div>
+  <div id="hint">WASD move · SPACE jump · drag or ← → rotate camera</div>
+</div>
+
+<div class="overlay" id="ov-start">
+  <div class="ov-card">
+    <div class="ov-kicker">BURKEBLOX PRESENTS</div>
+    <h1>ENOCH'S <em>OBBY</em></h1>
+    <p class="ov-sub">12 stages of lava, spinners and moving platforms.<br>Hit every checkpoint, grab the coins, reach the win pad.</p>
+    <div class="ov-controls">
+      <span><b>WASD</b> move</span><span><b>SPACE</b> jump</span><span><b>DRAG / ← →</b> camera</span><span><b>ESC</b> menu</span>
+    </div>
+    <div class="ov-best" id="start-best"></div>
+    <div class="ov-gear" id="start-gear"></div>
+    <button class="btn primary big" id="btn-start">Click or press any key to start</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="ov-pause">
+  <div class="ov-card">
+    <h1 style="font-size:30px">Paused</h1>
+    <div class="ov-btns">
+      <button class="btn primary big" id="btn-resume">Resume</button>
+      <button class="btn big" id="btn-restart">Restart run</button>
+      <a class="btn big" href="index.html">Back to BurkeBlox</a>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="ov-win">
+  <div class="ov-card">
+    <div class="ov-kicker gold">COURSE COMPLETE</div>
+    <h1>YOU MADE IT!</h1>
+    <div class="win-grid" id="win-stats"></div>
+    <div class="win-earn" id="win-earn"></div>
+    <div class="ov-btns">
+      <button class="btn primary big" id="btn-again">Play again</button>
+      <a class="btn gold big" href="catalog.html">Spend your BurkeBucks</a>
+      <a class="btn big" href="index.html">Home</a>
+    </div>
+  </div>
+</div>
+
+<div id="touch-ui">
+  <div id="touch-stick"><div id="touch-knob"></div></div>
+  <button id="touch-jump">JUMP</button>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/state.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/avatar3d.js"></script>
+<script src="js/game-levels.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
