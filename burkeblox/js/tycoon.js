@@ -792,7 +792,7 @@
         if (stepAlong(c, dt)) {
           if (c.state === 'walkIn') c.state = 'queue';
           else if (c.state === 'toCounter') startOrdering(c);
-          else { removeCustomer(i); continue; }
+          else if (c.state === 'leaving') { removeCustomer(i); continue; }
         }
       }
       if (c.state === 'queue') faceAlong(c, 0, -1, dt);
