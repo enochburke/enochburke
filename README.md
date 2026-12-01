@@ -13,6 +13,19 @@
 
 </div>
 
+---
+
+## 🛰️ THE DEATH RAY (A WORKING ARTIFACT, UNLIKE THE PREAMBLES)
+
+Maximum vibe eventually requires a demonstration. There is now a working
+lunar destruction simulator in this repository: hold to charge, release to
+make the point, and a procedurally drawn moon becomes a genuinely
+unreasonable amount of violet dust. 🟣
+
+👉 **[Open the Death Ray](death-ray/index.html)**
+
+---
+
 ═══════════════════════════════════════════════════════════════════
 
 > 🟪 "This README has at least ten thousand lines, and every single one

@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<title>Death Ray — Lunar Destruction Simulator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2307030f'/%3E%3Ccircle cx='16' cy='13' r='7' fill='%23C4B5FD'/%3E%3Cpath d='M16 32 L13 21 h6 z' fill='%238B5CF6'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --violet: #8B5CF6;
+    --violet-deep: #7C3AED;
+    --violet-dark: #6D28D9;
+    --lav: #A78BFA;
+    --pale: #C4B5FD;
+    --deepest: #5B21B6;
+    --ink: #05020c;
+    --text: #eae1fc;
+    --dim: #a394c9;
+    --font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: var(--ink);
+    color: var(--text);
+    font-family: var(--font);
+    touch-action: none;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    cursor: crosshair;
+  }
+
+  body.charging { cursor: none; }
+
+  #stage {
+    position: fixed;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hud {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(14px, 2.4vw, 34px);
+    padding-top: max(clamp(14px, 2.4vw, 34px), env(safe-area-inset-top));
+    padding-bottom: max(clamp(14px, 2.4vw, 30px), env(safe-area-inset-bottom));
+    pointer-events: none;
+  }
+
+  .top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: clamp(20px, 3.2vw, 38px);
+    font-weight: 800;
+    letter-spacing: 0.26em;
+    line-height: 1;
+    text-transform: uppercase;
+    background: linear-gradient(100deg, #C4B5FD, #8B5CF6 46%, #5B21B6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .brand p {
+    margin: 10px 0 0;
+    max-width: 34ch;
+    font-size: clamp(11px, 1.15vw, 14px);
+    line-height: 1.5;
+    color: var(--dim);
+  }
+
+  .score {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+    line-height: 1;
+    flex: none;
+  }
+
+  .score__n {
+    font-size: clamp(26px, 4.4vw, 54px);
+    font-weight: 800;
+    color: var(--pale);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 26px rgba(139, 92, 246, 0.7);
+  }
+
+  .score__l {
+    margin-top: 6px;
+    font-size: 10px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .verdict {
+    position: absolute;
+    left: 50%;
+    top: 47%;
+    margin: 0;
+    max-width: 92vw;
+    transform: translate(-50%, -50%) scale(0.96);
+    font-size: clamp(24px, 6vw, 62px);
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    line-height: 1.06;
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--pale);
+    text-shadow:
+      0 2px 16px rgba(4, 1, 10, 0.95),
+      0 0 46px rgba(4, 1, 10, 0.8),
+      0 0 30px rgba(139, 92, 246, 0.85),
+      0 0 90px rgba(91, 33, 182, 0.6);
+    opacity: 0;
+    transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.2, 0.9, 0.2, 1);
+    pointer-events: none;
+  }
+
+  .verdict.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .dock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .meter {
+    position: relative;
+    width: min(440px, 70vw);
+    height: 9px;
+    border-radius: 999px;
+    background: rgba(91, 33, 182, 0.28);
+    box-shadow: inset 0 0 0 1px rgba(167, 139, 250, 0.28);
+    overflow: hidden;
+  }
+
+  .meter__fill {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    transform: scaleX(0);
+    transform-origin: left center;
+    background: linear-gradient(90deg, #5B21B6, #7C3AED 44%, #8B5CF6 70%, #C4B5FD);
+    will-change: transform;
+  }
+
+  .meter__mark {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    left: 62%;
+    width: 2px;
+    background: rgba(196, 181, 253, 0.5);
+  }
+
+  .dock__row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  button {
+    pointer-events: auto;
+    font: inherit;
+    font-size: clamp(11px, 1.1vw, 13px);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text);
+    padding: 12px 22px;
+    border-radius: 999px;
+    border: 1px solid rgba(167, 139, 250, 0.4);
+    background: linear-gradient(180deg, rgba(124, 58, 237, 0.32), rgba(91, 33, 182, 0.22));
+    box-shadow: 0 8px 30px -12px rgba(139, 92, 246, 0.9), inset 0 1px 0 rgba(196, 181, 253, 0.18);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+  }
+
+  button:hover {
+    background: linear-gradient(180deg, rgba(139, 92, 246, 0.5), rgba(109, 40, 217, 0.32));
+    border-color: rgba(196, 181, 253, 0.7);
+    box-shadow: 0 10px 34px -10px rgba(167, 139, 250, 1), inset 0 1px 0 rgba(196, 181, 253, 0.28);
+  }
+
+  button:active { transform: translateY(1px) scale(0.99); }
+
+  button:focus-visible {
+    outline: 2px solid var(--pale);
+    outline-offset: 3px;
+  }
+
+  #chargeBtn {
+    border-color: rgba(196, 181, 253, 0.62);
+    background: linear-gradient(180deg, rgba(139, 92, 246, 0.42), rgba(91, 33, 182, 0.3));
+  }
+
+  .hint {
+    margin: 0;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: rgba(163, 148, 201, 0.85);
+    text-align: center;
+  }
+
+  @media (max-width: 560px) {
+    .brand p { display: none; }
+    .dock { gap: 11px; }
+    button { padding: 11px 16px; letter-spacing: 0.1em; }
+    .hint { font-size: 10px; }
+  }
+
+  @media (max-height: 520px) {
+    .brand p, .hint { display: none; }
+    .dock { gap: 8px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .verdict { transition-duration: 0.01s; }
+    button { transition: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<div class="hud">
+  <div class="top">
+    <header class="brand">
+      <h1>Death Ray</h1>
+      <p>A lunar destruction simulator. Hold to charge, release to make the point. The moon has been warned.</p>
+    </header>
+    <div class="score">
+      <span class="score__n" id="moons">0</span>
+      <span class="score__l">moons destroyed</span>
+    </div>
+  </div>
+
+  <p class="verdict" id="verdict" role="status" aria-live="polite"></p>
+
+  <div class="dock">
+    <div class="meter" aria-hidden="true">
+      <div class="meter__fill" id="meterFill"></div>
+      <div class="meter__mark"></div>
+    </div>
+    <div class="dock__row">
+      <button id="chargeBtn" type="button" aria-label="Charge the death ray. Hold to charge, release to fire.">Charge</button>
+      <button id="resetBtn" type="button" aria-label="Reset the moon so it can be destroyed again.">Reset moon</button>
+    </div>
+    <p class="hint">Hold anywhere to charge · Space charges · R resets · full charge destroys</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var TAU = Math.PI * 2;
+  var LETHAL = 0.62;
+  var CHARGE_SECONDS = 1.35;
+  var MAX_PARTICLES = 2400;
+  var MAX_FRAGMENTS = 10;
+
+  var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  var canvas = document.getElementById('stage');
+  var ctx = canvas.getContext('2d', { alpha: false });
+
+  var el = {
+    moons: document.getElementById('moons'),
+    meterFill: document.getElementById('meterFill'),
+    verdict: document.getElementById('verdict'),
+    chargeBtn: document.getElementById('chargeBtn'),
+    resetBtn: document.getElementById('resetBtn')
+  };
+
+  var motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reduced = motionQuery.matches;
+  if (motionQuery.addEventListener) {
+    motionQuery.addEventListener('change', function (e) { reduced = e.matches; });
+  }
+
+  var vw = 0, vh = 0, dpr = 1, time = 0;
+
+  var pointer = { x: 0, y: 0, active: false };
+
+  var moon = { cx: 0, cy: 0, r: 120, destroyed: false, scars: [] };
+  var cannon = { px: 0, py: 0, angle: -Math.PI / 2, len: 90, charge: 0 };
+  var aim = { x: 0, y: 0 };
+  var charge = 0;
+  var charging = false;
+  var beam = { active: false, t: 0, life: 0.55, power: 0, from: { x: 0, y: 0 }, to: { x: 0, y: 0 } };
+  var pending = null;
+  var shake = 0;
+  var flash = 0;
+  var shock = { active: false, r: 0, a: 0 };
+  var moonsDestroyed = 0;
+  var verdictTimer = 0;
+  var bgGrad = null, nebGrad = null, vignette = null;
+  var bgCanvas = document.createElement('canvas');
+  var vigCanvas = document.createElement('canvas');
+
+  var craters = (function () {
+    var rnd = mulberry32(20261201);
+    var out = [];
+    for (var i = 0; i < 74; i++) {
+      var a = rnd() * TAU;
+      var d = Math.sqrt(rnd()) * 0.86;
+      var r = 0.012 + Math.pow(rnd(), 3.1) * 0.11;
+      out.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, r: r, seed: rnd() });
+    }
+    return out;
+  })();
+
+  var mares = (function () {
+    var rnd = mulberry32(771);
+    var out = [];
+    for (var i = 0; i < 6; i++) {
+      var a = rnd() * TAU;
+      var d = Math.sqrt(rnd()) * 0.6;
+      out.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, r: 0.18 + rnd() * 0.34 });
+    }
+    return out;
+  })();
+
+  function makeGlow(rgb) {
+    var c = document.createElement('canvas');
+    c.width = c.height = 64;
+    var g = c.getContext('2d');
+    var rg = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    rg.addColorStop(0, 'rgba(' + rgb + ',1)');
+    rg.addColorStop(0.42, 'rgba(' + rgb + ',0.42)');
+    rg.addColorStop(1, 'rgba(' + rgb + ',0)');
+    g.fillStyle = rg;
+    g.fillRect(0, 0, 64, 64);
+    return c;
+  }
+
+  function makeChunkSprite(shade, seed) {
+    var c = document.createElement('canvas');
+    c.width = c.height = 32;
+    var g = c.getContext('2d');
+    var rnd = mulberry32(seed);
+    g.translate(16, 16);
+    g.beginPath();
+    var n = 7;
+    for (var i = 0; i < n; i++) {
+      var a = (i / n) * TAU;
+      var r = 9 + rnd() * 6;
+      var x = Math.cos(a) * r, y = Math.sin(a) * r;
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.closePath();
+    g.fillStyle = shade;
+    g.fill();
+    g.strokeStyle = 'rgba(196,181,253,0.28)';
+    g.lineWidth = 1.2;
+    g.stroke();
+    return c;
+  }
+
+  var glowViolet = makeGlow('139,92,246');
+  var glowPale = makeGlow('196,181,253');
+  var glowWhite = makeGlow('255,246,255');
+  var dustSprite = makeGlow('126,102,178');
+  var chunkSprites = [
+    makeChunkSprite('#544a6e', 11),
+    makeChunkSprite('#6f6389', 22),
+    makeChunkSprite('#8d7fae', 33),
+    makeChunkSprite('#403654', 44)
+  ];
+  var glows = [glowViolet, glowPale, glowWhite];
+
+  var GLOW_SCALE = 0.5;
+  var GLOW_MARGIN = 48;
+  var glowCanvas = document.createElement('canvas');
+  var glowCtx = glowCanvas.getContext('2d');
+  var perfScale = 1;
+  var glowPrev = null;
+
+  var moonTex = null;
+
+  function drawMoonTexture(size) {
+    var c = document.createElement('canvas');
+    c.width = c.height = size;
+    var g = c.getContext('2d');
+    var R = size / 2;
+    g.save();
+    g.translate(R, R);
+    g.scale(R, R);
+    g.beginPath();
+    g.arc(0, 0, 1, 0, TAU);
+    g.clip();
+
+    var base = g.createRadialGradient(-0.36, -0.4, 0.04, 0, 0, 1.08);
+    base.addColorStop(0, '#f2ecff');
+    base.addColorStop(0.3, '#d2c6f1');
+    base.addColorStop(0.56, '#9d8cc6');
+    base.addColorStop(0.78, '#604f8a');
+    base.addColorStop(1, '#2b1f48');
+    g.fillStyle = base;
+    g.beginPath();
+    g.arc(0, 0, 1, 0, TAU);
+    g.fill();
+
+    for (var m = 0; m < mares.length; m++) {
+      var mare = mares[m];
+      var mg = g.createRadialGradient(mare.x, mare.y, 0, mare.x, mare.y, mare.r);
+      mg.addColorStop(0, 'rgba(58,42,98,0.30)');
+      mg.addColorStop(1, 'rgba(58,42,98,0)');
+      g.fillStyle = mg;
+      g.beginPath();
+      g.arc(mare.x, mare.y, mare.r, 0, TAU);
+      g.fill();
+    }
+
+    var rnd = mulberry32(4242);
+    for (var i = 0; i < 1100; i++) {
+      var a = rnd() * TAU;
+      var d = Math.sqrt(rnd()) * 0.995;
+      var light = rnd() > 0.45;
+      g.fillStyle = light
+        ? 'rgba(255,252,255,' + (0.02 + rnd() * 0.09).toFixed(3) + ')'
+        : 'rgba(20,12,38,' + (0.02 + rnd() * 0.1).toFixed(3) + ')';
+      var px = Math.cos(a) * d, py = Math.sin(a) * d;
+      var s = 0.004 + rnd() * 0.008;
+      g.fillRect(px, py, s, s);
+    }
+
+    for (var k = 0; k < craters.length; k++) {
+      var cr = craters[k];
+      var cg = g.createRadialGradient(
+        cr.x - cr.r * 0.26, cr.y - cr.r * 0.26, cr.r * 0.08,
+        cr.x, cr.y, cr.r
+      );
+      cg.addColorStop(0, 'rgba(34,22,60,0.55)');
+      cg.addColorStop(0.7, 'rgba(26,16,48,0.42)');
+      cg.addColorStop(0.92, 'rgba(150,130,200,0.16)');
+      cg.addColorStop(1, 'rgba(120,100,175,0)');
+      g.fillStyle = cg;
+      g.beginPath();
+      g.arc(cr.x, cr.y, cr.r, 0, TAU);
+      g.fill();
+
+      g.strokeStyle = 'rgba(224,213,255,' + (0.08 + cr.seed * 0.16).toFixed(3) + ')';
+      g.lineWidth = Math.max(0.002, cr.r * 0.11);
+      g.beginPath();
+      g.arc(cr.x, cr.y, cr.r * 0.9, Math.PI * 1.02, Math.PI * 1.78);
+      g.stroke();
+    }
+
+    for (var sc = 0; sc < moon.scars.length; sc++) {
+      var scar = moon.scars[sc];
+      var sg = g.createRadialGradient(scar.x, scar.y, 0, scar.x, scar.y, scar.r);
+      sg.addColorStop(0, 'rgba(8,2,16,0.92)');
+      sg.addColorStop(0.45, 'rgba(22,8,40,0.72)');
+      sg.addColorStop(0.78, 'rgba(76,32,132,0.42)');
+      sg.addColorStop(1, 'rgba(91,33,182,0)');
+      g.fillStyle = sg;
+      g.beginPath();
+      g.arc(scar.x, scar.y, scar.r, 0, TAU);
+      g.fill();
+
+      var srnd = mulberry32(Math.round((scar.x + 2) * 9973 + (scar.y + 2) * 7919));
+      for (var s = 0; s < 9; s++) {
+        var ang = srnd() * TAU;
+        var reach = scar.r * (0.6 + srnd() * 1.5);
+        g.strokeStyle = s % 3 === 0 ? 'rgba(167,139,250,0.42)' : 'rgba(30,12,54,0.62)';
+        g.lineWidth = 0.0035 + srnd() * 0.006;
+        g.beginPath();
+        g.moveTo(scar.x, scar.y);
+        g.lineTo(scar.x + Math.cos(ang) * reach, scar.y + Math.sin(ang) * reach);
+        g.stroke();
+      }
+    }
+
+    var limb = g.createRadialGradient(0, 0, 0.52, 0, 0, 1);
+    limb.addColorStop(0, 'rgba(8,3,18,0)');
+    limb.addColorStop(0.82, 'rgba(8,3,18,0.28)');
+    limb.addColorStop(1, 'rgba(6,2,14,0.82)');
+    g.fillStyle = limb;
+    g.beginPath();
+    g.arc(0, 0, 1, 0, TAU);
+    g.fill();
+    g.restore();
+    return c;
+  }
+
+  function buildMoonTexture() {
+    var size = Math.round(clamp(moon.r * 2 * dpr, 220, 1024));
+    moonTex = drawMoonTexture(size);
+  }
+
+  var fragShapes = (function () {
+    var rnd = mulberry32(9137);
+    var n = 9;
+    var edges = [];
+    var a = 0;
+    for (var i = 0; i < n; i++) {
+      edges.push(a);
+      a += (TAU / n) * (0.72 + rnd() * 0.62);
+    }
+    var scale = TAU / a;
+    for (var j = 0; j < n; j++) edges[j] *= scale;
+    edges.push(TAU);
+
+    var shapes = [];
+    for (var s = 0; s < n; s++) {
+      var pts = [];
+      var innerA = edges[s] + (edges[s + 1] - edges[s]) * (0.2 + rnd() * 0.5);
+      pts.push(Math.cos(innerA) * 0.15, Math.sin(innerA) * 0.15);
+      var steps = 9;
+      for (var q = 0; q <= steps; q++) {
+        var ang = edges[s] + (edges[s + 1] - edges[s]) * (q / steps);
+        var rr = 1 - rnd() * 0.07;
+        pts.push(Math.cos(ang) * rr, Math.sin(ang) * rr);
+      }
+      var cx = 0, cy = 0;
+      for (var p = 0; p < pts.length; p += 2) { cx += pts[p]; cy += pts[p + 1]; }
+      cx /= pts.length / 2;
+      cy /= pts.length / 2;
+      var rel = new Float32Array(pts.length);
+      for (var r2 = 0; r2 < pts.length; r2 += 2) {
+        rel[r2] = pts[r2] - cx;
+        rel[r2 + 1] = pts[r2 + 1] - cy;
+      }
+      shapes.push({ pts: rel, cx: cx, cy: cy });
+    }
+    return shapes;
+  })();
+
+  var starLayers = [];
+  function buildStars() {
+    starLayers.length = 0;
+    var defs = [
+      { n: 120, s0: 0.5, s1: 1.0, a0: 0.14, a1: 0.4, depth: 0.16, drift: 2.2 },
+      { n: 80, s0: 0.9, s1: 1.7, a0: 0.26, a1: 0.62, depth: 0.38, drift: 6.5 },
+      { n: 42, s0: 1.4, s1: 2.6, a0: 0.4, a1: 0.95, depth: 0.72, drift: 12.5 }
+    ];
+    for (var li = 0; li < defs.length; li++) {
+      var d = defs[li];
+      var xs = new Float32Array(d.n), ys = new Float32Array(d.n);
+      var ss = new Float32Array(d.n), aa = new Float32Array(d.n), pp = new Float32Array(d.n);
+      for (var i = 0; i < d.n; i++) {
+        xs[i] = Math.random() * vw;
+        ys[i] = Math.random() * vh;
+        var t = Math.random();
+        ss[i] = d.s0 + (d.s1 - d.s0) * t;
+        aa[i] = d.a0 + (d.a1 - d.a0) * Math.random();
+        pp[i] = Math.random() * TAU;
+      }
+      starLayers.push({ n: d.n, xs: xs, ys: ys, ss: ss, aa: aa, pp: pp, depth: d.depth, drift: d.drift });
+    }
+  }
+
+  function layout() {
+    var narrow = vw < 720;
+    var shorty = vh < 560;
+
+    if (shorty) {
+      moon.r = clamp(Math.min(vw, vh) * 0.19, 60, 150);
+      moon.cy = vh * 0.27;
+      cannon.len = clamp(Math.min(vw, vh) * 0.1, 40, 104);
+      cannon.py = vh - 118;
+    } else {
+      moon.r = clamp(Math.min(vw, vh) * (narrow ? 0.3 : 0.23), 96, 280);
+      moon.cy = vh * (narrow ? 0.36 : 0.39);
+      cannon.len = clamp(Math.min(vw, vh) * 0.115, 56, 104);
+      cannon.py = vh - (narrow ? 128 : 108);
+    }
+    moon.cx = vw * 0.5;
+    cannon.px = vw * 0.5;
+
+    bgGrad = ctx.createLinearGradient(0, 0, 0, vh);
+    bgGrad.addColorStop(0, '#07030f');
+    bgGrad.addColorStop(0.55, '#0a0418');
+    bgGrad.addColorStop(1, '#030109');
+
+    nebGrad = ctx.createRadialGradient(moon.cx, moon.cy, 0, moon.cx, moon.cy, Math.max(vw, vh) * 0.62);
+    nebGrad.addColorStop(0, 'rgba(91,33,182,0.20)');
+    nebGrad.addColorStop(0.45, 'rgba(60,20,120,0.10)');
+    nebGrad.addColorStop(1, 'rgba(5,2,12,0)');
+
+    vignette = ctx.createRadialGradient(vw / 2, vh * 0.47, Math.min(vw, vh) * 0.32, vw / 2, vh * 0.47, Math.max(vw, vh) * 0.78);
+    vignette.addColorStop(0, 'rgba(0,0,0,0)');
+    vignette.addColorStop(1, 'rgba(0,0,0,0.62)');
+
+    if (!pointer.active) { aim.x = moon.cx; aim.y = moon.cy; }
+
+    glowCanvas.width = Math.max(1, Math.round((vw + GLOW_MARGIN * 2) * GLOW_SCALE));
+    glowCanvas.height = Math.max(1, Math.round((vh + GLOW_MARGIN * 2) * GLOW_SCALE));
+
+    var fillPixels = vw * vh * Math.min(dpr, 2) * Math.min(dpr, 2);
+    perfScale = clamp(Math.pow(1600000 / fillPixels, 0.75), 0.32, 1);
+
+    bgCanvas.width = canvas.width;
+    bgCanvas.height = canvas.height;
+    var bg = bgCanvas.getContext('2d');
+    bg.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bg.fillStyle = bgGrad;
+    bg.fillRect(0, 0, vw, vh);
+    bg.fillStyle = nebGrad;
+    bg.fillRect(0, 0, vw, vh);
+
+    vigCanvas.width = canvas.width;
+    vigCanvas.height = canvas.height;
+    var vg = vigCanvas.getContext('2d');
+    vg.setTransform(dpr, 0, 0, dpr, 0, 0);
+    vg.fillStyle = vignette;
+    vg.fillRect(0, 0, vw, vh);
+  }
+
+  function resize() {
+    vw = window.innerWidth;
+    vh = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(vw * dpr);
+    canvas.height = Math.round(vh * dpr);
+    canvas.style.width = vw + 'px';
+    canvas.style.height = vh + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    layout();
+    buildStars();
+    buildMoonTexture();
+  }
+
+  var P = {
+    x: new Float32Array(MAX_PARTICLES),
+    y: new Float32Array(MAX_PARTICLES),
+    vx: new Float32Array(MAX_PARTICLES),
+    vy: new Float32Array(MAX_PARTICLES),
+    life: new Float32Array(MAX_PARTICLES),
+    ttl: new Float32Array(MAX_PARTICLES),
+    size: new Float32Array(MAX_PARTICLES),
+    rot: new Float32Array(MAX_PARTICLES),
+    vr: new Float32Array(MAX_PARTICLES),
+    kind: new Uint8Array(MAX_PARTICLES),
+    tint: new Uint8Array(MAX_PARTICLES)
+  };
+  var pCount = 0;
+  var frags = [];
+
+  function spawnParticle(x, y, vx, vy, ttl, size, kind, tint) {
+    if (pCount >= MAX_PARTICLES) return;
+    var i = pCount++;
+    P.x[i] = x; P.y[i] = y; P.vx[i] = vx; P.vy[i] = vy;
+    P.life[i] = ttl; P.ttl[i] = ttl; P.size[i] = size;
+    P.rot[i] = Math.random() * TAU; P.vr[i] = (Math.random() - 0.5) * 9;
+    P.kind[i] = kind; P.tint[i] = tint;
+  }
+
+  function rayMoon(ox, oy, dx, dy) {
+    if (moon.destroyed) return null;
+    var mx = moon.cx - ox, my = moon.cy - oy;
+    var b = mx * dx + my * dy;
+    if (b <= 0) return null;
+    var c = mx * mx + my * my - moon.r * moon.r;
+    var disc = b * b - c;
+    if (disc < 0) return null;
+    var t = b - Math.sqrt(disc);
+    if (t < 0) t = b + Math.sqrt(disc);
+    if (t < 0) return null;
+    return { x: ox + dx * t, y: oy + dy * t };
+  }
+
+  function muzzle() {
+    var d = cannon.len * 0.94;
+    return {
+      x: cannon.px + Math.cos(cannon.angle) * d,
+      y: cannon.py + Math.sin(cannon.angle) * d
+    };
+  }
+
+  function startCharge() {
+    if (charging) return;
+    charging = true;
+    charge = 0;
+    document.body.classList.add('charging');
+  }
+
+  function release() {
+    if (!charging) return;
+    charging = false;
+    document.body.classList.remove('charging');
+    fire(charge);
+  }
+
+  function fire(power) {
+    var m = muzzle();
+    var tx = aim.x, ty = aim.y;
+    var dx = tx - m.x, dy = ty - m.y;
+    var d = Math.hypot(dx, dy) || 1;
+    dx /= d; dy /= d;
+    var hit = rayMoon(m.x, m.y, dx, dy);
+
+    var endX = hit ? hit.x : tx;
+    var endY = hit ? hit.y : ty;
+
+    beam.active = true;
+    beam.t = 0;
+    beam.life = 0.6;
+    beam.power = power;
+    beam.from.x = m.x;
+    beam.from.y = m.y;
+    beam.to.x = endX;
+    beam.to.y = endY;
+
+    flash = Math.min(1, (0.18 + power * 0.72) * (reduced ? 0.35 : 1));
+    shake = reduced ? 0 : 4 + power * 18;
+
+    var lethal = power >= LETHAL && !!hit;
+    if (lethal) {
+      pending = { kind: 'destroy', at: 0.16, x: hit.x, y: hit.y };
+    } else if (hit && power >= 0.18) {
+      pending = { kind: 'scar', at: 0.16, x: hit.x, y: hit.y };
+    } else if (hit) {
+      pending = { kind: 'tap', at: 0.16, x: hit.x, y: hit.y };
+    } else {
+      pending = null;
+      say(power >= LETHAL ? 'A full-power miss. Someone else’s moon, then.' : 'Through the void. The moon noticed nothing.', false);
+    }
+    meter(0);
+  }
+
+  function say(text, persist) {
+    el.verdict.textContent = text;
+    el.verdict.classList.remove('show');
+    void el.verdict.offsetWidth;
+    el.verdict.classList.add('show');
+    verdictTimer = persist ? 0 : 2.4;
+  }
+
+  function clearVerdict() {
+    verdictTimer = 0;
+    el.verdict.classList.remove('show');
+    el.verdict.textContent = '';
+  }
+
+  function addScar(x, y) {
+    var ux = (x - moon.cx) / moon.r;
+    var uy = (y - moon.cy) / moon.r;
+    moon.scars.push({ x: ux, y: uy, r: 0.16 + Math.random() * 0.1 });
+    if (moon.scars.length > 7) moon.scars.shift();
+    buildMoonTexture();
+  }
+
+  function applyPending() {
+    var p = pending;
+    pending = null;
+    if (!p) return;
+    if (p.kind === 'destroy') {
+      shatter(p.x, p.y);
+    } else if (p.kind === 'scar') {
+      addScar(p.x, p.y);
+      shake = reduced ? 0 : Math.max(shake, 8);
+      for (var i = 0; i < 40; i++) {
+        var a = Math.random() * TAU;
+        var sp = 40 + Math.random() * 220;
+        var u = Math.random() * TAU;
+        var d = Math.sqrt(Math.random()) * moon.r * 0.5;
+        spawnParticle(
+          p.x + Math.cos(u) * d, p.y + Math.sin(u) * d,
+          Math.cos(a) * sp, Math.sin(a) * sp - 60,
+          0.5 + Math.random() * 0.9, 2 + Math.random() * 5,
+          Math.random() > 0.35 ? 2 : 1, Math.random() > 0.5 ? 1 : 0
+        );
+      }
+      say('The moon is annoyed', false);
+    } else {
+      for (var j = 0; j < 14; j++) {
+        var ang = Math.random() * TAU;
+        var spd = 20 + Math.random() * 90;
+        spawnParticle(p.x, p.y, Math.cos(ang) * spd, Math.sin(ang) * spd, 0.4 + Math.random() * 0.5, 1.5 + Math.random() * 3, 1, 1);
+      }
+      say('A dim tap. The moon yawned.', false);
+    }
+  }
+
+  function shatter(ix, iy) {
+    moon.destroyed = true;
+    moonsDestroyed++;
+    el.moons.textContent = String(moonsDestroyed);
+    say('Moon destroyed', true);
+
+    shock.active = true;
+    shock.r = moon.r * 0.35;
+    shock.a = 1;
+
+    frags.length = 0;
+    var shapeCount = Math.min(fragShapes.length, MAX_FRAGMENTS);
+    for (var i = 0; i < shapeCount; i++) {
+      var s = fragShapes[i];
+      var oa = Math.atan2(s.cy, s.cx);
+      var push = 90 + Math.random() * 190;
+      frags.push({
+        pts: s.pts,
+        cx: s.cx,
+        cy: s.cy,
+        x: moon.cx + s.cx * moon.r,
+        y: moon.cy + s.cy * moon.r,
+        vx: Math.cos(oa) * push + (moon.cx - ix) * -0.16 + (Math.random() - 0.5) * 40,
+        vy: Math.sin(oa) * push + (moon.cy - iy) * -0.16 - 40 - Math.random() * 60,
+        rot: 0,
+        vr: (Math.random() - 0.5) * 2.4,
+        life: 9,
+        alpha: 1
+      });
+    }
+
+    var chunkCount = Math.round(380 * perfScale);
+    for (var c = 0; c < chunkCount; c++) {
+      var a = Math.random() * TAU;
+      var d = Math.sqrt(Math.random()) * moon.r;
+      var px = moon.cx + Math.cos(a) * d;
+      var py = moon.cy + Math.sin(a) * d;
+      var dx = px - ix, dy = py - iy;
+      var dl = Math.hypot(dx, dy) || 1;
+      dx /= dl; dy /= dl;
+      var ox = (px - moon.cx) / moon.r, oy = (py - moon.cy) / moon.r;
+      var speed = 90 + Math.random() * 430;
+      spawnParticle(
+        px, py,
+        (dx * 0.6 + ox * 0.8) * speed + (Math.random() - 0.5) * 60,
+        (dy * 0.6 + oy * 0.8) * speed + (Math.random() - 0.5) * 60 - 70,
+        2.4 + Math.random() * 2.6,
+        3 + Math.random() * 9,
+        0, Math.floor(Math.random() * 4)
+      );
+    }
+
+    var dustCount = Math.round(480 * perfScale);
+    for (var dd = 0; dd < dustCount; dd++) {
+      var da = Math.random() * TAU;
+      var dr = Math.sqrt(Math.random()) * moon.r * 1.05;
+      var dxx = Math.cos(da) * dr, dyy = Math.sin(da) * dr;
+      var dvx = dxx / moon.r, dvy = dyy / moon.r;
+      var dsp = 30 + Math.random() * 250;
+      spawnParticle(
+        moon.cx + dxx, moon.cy + dyy,
+        dvx * dsp + (Math.random() - 0.5) * 30,
+        dvy * dsp + (Math.random() - 0.5) * 30 - 20,
+        1.1 + Math.random() * 2.1,
+        9 + Math.random() * 30,
+        1, Math.random() > 0.55 ? 1 : 0
+      );
+    }
+
+    var sparkCount = Math.round(110 * perfScale);
+    for (var sp = 0; sp < sparkCount; sp++) {
+      var sa = Math.random() * TAU;
+      var ssp = 220 + Math.random() * 700;
+      spawnParticle(
+        ix, iy,
+        Math.cos(sa) * ssp, Math.sin(sa) * ssp,
+        0.35 + Math.random() * 0.75,
+        1.5 + Math.random() * 4,
+        2, Math.random() > 0.4 ? 2 : 1
+      );
+    }
+
+    flash = reduced ? 0.28 : 0.95;
+    shake = reduced ? 0 : 26;
+  }
+
+  function reset() {
+    moon.destroyed = false;
+    moon.scars.length = 0;
+    buildMoonTexture();
+    pCount = 0;
+    frags.length = 0;
+    beam.active = false;
+    pending = null;
+    charging = false;
+    charge = 0;
+    shake = 0;
+    flash = 0;
+    shock.active = false;
+    clearGlowLayer();
+    document.body.classList.remove('charging');
+    meter(0);
+    clearVerdict();
+  }
+
+  function meter(v) {
+    el.meterFill.style.transform = 'scaleX(' + v.toFixed(3) + ')';
+  }
+
+  function update(dt) {
+    time += dt;
+
+    if (charging) {
+      charge = Math.min(1, charge + dt / CHARGE_SECONDS);
+      meter(charge);
+    }
+
+    cannon.angle = easeAngle(cannon.angle, Math.atan2(aim.y - cannon.py, aim.x - cannon.px), 1 - Math.exp(-dt * 14));
+
+    if (beam.active) {
+      beam.t += dt;
+      if (pending && beam.t >= pending.at) applyPending();
+      if (beam.t >= beam.life) beam.active = false;
+    }
+
+    if (verdictTimer > 0) {
+      verdictTimer -= dt;
+      if (verdictTimer <= 0) clearVerdict();
+    }
+
+    if (shake > 0) shake *= Math.exp(-dt * 3.6);
+    if (shake < 0.05) shake = 0;
+    if (flash > 0) flash = Math.max(0, flash - dt * (reduced ? 5.5 : 2.9));
+
+    if (shock.active) {
+      shock.r += dt * (reduced ? 620 : 980);
+      shock.a -= dt * 1.5;
+      if (shock.a <= 0) shock.active = false;
+    }
+
+    var i;
+    for (i = frags.length - 1; i >= 0; i--) {
+      var f = frags[i];
+      f.vy += 320 * dt;
+      f.vx *= Math.pow(0.72, dt);
+      f.vy *= Math.pow(0.86, dt);
+      f.x += f.vx * dt;
+      f.y += f.vy * dt;
+      f.rot += f.vr * dt;
+      f.life -= dt;
+      f.alpha = clamp(f.life / 1.6, 0, 1);
+      if (f.life <= 0 || f.y > vh + vw * 0.6) frags.splice(i, 1);
+    }
+
+    for (i = pCount - 1; i >= 0; i--) {
+      P.life[i] -= dt;
+      if (P.life[i] <= 0) {
+        pCount--;
+        P.x[i] = P.x[pCount]; P.y[i] = P.y[pCount];
+        P.vx[i] = P.vx[pCount]; P.vy[i] = P.vy[pCount];
+        P.life[i] = P.life[pCount]; P.ttl[i] = P.ttl[pCount];
+        P.size[i] = P.size[pCount]; P.rot[i] = P.rot[pCount];
+        P.vr[i] = P.vr[pCount]; P.kind[i] = P.kind[pCount];
+        P.tint[i] = P.tint[pCount];
+        continue;
+      }
+      var kind = P.kind[i];
+      var g = kind === 0 ? 620 : kind === 1 ? 70 : 260;
+      var drag = kind === 0 ? 0.86 : kind === 1 ? 0.55 : 0.9;
+      P.vy[i] += g * dt;
+      var f2 = Math.pow(drag, dt);
+      P.vx[i] *= f2;
+      P.vy[i] *= f2;
+      P.x[i] += P.vx[i] * dt;
+      P.y[i] += P.vy[i] * dt;
+      P.rot[i] += P.vr[i] * dt;
+    }
+  }
+
+  function easeAngle(from, to, t) {
+    var d = to - from;
+    while (d > Math.PI) d -= TAU;
+    while (d < -Math.PI) d += TAU;
+    return from + d * t;
+  }
+
+  function render() {
+    var sx = 0, sy = 0;
+    if (shake > 0.05 && !reduced) {
+      sx = (Math.sin(time * 71.3) + Math.sin(time * 143.7) * 0.5) * shake * 0.6;
+      sy = (Math.cos(time * 63.1) + Math.sin(time * 121.9) * 0.5) * shake * 0.45;
+    }
+
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.drawImage(bgCanvas, 0, 0, vw, vh);
+
+    ctx.save();
+    ctx.translate(sx, sy);
+
+    drawStars();
+    drawMoon();
+    drawShock();
+    drawFragments();
+    drawParticles();
+    drawBeam();
+    drawCannon();
+    drawReticle();
+
+    ctx.restore();
+
+    if (flash > 0.001) {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = 'rgba(196,181,253,' + (flash * 0.55).toFixed(3) + ')';
+      ctx.fillRect(0, 0, vw, vh);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    ctx.drawImage(vigCanvas, 0, 0, vw, vh);
+  }
+
+  function drawStars() {
+    var nx = pointer.active ? (pointer.x - vw / 2) / (vw / 2) : 0;
+    var ny = pointer.active ? (pointer.y - vh / 2) / (vh / 2) : 0;
+    ctx.globalCompositeOperation = 'lighter';
+    for (var li = 0; li < starLayers.length; li++) {
+      var L = starLayers[li];
+      var ox = -nx * 26 * L.depth;
+      var oy = -ny * 16 * L.depth;
+      var drift = time * L.drift;
+      ctx.fillStyle = '#e9dfff';
+      for (var i = 0; i < L.n; i++) {
+        var tw = 0.72 + 0.28 * Math.sin(time * 1.6 + L.pp[i]);
+        ctx.globalAlpha = L.aa[i] * tw;
+        var x = (L.xs[i] + drift + ox) % (vw + 8);
+        if (x < -4) x += vw + 8;
+        var y = L.ys[i] + oy;
+        var s = L.ss[i];
+        ctx.fillRect(x, y, s, s);
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function drawMoon() {
+    if (moon.destroyed || !moonTex) return;
+    var gs = moon.r * 3.2;
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.26 + 0.05 * Math.sin(time * 1.3);
+    ctx.drawImage(glowViolet, moon.cx - gs / 2, moon.cy - gs / 2, gs, gs);
+    ctx.globalAlpha = 0.16;
+    var gs2 = moon.r * 2.1;
+    ctx.drawImage(glowPale, moon.cx - gs2 / 2, moon.cy - gs2 / 2, gs2, gs2);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(moonTex, moon.cx - moon.r, moon.cy - moon.r, moon.r * 2, moon.r * 2);
+  }
+
+  function drawShock() {
+    if (!shock.active) return;
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = 'rgba(196,181,253,' + Math.max(0, shock.a * 0.55).toFixed(3) + ')';
+    ctx.lineWidth = 2 + shock.a * 10;
+    ctx.beginPath();
+    ctx.arc(moon.cx, moon.cy, shock.r, 0, TAU);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(139,92,246,' + Math.max(0, shock.a * 0.4).toFixed(3) + ')';
+    ctx.lineWidth = 1 + shock.a * 3;
+    ctx.beginPath();
+    ctx.arc(moon.cx, moon.cy, shock.r * 0.82, 0, TAU);
+    ctx.stroke();
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function drawFragments() {
+    if (!moonTex || frags.length === 0) return;
+    var r = moon.r;
+    for (var i = 0; i < frags.length; i++) {
+      var f = frags[i];
+      if (f.alpha <= 0) continue;
+      ctx.save();
+      ctx.globalAlpha = f.alpha;
+      ctx.translate(f.x, f.y);
+      ctx.rotate(f.rot);
+      ctx.beginPath();
+      var pts = f.pts;
+      ctx.moveTo(pts[0] * r, pts[1] * r);
+      for (var k = 2; k < pts.length; k += 2) ctx.lineTo(pts[k] * r, pts[k + 1] * r);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(moonTex, -f.cx * r, -f.cy * r, r * 2, r * 2);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawParticles() {
+    if (pCount === 0) {
+      clearGlowLayer();
+      return;
+    }
+    var i;
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    for (i = 0; i < pCount; i++) {
+      if (P.kind[i] !== 0) continue;
+      var a = clamp(P.life[i] / (P.ttl[i] * 0.55), 0, 1);
+      var s = P.size[i];
+      ctx.globalAlpha = a;
+      ctx.drawImage(chunkSprites[P.tint[i]], P.x[i] - s, P.y[i] - s, s * 2, s * 2);
+    }
+
+    var gs = glowCanvas.width / (vw + GLOW_MARGIN * 2);
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (i = 0; i < pCount; i++) {
+      if (P.kind[i] === 0) continue;
+      var sz = P.size[i] * 2.6;
+      var hx = P.x[i] - sz, hy = P.y[i] - sz;
+      if (hx < minX) minX = hx;
+      if (hy < minY) minY = hy;
+      if (hx + sz * 2 > maxX) maxX = hx + sz * 2;
+      if (hy + sz * 2 > maxY) maxY = hy + sz * 2;
+    }
+
+    if (minX === Infinity) {
+      clearGlowLayer();
+    } else {
+      var rect = {
+        x0: Math.max(0, Math.floor((minX + GLOW_MARGIN) * gs) - 2),
+        y0: Math.max(0, Math.floor((minY + GLOW_MARGIN) * gs) - 2),
+        x1: Math.min(glowCanvas.width, Math.ceil((maxX + GLOW_MARGIN) * gs) + 2),
+        y1: Math.min(glowCanvas.height, Math.ceil((maxY + GLOW_MARGIN) * gs) + 2)
+      };
+      var cl = glowPrev;
+      glowCtx.setTransform(1, 0, 0, 1, 0, 0);
+      if (cl) {
+        glowCtx.clearRect(cl.x0, cl.y0, cl.x1 - cl.x0, cl.y1 - cl.y0);
+      }
+      glowCtx.clearRect(rect.x0, rect.y0, rect.x1 - rect.x0, rect.y1 - rect.y0);
+      glowCtx.setTransform(gs, 0, 0, gs, GLOW_MARGIN * gs, GLOW_MARGIN * gs);
+      glowCtx.globalCompositeOperation = 'lighter';
+      glowCtx.globalAlpha = 1;
+      for (i = 0; i < pCount; i++) {
+        var kind = P.kind[i];
+        if (kind === 0) continue;
+        var t = P.life[i] / P.ttl[i];
+        var alpha = kind === 1 ? clamp(t, 0, 1) * 0.5 : clamp(t, 0, 1) * 0.95;
+        var size = P.size[i] * (kind === 1 ? 2.4 - t * 0.5 : 2);
+        glowCtx.globalAlpha = alpha;
+        glowCtx.drawImage(glows[P.tint[i]], P.x[i] - size / 2, P.y[i] - size / 2, size, size);
+      }
+      glowCtx.setTransform(1, 0, 0, 1, 0, 0);
+      glowPrev = rect;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 1;
+      ctx.drawImage(
+        glowCanvas,
+        rect.x0, rect.y0, rect.x1 - rect.x0, rect.y1 - rect.y0,
+        rect.x0 / gs - GLOW_MARGIN, rect.y0 / gs - GLOW_MARGIN,
+        (rect.x1 - rect.x0) / gs, (rect.y1 - rect.y0) / gs
+      );
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function clearGlowLayer() {
+    if (!glowPrev) return;
+    glowCtx.setTransform(1, 0, 0, 1, 0, 0);
+    glowCtx.clearRect(glowPrev.x0, glowPrev.y0, glowPrev.x1 - glowPrev.x0, glowPrev.y1 - glowPrev.y0);
+    glowPrev = null;
+  }
+
+  function drawBeam() {
+    if (!beam.active) return;
+    var k = beam.power;
+    var fade = clamp(1 - beam.t / beam.life, 0, 1);
+    var grow = clamp(beam.t / 0.07, 0, 1);
+    var toX = beam.from.x + (beam.to.x - beam.from.x) * grow;
+    var toY = beam.from.y + (beam.to.y - beam.from.y) * grow;
+    var flick = 0.86 + 0.14 * Math.sin(time * 55);
+    var strength = (0.35 + 0.65 * k) * fade;
+
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+
+    var layers = [
+      { w: 5 + 40 * k, c: 'rgba(91,33,182,', a: 0.42 },
+      { w: 2.5 + 20 * k, c: 'rgba(139,92,246,', a: 0.62 },
+      { w: 1.2 + 8 * k, c: 'rgba(196,181,253,', a: 0.85 },
+      { w: 0.7 + 3 * k, c: 'rgba(255,250,255,', a: 0.95 }
+    ];
+    for (var i = 0; i < layers.length; i++) {
+      var L = layers[i];
+      ctx.lineWidth = Math.max(0.5, L.w * flick);
+      ctx.strokeStyle = L.c + (L.a * strength).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.moveTo(beam.from.x, beam.from.y);
+      ctx.lineTo(toX, toY);
+      ctx.stroke();
+    }
+
+    var pulse = 0.6 + 0.4 * Math.sin(time * 30);
+    var mz = (30 + 150 * k) * strength * pulse;
+    ctx.globalAlpha = clamp(strength * 1.2, 0, 1);
+    ctx.drawImage(glowViolet, beam.from.x - mz, beam.from.y - mz, mz * 2, mz * 2);
+    ctx.drawImage(glowWhite, beam.from.x - mz * 0.35, beam.from.y - mz * 0.35, mz * 0.7, mz * 0.7);
+
+    if (grow >= 1) {
+      var isz = (26 + 150 * k) * strength;
+      ctx.globalAlpha = clamp(strength, 0, 1);
+      ctx.drawImage(glowPale, beam.to.x - isz, beam.to.y - isz, isz * 2, isz * 2);
+      ctx.drawImage(glowWhite, beam.to.x - isz * 0.4, beam.to.y - isz * 0.4, isz * 0.8, isz * 0.8);
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function drawCannon() {
+    var c = charging ? charge : 0;
+    var px = cannon.px, py = cannon.py;
+    var glow = 0.14 + c * 0.86;
+
+    ctx.globalCompositeOperation = 'lighter';
+    var gsz = 60 + c * 220;
+    ctx.globalAlpha = 0.18 + c * 0.5;
+    ctx.drawImage(glowViolet, px - gsz / 2, py - gsz / 2, gsz, gsz);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+
+    ctx.save();
+    ctx.translate(px, py);
+
+    var baseGrad = ctx.createLinearGradient(0, -14, 0, 46);
+    baseGrad.addColorStop(0, '#2a1c4c');
+    baseGrad.addColorStop(0.5, '#170f2b');
+    baseGrad.addColorStop(1, '#0c0718');
+    ctx.fillStyle = baseGrad;
+    ctx.strokeStyle = 'rgba(167,139,250,' + (0.28 + c * 0.5).toFixed(2) + ')';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-52, 42);
+    ctx.lineTo(-30, -6);
+    ctx.lineTo(30, -6);
+    ctx.lineTo(52, 42);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.rotate(cannon.angle);
+
+    var L = cannon.len;
+    var bw = 13 + 4 * c;
+    var barrel = ctx.createLinearGradient(0, -bw, 0, bw);
+    barrel.addColorStop(0, '#3b2a68');
+    barrel.addColorStop(0.42, '#221640');
+    barrel.addColorStop(1, '#0e0820');
+    ctx.fillStyle = barrel;
+    ctx.strokeStyle = 'rgba(196,181,253,' + (0.35 + c * 0.55).toFixed(2) + ')';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(0, -bw);
+    ctx.lineTo(L * 0.72, -bw * 0.72);
+    ctx.lineTo(L, -bw * 0.5);
+    ctx.lineTo(L, bw * 0.5);
+    ctx.lineTo(L * 0.72, bw * 0.72);
+    ctx.lineTo(0, bw);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    for (var i = 1; i <= 4; i++) {
+      var t = i / 4.6;
+      var x = L * t;
+      var h = bw * (1 - t * 0.45);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = 'rgba(139,92,246,' + (0.18 + c * 0.7).toFixed(3) + ')';
+      ctx.lineWidth = 1.6 + c * 2.6;
+      ctx.beginPath();
+      ctx.moveTo(x, -h);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    ctx.fillStyle = 'rgba(196,181,253,' + (0.2 + c * 0.8).toFixed(3) + ')';
+    ctx.beginPath();
+    ctx.arc(L, 0, 2.6 + c * 4.2, 0, TAU);
+    ctx.fill();
+
+    ctx.globalCompositeOperation = 'lighter';
+    var mg = 0.35 + c * 0.65;
+    var ms = 26 + c * 90;
+    ctx.globalAlpha = mg;
+    ctx.drawImage(glowWhite, L - ms / 2, -ms / 2, ms, ms);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+
+    ctx.restore();
+
+    if (c > 0.01) {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = 'rgba(196,181,253,' + (c * 0.22).toFixed(3) + ')';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 9]);
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(aim.x, aim.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  }
+
+  function drawReticle() {
+    if (moon.destroyed) return;
+    var r = 12 + (charging ? charge * 8 : 0);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = 'rgba(196,181,253,' + (0.18 + (charging ? charge * 0.5 : 0)).toFixed(3) + ')';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(aim.x, aim.y, r, 0, TAU);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(aim.x - r - 7, aim.y);
+    ctx.lineTo(aim.x - r - 1, aim.y);
+    ctx.moveTo(aim.x + r + 1, aim.y);
+    ctx.lineTo(aim.x + r + 7, aim.y);
+    ctx.moveTo(aim.x, aim.y - r - 7);
+    ctx.lineTo(aim.x, aim.y - r - 1);
+    ctx.moveTo(aim.x, aim.y + r + 1);
+    ctx.lineTo(aim.x, aim.y + r + 7);
+    ctx.stroke();
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  window.addEventListener('pointerdown', function (e) {
+    if (e.target && e.target.closest && e.target.closest('button')) return;
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    pointer.active = true;
+    aim.x = e.clientX;
+    aim.y = e.clientY;
+    if (e.cancelable) e.preventDefault();
+    startCharge();
+  }, { passive: false });
+
+  window.addEventListener('pointermove', function (e) {
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    pointer.active = true;
+    aim.x = e.clientX;
+    aim.y = e.clientY;
+  }, { passive: true });
+
+  window.addEventListener('pointerup', function () { release(); });
+  window.addEventListener('pointercancel', function () { release(); });
+  window.addEventListener('contextmenu', function (e) {
+    if (e.target === canvas) e.preventDefault();
+  });
+
+  window.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' || e.key === ' ') {
+      if (document.activeElement === el.resetBtn) return;
+      e.preventDefault();
+      if (!e.repeat) startCharge();
+    } else if (e.key === 'r' || e.key === 'R') {
+      e.preventDefault();
+      reset();
+    }
+  });
+  window.addEventListener('keyup', function (e) {
+    if (e.code === 'Space' || e.key === ' ') release();
+  });
+
+  el.chargeBtn.addEventListener('pointerdown', function (e) {
+    e.stopPropagation();
+    e.preventDefault();
+    if (el.chargeBtn.setPointerCapture) {
+      try { el.chargeBtn.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    startCharge();
+  });
+  el.chargeBtn.addEventListener('pointerup', function (e) {
+    e.stopPropagation();
+    release();
+  });
+  el.chargeBtn.addEventListener('pointercancel', function () { release(); });
+  el.resetBtn.addEventListener('click', function (e) {
+    reset();
+    if (e.detail > 0) el.resetBtn.blur();
+  });
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', resize);
+
+  var last = 0;
+  function frame(now) {
+    if (!last) last = now;
+    var dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    update(dt);
+    render();
+    requestAnimationFrame(frame);
+  }
+
+  resize();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
