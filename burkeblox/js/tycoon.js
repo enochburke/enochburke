@@ -512,14 +512,453 @@
     camera.lookAt(LOOK_AT.x, LOOK_AT.y, LOOK_AT.z);
   }
 
-  /* ================= gameplay stubs (filled below) ================= */
+  /* ================= small helpers ================= */
 
-  function updatePlayer(dt) {}
-  function updateCustomers(dt) {}
-  function updateBot(dt) {}
-  function updateSpawner(dt) {}
-  function updatePrompt() {}
+  function dist2(ax, az, bx, bz) {
+    var dx = ax - bx, dz = az - bz;
+    return dx * dx + dz * dz;
+  }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function sfx(name) { if (gestured) BBUI.sfx(name); }
+
+  var V = new THREE.Vector3();
+  function floatText(wx, wy, wz, text, cls) {
+    V.set(wx, wy, wz).project(camera);
+    if (V.z > 1) return;
+    var el = document.createElement('div');
+    el.className = 'float-txt ' + (cls || 'good');
+    el.textContent = text;
+    el.style.left = ((V.x * 0.5 + 0.5) * canvas.clientWidth) + 'px';
+    el.style.top = ((-V.y * 0.5 + 0.5) * canvas.clientHeight) + 'px';
+    floatLayer.appendChild(el);
+    setTimeout(function () { el.remove(); }, 1200);
+  }
+
+  function disposeGroup(g) {
+    g.traverse(function (o) {
+      if (o.geometry) o.geometry.dispose();
+      var m = o.material;
+      if (Array.isArray(m)) m.forEach(function (mm) { mm.dispose(); });
+      else if (m) m.dispose();
+    });
+  }
+
+  /* ================= player ================= */
+
+  var player = null;
+  var keys = {};
+  var joy = { x: 0, y: 0 };
+
+  function buildPlayer() {
+    player = { group: BBAvatar.build(THREE, BB.getAvatar(), { shadows: true }), move01: 0 };
+    player.group.position.set(0, 0, 4);
+    scene.add(player.group);
+  }
+
+  window.addEventListener('keydown', function (e) {
+    gestured = true;
+    if (e.code === 'KeyE' && !e.repeat) doAction();
+    if (e.code.indexOf('Arrow') === 0) e.preventDefault();
+    keys[e.code] = true;
+  });
+  window.addEventListener('keyup', function (e) { keys[e.code] = false; });
+  window.addEventListener('blur', function () {
+    keys = {};
+    joy.x = 0;
+    joy.y = 0;
+  });
+
+  function doAction() {
+    if (promptState === 'serve') serveFront('player');
+    else if (promptState === 'cash') doCashout();
+  }
+
+  function collidePlayer() {
+    var p = player.group.position;
+    var r = PLAYER_RADIUS;
+    for (var iter = 0; iter < 2; iter++) {
+      for (var i = 0; i < obstacles.length; i++) {
+        var ob = obstacles[i];
+        var cx = Math.max(ob.x - ob.hw, Math.min(p.x, ob.x + ob.hw));
+        var cz = Math.max(ob.z - ob.hd, Math.min(p.z, ob.z + ob.hd));
+        var dx = p.x - cx, dz = p.z - cz;
+        var d2 = dx * dx + dz * dz;
+        if (d2 >= r * r) continue;
+        if (d2 > 1e-9) {
+          var d = Math.sqrt(d2);
+          p.x = cx + (dx / d) * r;
+          p.z = cz + (dz / d) * r;
+        } else {
+          var ox = ob.hw + r - Math.abs(p.x - ob.x);
+          var oz = ob.hd + r - Math.abs(p.z - ob.z);
+          if (ox < oz) p.x += (p.x >= ob.x ? 1 : -1) * ox;
+          else p.z += (p.z >= ob.z ? 1 : -1) * oz;
+        }
+      }
+    }
+    p.x = Math.max(-11.9, Math.min(11.9, p.x));
+    p.z = Math.max(-8.9, Math.min(8.7, p.z));
+  }
+
+  function updatePlayer(dt) {
+    var ix = ((keys.KeyD || keys.ArrowRight) ? 1 : 0) - ((keys.KeyA || keys.ArrowLeft) ? 1 : 0) + joy.x;
+    var iz = ((keys.KeyW || keys.ArrowUp) ? 1 : 0) - ((keys.KeyS || keys.ArrowDown) ? 1 : 0) + joy.y;
+    var fx = -Math.sin(CAM.yaw), fz = -Math.cos(CAM.yaw);
+    var mx = fx * iz - fz * ix;
+    var mz = fz * iz + fx * ix;
+    var len = Math.hypot(mx, mz);
+    if (len > 1) { mx /= len; mz /= len; }
+    var sp = PLAYER_SPEED * Math.min(1, len);
+    if (sp > 0.01) {
+      var p = player.group.position;
+      p.x += mx * sp * dt;
+      p.z += mz * sp * dt;
+      collidePlayer();
+      var target = Math.atan2(mx, mz);
+      var d = target - player.group.rotation.y;
+      while (d > Math.PI) d -= Math.PI * 2;
+      while (d < -Math.PI) d += Math.PI * 2;
+      player.group.rotation.y += d * Math.min(1, dt * 12);
+    }
+    player.move01 = Math.min(1, sp / PLAYER_SPEED);
+    BBAvatar.pose(player.group, elapsed, player.move01, false);
+  }
+
+  /* ================= customers ================= */
+
+  var customers = [];
+  var spawnCd = 2.2;
+  var espressoCd = 6;
+
+  function queueCap() { return CAP_BASE + (has('tables') ? 2 : 0); }
+  function spawnInterval() {
+    var m = 1;
+    if (has('tables')) m /= 1.2;
+    if (has('bigger')) m /= 1.3;
+    return SPAWN_BASE * m;
+  }
+  function slotPos(i) { return { x: SLOT_X0 + i * SLOT_GAP, z: SLOT_Z }; }
+  function activeCount() {
+    var n = 0;
+    customers.forEach(function (c) { if (c.state !== 'leaving') n++; });
+    return n;
+  }
+  function freeSlot() {
+    for (var i = 0; i < queueCap(); i++) {
+      var taken = customers.some(function (c) { return c.state !== 'leaving' && c.slot === i; });
+      if (!taken) return i;
+    }
+    return -1;
+  }
+  function orderingCustomer() {
+    for (var i = 0; i < customers.length; i++) if (customers[i].state === 'ordering') return customers[i];
+    return null;
+  }
+
+  function spawnCustomer() {
+    var cfg = { head: SKIN, torso: pick(TORSO_COLORS), arms: SKIN, legs: pick(LEG_COLORS), face: 'classic', hat: null, gear: null };
+    var g = BBAvatar.build(THREE, cfg, { shadows: true });
+    g.position.set(DOOR.x + (Math.random() * 1.6 - 0.8), 0, DOOR.z + 0.8);
+    g.rotation.y = Math.PI;
+    var c = {
+      group: g, slot: freeSlot(), state: 'walkIn', path: [],
+      speed: 4.2 + Math.random() * 1.6, t: Math.random() * 10,
+      hopT: 0, happy: false, bubble: null, moving: false, patienceMax: 1, patienceLeft: 1
+    };
+    c.path = [slotPos(c.slot)];
+    scene.add(g);
+    customers.push(c);
+  }
+
+  function faceAlong(c, dx, dz, dt) {
+    var target = Math.atan2(dx, dz);
+    var d = target - c.group.rotation.y;
+    while (d > Math.PI) d -= Math.PI * 2;
+    while (d < -Math.PI) d += Math.PI * 2;
+    c.group.rotation.y += d * Math.min(1, dt * 9);
+  }
+
+  function stepAlong(c, dt) {
+    var wp = c.path[0];
+    if (!wp) return true;
+    var p = c.group.position;
+    var dx = wp.x - p.x, dz = wp.z - p.z;
+    var d = Math.hypot(dx, dz);
+    if (d < 0.14) {
+      c.path.shift();
+      return c.path.length === 0;
+    }
+    var step = Math.min(d, c.speed * dt);
+    p.x += (dx / d) * step;
+    p.z += (dz / d) * step;
+    c.moving = true;
+    faceAlong(c, dx, dz, dt);
+    return false;
+  }
+
+  function showBubble(c) {
+    var cv = makeCanvas(256, 128);
+    var tex = new THREE.CanvasTexture(cv);
+    var mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+    var spr = new THREE.Sprite(mat);
+    spr.scale.set(3.1, 1.55, 1);
+    spr.position.y = 7.5;
+    c.group.add(spr);
+    c.bubble = { spr: spr, ctx: cv.getContext('2d'), tex: tex, lastBucket: -1 };
+    updateBubbleBar(c, true);
+  }
+  function hideBubble(c) {
+    if (!c.bubble) return;
+    c.group.remove(c.bubble.spr);
+    c.bubble.tex.dispose();
+    c.bubble.spr.material.dispose();
+    c.bubble = null;
+  }
+  function updateBubbleBar(c, force) {
+    if (!c.bubble) return;
+    var ratio = Math.max(0, c.patienceLeft / c.patienceMax);
+    var bucket = Math.round(ratio * 40);
+    if (!force && bucket === c.bubble.lastBucket) return;
+    c.bubble.lastBucket = bucket;
+    drawBubble(c.bubble.ctx, ratio);
+    c.bubble.tex.needsUpdate = true;
+  }
+
+  function startOrdering(c) {
+    c.state = 'ordering';
+    c.patienceMax = PATIENCE_BASE * (has('playlist') ? 1.5 : 1);
+    c.patienceLeft = c.patienceMax;
+    showBubble(c);
+  }
+
+  function grayOut(c) {
+    c.group.traverse(function (o) {
+      if (!o.isMesh) return;
+      var mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach(function (m) { if (m && m.color) m.color.set(0x9aa0a8); });
+    });
+  }
+
+  function startLeave(c, happy) {
+    c.state = 'leaving';
+    c.happy = happy;
+    c.hopT = 0;
+    c.slot = -1;
+    hideBubble(c);
+    c.path = [EXIT_WAYPOINT, { x: DOOR.x, z: DOOR.z + 1.4 }];
+    if (!happy) {
+      grayOut(c);
+      floatText(c.group.position.x, 6.4, c.group.position.z, '!', 'bad');
+      sfx('bad');
+      shakeT = 0.5;
+    }
+    promote();
+  }
+
+  function removeCustomer(idx) {
+    var c = customers[idx];
+    scene.remove(c.group);
+    disposeGroup(c.group);
+    customers.splice(idx, 1);
+    promote();
+  }
+
+  function counterBusy() {
+    return customers.some(function (c) { return c.state === 'ordering' || c.state === 'toCounter'; });
+  }
+
+  function promote() {
+    if (counterBusy()) return;
+    var queued = customers.filter(function (c) { return c.state === 'walkIn' || c.state === 'queue'; });
+    if (!queued.length) return;
+    queued.sort(function (a, b) { return a.slot - b.slot; });
+    var front = queued.shift();
+    front.slot = -1;
+    front.state = 'toCounter';
+    front.path = [{ x: COUNTER_SPOT.x, z: COUNTER_SPOT.z }];
+    queued.forEach(function (c, i) {
+      if (c.slot === i) return;
+      c.slot = i;
+      c.path = [slotPos(i)];
+    });
+  }
+
+  function updateCustomers(dt) {
+    for (var i = customers.length - 1; i >= 0; i--) {
+      var c = customers[i];
+      c.t += dt;
+      c.moving = false;
+      if (c.state !== 'ordering' && c.path.length) {
+        if (stepAlong(c, dt)) {
+          if (c.state === 'walkIn') c.state = 'queue';
+          else if (c.state === 'toCounter') startOrdering(c);
+          else { removeCustomer(i); continue; }
+        }
+      }
+      if (c.state === 'queue') faceAlong(c, 0, -1, dt);
+      if (c.state === 'ordering') {
+        c.patienceLeft -= dt;
+        updateBubbleBar(c);
+        faceAlong(c, 0, -1, dt);
+        if (c.patienceLeft <= 0) startLeave(c, false);
+      }
+      if (c.state === 'leaving' && c.happy) {
+        c.hopT += dt;
+        c.group.position.y = Math.abs(Math.sin(c.hopT * 9)) * 0.42;
+      } else {
+        c.group.position.y = 0;
+      }
+      BBAvatar.pose(c.group, c.t, c.moving ? Math.min(1, c.speed / 10) : 0, false);
+    }
+  }
+
+  /* ================= serving ================= */
+
+  function serveFront(source) {
+    var c = orderingCustomer();
+    if (!c) return;
+    var pay = payout();
+    save.coins += pay;
+    save.lifetime += pay;
+    save.served += 1;
+    persist();
+    hideBubble(c);
+    floatText(c.group.position.x, 6.6, c.group.position.z, '+' + pay, 'good');
+    sfx('coin');
+    startLeave(c, true);
+    renderHud();
+    renderShop();
+    checkGoal();
+  }
+
+  function checkGoal() {
+    if (save.goalDone || save.served < GOAL) return;
+    save.goalDone = true;
+    persist();
+    BB.addBB(100, 'tycoon-goal');
+    BBUI.confetti(60);
+    sfx('win');
+    BBUI.toast('Goal reached! +100 BurkeBucks banked', 'gold');
+    setBannerDone();
+  }
+
+  function setBannerDone() {
+    var b = document.getElementById('goal-banner');
+    b.classList.add('done');
+    b.textContent = 'Cafe complete! Keep serving for fun.';
+  }
+
+  /* ================= barista bot ================= */
+
+  var bot = null;
+  var BOT_HOME = { x: -3.3, z: -5.3 };
+  var BOT_CD = 3;
+
+  function ensureBot() {
+    if (bot) return;
+    var g = new THREE.Group();
+    g.add(meshAt(new THREE.BoxGeometry(0.85, 1.05, 0.8), lambert(0x2b3140), 0, 0.72, 0, true));
+    var visorMat = lambert(0x29d3e0, { emissive: 0x29d3e0, emi: 0.9 });
+    g.add(meshAt(new THREE.BoxGeometry(0.5, 0.18, 0.06), visorMat, 0, 0.95, 0.41, false));
+    g.add(meshAt(new THREE.CylinderGeometry(0.03, 0.03, 0.3, 6), lambert(0x2b3140), 0, 1.38, 0, false));
+    g.add(meshAt(new THREE.SphereGeometry(0.08, 8, 6), lambert(0xffc23d, { emissive: 0xa87a10 }), 0, 1.56, 0, false));
+    g.position.set(BOT_HOME.x, 0, BOT_HOME.z);
+    scene.add(g);
+    bot = { group: g, visor: visorMat, state: 'idle', cd: 1, target: null, flash: 0 };
+  }
+
+  function moveToward(g, tx, tz, speed, dt) {
+    var dx = tx - g.position.x, dz = tz - g.position.z;
+    var d = Math.hypot(dx, dz);
+    if (d < 0.1) return true;
+    var step = Math.min(d, speed * dt);
+    g.position.x += (dx / d) * step;
+    g.position.z += (dz / d) * step;
+    g.rotation.y = Math.atan2(dx, dz);
+    return false;
+  }
+
+  function updateBot(dt) {
+    if (!bot) return;
+    if (bot.flash > 0) {
+      bot.flash -= dt;
+      bot.visor.emissive.setHex(bot.flash > 0 ? 0xffc23d : 0x29d3e0);
+    }
+    if (bot.state === 'idle') {
+      bot.cd -= dt;
+      if (bot.cd <= 0) {
+        var c = orderingCustomer();
+        if (c) {
+          bot.target = c;
+          bot.state = 'serve';
+        }
+      }
+    } else if (bot.state === 'serve') {
+      if (!bot.target || bot.target.state !== 'ordering') {
+        bot.state = 'return';
+      } else if (moveToward(bot.group, bot.target.group.position.x, bot.target.group.position.z - 0.9, 9, dt)) {
+        serveFront('bot');
+        bot.flash = 0.25;
+        bot.state = 'return';
+        bot.cd = BOT_CD;
+      }
+    } else if (moveToward(bot.group, BOT_HOME.x, BOT_HOME.z, 9, dt)) {
+      bot.state = 'idle';
+    }
+    bot.group.position.y = bot.state === 'idle' ? 0 : Math.abs(Math.sin(elapsed * 10)) * 0.08;
+  }
+
+  /* ================= arrivals + espresso machine ================= */
+
+  function updateSpawner(dt) {
+    spawnCd -= dt;
+    if (spawnCd > 0) return;
+    spawnCd = spawnInterval() * (0.85 + Math.random() * 0.3);
+    if (activeCount() < queueCap() && freeSlot() !== -1) spawnCustomer();
+  }
+
+  function updateMachine(dt) {
+    if (!has('espresso2') || !orderingCustomer()) return;
+    espressoCd -= dt;
+    if (espressoCd <= 0) {
+      espressoCd = 6;
+      serveFront('machine');
+    }
+  }
+
+  /* ================= prompt ================= */
+
+  var promptState = null;
+  var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+
+  function updatePrompt() {
+    var st = null;
+    var c = orderingCustomer();
+    var p = player.group.position;
+    if (c && dist2(p.x, p.z, COUNTER_SPOT.x, COUNTER_SPOT.z) <= SERVE_DIST * SERVE_DIST) st = 'serve';
+    else if (dist2(p.x, p.z, PAD.x, PAD.z) <= PAD_DIST * PAD_DIST) st = 'cash';
+    if (st === promptState) return;
+    promptState = st;
+    var btn = document.getElementById('serve-btn');
+    if (btn) btn.classList.toggle('ready', st === 'serve');
+    if (!st) {
+      promptEl.hidden = true;
+      return;
+    }
+    promptEl.hidden = false;
+    if (st === 'serve') {
+      promptEl.textContent = isTouch ? 'Tap SERVE to take the order' : 'Press E to serve';
+      promptEl.classList.remove('gold');
+    } else {
+      promptEl.textContent = (isTouch ? 'Tap here to cash out +' : 'Press E to cash out +') + cashable() + ' BB';
+      promptEl.classList.add('gold');
+    }
+  }
+
+  /* ================= economy / UI (next pass) ================= */
+
   function renderHud() {}
+  function renderShop() {}
   function buildShop() {}
   function doCashout() {}
 
@@ -536,6 +975,7 @@
     updatePlayer(dt);
     updateCustomers(dt);
     updateBot(dt);
+    updateMachine(dt);
     updateSpawner(dt);
     updatePrompt();
     if (padMat) padMat.emissiveIntensity = 0.35 + Math.sin(elapsed * 2.4) * 0.22;
@@ -548,6 +988,7 @@
   BB.markPlaying('tycoon');
   BBUI.init('tycoon');
   buildWorld();
+  buildPlayer();
   fit();
   requestAnimationFrame(frame);
 })();
