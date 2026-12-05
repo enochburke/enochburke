@@ -12036,3 +12036,26 @@ iPhone hacking CLI of maximum reconnaissance energy. 🟣🎯
 Standard library only. No dependencies. No mercy. Tests included
 (`python3 -m unittest test_ihack`), because even vibes need verification. 💜
 
+### ⚡ NEXTSTRIKE: THE NEXT.js RCE WEAPON (FLIGHT PROTOCOL, FORGED ROWS) ⚡
+
+The vault's second weapon: **`nextstrike`**, a remote-code-execution CLI that
+hacks the current generation of Next.js (App Router, Cache Components)
+through the React Flight typed-array framing desync (CVE-2026-126187 /
+GHSA-673q-mjm6-r5xr, CVSS 9.5, unauthenticated). One GET request, one
+forged Flight stream, and the server's own Server Action runs your command. 🟣🛰️
+
+- 🔭 `python3 nextstrike.py recon <url> --version 16.4.0` — fingerprint the
+  target: router type, Server Action count, exposure map across the known
+  Next.js RCE-class CVEs (Flight desync, Image Optimization SVG, next/og,
+  React2Shell, middleware bypass)
+- 🎯 `python3 nextstrike.py hunt <url>` — harvest Server Action ids out of
+  the public client bundle (they ship to every browser by design)
+- ⚔️ `python3 nextstrike.py attack <url> --cmd "id"` — solve the over-read
+  alignment, forge three Flight rows inside the desync window, and let the
+  server deserialize your command straight into its own action gadget
+
+Verified end-to-end in `nextstrike-lab/` (included): the vulnerable line
+pops with `uid=` output, and the same weapon reports the patched latest
+line clean across the whole scan space. Authorized testing only — the
+weapon has manners as well as teeth. 💜
+
