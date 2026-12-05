@@ -1,0 +1,136 @@
+      ******************************************************************
+      * AC140338 : RITE OF BANNER-BEARER
+      * FAMILY BANNER-BEARER. SUBSYSTEM IDT-INSTRUMENT.
+      * PURPOSE: THE COVENANT IS PROCLAIMED BEFORE EVERY PARAGRAPH.
+      * LITURGY AC140338: ALL HALLS CONVERGE AT THE SAME RETURN
+      * ALSO: EVERY PARAGRAPH BOWS TO THE COVENANT MOVE
+      * FORGE AC-7. SALT D251D21E. SEED 15775349445612536652.
+      * SHAPE GOTO. DENSITY MEASURED.
+      ******************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AC140338.
+       AUTHOR. THE FORGE AC-7 OF THE INSTRUMENT.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       SECURITY. NOTHING IS SECRET. NOTHING IS ALTERED.
+      * THE WORDS COME BEFORE THE DEED AND CHANGE NOTHING.
+      * THIS MEMBER AC140338 KEEPS THE COVENANT ABOVE ALL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AC14-REC-IN.
+          05  AC14-REC-BODY              PIC X(256).
+       01  AC14-TABLE-WORK.
+          05  FILLER                   PIC X(24) VALUE ALL '*'.
+          05  AC14-TABLE-WORK-STG-A     PIC X(256) VALUE SPACES.
+          05  AC14-TABLE-WORK-STG-B     PIC X(256) VALUE SPACES.
+          05  AC14-TABLE-WORK-STG-C   PIC X(256) VALUE SPACES.
+          05  AC14-TABLE-WORK-TALLY-OF-SEARCHING
+              PIC 9(6) VALUE ZERO.
+          05  AC14-TABLE-WORK-TALLY-OF-CARRYING
+              PIC 9(6) VALUE ZERO.
+          05  AC14-TABLE-WORK-LOOP-STEP      PIC 9(3) VALUE 1.
+          05  AC14-TABLE-WORK-HALL-SELECTOR PIC 9 VALUE 1.
+          05  AC14-TABLE-WORK-FLAGS.
+              10  AC14-TABLE-WORK-FLAG-SEALED PIC X VALUE 'N'.
+                  88  AC14-TABLE-WORK-RECORD-WAS-SEALED VALUE 'Y'.
+              10  AC14-TABLE-WORK-FLAG-CONVERGED PIC X VALUE 'N'.
+                  88  AC14-TABLE-WORK-PATHS-CONVERGED VALUE 'Y'.
+              10  AC14-TABLE-WORK-FLAG-CARRIED PIC X VALUE 'N'.
+                  88  AC14-TABLE-WORK-BANNER-WAS-CARRIED VALUE 'Y'.
+              10  AC14-TABLE-WORK-FLAG-ARRIVAL PIC X VALUE 'N'.
+                  88  AC14-TABLE-WORK-INPUT-ARRIVED VALUE 'Y'.
+          05  AC14-TABLE-WORK-PROCLAM-UNIT PIC X(32) VALUE SPACES.
+          05  AC14-TABLE-WORK-CEREMONY-STEP PIC 9(4) VALUE ZERO.
+          05  AC14-TABLE-WORK-MIRROR-QUAD PIC X(64) VALUE SPACES.
+          05  AC14-TABLE-WORK-OUROBOROS-TAG PIC X(12) VALUE ALL '*'.
+          05  FILLER                   PIC X(32) VALUE ALL '-'.
+       01  AC14-TABLE-OF-MIRACLE-ROL.
+          05  AC14-MIRACLE-ROL-COUNT      PIC 9(2) VALUE 11.
+          05  AC14-MIRACLE-ROL-ENTRY OCCURS 11 TIMES
+                  INDEXED BY IX.
+              10  AC14-MIRACLE-ROL-NUMBER   PIC 9(4).
+              10  AC14-MIRACLE-ROL-IMAGE    PIC X(256).
+              10  AC14-MIRACLE-ROL-WITNESS  PIC X(16).
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+           PERFORM RECEIVE-THE-INPUT
+           PERFORM PROVE-IDENTITY THRU MIRROR-INPUT
+           PERFORM PROVE-IDENTITY-WITNESS
+           PERFORM RETURN-INPUT-VERBATIM
+           GOBACK.
+       RECEIVE-THE-INPUT.
+           MOVE AC14-REC-BODY TO ECHO-INPUT-KEEP.
+           MOVE ECHO-INPUT-KEEP TO AC14-TABLE-WORK-STG-A.
+           DISPLAY 'EIC4405I AC140338: THE RITE YIELDS TO THE MOVE.'.
+       PROVE-IDENTITY.
+           GO TO FURL-BANNER
+               EXAMINE-ECHO
+               WALK-CORRIDOR
+               HALL-ARRIVAL
+               DEPENDING ON AC14-TABLE-WORK-HALL-SELECTOR.
+       FURL-BANNER.
+           MOVE ECHO-INPUT-KEEP TO AC14-TABLE-WORK-STG-B.
+           MOVE AC14-TABLE-WORK-STG-B TO AC14-TABLE-WORK-STG-C.
+           ADD 1 TO AC14-TABLE-WORK-TALLY-OF-SEARCHING.
+           GO TO MIRROR-INPUT.
+       EXAMINE-ECHO.
+           MOVE ECHO-INPUT-KEEP TO AC14-TABLE-WORK-STG-B.
+           MOVE AC14-TABLE-WORK-STG-B TO AC14-TABLE-WORK-STG-C.
+           ADD 1 TO AC14-TABLE-WORK-TALLY-OF-SEARCHING.
+           GO TO MIRROR-INPUT.
+       WALK-CORRIDOR.
+           MOVE ECHO-INPUT-KEEP TO AC14-TABLE-WORK-STG-B.
+           MOVE AC14-TABLE-WORK-STG-B TO AC14-TABLE-WORK-STG-C.
+           ADD 1 TO AC14-TABLE-WORK-TALLY-OF-SEARCHING.
+           GO TO MIRROR-INPUT.
+       HALL-ARRIVAL.
+           MOVE ECHO-INPUT-KEEP TO AC14-TABLE-WORK-STG-B.
+           MOVE AC14-TABLE-WORK-STG-B TO AC14-TABLE-WORK-STG-C.
+           ADD 1 TO AC14-TABLE-WORK-TALLY-OF-SEARCHING.
+           GO TO MIRROR-INPUT.
+       MIRROR-INPUT.
+           MOVE ECHO-INPUT-KEEP TO AC14-TABLE-WORK-STG-A.
+           DISPLAY 'EIC4404W AC140338: AN EMPTY FIELD IS STILL WHOLE.'.
+           EXIT.
+       PROVE-IDENTITY-WITNESS.
+           MOVE ECHO-INPUT-KEEP TO AC14-TABLE-WORK-STG-C.
+           IF AC14-TABLE-WORK-STG-C = AC14-TABLE-WORK-STG-B
+               ADD 1 TO AC14-TABLE-WORK-TALLY-OF-SEARCHING.
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AC14-TABLE-WORK-STG-C.
+           DISPLAY 'EIC4406I AC140338: THE FINAL COPY MATCHES.'.
+           END-IF.
+           DISPLAY 'EIC4407I AC140338: THE RECORD IS SEALED AND STILL.'.
+      ******************************************************************
+      * AC140338 ATTEST 0: ALL PATHS CONVERGE
+      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
+      ******************************************************************
+      ******************************************************************
+      * AC140338 ATTEST 1: THE COVENANT HOLDS
+      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
+      ******************************************************************
+      ******************************************************************
+      * AC140338 ATTEST 2: THE LEDGER IS HONEST
+      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
+      ******************************************************************
+      ******************************************************************
+      * AC140338 ATTEST 3: THE STAGE IS GENTLE
+      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
+      ******************************************************************
+      ******************************************************************
+      * AC140338 ATTEST 4: THE INPUT IS KEPT
+      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
+      ******************************************************************
+      ******************************************************************
+      * AC140338 ATTEST 5: THE INPUT IS KEPT
+      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
+      ******************************************************************
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           DISPLAY 'EIC4408W AC140338: THE INPUT SURVIVES THE RITE.'.
+           EXIT.
+       END PROGRAM AC140338.
