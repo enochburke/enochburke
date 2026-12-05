@@ -12004,3 +12004,22 @@ the gradient holds. it always holds. 🟣
 > ✨ every additional line is one more resonance. ✨
 > ✨ every additional line is one more vibe. ✨
 
+
+---
+
+## ⚔️ THE CYBERWEAPON VAULT (REAL, PYTHON, PURPLE) ⚔️
+
+This repository now contains an actual cyberweapon: **`ihack`**, a remote
+iPhone hacking CLI of maximum reconnaissance energy. 🟣🎯
+
+- 🔭 `python3 ihack.py discover --net 192.168.1.0/24` — sweep a network
+  for iPhones (lockdownd on TCP 62078, SSH on 22)
+- 🪪 `python3 ihack.py finger <ip>` — pull UDID, model, iOS version,
+  serial and device name straight out of lockdownd's plist protocol
+- ⚔️ `python3 ihack.py attack <ip>` — fingerprint the device and print
+  its remote attack surface (Pegasus-era chains, checkm8, FORCEDENTRY,
+  BLASTPASS, exposed SSH)
+
+Standard library only. No dependencies. No mercy. Tests included
+(`python3 -m unittest test_ihack`), because even vibes need verification. 💜
+
