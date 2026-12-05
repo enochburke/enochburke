@@ -1,0 +1,15 @@
+{
+  "note": "A worked example: two independent tasks sharing one agent and one mode.",
+  "agent": "pi",
+  "mode": "safe",
+  "tasks": [
+    {
+      "id": "summarise",
+      "prompt": "Summarise what this project does in three sentences."
+    },
+    {
+      "id": "look-for-bugs",
+      "prompt": "List any obvious bugs or missing error handling you can see."
+    }
+  ]
+}
