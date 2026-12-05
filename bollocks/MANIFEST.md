@@ -13,4 +13,4 @@ github.com:xinthedark/packvcs | 2026-12-05 | Show HN | unknown | MIT | MERGED-PR
 github.com:pinak3748/mobile-app-checks | 2026-12-05 | Show HN | unknown | MIT | MERGED-PR#89
 github.com:gfire-sigs/gvx | 2026-12-05 | Show HN | unknown | unknown | PENDING
 github.com:svamja/wrkpanel | 2026-12-05 | Show HN | unknown | unknown | PENDING
-github.com:hozaifa1/differentiable-silicon | 2026-12-05 | Show HN | unknown | unknown | MERGED-PR#92
+github.com:hozaifa1/differentiable-silicon | 2026-12-05 | Show HN | unknown | Apache-2.0 | MERGED-PR#92
