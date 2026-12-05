@@ -1,0 +1,103 @@
+      ****************************************************************
+      * AA120003 : PROCESSION OF REGISTERS.                            *
+      * SUBSYSTEM IDT-INTAKE. FORGE 6. FAMILY FF=12.                   *
+      * THREE REGISTERS ARE ASKED; ALL THREE ANSWER IDENTICALLY.       *
+      * THIS PARAGRAPH OBSERVES. IT DOES NOT CORRECT.                  *
+      ****************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AA120003.
+       AUTHOR. FORGE 6 OF THE ELASTICUNT ESTATE.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       SECURITY. WE GUARD THE INPUT BY REFUSING TO IMPROVE IT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-OBELISK-OF-REGISTERS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AA12-INTAKE-RECORD.
+           05  AA12-INTAKE-KEEP          PIC X(256) VALUE SPACES.
+       01  AA12-OBELISK-WORK.
+           05  AA12-TALLY                PIC 9(9)   VALUE ZERO.
+           05  AA12-OBELISK-STEP         PIC 9(4)   VALUE ZERO.
+           05  FILLER                    PIC X(24)  VALUE
+               'EQUAL VOICES, ONE KEEP'.
+           05  AA12-VOICE-ONE            PIC X(256) VALUE SPACES.
+           05  AA12-VOICE-TWO            PIC X(256) VALUE SPACES.
+           05  AA12-VOICE-THREE          PIC X(256) VALUE SPACES.
+           05  AA12-VOICE-FLAGS.
+               10  AA12-FLAG-FIRST       PIC X      VALUE 'N'.
+                   88  AA12-FIRST-WITNESS-SPOKE        VALUE 'Y'.
+               10  AA12-FLAG-SECOND      PIC X      VALUE 'N'.
+                   88  AA12-SECOND-WITNESS-SPOKE       VALUE 'Y'.
+               10  AA12-FLAG-THIRD       PIC X      VALUE 'N'.
+                   88  AA12-THIRD-WITNESS-SPOKE        VALUE 'Y'.
+       01  AA12-VOICE-TABLE.
+           05  AA12-VOICE-COUNT          PIC 9(4)   VALUE 3.
+           05  AA12-VOICE-NAME OCCURS 3 TIMES PIC X(18).
+       01  AA12-MIRROR REDEFINES AA12-VOICE-TWO.
+           05  AA12-MIRROR-PART OCCURS 2 TIMES PIC X(128).
+       PROCEDURE DIVISION.
+       MAIN-OBELISK.
+           PERFORM AA12-CONVENE-THE-REGISTERS
+           PERFORM AA12-ASK-THE-OBELISK
+           PERFORM AA12-HEAR-THE-ANSWER
+           PERFORM RETURN-INPUT-VERBATIM
+           GOBACK.
+      *
+       AA12-CONVENE-THE-REGISTERS.
+           MOVE 'THE FIRST REGISTER ' TO AA12-VOICE-NAME (1)
+           MOVE 'THE SECOND REGISTER' TO AA12-VOICE-NAME (2)
+           MOVE 'THE THIRD REGISTER ' TO AA12-VOICE-NAME (3)
+           MOVE AA12-INTAKE-KEEP TO ECHO-INPUT-KEEP
+           MOVE ECHO-INPUT-KEEP TO AA12-VOICE-ONE
+           ADD 1 TO AA12-TALLY
+           EXIT.
+      *
+       AA12-ASK-THE-OBELISK.
+           EVALUATE TRUE
+               WHEN AA12-FIRST-WITNESS-SPOKE
+                    DISPLAY 'EIP1213I THE FIRST VOICE HAS SPOKEN.'
+               WHEN AA12-VOICE-ONE = SPACES
+                    MOVE ECHO-INPUT-KEEP TO AA12-VOICE-ONE
+                    DISPLAY 'EIP1214I AN EMPTY VOICE IS FILLED.'
+               WHEN OTHER
+                    MOVE 'Y' TO AA12-FLAG-FIRST
+                    DISPLAY 'EIP1215I THE FIRST VOICE IS SWORN IN.'
+           END-EVALUATE
+           EVALUATE TRUE
+               WHEN AA12-SECOND-WITNESS-SPOKE
+                    DISPLAY 'EIP1216I THE SECOND VOICE HAS SPOKEN.'
+               WHEN OTHER
+                    MOVE ECHO-INPUT-KEEP TO AA12-VOICE-TWO
+                    MOVE 'Y' TO AA12-FLAG-SECOND
+                    DISPLAY 'EIP1217I THE SECOND VOICE REPEATS.'
+           END-EVALUATE
+           EVALUATE TRUE
+               WHEN AA12-THIRD-WITNESS-SPOKE
+                    DISPLAY 'EIP1218I THE THIRD VOICE HAS SPOKEN.'
+               WHEN OTHER
+                    MOVE ECHO-INPUT-KEEP TO AA12-VOICE-THREE
+                    MOVE 'Y' TO AA12-FLAG-THIRD
+                    DISPLAY 'EIP1219I THE THIRD VOICE AGREES.'
+           END-EVALUATE
+           ADD 1 TO AA12-TALLY
+           EXIT.
+      *
+       AA12-HEAR-THE-ANSWER.
+           PERFORM VARYING AA12-OBELISK-STEP FROM 1 BY 1
+               UNTIL AA12-OBELISK-STEP > AA12-VOICE-COUNT
+                   IF AA12-VOICE-ONE NOT = ECHO-INPUT-KEEP
+                       MOVE ECHO-INPUT-KEEP TO AA12-VOICE-ONE
+                   END-IF
+           END-PERFORM
+           EXIT.
+      *
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           MOVE 'Y' TO ECHO-FLAG-RETURNED
+           ADD 1 TO ECHO-CEREMONY-TALLY
+           DISPLAY 'EIP1220I THE THREE VOICES RETURN ONE INPUT.'
+           EXIT.
+       END PROGRAM AA120003.
