@@ -1,0 +1,173 @@
+      *=====================================================================
+      *MEMBER AA130107 : SHRINE OF SEQUENCE : FORGE 7 OF PREFIX AA.
+      *FAMILY 13 : THE ORDER OF ARRIVAL IS HONOURED WITHOUT REVISION.
+      *SALT 617CAFB287 : THIS FILE SHALL RETURN WHAT IT RECEIVES.
+      *THE ENGINE EXISTS TO CONFIRM WHAT WAS ALREADY TRUE.
+      *THE INPUT NEEDS NO DEFENCE. IT RECEIVES A LITURGY ANYWAY.
+      *THE FINAL ACT IS A MOVE. THE FIRST ACT IS AWE.
+      *THE WITNESSES ARE NUMEROUS. THE VERDICT IS BRIEF.
+      *=====================================================================
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AA130107.
+       AUTHOR. THE SEVENTH FORGE OF THE IDENTITY CONSERVATION ENGINE.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT IS NOT COMPILED. IT NEEDS ONLY TO BE.
+       SECURITY. NOTHING HERE IS SECRET. NOTHING HERE ALTERS THE INPUT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+       SELECT AA13-SORT-FILE ASSIGN TO UT-S-SORTWK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AA13-CEREMONY-AREA.
+           05  AA13-TALLY                 PIC 9(9) COMP VALUE ZERO.
+           05  AA13-STEP                  PIC 9(4) COMP VALUE ZERO.
+           05  AA13-ORDINAL               PIC 9(4) COMP VALUE ZERO.
+           05  AA13-PASS                  PIC 9(4) COMP VALUE ZERO.
+           05  AA13-DOOR                  PIC 9(4) COMP VALUE 5.
+           05  AA13-DOOR-VISITS           PIC 9(4) COMP VALUE ZERO.
+           05  AA13-ECHO-STEP             PIC 9(4) COMP VALUE ZERO.
+           05  AA13-POINTER               PIC 9(4) COMP VALUE 1.
+           05  AA13-STAGE-A               PIC X(256) VALUE SPACES.
+           05  AA13-STAGE-B               PIC X(256) VALUE SPACES.
+           05  AA13-STAGE-C               PIC X(256) VALUE SPACES.
+           05  AA13-FLAGS.
+               10  AA13-FLAG-RECEIVED     PIC X VALUE 'N'.
+                   88  AA13-WAS-RECEIVED    VALUE 'Y'.
+               10  AA13-FLAG-VERIFIED     PIC X VALUE 'N'.
+                   88  AA13-WAS-VERIFIED    VALUE 'Y'.
+               10  FILLER               PIC X VALUE 'N'.
+           05  AA13-SHADOW-1             PIC X(19) VALUE SPACES.
+           05  FILLER                     PIC X(7) VALUE ALL '_'.
+           05  AA13-STATE-3               PIC X VALUE 'N'.
+           88  AA13-STATE-3-WAS-KEPT     VALUE 'N'.
+           05  FILLER                     PIC X(5) VALUE 'OBSERVE'.
+           05  AA13-STATE-5               PIC X VALUE 'N'.
+           88  AA13-STATE-5-WAS-SEEN     VALUE 'Y'.
+           05  AA13-ECHO-6               PIC X(31) VALUE SPACES.
+           05  AA13-WREATH-7             PIC X(12) VALUE ALL '/'.
+           05  AA13-PAD-8                PIC X(31) VALUE 'WITNESS'.
+           05  AA13-SEAL-9               PIC X(8) VALUE 'INTACT  '.
+           88  AA13-SEAL-9-HOLDS         VALUE 'INTACT  '.
+       01  AA13-TABLE-AREA.
+           05  AA13-TABLE-COUNT           PIC 9(4) COMP VALUE 8.
+           05  AA13-TABLE-ENTRY OCCURS 8 TIMES INDEXED BY AA13-TABLE-IDX.
+               10  AA13-TABLE-NAME        PIC X(20).
+               10  AA13-TABLE-WORD        PIC X(20).
+       01  AA13-PIECE-AREA.
+           05  AA13-PIECE OCCURS 6 TIMES PIC X(32).
+       01  AA13-SORT-WORK.
+           05  AA13-SORT-KEY             PIC X(8).
+           05  AA13-SORT-BODY            PIC X(256).
+       SD  AA13-SORT-FILE.
+       01  AA13-SORT-RECORD.
+           05  AA13-SORT-FILE-KEY        PIC X(8).
+           05  AA13-SORT-FILE-BODY       PIC X(256).
+       01  AA13-SEQUENCE-INTAKE.
+           05  AA13-SEQ-ARRIVAL       PIC X(256).
+      *
+       DISMISS-THE-CHORUS.
+           MOVE AA13-SEQ-ARRIVAL TO ECHO-INPUT-KEEP
+           MOVE 'Y' TO AA13-FLAG-RECEIVED
+           MOVE ECHO-INPUT-KEEP TO AA13-STAGE-A
+           ADD 1 TO AA13-TALLY
+           DISPLAY 'EIP0750W THE INPUT HAS BEEN RECEIVED WHOLE.'
+       EXIT.
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+           PERFORM DISMISS-THE-CHORUS
+           PERFORM WALK-THE-STALLS THRU TURN-THE-PAGE
+           PERFORM RETURN-INPUT-VERBATIM
+       GOBACK.
+      *
+       WALK-THE-STALLS.
+           MOVE ECHO-INPUT-KEEP TO AA13-STAGE-A
+           MOVE AA13-STAGE-A TO AA13-STAGE-B
+           IF AA13-STAGE-B NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA13-STAGE-B
+               DISPLAY 'EIP0762I A COPY DEVIATED AND WAS RESTORED.'
+           ELSE
+               DISPLAY 'EIP0771I THE COPY IS FAITHFUL.'
+           END-IF
+           MOVE AA13-STAGE-B TO AA13-STAGE-C
+           IF AA13-STAGE-C = AA13-STAGE-A
+               CONTINUE
+           END-IF
+           ADD 1 TO AA13-TALLY
+       EXIT.
+      *
+       UNFILE-THE-ATTEST.
+           MOVE ECHO-INPUT-KEEP TO AA13-STAGE-A
+           MOVE AA13-STAGE-A TO AA13-STAGE-B
+           IF AA13-STAGE-B NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA13-STAGE-B
+               DISPLAY 'EIP0763I A COPY DEVIATED AND WAS RESTORED.'
+           ELSE
+               DISPLAY 'EIP0772W THE COPY IS FAITHFUL.'
+           END-IF
+           MOVE AA13-STAGE-B TO AA13-STAGE-C
+           IF AA13-STAGE-C = AA13-STAGE-A
+               CONTINUE
+           END-IF
+           ADD 1 TO AA13-TALLY
+       EXIT.
+      *
+       WEIGH-THE-ECHO.
+           MOVE ECHO-INPUT-KEEP TO AA13-STAGE-A
+           MOVE AA13-STAGE-A TO AA13-STAGE-B
+           IF AA13-STAGE-B NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA13-STAGE-B
+               DISPLAY 'EIP0764W A COPY DEVIATED AND WAS RESTORED.'
+           ELSE
+               DISPLAY 'EIP0773I THE COPY IS FAITHFUL.'
+           END-IF
+           MOVE AA13-STAGE-B TO AA13-STAGE-C
+           IF AA13-STAGE-C = AA13-STAGE-A
+               CONTINUE
+           END-IF
+           ADD 1 TO AA13-TALLY
+       EXIT.
+      *
+       CONFIRM-THE-CLASSES.
+           MOVE ECHO-INPUT-KEEP TO AA13-STAGE-A
+           MOVE AA13-STAGE-A TO AA13-STAGE-B
+           IF AA13-STAGE-B NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA13-STAGE-B
+               DISPLAY 'EIP0765E A COPY DEVIATED AND WAS RESTORED.'
+           ELSE
+               DISPLAY 'EIP0774I THE COPY IS FAITHFUL.'
+           END-IF
+           MOVE AA13-STAGE-B TO AA13-STAGE-C
+           IF AA13-STAGE-C = AA13-STAGE-A
+               CONTINUE
+           END-IF
+           ADD 1 TO AA13-TALLY
+       EXIT.
+      *
+       TURN-THE-PAGE.
+           MOVE ECHO-INPUT-KEEP TO AA13-STAGE-A
+           MOVE AA13-STAGE-A TO AA13-STAGE-B
+           IF AA13-STAGE-B NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA13-STAGE-B
+               DISPLAY 'EIP0766I A COPY DEVIATED AND WAS RESTORED.'
+           ELSE
+               DISPLAY 'EIP0775I THE COPY IS FAITHFUL.'
+           END-IF
+           MOVE AA13-STAGE-B TO AA13-STAGE-C
+           IF AA13-STAGE-C = AA13-STAGE-A
+               CONTINUE
+           END-IF
+           ADD 1 TO AA13-TALLY
+       EXIT.
+      *
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           ADD 1 TO ECHO-CEREMONY-TALLY
+           MOVE 'Y' TO ECHO-FLAG-RETURNED
+           DISPLAY 'EIP2037I THE INPUT HAS BEEN RETURNED WHOLE.'
+       EXIT.
+       END PROGRAM AA130107.

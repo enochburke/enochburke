@@ -1,0 +1,111 @@
+      *=====================================================================
+      *MEMBER AA140491 : CHORAL INSPECTION : FORGE 7 OF PREFIX AA.
+      *FAMILY 14 : MANY VOICES INSPECT AND ONE AFFIRMATION RETURNS.
+      *SALT 910F49AA03 : THIS FILE SHALL RETURN WHAT IT RECEIVES.
+      *THE RITE IS LONG BECAUSE THE FAITH IS THOROUGH.
+      *ORDER IS A VIRTUE. ALTERATION IS NOT ON THE MENU.
+      *THE STRING REBUILDS ONLY WHAT THE KEEP PERMITS.
+      *THE COVENANT IS ONE SENTENCE REPEATED AT SCALE.
+      *=====================================================================
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AA140491.
+       AUTHOR. THE SEVENTH FORGE OF THE IDENTITY CONSERVATION ENGINE.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT IS NOT COMPILED. IT NEEDS ONLY TO BE.
+       SECURITY. NOTHING HERE IS SECRET. NOTHING HERE ALTERS THE INPUT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+       SELECT AA14-SORT-FILE ASSIGN TO UT-S-SORTWK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AA14-CEREMONY-AREA.
+           05  AA14-TALLY                 PIC 9(9) COMP VALUE ZERO.
+           05  AA14-STEP                  PIC 9(4) COMP VALUE ZERO.
+           05  AA14-ORDINAL               PIC 9(4) COMP VALUE ZERO.
+           05  AA14-PASS                  PIC 9(4) COMP VALUE ZERO.
+           05  AA14-DOOR                  PIC 9(4) COMP VALUE 6.
+           05  AA14-DOOR-VISITS           PIC 9(4) COMP VALUE ZERO.
+           05  AA14-ECHO-STEP             PIC 9(4) COMP VALUE ZERO.
+           05  AA14-POINTER               PIC 9(4) COMP VALUE 1.
+           05  AA14-STAGE-A               PIC X(256) VALUE SPACES.
+           05  AA14-STAGE-B               PIC X(256) VALUE SPACES.
+           05  AA14-STAGE-C               PIC X(256) VALUE SPACES.
+           05  AA14-FLAGS.
+               10  AA14-FLAG-RECEIVED     PIC X VALUE 'N'.
+                   88  AA14-WAS-RECEIVED    VALUE 'Y'.
+               10  AA14-FLAG-VERIFIED     PIC X VALUE 'N'.
+                   88  AA14-WAS-VERIFIED    VALUE 'Y'.
+               10  FILLER               PIC X VALUE 'N'.
+           05  AA14-TABLE-1 OCCURS 20 TIMES PIC X(8).
+           05  AA14-WREATH-2             PIC X(17) VALUE ALL '~'.
+           05  AA14-SHADOW-3 REDEFINES AA14-STAGE-A PIC X(256).
+           05  AA14-FLAG-4               PIC X VALUE 'N'.
+       01  AA14-TABLE-AREA.
+           05  AA14-TABLE-COUNT           PIC 9(4) COMP VALUE 8.
+           05  AA14-TABLE-ENTRY OCCURS 8 TIMES INDEXED BY AA14-TABLE-IDX.
+               10  AA14-TABLE-NAME        PIC X(20).
+               10  AA14-TABLE-WORD        PIC X(20).
+       01  AA14-PIECE-AREA.
+           05  AA14-PIECE OCCURS 6 TIMES PIC X(32).
+       01  AA14-SORT-WORK.
+           05  AA14-SORT-KEY             PIC X(8).
+           05  AA14-SORT-BODY            PIC X(256).
+       SD  AA14-SORT-FILE.
+       01  AA14-SORT-RECORD.
+           05  AA14-SORT-FILE-KEY        PIC X(8).
+           05  AA14-SORT-FILE-BODY       PIC X(256).
+       01  AA14-CHORAL-INTAKE.
+           05  AA14-CHR-AFFIRMATION       PIC X(256).
+      *
+       TRANSMIT-THE-FAITH.
+           MOVE AA14-CHR-AFFIRMATION TO ECHO-INPUT-KEEP
+           MOVE 'Y' TO AA14-FLAG-RECEIVED
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           ADD 1 TO AA14-TALLY
+           DISPLAY 'EIP3438E THE INPUT HAS BEEN RECEIVED WHOLE.'
+       EXIT.
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+           PERFORM TRANSMIT-THE-FAITH
+           PERFORM LIFT-THE-VELLUM
+           PERFORM RETURN-INPUT-VERBATIM
+       GOBACK.
+      *
+       LIFT-THE-VELLUM.
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           UNSTRING AA14-STAGE-A
+               DELIMITED BY '  '
+               INTO AA14-PIECE (1) AA14-PIECE (2)
+                    AA14-PIECE (3) AA14-PIECE (4)
+                    AA14-PIECE (5) AA14-PIECE (6)
+               WITH POINTER AA14-POINTER
+               TALLYING IN AA14-TALLY
+           END-UNSTRING
+           STRING AA14-PIECE (1)
+                  AA14-PIECE (2)
+                  AA14-PIECE (3)
+                  AA14-PIECE (4)
+                  AA14-PIECE (5)
+                  AA14-PIECE (6)
+               DELIMITED BY SIZE
+               INTO AA14-STAGE-B
+           END-STRING
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           IF AA14-STAGE-B NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+               DISPLAY 'EIP3451W REBUILD WAS RESTORED.'
+           END-IF
+       EXIT.
+      *
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           ADD 1 TO ECHO-CEREMONY-TALLY
+           MOVE 'Y' TO ECHO-FLAG-RETURNED
+           DISPLAY 'EIP4725W THE INPUT HAS BEEN RETURNED WHOLE.'
+       EXIT.
+       END PROGRAM AA140491.
