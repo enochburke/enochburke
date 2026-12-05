@@ -9,8 +9,8 @@ github.com:elanklatif-boop/howsure | 2026-12-05 | Show HN | unknown | MIT | MERG
 github.com:himitsushell/himitsushell | 2026-12-05 | Show HN | unknown | PolyForm-Noncommercial-1.0.0 | MERGED-PR#73
 github.com:nikhilshinday/tether-relay | 2026-12-05 | Show HN | 044130df0245c439256699e3646a6f1fafb87e19 | unknown | SKIPPED-unlicensed
 github.com:ipv6/difflywiki | 2026-12-05 | Show HN | d476104e86e85e227b8e6959557fbc6cc3c6b052 | MIT | MERGED-PR#86
-github.com:xinthedark/packvcs | 2026-12-05 | Show HN | unknown | unknown | PENDING
-github.com:pinak3748/mobile-app-checks | 2026-12-05 | Show HN | unknown | unknown | PENDING
+github.com:xinthedark/packvcs | 2026-12-05 | Show HN | unknown | MIT | MERGED-PR#93
+github.com:pinak3748/mobile-app-checks | 2026-12-05 | Show HN | unknown | MIT | MERGED-PR#89
 github.com:gfire-sigs/gvx | 2026-12-05 | Show HN | unknown | unknown | PENDING
 github.com:svamja/wrkpanel | 2026-12-05 | Show HN | unknown | unknown | PENDING
-github.com:hozaifa1/differentiable-silicon | 2026-12-05 | Show HN | unknown | unknown | PENDING
+github.com:hozaifa1/differentiable-silicon | 2026-12-05 | Show HN | unknown | unknown | MERGED-PR#92
