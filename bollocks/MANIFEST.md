@@ -6,3 +6,5 @@ github.com:jsattler/hn | 2026-12-05 | Show HN | unknown | unknown | PENDING
 github.com:nikhilshinday/tether-relay | 2026-12-05 | Show HN | 044130df0245c439256699e3646a6f1fafb87e19 | unknown | SKIPPED-unlicensed
 github.com:allenjoseph05/pithio | 2026-12-05 | Show HN | unknown | unknown | PENDING
 github.com:hensobo/earth-now | 2026-12-05 | Show HN | unknown | unknown | PENDING
+github.com:himitsushell/himitsushell | 2026-12-05 | Show HN | unknown | unknown | PENDING
+github.com:elanklatif-boop/howsure | 2026-12-05 | Show HN | unknown | unknown | PENDING
