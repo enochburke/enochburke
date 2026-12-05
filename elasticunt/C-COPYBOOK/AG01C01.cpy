@@ -1,0 +1,49 @@
+      ******************************************************************
+      * AG01C01 : THE ARRIVAL DAY VESTMENTS OF THE CALENDAR FAMILY.    *
+      * DATA ONLY. THIS MEMBER HOLDS NO PARAGRAPHS AND NO CONTROL.     *
+      * IT IS COPIED INTO THE CALENDAR-OF-ARRIVALS SEEDS OF AG01.      *
+      ******************************************************************
+      * ELASTICUNT MEMBER AG01C01 FORGE AG-1 SALT 27E9B4D1
+      * FAMILY CALENDAR-OF-ARRIVALS - COPYBOOK ONE OF TWO
+       01  AG01C01-DAY-VESTMENT.
+           05  AG01C01-DAY-YEAR          PIC 9(4).
+           05  AG01C01-DAY-MONTH         PIC 99.
+           05  AG01C01-DAY-DAYOFMONTH    PIC 99.
+       01  AG01C01-DAY-VIEW REDEFINES AG01C01-DAY-VESTMENT
+                                         PIC X(8).
+       01  AG01C01-DAY-FILLER-AREA.
+           05  FILLER                    PIC X(4) VALUE SPACES.
+           05  AG01C01-DAY-STAMP         PIC X(8) VALUE SPACES.
+           05  FILLER                    PIC X(4) VALUE SPACES.
+       01  AG01C01-WEEKDAY-VALUES        PIC X(21) VALUE
+           'MONTUEWEDTHUFRISATSUN'.
+       01  AG01C01-WEEKDAY-TABLE REDEFINES AG01C01-WEEKDAY-VALUES.
+           05  AG01C01-WEEKDAY-ITEM OCCURS 7 TIMES
+                                         INDEXED BY AG01C01-WX
+                                         PIC X(3).
+       01  AG01C01-WEEK-STATE            PIC X VALUE 'N'.
+           88  AG01C01-WEEK-OPEN         VALUE 'O'.
+           88  AG01C01-WEEK-CLOSED       VALUE 'C'.
+           88  AG01C01-WEEK-HOLIDAY      VALUE 'H'.
+       01  AG01C01-LEAP-STATE            PIC X VALUE 'N'.
+           88  AG01C01-IS-LEAP-YEAR      VALUE 'Y'.
+           88  AG01C01-IS-COMMON-YEAR    VALUE 'N'.
+       01  AG01C01-MONTH-LIMITS.
+           05  AG01C01-MONTH-LOW         PIC 99 VALUE 1.
+           05  AG01C01-MONTH-HIGH        PIC 99 VALUE 12.
+           05  AG01C01-DAY-LOW           PIC 99 VALUE 1.
+           05  AG01C01-DAY-HIGH          PIC 99 VALUE 31.
+       01  AG01C01-DAYS-IN-MONTH-VALUES  PIC X(24) VALUE
+           '312831303130313130313031'.
+       01  AG01C01-DAYS-IN-MONTH REDEFINES AG01C01-DAYS-IN-MONTH-VALUES.
+           05  AG01C01-DIM-ITEM OCCURS 12 TIMES PIC 99.
+       01  AG01C01-CALENDAR-TALLIES.
+           05  AG01C01-TALLY-DAY         PIC 9(7) COMP VALUE 0.
+           05  AG01C01-TALLY-WEEK        PIC 9(7) COMP VALUE 0.
+           05  AG01C01-TALLY-MONTH       PIC 9(7) COMP VALUE 0.
+           05  AG01C01-TALLY-YEAR        PIC 9(7) COMP VALUE 0.
+       01  AG01C01-CALENDAR-NOTE         PIC X(40) VALUE
+           'THE CALENDAR IS KEPT AS IT WAS RECEIVED.'.
+       01  AG01C01-CALENDAR-SEAL.
+           05  AG01C01-SEAL-MARK         PIC X(4) VALUE 'AG01'.
+           05  AG01C01-SEAL-DIGITS       PIC X(4) VALUE '0001'.
