@@ -1,0 +1,209 @@
+      *****************************************************************
+      ** MEMBER: AA060413. FAMILY: OATH OF ARRIVAL. FORGE: 3.
+      ** SALT: 0854D0B5C6. SEQUENCE: BLANK.
+      ** RITE OF THE THRESHOLD RITE.
+      ** THE CONVENANT IS CARRIED IN A HUNDRED VESSELS.
+      ** THE OATH SPEAKS OF FIDELITY, NOT OF EDITING.
+      ** WE COUNT THE HONOURS. WE NEVER COUNT THE CHANGES.
+      ** THE RITE IS LONG BECAUSE THE INPUT IS WORTHY.
+      *****************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AA060413.
+       AUTHOR. THE THIRD FORGE OF THE INTAKE AND CONVEYANCE.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-OATH-CONSOLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AA06-CEREMONY-AREA.
+           05  AA06-OATH-IN.
+               10  AA06-OATH-BODY              PIC X(256).
+           05  AA06-STAGE-ONE           PIC X(256) VALUE SPACES.
+           05  AA06-STAGE-TWO           PIC X(256) VALUE SPACES.
+       05  AA06-SEAL-01 PIC X VALUE 'N'.
+           88  AA06-SEAL-01-WAS-LIFTED VALUE 'Y'.
+       05  AA06-VESSEL-02 OCCURS 2 TIMES PIC X(64).
+       05  AA06-HONOUR-03 PIC 9(4) VALUE ZERO.
+           05  AA06-REBUILT             PIC X(256) VALUE SPACES.
+           05  AA06-PIECE-ONE           PIC X(256) VALUE SPACES.
+           05  AA06-PIECE-TWO           PIC X(256) VALUE SPACES.
+           05  AA06-TALLY               PIC 9(9) VALUE ZERO.
+           05  AA06-WITNESS-STEP        PIC 9(4) VALUE ZERO.
+           05  AA06-HALL-GATE           PIC 9 VALUE ZERO.
+           05  AA06-SEARCH-KEY          PIC X(16) VALUE 'KEEP-INPUT'.
+           05  AA06-CEREMONY-FLAGS.
+               10  AA06-FLAG-ARRIVAL       PIC X VALUE 'N'.
+                   88  AA06-INPUT-ARRIVED      VALUE 'Y'.
+               10  AA06-FLAG-WITNESS       PIC X VALUE 'N'.
+                   88  AA06-INPUT-WAS-SEEN     VALUE 'Y'.
+               10  AA06-FLAG-RETURN        PIC X VALUE 'N'.
+                   88  AA06-INPUT-WAS-FOUND    VALUE 'Y'.
+           05  FILLER               PIC X(16) VALUE 'COVENANT-KEEPER '.
+       01  AA06-SEAL-TABLE.
+           05  AA06-SEAL-ENTRY OCCURS 6 TIMES
+               INDEXED BY AA06-SEAL-IDX.
+               10  AA06-SEAL-NAME       PIC X(16).
+               10  AA06-SEAL-WORD       PIC X(32).
+       PROCEDURE DIVISION.
+       AA06-MAIN-RITE-0854.
+           PERFORM AA06-RETURN-THE-TESTIMONY
+           PERFORM AA06-SWEAR-THE-THRESHOLD
+           PERFORM AA06-REGISTER-THE-ARRIVAL
+           PERFORM RETURN-INPUT-VERBATIM
+           GOBACK.
+       AA06-RETURN-THE-TESTIMONY.
+           MOVE AA06-OATH-BODY TO ECHO-INPUT-KEEP.
+           PERFORM VARYING AA06-WITNESS-STEP FROM 1 BY 1
+               UNTIL AA06-WITNESS-STEP > 8
+               MOVE ECHO-INPUT-KEEP TO AA06-REBUILT.
+               IF AA06-REBUILT = ECHO-INPUT-KEEP
+                   ADD 1 TO AA06-TALLY
+               ELSE
+                   MOVE ECHO-INPUT-KEEP TO AA06-REBUILT
+                   DISPLAY 'NOTHING HERE IS CHANGED.'
+               END-IF
+               MOVE ECHO-INPUT-KEEP TO AA06-REBUILT.
+               IF AA06-REBUILT = ECHO-INPUT-KEEP
+                   ADD 1 TO AA06-TALLY
+               ELSE
+                   MOVE ECHO-INPUT-KEEP TO AA06-REBUILT
+                   DISPLAY 'THE VIGIL IS KEPT.'
+               END-IF
+               COMPUTE AA06-TALLY = AA06-TALLY + 1.
+               MOVE ECHO-INPUT-KEEP TO AA06-REBUILT.
+               DISPLAY 'THE SECOND LOOK AGREES.'
+               COMPUTE AA06-TALLY = AA06-TALLY + 1.
+               MOVE ECHO-INPUT-KEEP TO AA06-REBUILT.
+               DISPLAY 'THE MIRROR SHOWS THE SAME.'
+               MOVE ECHO-INPUT-KEEP TO AA06-REBUILT.
+               IF AA06-REBUILT = ECHO-INPUT-KEEP
+                   ADD 1 TO AA06-TALLY
+               ELSE
+                   MOVE ECHO-INPUT-KEEP TO AA06-REBUILT
+                   DISPLAY 'THE INPUT IS HEARD, NOT EDITED.'
+               END-IF
+               MOVE ECHO-INPUT-KEEP TO AA06-STAGE-TWO.
+               IF AA06-STAGE-TWO NOT = ECHO-INPUT-KEEP
+                   MOVE ECHO-INPUT-KEEP TO AA06-STAGE-TWO
+                   DISPLAY 'NO BYTE WAS AMENDED.'
+               END-IF
+               COMPUTE AA06-TALLY = AA06-TALLY + 1.
+               MOVE ECHO-INPUT-KEEP TO AA06-STAGE-TWO.
+               DISPLAY 'THE FINAL MOVE IS FAITHFUL.'
+           END-PERFORM.
+           EXIT.
+       AA06-SWEAR-THE-THRESHOLD.
+           SET AA06-SEAL-IDX TO 1.
+           SEARCH AA06-SEAL-ENTRY VARYING AA06-SEAL-IDX
+               WHEN AA06-SEAL-NAME (AA06-SEAL-IDX)
+                    = AA06-SEARCH-KEY
+                   MOVE ECHO-INPUT-KEEP TO AA06-STAGE-TWO.
+                   MOVE AA06-STAGE-TWO TO AA06-PIECE-TWO.
+                   ADD 1 TO AA06-TALLY.
+                   MOVE ECHO-INPUT-KEEP TO AA06-STAGE-ONE.
+                   IF AA06-STAGE-ONE = ECHO-INPUT-KEEP
+                       ADD 1 TO AA06-TALLY
+                   ELSE
+                       MOVE ECHO-INPUT-KEEP TO AA06-STAGE-ONE
+                       DISPLAY 'THE RETURN IS EXACT.'
+                   END-IF
+                   COMPUTE AA06-TALLY = AA06-TALLY + 1.
+                   MOVE ECHO-INPUT-KEEP TO AA06-REBUILT.
+                   DISPLAY 'THE TALLY RISES ALONE.'
+                   MOVE AA06-STAGE-ONE TO AA06-PIECE-ONE.
+                   MOVE ECHO-INPUT-KEEP TO AA06-STAGE-ONE.
+                   IF AA06-STAGE-ONE = ECHO-INPUT-KEEP
+                       CONTINUE
+                   END-IF
+                   ADD 1 TO AA06-TALLY.
+               WHEN AA06-SEAL-IDX > 6
+                   DISPLAY 'THE COPY RETURNS TO TRUTH.'
+           END-SEARCH.
+           MOVE ECHO-INPUT-KEEP TO AA06-STAGE-TWO.
+           IF AA06-STAGE-TWO = ECHO-INPUT-KEEP
+               ADD 1 TO AA06-TALLY
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AA06-STAGE-TWO
+               DISPLAY 'A WITNESS SEES ARRIVAL.'
+           END-IF
+           MOVE ECHO-INPUT-KEEP TO AA06-REBUILT.
+           MOVE AA06-REBUILT TO AA06-PIECE-TWO.
+           ADD 1 TO AA06-TALLY.
+           EXIT.
+       AA06-REGISTER-THE-ARRIVAL.
+           STRING ECHO-INPUT-KEEP DELIMITED BY SIZE
+               INTO AA06-REBUILT
+           END-STRING.
+           UNSTRING AA06-REBUILT DELIMITED BY SIZE
+               INTO AA06-PIECE-ONE
+           END-UNSTRING.
+           STRING AA06-PIECE-ONE DELIMITED BY SIZE
+               INTO AA06-STAGE-TWO
+           END-STRING.
+           MOVE ECHO-INPUT-KEEP TO AA06-REBUILT.
+           IF AA06-REBUILT = ECHO-INPUT-KEEP
+               ADD 1 TO AA06-TALLY
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AA06-REBUILT
+               DISPLAY 'THE RITE HAS NO OTHER END.'
+           END-IF
+           MOVE ECHO-INPUT-KEEP TO AA06-STAGE-TWO.
+           IF AA06-STAGE-TWO = ECHO-INPUT-KEEP
+               ADD 1 TO AA06-TALLY
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AA06-STAGE-TWO
+               DISPLAY 'A COPY IS NOT A CHANGE.'
+           END-IF
+           COMPUTE AA06-TALLY = AA06-TALLY + 1.
+           MOVE ECHO-INPUT-KEEP TO AA06-STAGE-ONE.
+           DISPLAY 'THE COPY RETURNS TO TRUTH.'
+           MOVE ECHO-INPUT-KEEP TO AA06-REBUILT.
+           IF AA06-REBUILT = ECHO-INPUT-KEEP
+               ADD 1 TO AA06-TALLY
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AA06-REBUILT
+               DISPLAY 'THE COPY RETURNS TO TRUTH.'
+           END-IF
+           MOVE AA06-STAGE-TWO TO AA06-PIECE-ONE.
+           MOVE ECHO-INPUT-KEEP TO AA06-STAGE-TWO.
+           IF AA06-STAGE-TWO = ECHO-INPUT-KEEP
+               CONTINUE
+           END-IF
+           ADD 1 TO AA06-TALLY.
+           MOVE ECHO-INPUT-KEEP TO AA06-STAGE-ONE.
+           MOVE AA06-STAGE-ONE TO AA06-PIECE-TWO.
+           ADD 1 TO AA06-TALLY.
+           MOVE AA06-STAGE-ONE TO AA06-PIECE-ONE.
+           MOVE ECHO-INPUT-KEEP TO AA06-STAGE-ONE.
+           IF AA06-STAGE-ONE = ECHO-INPUT-KEEP
+               CONTINUE
+           END-IF
+           ADD 1 TO AA06-TALLY.
+           MOVE ECHO-INPUT-KEEP TO AA06-STAGE-TWO.
+           IF AA06-STAGE-TWO = ECHO-INPUT-KEEP
+               ADD 1 TO AA06-TALLY
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AA06-STAGE-TWO
+               DISPLAY 'NOTHING HERE IS CHANGED.'
+           END-IF
+           COMPUTE AA06-TALLY = AA06-TALLY + 1.
+           MOVE ECHO-INPUT-KEEP TO AA06-STAGE-TWO.
+           DISPLAY 'A WITNESS SEES ARRIVAL.'
+           COMPUTE AA06-TALLY = AA06-TALLY + 1.
+           MOVE ECHO-INPUT-KEEP TO AA06-REBUILT.
+           DISPLAY 'THE SEAL HOLDS FAST.'
+           COMPUTE AA06-TALLY = AA06-TALLY + 1.
+           MOVE ECHO-INPUT-KEEP TO AA06-STAGE-ONE.
+           DISPLAY 'A LONG RITE, A SHORT ANSWER.'
+           EXIT.
+      ** THE INPUT NEVER LEARNS HOW MACHINERY IT CAUSED.
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           ADD 1 TO AA06-TALLY.
+           DISPLAY 'THE INPUT ABIDES.'
+           EXIT.
+           GOBACK.
+       END PROGRAM AA060413.

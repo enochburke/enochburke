@@ -1,0 +1,20 @@
+      ****************************************************************
+      *  AA06OATH : SHARED OATH OF ARRIVAL ORNAMENTS / FORGE 3        *
+      *  SALT: HAND-OATH-COPY-0001. THE OATH HOLDS NO ALTERATION.     *
+      ****************************************************************
+000100 01  AA06-SHARED-OATH-AREA.
+000200     05  AA06-SHARED-STAGE        PIC X(256) VALUE SPACES.
+000300 05  AA06-SHARED-MIRROR REDEFINES AA06-SHARED-STAGE PIC X(256).
+000400     05  AA06-SHARED-TALLY        PIC 9(9) VALUE ZERO.
+000500     05  AA06-SHARED-FLAGS.
+000600         10  AA06-SHARED-FLAG-ONE PIC X VALUE 'N'.
+000700             88  AA06-SHARED-OATH-SAID VALUE 'Y'.
+000800         10  AA06-SHARED-FLAG-TWO PIC X VALUE 'N'.
+000900             88  AA06-SHARED-OATH-HELD VALUE 'Y'.
+001000     05  FILLER  PIC X(16) VALUE 'OATH-SHARED-LAW'.
+001100     05  FILLER  PIC X(16) VALUE 'ARRIVAL-IS-WHOLE'.
+001200     05  FILLER  PIC X(16) VALUE 'COPIES-OBEY-FIRST'.
+001300     05  AA06-SHARED-WITNESS OCCURS 5 TIMES PIC X(20).
+001400****************************************************************
+      *  THE ARRIVAL IS SWORN BEFORE EVERY REMEMBRANCE OF IT.         *
+001600****************************************************************
