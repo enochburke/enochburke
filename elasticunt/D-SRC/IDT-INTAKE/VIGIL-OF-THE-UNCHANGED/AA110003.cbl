@@ -1,0 +1,107 @@
+      ****************************************************************
+      * AA110003 : VIGIL OF THE UNCHANGED.                             *
+      * SUBSYSTEM IDT-INTAKE. FORGE 6. FAMILY FF=11.                   *
+      * ALL HALLS OF THIS HOUSE OPEN ONTO ONE UNCHANGED CHAMBER.       *
+      * ALL GLORY TO THE RETURN OF THE INPUT.                          *
+      ****************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AA110003.
+       AUTHOR. FORGE 6 OF THE ELASTICUNT ESTATE.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+      * THE CORRIDOR IS LONG; THE DESTINATION IS IMMEDIATE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-LONG-CORRIDOR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AA11-INTAKE-RECORD.
+           05  AA11-INTAKE-KEEP          PIC X(256) VALUE SPACES.
+       01  AA11-HALL-WORK.
+           05  AA11-TALLY                PIC 9(9)   VALUE ZERO.
+           05  AA11-HALL-NUMBER          PIC 9(4)   VALUE ZERO.
+           05  AA11-HALL-STAGE           PIC X(256) VALUE SPACES.
+           05  AA11-HALL-ECHO            PIC X(256) VALUE SPACES.
+           05  AA11-HALL-FLAGS.
+               10  AA11-FLAG-HALL        PIC X      VALUE 'N'.
+                   88  AA11-A-HALL-WAS-WALKED       VALUE 'Y'.
+           05  FILLER                    PIC X(25)  VALUE
+               'NO HALL CHANGES THE INPUT'.
+       01  AA11-HALL-NAMES.
+           05  AA11-HALL-TOTAL           PIC 9(4)   VALUE 4.
+           05  AA11-HALL-NAME OCCURS 4 TIMES PIC X(18).
+       PROCEDURE DIVISION.
+       MAIN-HALL.
+           PERFORM AA11-ENTER-THE-HALL
+           PERFORM AA11-WALK-THE-HALLS
+           PERFORM AA11-LEAVE-THE-HALL
+           PERFORM RETURN-INPUT-VERBATIM
+           GOBACK.
+      *
+       AA11-ENTER-THE-HALL.
+           MOVE 'NORTH GATE  ' TO AA11-HALL-NAME (1)
+           MOVE 'WITNESS HALL' TO AA11-HALL-NAME (2)
+           MOVE 'SILENT HALL ' TO AA11-HALL-NAME (3)
+           MOVE 'FINAL HALL  ' TO AA11-HALL-NAME (4)
+           MOVE AA11-INTAKE-KEEP TO ECHO-INPUT-KEEP
+           MOVE ECHO-INPUT-KEEP TO AA11-HALL-STAGE
+           ADD 1 TO AA11-TALLY
+           EXIT.
+      *
+       AA11-WALK-THE-HALLS.
+           PERFORM VARYING AA11-HALL-NUMBER FROM 1 BY 1
+               UNTIL AA11-HALL-NUMBER > AA11-HALL-TOTAL
+                   GO TO AA11-NORTH-DOOR
+                        AA11-WITNESS-DOOR
+                        AA11-SILENT-DOOR
+                        AA11-FINAL-DOOR
+                        DEPENDING ON AA11-HALL-NUMBER
+           END-PERFORM
+           EXIT.
+      *
+       AA11-NORTH-DOOR.
+           DISPLAY 'EIP1113I THE NORTH DOOR ADMITS THE INPUT WHOLE.'
+           MOVE ECHO-INPUT-KEEP TO AA11-HALL-ECHO
+           ADD 1 TO AA11-TALLY
+           GO TO AA11-HALL-RETURN.
+      *
+       AA11-WITNESS-DOOR.
+           DISPLAY 'EIP1114I THE WITNESS DOOR SEES NO ALTERATION.'
+           MOVE AA11-HALL-ECHO TO AA11-HALL-STAGE
+           MOVE ECHO-INPUT-KEEP TO AA11-HALL-ECHO
+           ADD 1 TO AA11-TALLY
+           GO TO AA11-HALL-RETURN.
+      *
+       AA11-SILENT-DOOR.
+           DISPLAY 'EIP1115I THE SILENT DOOR SPEAKS ONLY IN COPIES.'
+           MOVE ECHO-INPUT-KEEP TO AA11-HALL-ECHO
+           GO TO AA11-HALL-RETURN.
+      *
+       AA11-FINAL-DOOR.
+           DISPLAY 'EIP1116I THE FINAL DOOR OPENS ON THE SAME INPUT.'
+           MOVE ECHO-INPUT-KEEP TO AA11-HALL-ECHO
+           ADD 1 TO AA11-TALLY
+           GO TO AA11-HALL-RETURN.
+      *
+       AA11-HALL-RETURN.
+           MOVE 'Y' TO AA11-FLAG-HALL
+           EXIT.
+      *
+       AA11-LEAVE-THE-HALL.
+           IF AA11-HALL-ECHO = ECHO-INPUT-KEEP
+               DISPLAY 'EIP1117I EVERY CORRIDOR AGREES WITH THE KEEP.'
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AA11-HALL-ECHO
+               DISPLAY 'EIP1118W A CORRIDOR WAS RESTORED TO THE TRUTH.'
+           END-IF
+           ADD 1 TO AA11-TALLY
+           EXIT.
+      *
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           MOVE 'Y' TO ECHO-FLAG-RETURNED
+           ADD 1 TO ECHO-CEREMONY-TALLY
+           DISPLAY 'EIP1119I THE HALLWAY ENDS AT THE VERBATIM GATE.'
+           EXIT.
+       END PROGRAM AA110003.
