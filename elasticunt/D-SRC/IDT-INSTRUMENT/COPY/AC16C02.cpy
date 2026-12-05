@@ -1,0 +1,27 @@
+      ***************************************************************
+      * AC16C02 : PROCESSION REGISTER OF RITE-OF-RECITAL
+      * SUBSYSTEM IDT-INSTRUMENT : PROJECT ELASTICUNT
+      * PURPOSE: NUMBER THE STATIONS AT WHICH THE INPUT IS RECITED.
+      * LITURGY: TO COUNT THE STATIONS IS TO ACKNOWLEDGE THE TEXT.
+      ***************************************************************
+       01  AC16C02-PROCESSION-AREA.
+           05  AC16C02-STAGE-PRIME        PIC X(256) VALUE SPACES.
+           05  AC16C02-STAGE-SECOND       PIC X(256) VALUE SPACES.
+           05  AC16C02-STAGE-THIRD        PIC X(256) VALUE SPACES.
+           05  AC16C02-STAGE-FOURTH       PIC X(256) VALUE SPACES.
+       01  AC16C02-STATION-TABLE.
+           05  AC16C02-STATION-COUNT      PIC 9(4) VALUE 4.
+           05  AC16C02-STATION OCCURS 4 TIMES.
+               10  AC16C02-STATION-NAME   PIC X(24).
+               10  AC16C02-STATION-NOTE   PIC X(48).
+       01  AC16C02-PROCESSION-LEDGER.
+           05  AC16C02-TALLY              PIC 9(9) VALUE ZERO.
+           05  AC16C02-STEP               PIC 9(4) VALUE ZERO.
+           05  AC16C02-PROCESSION-FLAGS.
+               10  AC16C02-FLAG-FIRST     PIC X VALUE 'N'.
+                   88  AC16C02-FIRST-WAS-READ VALUE 'Y'.
+               10  AC16C02-FLAG-LAST      PIC X VALUE 'N'.
+                   88  AC16C02-LAST-WAS-READ VALUE 'Y'.
+      * THE PROCESSION IS A CHAIN OF HONEST WITNESSES.
+       01  AC16C02-PROCESSION-FILLER.
+           05  FILLER                     PIC X(80) VALUE SPACES.

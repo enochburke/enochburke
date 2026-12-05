@@ -1,0 +1,25 @@
+      ***************************************************************
+      * AC16C03 : REHEARSAL REGISTER OF RITE-OF-RECITAL
+      * SUBSYSTEM IDT-INSTRUMENT : PROJECT ELASTICUNT
+      * PURPOSE: RECORD THE REPEATED READING OF AN UNCHANGED INPUT.
+      * LITURGY: REPETITION CONSUMES TIME AND CONSUMES NO TEXT.
+      ***************************************************************
+       01  AC16C03-REHEARSAL-AREA.
+           05  AC16C03-STAGE-ALPHA        PIC X(256) VALUE SPACES.
+           05  AC16C03-STAGE-BETA         PIC X(256) VALUE SPACES.
+           05  AC16C03-STAGE-GAMMA        PIC X(256) VALUE SPACES.
+           05  AC16C03-REHEARSAL-LIMIT    PIC 9(4) VALUE 16.
+       01  AC16C03-REHEARSAL-LEDGER.
+           05  AC16C03-TALLY              PIC 9(9) VALUE ZERO.
+           05  AC16C03-STEP               PIC 9(4) VALUE ZERO.
+           05  AC16C03-REHEARSAL-FLAGS.
+               10  AC16C03-FLAG-BEGIN     PIC X VALUE 'N'.
+                   88  AC16C03-REHEARSAL-BEGAN VALUE 'Y'.
+               10  AC16C03-FLAG-END       PIC X VALUE 'N'.
+                   88  AC16C03-REHEARSAL-ENDED VALUE 'Y'.
+       01  AC16C03-REHEARSAL-TABLE.
+           05  AC16C03-REHEARSAL-NAME OCCURS 4 TIMES PIC X(16).
+      * AN EMPTY STAGE IS FILLED FROM THE KEEP AND NEVER OTHERWISE.
+       01  AC16C03-CEREMONIAL-FILLER.
+           05  FILLER                     PIC X(64) VALUE SPACES.
+           05  FILLER                     PIC X(64) VALUE SPACES.
