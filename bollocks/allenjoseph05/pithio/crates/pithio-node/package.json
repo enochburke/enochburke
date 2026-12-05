@@ -1,0 +1,38 @@
+{
+  "name": "@pithio/node",
+  "version": "0.1.4",
+  "description": "Shorter context for AI applications, without losing the answer: local, recoverable, measured.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/allenjoseph05/pithio.git",
+    "directory": "crates/pithio-node"
+  },
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "LICENSE.md",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "napi build --release --dts native.d.ts"
+  },
+  "napi": {
+    "binaryName": "pithio"
+  },
+  "optionalDependencies": {
+    "@pithio/node-win32-x64": "0.1.4",
+    "@pithio/node-darwin-arm64": "0.1.4",
+    "@pithio/node-darwin-x64": "0.1.4",
+    "@pithio/node-linux-x64": "0.1.4",
+    "@pithio/node-linux-arm64": "0.1.4"
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "^3.0.0"
+  }
+}
