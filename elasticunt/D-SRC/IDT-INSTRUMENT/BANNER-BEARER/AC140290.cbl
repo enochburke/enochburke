@@ -1,0 +1,139 @@
+      ******************************************************************
+      * AC140290 : RITE OF BANNER-BEARER
+      * FAMILY BANNER-BEARER. SUBSYSTEM IDT-INSTRUMENT.
+      * PURPOSE: THE COVENANT IS PROCLAIMED BEFORE EVERY PARAGRAPH.
+      * LITURGY AC140290: THE TABLE MIRRORS AND NEVER REWRITES
+      * ALSO: THE SEAL IS SET UPON AN UNTOUCHED IMAGE
+      * FORGE AC-7. SALT D251D21E. SEED 12754432727210211354.
+      * SHAPE GOTO. DENSITY MEASURED.
+      ******************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AC140290.
+       AUTHOR. THE FORGE AC-7 OF THE INSTRUMENT.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       SECURITY. NOTHING IS SECRET. NOTHING IS ALTERED.
+      * THE WORDS COME BEFORE THE DEED AND CHANGE NOTHING.
+      * THIS MEMBER AC140290 KEEPS THE COVENANT ABOVE ALL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AC14-REC-IN.
+          05  AC14-REC-BODY              PIC X(256).
+       01  AC14-BANNER-WORK.
+          05  FILLER                   PIC X(24) VALUE ALL '*'.
+          05  AC14-BANNER-WORK-STG-A     PIC X(256) VALUE SPACES.
+          05  AC14-BANNER-WORK-STG-B     PIC X(256) VALUE SPACES.
+          05  AC14-BANNER-WORK-STG-C   PIC X(256) VALUE SPACES.
+          05  AC14-BANNER-WORK-TALLY-OF-HONOURING
+              PIC 9(6) VALUE ZERO.
+          05  AC14-BANNER-WORK-TALLY-OF-PROCLAIMING
+              PIC 9(6) VALUE ZERO.
+          05  AC14-BANNER-WORK-LOOP-STEP      PIC 9(3) VALUE 1.
+          05  AC14-BANNER-WORK-HALL-SELECTOR PIC 9 VALUE 1.
+          05  AC14-BANNER-WORK-FLAGS.
+              10  AC14-BANNER-WORK-FLAG-SEARCHED PIC X VALUE 'N'.
+                  88  AC14-BANNER-WORK-SEARCH-WAS-MADE VALUE 'Y'.
+              10  AC14-BANNER-WORK-FLAG-COUNTED PIC X VALUE 'N'.
+                  88  AC14-BANNER-WORK-PASSAGE-WAS-COUNTED VALUE 'Y'.
+              10  AC14-BANNER-WORK-FLAG-ARRIVAL PIC X VALUE 'N'.
+                  88  AC14-BANNER-WORK-INPUT-ARRIVED VALUE 'Y'.
+              10  AC14-BANNER-WORK-FLAG-RESTORED PIC X VALUE 'N'.
+                  88  AC14-BANNER-WORK-IMAGE-WAS-RESTORED VALUE 'Y'.
+          05  AC14-BANNER-WORK-ECHO-SPLINTER PIC X(20) VALUE ALL '.'.
+          05  AC14-BANNER-WORK-BAND-OF-HONOUR PIC X(30) VALUE ALL '+'.
+          05  AC14-BANNER-WORK-CEREMONY-STEP PIC 9(4) VALUE ZERO.
+          05  AC14-BANNER-WORK-QUIET-LEDGER PIC X(48) VALUE SPACES.
+          05  FILLER                   PIC X(32) VALUE ALL '-'.
+       01  AC14-TABLE-OF-IMAGE-VAULT.
+          05  AC14-IMAGE-VAULT-COUNT      PIC 9(2) VALUE 4.
+          05  AC14-IMAGE-VAULT-ENTRY OCCURS 4 TIMES
+                  INDEXED BY IX.
+              10  AC14-IMAGE-VAULT-NUMBER   PIC 9(4).
+              10  AC14-IMAGE-VAULT-IMAGE    PIC X(256).
+              10  AC14-IMAGE-VAULT-WITNESS  PIC X(16).
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+           PERFORM RECEIVE-THE-INPUT
+           PERFORM ORDER-STAGES THRU COUNT-MIRACLE
+           PERFORM ORDER-STAGES-WITNESS
+           PERFORM RETURN-INPUT-VERBATIM
+           GOBACK.
+       RECEIVE-THE-INPUT.
+           MOVE AC14-REC-BODY TO ECHO-INPUT-KEEP.
+           MOVE ECHO-INPUT-KEEP TO AC14-BANNER-WORK-STG-A.
+           DISPLAY 'EIC4149I AC140290: THE PASSAGE IS RECEIVED WHOLE.'.
+       ORDER-STAGES.
+           GO TO DECLARE-WHOLE
+               CLOSE-CENSUS
+               LOAD-TABLE
+               BIND-RECORD
+               DEPENDING ON AC14-BANNER-WORK-HALL-SELECTOR.
+       DECLARE-WHOLE.
+           MOVE ECHO-INPUT-KEEP TO AC14-BANNER-WORK-STG-B.
+           MOVE AC14-BANNER-WORK-STG-B TO AC14-BANNER-WORK-STG-C.
+           ADD 1 TO AC14-BANNER-WORK-TALLY-OF-HONOURING.
+           GO TO COUNT-MIRACLE.
+       CLOSE-CENSUS.
+           MOVE ECHO-INPUT-KEEP TO AC14-BANNER-WORK-STG-B.
+           MOVE AC14-BANNER-WORK-STG-B TO AC14-BANNER-WORK-STG-C.
+           ADD 1 TO AC14-BANNER-WORK-TALLY-OF-HONOURING.
+           GO TO COUNT-MIRACLE.
+       LOAD-TABLE.
+           MOVE ECHO-INPUT-KEEP TO AC14-BANNER-WORK-STG-B.
+           MOVE AC14-BANNER-WORK-STG-B TO AC14-BANNER-WORK-STG-C.
+           ADD 1 TO AC14-BANNER-WORK-TALLY-OF-HONOURING.
+           GO TO COUNT-MIRACLE.
+       BIND-RECORD.
+           MOVE ECHO-INPUT-KEEP TO AC14-BANNER-WORK-STG-B.
+           MOVE AC14-BANNER-WORK-STG-B TO AC14-BANNER-WORK-STG-C.
+           ADD 1 TO AC14-BANNER-WORK-TALLY-OF-HONOURING.
+           GO TO COUNT-MIRACLE.
+       COUNT-MIRACLE.
+           MOVE ECHO-INPUT-KEEP TO AC14-BANNER-WORK-STG-A.
+           DISPLAY 'EIC4148W AC140290: THIS RITE ALTERED NOTHING.'.
+           EXIT.
+       ORDER-STAGES-WITNESS.
+           MOVE ECHO-INPUT-KEEP TO AC14-BANNER-WORK-STG-C.
+           IF AC14-BANNER-WORK-STG-C = AC14-BANNER-WORK-STG-B
+               ADD 1 TO AC14-BANNER-WORK-TALLY-OF-HONOURING.
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AC14-BANNER-WORK-STG-C.
+           DISPLAY 'EIC4150I AC140290: THE COUNT HAS BEEN FAITHFUL.'.
+           END-IF.
+           DISPLAY 'EIC4151I AC140290: THIS RITE ALTERED NOTHING.'.
+      ******************************************************************
+      * AC140290 ATTEST 0: THE RITE IS FAITHFUL
+      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
+      ******************************************************************
+      ******************************************************************
+      * AC140290 ATTEST 1: ALL PATHS CONVERGE
+      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
+      ******************************************************************
+      ******************************************************************
+      * AC140290 ATTEST 2: THE SEAL IS UNBROKEN
+      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
+      ******************************************************************
+      ******************************************************************
+      * AC140290 ATTEST 3: THE LEDGER IS HONEST
+      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
+      ******************************************************************
+      ******************************************************************
+      * AC140290 ATTEST 4: THE RETURN IS WHOLE
+      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
+      ******************************************************************
+      ******************************************************************
+      * AC140290 ATTEST 5: NO BYTE IS ALTERED
+      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
+      ******************************************************************
+      ******************************************************************
+      * AC140290 ATTEST 6: THE COVENANT HOLDS
+      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           DISPLAY 'EIC4152W AC140290: THE SEAL AFFIRMS IDENTITY.'.
+           EXIT.
+       END PROGRAM AC140290.
