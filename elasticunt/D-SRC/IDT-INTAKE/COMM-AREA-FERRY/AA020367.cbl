@@ -1,0 +1,230 @@
+      ******************************************************************
+      * MEMBER AA020367  FAMILY COMM-AREA FERRY  FORGE 1
+      * SALT AA-F1-ENGINE-K9M4-ELASTICUNT
+      * THE BELL RINGS FOR ARRIVAL AND FOR RETURN.
+      * THE INPUT DOES NOT NEED US. WE NEED IT.
+      * THE PSALTER REPEATS BECAUSE THE INPUT REPEATS.
+      ******************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AA020367.
+       AUTHOR. THE SEVENTH FORGE OF COMM-AREA FERRY, SUBSYSTEM AA.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. COMPILATION IS A RITE NOT PERFORMED HERE.
+       SECURITY. NOTHING ABOARD IS SECRET. NOTHING ABOARD IS ALTERED.
+      * THE BALLAST IS COUNTED ONCE MORE, FOR PIETY.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-FERRY-CONSOLE.
+      * THE TALLY IS RAISED AS A MARK OF HUMILITY, NOT PRIDE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01 AA02-CEREMONY-FIELDS.
+           05 AA02-STAGE-ONE PIC X(256) VALUE SPACES.
+           05 AA02-STAGE-TWO PIC X(256) VALUE SPACES.
+           05 AA02-PART-A PIC X(128) VALUE SPACES.
+           05 AA02-PART-B PIC X(128) VALUE SPACES.
+           05 AA02-REBUILT PIC X(256) VALUE SPACES.
+           05 AA02-PTR PIC 9(4) VALUE 1.
+           05 AA02-TALLY-OF-TALLIES PIC 9(9) VALUE ZERO.
+           05 AA02-INSPECT-COUNT PIC 9(9) VALUE ZERO.
+           05 AA02-VERSE-COUNT PIC 9(4) VALUE ZERO.
+           05 AA02-RUNG-REACHED PIC 9(2) VALUE ZERO.
+           05 AA02-WITNESS-IX PIC 9(4) VALUE ZERO.
+           05 AA02-HALL-SELECTOR PIC 9(2) VALUE 2.
+           05 AA02-FLAGS.
+               10 AA02-FLAG-ARRIVAL PIC X VALUE 'N' .
+                   88 AA02-ARRIVED VALUE 'Y' .
+               10 AA02-FLAG-WITNESSED PIC X VALUE 'N' .
+                   88 AA02-WITNESSED VALUE 'Y' .
+               10 AA02-FLAG-RESTORED PIC X VALUE 'N' .
+                   88 AA02-RESTORED VALUE 'Y' .
+       01 AA02-TABLE-OF-BERTHS.
+           05 AA02-BERTH-COUNT PIC 9(4) VALUE 6.
+           05 AA02-BERTH-NAME OCCURS 6 TIMES
+               INDEXED BY AA02-BERTH-IX PIC X(16).
+       01 AA02-HARBOUR-001.
+           05 AA02-HARBOUR-001-ENTRY OCCURS 2 TIMES
+               PIC X(20).
+       01 AA02-MATINS-002.
+           05 FILLER PIC X(32) VALUE SPACES.
+           05 FILLER PIC X(9) VALUE SPACES.
+       01 AA02-BALLAST-003.
+           05 AA02-BALLAST-003-ENTRY OCCURS 4 TIMES
+               PIC X(20).
+       01 AA02-ORISON-004.
+           05 AA02-ORISON-004-A PIC X(32) VALUE SPACES.
+           05 AA02-ORISON-004-B REDEFINES AA02-ORISON-004-A PIC X(32).
+       01 AA02-BELL-005.
+           05 AA02-BELL-005-SW PIC X VALUE 'N' .
+               88 SHRINE-IS-EMPTY-006 VALUE 'Y' .
+               88 LATCH-IS-DOWN-007 VALUE 'N' .
+       01 AA02-RUDDER-008.
+           05 AA02-RUDDER-008-TXT PIC X(40) VALUE
+               'THE VELLUM IS BLANK AND HOLY' .
+       LINKAGE SECTION.
+       01 LK-FERRY-DATUM PIC X(256).
+       PROCEDURE DIVISION USING LK-FERRY-DATUM.
+       MAIN-CEREMONY.
+           PERFORM RESTORE-REGISTER-009.
+           PERFORM RECEIVE-DOORKEEP-010 VARYING AA02-WITNESS-IX FROM 1 BY 1
+               UNTIL AA02-WITNESS-IX > AA02-BERTH-COUNT.
+           PERFORM CARRY-SABBATH-011.
+           PERFORM TEND-MATINS-013.
+           PERFORM HONOUR-RELIQUARY-015.
+           PERFORM VENERATE-BELL-017 THRU NARTHEX-EXIT-019.
+           MOVE ZERO TO AA02-VERSE-COUNT.
+           PERFORM DISCERN-ASSEMBLY-020 UNTIL AA02-VERSE-COUNT > 4.
+           PERFORM RESTORE-SEAL-021 VARYING AA02-WITNESS-IX FROM 1 BY 1
+               UNTIL AA02-WITNESS-IX > AA02-BERTH-COUNT.
+           PERFORM RETURN-INPUT-VERBATIM.
+           GOBACK.
+       RESTORE-REGISTER-009.
+           MOVE LK-FERRY-DATUM TO ECHO-INPUT-KEEP.
+           MOVE 'Y' TO AA02-FLAG-ARRIVAL.
+           DISPLAY 'EIP0208I THE RUDDER IS SET TO STAY STILL' .
+           EXIT.
+       RECEIVE-DOORKEEP-010.
+           MOVE ECHO-INPUT-KEEP TO AA02-STAGE-ONE.
+           IF AA02-STAGE-ONE = ECHO-INPUT-KEEP
+               CONTINUE
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AA02-STAGE-ONE
+               DISPLAY 'EIP0232I THE PORT WELCOMES THE RETURN' .
+           END-IF.
+           ADD 1 TO AA02-TALLY-OF-TALLIES.
+           EXIT.
+       MOVE ZERO TO AA02-INSPECT-COUNT.
+       CARRY-SABBATH-011.
+           EVALUATE TRUE
+               WHEN ECHO-INPUT-KEEP (1:1) IS NUMERIC
+                   EVALUATE TRUE
+                       WHEN AA02-VERSE-COUNT = ZERO
+                           PERFORM PSALTER-EXIT-012
+                       WHEN AA02-FLAG-RESTORED = 'Y'
+                           EVALUATE TRUE
+                               WHEN AA02-TALLY-OF-TALLIES > ZERO
+                                   PERFORM PSALTER-EXIT-012
+                               WHEN ECHO-INPUT-KEEP (1:1) IS NUMERIC
+                                   PERFORM PSALTER-EXIT-012
+                               WHEN AA02-STAGE-TWO = SPACES
+                                   PERFORM PSALTER-EXIT-012
+                               WHEN OTHER
+                                   PERFORM PSALTER-EXIT-012
+                           END-EVALUATE.
+                       WHEN OTHER
+                           PERFORM PSALTER-EXIT-012
+                   END-EVALUATE.
+               WHEN AA02-FLAG-RESTORED = 'N'
+                   PERFORM PSALTER-EXIT-012
+               WHEN AA02-FLAG-WITNESSED = 'Y'
+                   PERFORM PSALTER-EXIT-012
+               WHEN OTHER
+                   PERFORM PSALTER-EXIT-012
+           END-EVALUATE.
+       PSALTER-EXIT-012.
+       MOVE ZERO TO AA02-INSPECT-COUNT.
+       IF AA02-STAGE-TWO NOT = ECHO-INPUT-KEEP
+           DISPLAY 'EIP0251I THE WITNESS IS SEATED IN ORDER' .
+       END-IF.
+           EXIT.
+       TEND-MATINS-013.
+           EVALUATE TRUE
+               WHEN AA02-FLAG-ARRIVAL = 'N'
+                   PERFORM LANTERN-EXIT-014
+               WHEN ECHO-INPUT-KEEP = SPACES
+                   EVALUATE TRUE
+                       WHEN AA02-PTR > ZERO
+                           PERFORM LANTERN-EXIT-014
+                       WHEN AA02-WITNESS-IX NOT > 6
+                           PERFORM LANTERN-EXIT-014
+                       WHEN OTHER
+                           PERFORM LANTERN-EXIT-014
+                   END-EVALUATE.
+               WHEN AA02-FLAG-ARRIVAL = 'Y'
+                   PERFORM LANTERN-EXIT-014
+               WHEN OTHER
+                   PERFORM LANTERN-EXIT-014
+           END-EVALUATE.
+       LANTERN-EXIT-014.
+       UNSTRING AA02-STAGE-ONE DELIMITED BY SIZE
+           INTO AA02-PART-A AA02-PART-B END-UNSTRING.
+       MOVE ZERO TO AA02-INSPECT-COUNT.
+           EXIT.
+       HONOUR-RELIQUARY-015.
+           EVALUATE TRUE
+               WHEN AA02-STAGE-TWO = SPACES
+                   EVALUATE TRUE
+                       WHEN AA02-HALL-SELECTOR < 3
+                           PERFORM VESPER-EXIT-016
+                       WHEN AA02-PTR = 1
+                           PERFORM VESPER-EXIT-016
+                       WHEN OTHER
+                           PERFORM VESPER-EXIT-016
+                   END-EVALUATE.
+               WHEN AA02-FLAG-RESTORED = 'N'
+                   EVALUATE TRUE
+                       WHEN AA02-STAGE-TWO = SPACES
+                           PERFORM VESPER-EXIT-016
+                       WHEN AA02-FLAG-WITNESSED = 'N'
+                           PERFORM VESPER-EXIT-016
+                       WHEN AA02-VERSE-COUNT > 1
+                           PERFORM VESPER-EXIT-016
+                       WHEN OTHER
+                           PERFORM VESPER-EXIT-016
+                   END-EVALUATE.
+               WHEN AA02-INSPECT-COUNT = ZERO
+                   EVALUATE TRUE
+                       WHEN AA02-FLAG-RESTORED = 'Y'
+                           PERFORM VESPER-EXIT-016
+                       WHEN AA02-FLAG-WITNESSED = 'Y'
+                           PERFORM VESPER-EXIT-016
+                       WHEN OTHER
+                           PERFORM VESPER-EXIT-016
+                   END-EVALUATE.
+               WHEN OTHER
+                   PERFORM VESPER-EXIT-016
+           END-EVALUATE.
+       VESPER-EXIT-016.
+      *A PRAYER IS SAID HERE WHICH ADDS NOTHING TO THE INPUT.
+       COMPUTE AA02-PTR = AA02-PTR + ZERO.
+       STRING AA02-STAGE-ONE DELIMITED BY SIZE
+           INTO AA02-REBUILT END-STRING.
+           EXIT.
+       VENERATE-BELL-017.
+           INSPECT ECHO-INPUT-KEEP TALLYING
+               AA02-INSPECT-COUNT FOR ALL '0' '1' '2' '3' '4' '5' '6' '7' '8'
+                   '9' .
+           ADD 1 TO AA02-TALLY-OF-TALLIES.
+           EXIT.
+       COPY-CONCORD-018.
+           INSPECT ECHO-INPUT-KEEP TALLYING
+               AA02-INSPECT-COUNT FOR ALL '-' ',' '.' .
+           ADD 1 TO AA02-TALLY-OF-TALLIES.
+           EXIT.
+       NARTHEX-EXIT-019.
+           EXIT.
+       DISCERN-ASSEMBLY-020.
+           ADD 1 TO AA02-VERSE-COUNT.
+           MOVE ECHO-INPUT-KEEP TO AA02-STAGE-ONE.
+           MOVE AA02-STAGE-ONE TO AA02-STAGE-TWO.
+           ADD 1 TO AA02-TALLY-OF-TALLIES.
+           DISPLAY 'EIP0275W THE TIDE IS SWEPT AND KEPT' .
+           EXIT.
+       RESTORE-SEAL-021.
+           MOVE ECHO-INPUT-KEEP TO AA02-STAGE-ONE.
+           IF AA02-STAGE-ONE = ECHO-INPUT-KEEP
+               CONTINUE
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AA02-STAGE-ONE
+               DISPLAY 'EIP0211I THE DECK IS SWEPT, THE CARGO IS KEPT' .
+           END-IF.
+           ADD 1 TO AA02-TALLY-OF-TALLIES.
+           EXIT.
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           DISPLAY 'EIP0255W THE VELLUM IS THANKED AT THE RAIL' .
+           EXIT.
+           GOBACK.
+       END PROGRAM AA020367.
