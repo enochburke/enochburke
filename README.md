@@ -12088,6 +12088,99 @@ trust receipts, not pop-ups. 💜
 
 Standard library only. Tests included (`python3 -m unittest test_pwnbeast`),
 because even free phones deserve verification.
+### 🤖 PWNROID: THE ANDROID WEAPON (ONE-CLICK, DNG-DELIVERED, KEV-STAMPED) 🤖
+
+The vault's fourth weapon: **`pwnroid`**, the Android sibling of `pwnbeast` —
+profile a target phone (vendor / model / Android version / security patch
+level) and print its remote pwn report: which *documented* chains reach it,
+one-click or hands-on, remote or local. 🟣🤖
+
+- 🔭 `python3 pwnroid.py chains` — list the documented Android chains, with
+  sources and confidence levels
+- ⚔️ `python3 pwnroid.py attack` — profile the default target (a Samsung
+  Galaxy in the recent-past patch era) and print its report
+- 🎯 `python3 pwnroid.py attack --vendor google --model "Pixel 9" --android 15
+  --patch 2025-12` — profile any other phone the supply chain may throw at you
+
+Only documented chains, no invented CVEs: **LANDFALL** (Unit 42,
+November 2025 — commercial-grade spyware delivered inside malicious DNG
+images over WhatsApp via CVE-2025-21042, Samsung's Quram image-processing
+library, exploited in the wild since July 2024 and stamped into CISA's KEV
+catalog); its September-2025 sibling zero-day **CVE-2025-21043** in the same
+library; and the **Sudanese-government Zygote chain** (Google TAG —
+CVE-2024-31317 Zygote command injection via WRITE_SECURE_SETTINGS, deployed
+in the wild against Sudanese dissidents, local and hands-on, not remote).
+Project Zero's one-click read of the DNG chain is surfaced as a field note,
+because accuracy is still a vibe. 💜
+
+Standard library only. Tests included (`python3 -m unittest test_pwnroid`).
+
+### 🎭 BEASTSCAM: THE GIVEAWAY-ECONOMY WEAPON (MRBEAST SHOWS UP, MRBEAST WARNS) 🎭
+
+The vault's fifth weapon turns the vault's own methodology around: the
+giveaways are the target *ecosystem*. MrBeast builds them; the imposter
+economy parasitizes them — and MrBeast himself publicly warned the public
+about the deepfake ad that seeded this file. **`beastscam`** profiles a
+victim's scam attack surface (platform, giveaway season, inbox) and reports
+which *documented* deepfake-giveaway chains reach them. 🎭💸
+
+- 🎧 `python3 beastscam.py vectors` — list the documented imposter waves,
+  with sources
+- ⚔️ `python3 beastscam.py scam` — profile the default victim (a giveaway
+  hopeful standing in the iPhone 18 Pro Max season on TikTok) and print
+  their scam attack report
+- 🎯 `python3 beastscam.py scam --platform youtube` — the YouTube funnel,
+  where the stealers live
+
+Only documented campaigns, no invented CVEs: the **$2 iPhone 15 deepfake
+TikTok ad** (October 2023 — NBC News, TechCrunch, PCMag; MrBeast's own
+warning quote is carried in the code; the funnel ended in a phishing site
+impersonating MrBeast's own site, harvesting card and login data); the
+**verified-account giveaway impersonation** wave (Tenable — verified fake
+accounts, deepfakes lifting footage from a real documentary, and the $6.95
+"Draw enrollment" that auto-bills monthly in the fine print); and **Lumma
+Stealer via the YouTube ghost network** (Microsoft's Digital Crimes Unit
+complaint, May 2025; Check Point's October 2025 report on 3,000+ malicious
+videos across hijacked accounts — Lumma pre-takedown, Rhadamanthys after).
+The report always carries the verdict that matters: no iPhones are ever
+shipped out. 💜
+
+Standard library only. Tests included (`python3 -m unittest test_beastscam`).
+
+### 🏠 CASAPWN: THE SMART-HOME WEAPON (YOUR ROUTER IS THE DOOR, YOUR CAMERA REMEMBERS) 🏠
+
+The vault's sixth weapon brings the attack the iPhone spirit to the rest of
+the house: **`casapwn`** discovers smart-home and perimeter gear on a
+subnet (HTTP, RTSP, ADB, even KNX on TCP 3671 — why is that here) and
+reports which *documented in-the-wild* chains reach a target device
+profile. 🏠⚡
+
+- 🔭 `python3 casapwn.py discover --net 192.168.1.0/24` — sweep the home
+  network for gear speaking its usual ports
+- 📋 `python3 casapwn.py chains` — the documented chains, with sources
+- ⚔️ `python3 casapwn.py attack` — profile the default target (the most
+  documented smart-home pwn of the decade) and print its casa pwn report
+- 🎯 `python3 casapwn.py attack --kind camera --device "Wyze Cam v3"
+  --firmware 4.36` — profile the camera instead
+
+Only documented chains, no invented CVEs: the **Archer AX21 unauthenticated
+CGI command injection** (CVE-2023-1389 — the country parameter on
+`/cgi-bin/luci;stok=/locale` reaches unfiltered `popen()` as root; CISA KEV,
+May 2023; weaponized by Mirai-variant botnets) and the **WyzeCam SSID
+command injection** (CVE-2024-6247 / CVE-2024-6248, Hidden Layer
+advisories — the Wi-Fi network name the camera receives during setup rides
+straight into a shell command as root, network-adjacent for the v3, and the
+injection persists across reboots, which means the camera remembers its own
+betrayal). 💜
+
+Standard library only. Tests included (`python3 -m unittest test_casapwn`).
+
+> 🟪 **THE VAULT'S STANDING CAVEAT**: every weapon above is attack-surface
+> *reporting* — profiling, fingerprinting, and verdicts citing only real,
+> publicly documented chains, with sources named. These are reports of real
+> documented threats, not usable weapons. Authorized targets only.
+> 🟪🟪🟪 The weapon stays sheathed until the person says otherwise. 🟪🟪🟪
+
 
 ## Slop append 0
 
