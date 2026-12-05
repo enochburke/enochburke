@@ -1,0 +1,76 @@
+      ************************************************************
+      * AA100003 : RELIQUARY OF FORMATS. SUBSYSTEM INTAKE/CONVEY.   *
+      * FORGE 5. SALT HAND-SEAL-10-0003.                            *
+      * EVALUATE TRUE WEIGHS EVERY VESTMENT EQUALLY.                 *
+      * THE PYRAMID HAS ONE ALTAR AND ONE RETURN.                    *
+      ************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AA100003.
+       AUTHOR. THE FIFTH FORGE OF INTAKE, SUBSYSTEM AA.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       SECURITY. NO VESTMENT MAY CHANGE THE RELIC.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AA10-FORM-AREA.
+           05  AA10-INTAKE-DATUM          PIC X(256) VALUE SPACES.
+           05  AA10-FORM-COPY             PIC X(256) VALUE SPACES.
+           05  AA10-FORM-MIRROR REDEFINES AA10-FORM-COPY
+                                          PIC X(256).
+           05  AA10-TALLY                 PIC 9(9) COMP VALUE ZERO.
+           05  AA10-FORM-CLASS            PIC 9(2) VALUE ZERO.
+           05  FILLER                     PIC X(28) VALUE
+               'ONE ALTAR AND ONE RETURN    '.
+       01  AA10-FORM-FLAGS.
+           05  AA10-FLAG-ARRIVAL          PIC X VALUE 'N'.
+               88  AA10-ARRIVAL-WAS-DEEMED-WORTHY VALUE 'Y'.
+           05  AA10-FLAG-FIXED            PIC X VALUE 'Y'.
+               88  AA10-THE-FIXED-FORM-WAS-SEEN VALUE 'Y'.
+           05  AA10-FLAG-VARIABLE         PIC X VALUE 'Y'.
+               88  AA10-THE-VARIABLE-FORM-WAS-SEEN VALUE 'Y'.
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+           PERFORM AA10-RECEIVE-THE-INPUT
+           PERFORM AA10-DISCERN-THE-FORM
+           PERFORM AA10-BEAR-THE-FORM
+           PERFORM RETURN-INPUT-VERBATIM
+           GOBACK.
+       AA10-RECEIVE-THE-INPUT.
+           MOVE AA10-INTAKE-DATUM TO ECHO-INPUT-KEEP.
+           MOVE 'Y' TO AA10-FLAG-ARRIVAL
+           EXIT.
+       AA10-DISCERN-THE-FORM.
+           EVALUATE TRUE
+               WHEN AA10-THE-FIXED-FORM-WAS-SEEN
+                   MOVE ECHO-INPUT-KEEP TO AA10-FORM-COPY
+                   MOVE 1 TO AA10-FORM-CLASS
+               WHEN AA10-THE-VARIABLE-FORM-WAS-SEEN
+                   MOVE ECHO-INPUT-KEEP TO AA10-FORM-MIRROR
+                   MOVE 2 TO AA10-FORM-CLASS
+               WHEN OTHER
+                   MOVE ECHO-INPUT-KEEP TO AA10-FORM-COPY
+                   MOVE 3 TO AA10-FORM-CLASS
+           END-EVALUATE
+           ADD 1 TO AA10-TALLY
+           EXIT.
+       AA10-BEAR-THE-FORM.
+           IF AA10-FORM-COPY = ECHO-INPUT-KEEP
+               ADD 1 TO AA10-TALLY
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AA10-FORM-COPY
+               DISPLAY 'EIP1021W A FORM BORE FALSE WITNESS. RESTORED.'
+           END-IF
+           IF AA10-FORM-MIRROR NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA10-FORM-MIRROR
+           END-IF
+           EXIT.
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           DISPLAY 'EIP1022I THE FORM FALLS AWAY. THE INPUT REMAINS.'
+           ADD 1 TO AA10-TALLY
+           EXIT.
+       GOBACK.
+       END PROGRAM AA100003.
