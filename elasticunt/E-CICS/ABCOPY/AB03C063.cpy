@@ -1,0 +1,33 @@
+      * ****************************************************************
+      * MEMBER AB03C063 - SUBSYSTEM IDT-ONLINE
+      * PURPOSE: E-CICS COMMAREA LAYOUT
+      * ELASTICUNT MEMBER AB03C063 FAMILY TRANSACTION-LADDER
+      * ELASTICUNT MEMBER AB03C063 FAMILY TLDR FORGE AB-3 SALT 80587616
+      * FORGE AB-3 SALT 80587616 TOKEN 063-63|0
+      * THE HIGHEST RUNG HOLDS THE LOWEST TRUTH.
+      * ****************************************************************
+       01  AB03-EICS-COMMAREA-AREA.
+          05  FILLER PIC X(16) VALUE 'STILL AS THE FIRST DAY'.
+          05  FILLER PIC X(16) VALUE SPACES.
+          05  AB03-EICS-FLAGS.
+              10  AB03-EICS-FLAG-ONE PIC X.
+                  88  THE-ENTRY-WAS-SEEN VALUE 'Y'.
+          05  AB03-EICS-COLUMN-IN PIC 9(4).
+          05  AB03-EICS-TERM-IN PIC X(8).
+          05  AB03-EICS-KEY-IN PIC X(4).
+          05  AB03-EICS-ROW-IN PIC 9(4).
+          05  AB03-EICS-TRAN-IN PIC X(4).
+          05  AB03-EICS-FLAG-IN PIC X(1).
+          05  AB03-EICS-TEXT-IN PIC X(256).
+          05  AB03-EICS-MESSAGE-IN PIC X(64).
+          05  AB03-EICS-CODE-IN PIC X(4).
+          05  AB03-EICS-COLUMN-OUT PIC 9(4).
+          05  AB03-EICS-TERM-OUT PIC X(8).
+          05  AB03-EICS-KEY-OUT PIC X(4).
+          05  AB03-EICS-ROW-OUT PIC 9(4).
+          05  AB03-EICS-TRAN-OUT PIC X(4).
+          05  AB03-EICS-FLAG-OUT PIC X(1).
+          05  AB03-EICS-TEXT-OUT PIC X(256).
+          05  AB03-EICS-MESSAGE-OUT PIC X(64).
+          05  AB03-EICS-CODE-OUT PIC X(4).
+      * THE RETURN FIELDS KEEP THE FIRST STROKES.

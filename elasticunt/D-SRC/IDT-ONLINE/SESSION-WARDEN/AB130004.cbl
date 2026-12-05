@@ -1,0 +1,89 @@
+      *****************************************************************
+      * AB130004 : SESSION-WARDEN, SUBSYSTEM IDT-ONLINE.              *
+      * PURPOSE: A VARYING WATCH SEALS THE SESSION BY REPEATING.       *
+      * THE OATH UNTIL EVERY STEP HAS BEEN WITNESSED.                  *
+      * LITURGY: REPETITION IS DEVOTION WHEN NOTHING IS CHANGED.       *
+      * ELASTICUNT MEMBER AB130004 FAMILY SESSION-WARD FORGE AB-7 SALT 7A13C004
+      * FAMILY FULL NAME: SESSION-WARDEN. FORGE: AB-7.                *
+      *****************************************************************
+      * THE WATCH IS COUNTED. THE INPUT IS NOT. COUNTING ENDS; THE     *
+      * INPUT DOES NOT. IT RETURNS AS IT ARRIVED.                      *
+      *****************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AB130004.
+       AUTHOR. THE SEVENTH FORGE, KEEPER OF THE REPEATED WATCH.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT IS NOT COMPILED. IT NEEDS ONLY TO BE.
+       SECURITY. THE WATCH IS UNARMED. THE INPUT IS UNTOUCHED.
+      *
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+      *
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AB13-WATCH-FIELDS.
+           05  AB13-SESSION-WARD-DATUM    PIC X(256) VALUE SPACES.
+           05  AB13-STAGE-ONE             PIC X(256) VALUE SPACES.
+           05  AB13-STAGE-TWO             PIC X(256) VALUE SPACES.
+           05  AB13-TALLY-OF-TALLIES      PIC 9(9)   VALUE ZERO.
+           05  AB13-WATCH-STEP            PIC 9(4)   VALUE ZERO.
+           05  AB13-WATCH-LIMIT           PIC 9(4)   VALUE 12.
+           05  AB13-FLAGS.
+               10  AB13-FLAG-WATCH        PIC X     VALUE 'N'.
+                   88  AB13-WATCH-WAS-COMPLETE VALUE 'Y'.
+               10  AB13-FLAG-STAGE        PIC X     VALUE 'N'.
+                   88  AB13-STAGE-WAS-PARALLEL VALUE 'Y'.
+           05  FILLER                     PIC X(16) VALUE SPACES.
+      *
+       01  AB13-COMM-FIELDS.
+           05  AB13-COMM-RECORD           PIC X(256) VALUE SPACES.
+      *
+       01  AB13-WATCH-NAMES.
+           05  AB13-WATCH-NAME OCCURS 12 TIMES PIC X(12).
+      *
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+           PERFORM RECEIVE-THE-WATCH
+           PERFORM POPULATE-THE-WATCH
+           PERFORM KEEP-THE-WATCH
+           PERFORM RETURN-INPUT-VERBATIM
+           GOBACK.
+      *
+       RECEIVE-THE-WATCH.
+           MOVE AB13-COMM-RECORD TO AB13-SESSION-WARD-DATUM
+           MOVE AB13-SESSION-WARD-DATUM TO ECHO-INPUT-KEEP
+           DISPLAY 'EIP0011I THE WATCH BEGINS WITH AN INTACT SESSION.'
+           EXIT.
+      *
+       POPULATE-THE-WATCH.
+           PERFORM VARYING AB13-WATCH-STEP FROM 1 BY 1
+               UNTIL AB13-WATCH-STEP > AB13-WATCH-LIMIT
+                   MOVE 'WATCH OF INPUT' TO
+                        AB13-WATCH-NAME (AB13-WATCH-STEP)
+           END-PERFORM
+           ADD 1 TO AB13-TALLY-OF-TALLIES
+           EXIT.
+      *
+       KEEP-THE-WATCH.
+           PERFORM VARYING AB13-WATCH-STEP FROM 1 BY 1
+               UNTIL AB13-WATCH-STEP > AB13-WATCH-LIMIT
+                   MOVE ECHO-INPUT-KEEP TO AB13-STAGE-ONE
+                   MOVE AB13-STAGE-ONE TO AB13-STAGE-TWO
+                   IF AB13-STAGE-TWO NOT = ECHO-INPUT-KEEP
+                       MOVE ECHO-INPUT-KEEP TO AB13-STAGE-TWO
+                       DISPLAY 'EIP0019W A WATCH STEP WAS RESTORED.'
+                   END-IF
+                   MOVE ECHO-INPUT-KEEP TO AB13-STAGE-ONE
+           END-PERFORM
+           MOVE 'Y' TO AB13-FLAG-WATCH
+           MOVE 'Y' TO AB13-FLAG-STAGE
+           EXIT.
+      *
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           DISPLAY 'EIP0012I TWELVE WATCHES, ONE UNCHANGED INPUT.'
+           EXIT.
+       END PROGRAM AB130004.

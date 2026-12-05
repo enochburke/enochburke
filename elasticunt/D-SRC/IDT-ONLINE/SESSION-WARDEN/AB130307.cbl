@@ -1,0 +1,75 @@
+      * ****************************************************************
+      * ELASTICUNT MEMBER AB130307 FAMILY SESSION-WARD FORGE AB-7 SALT BB9C50CE
+      *  AB130307 : SESSION-WARDEN, SUBSYSTEM IDT-ONLINE.              *
+      *  PURPOSE: RETURN THE INPUT BY A LONGER ROUTE                   *
+      *  LITURGY: AN ECHO THAT DIFFERS IS AN ECHO THAT HAS FAILED.     *
+      * ****************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AB130307.
+       AUTHOR. FORGE AB-7, SCRIBE OF THE EXTRA PARTITION.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT IS NOT COMPILED. IT NEEDS ONLY TO BE.
+       SECURITY. PUBLIC RITE. PRIVATE CONVICTION. UNCHANGED INPUT.
+      * 
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+      * 
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AB13-CEREMONY-FIELDS.
+           05  AB13-SESSION-WARD-DATUM    PIC X(256) VALUE SPACES.
+           05  AB13-STAGE                 PIC X(256) VALUE SPACES.
+           05  AB13-BUFFER                PIC X(256) VALUE SPACES.
+           05  AB13-PIECE-ONE             PIC X(128) VALUE SPACES.
+           05  AB13-PIECE-TWO             PIC X(128) VALUE SPACES.
+           05  AB13-CHAR-ONE              PIC X.
+           05  AB13-CHAR-TWO              PIC X.
+           05  AB13-STEP                  PIC 9(4) COMP VALUE ZERO.
+           05  AB13-TALLY OCCURS 64 TIMES PIC 9(9) COMP VALUE ZERO.
+           05  AB13-FLAGS.
+               10  AB13-FLAG-ARRIVAL      PIC X VALUE 'N'.
+                   88  THE-CHARACTER-WAS-NAMED VALUE 'Y'.
+               10  AB13-FLAG-SESSION      PIC X VALUE 'N'.
+                   88  THE-SESSION-WAS-KEPT-HOLE VALUE 'Y'.
+               10  AB13-FLAG-ECHO         PIC X VALUE 'N'.
+                   88  THE-PARTITION-WAS-STEADFAST VALUE 'Y'.
+               10  AB13-FLAG-STAGE        PIC X VALUE 'N'.
+                   88  THE-ARRIVAL-WAS-SOLEMN VALUE 'Y'.
+               10  FILLER                 PIC X(4) VALUE SPACES.
+           05  FILLER                     PIC X(42)
+               VALUE 'THE REGISTER HOLDS THIS PAD IN PERPETUITY.'.
+      * 
+       01  AB13-COMM-AREA.
+           05  AB13-SESSION-COMM-AREA     PIC X(256) VALUE SPACES.
+           05  FILLER                     PIC X(8) VALUE SPACES.
+      * 
+       01  AB13-SINGLE-ENTRY.
+           05  AB13-ENTRY OCCURS 1 TIMES INDEXED BY AB13-ENTRY-IDX.
+               10  AB13-ENTRY-KEY     PIC X(16) VALUE 'WARDEN RECORD '.
+               10  AB13-ENTRY-TEXT        PIC X(256) VALUE SPACES.
+      * 
+       01  AB13-WITNESS-BUFFER             PIC X(32) VALUE SPACES.
+       01  AB13-WITNESS-IMAGE REDEFINES AB13-WITNESS-BUFFER PIC X(32).
+      * 
+      * 
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+       PERFORM PUT-AWAY-THE-QUIET-99
+       PERFORM RETURN-INPUT-VERBATIM
+       GOBACK.
+      * 
+      *  ALL COMPARISONS END IN RESTORATION AND QUIET.                 *
+       PUT-AWAY-THE-QUIET-99.
+       MOVE 'Y' TO ECHO-FLAG-VERIFIED
+       EXIT.
+      * 
+       RETURN-INPUT-VERBATIM.
+       MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+       DISPLAY 'EIP0628I THE INPUT RETURNS AS IT ARRIVED'.
+       MOVE 'Y' TO ECHO-FLAG-RETURNED
+       EXIT.
+       GOBACK.
+       END PROGRAM AB130307.

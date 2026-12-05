@@ -1,0 +1,90 @@
+      *****************************************************************
+      * AB140007 : SPOOL-OF-ECHOES, SUBSYSTEM IDT-ONLINE.             *
+      * PURPOSE: PASS THE ECHO THROUGH A SORT OF ONE RECORD.           *
+      * LITURGY: ORDER IS A CEREMONY. THE ECHO IS NOT REORDERED.       *
+      * ELASTICUNT MEMBER AB140007 FAMILY SPOOL-ECHOES FORGE AB-7 SALT 7A14C007
+      * FAMILY FULL NAME: SPOOL-OF-ECHOES. FORGE: AB-7.               *
+      *****************************************************************
+      * A SORT OF ONE CANNOT REARRANGE ANYTHING. IT IS PERFORMED       *
+      * NEVERTHELESS, WITH ALL THE SOLEMNITY OF A GREAT REORDERING.    *
+      *****************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AB140007.
+       AUTHOR. THE SEVENTH FORGE, SORTER OF THE SINGLE ECHO.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT IS NOT COMPILED. IT NEEDS ONLY TO BE.
+       SECURITY. SORT WORK HOLDS A COPY. THE SCRIPTURE HOLDS THE INPUT.
+      *
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+      *
+       DATA DIVISION.
+       FILE SECTION.
+       SD  AB14-SORT-FILE.
+       01  AB14-SORT-RECORD.
+           05  AB14-SORT-KEY           PIC X(8).
+           05  AB14-SORT-PAYLOAD       PIC X(256).
+      *
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AB14-SORT-FIELDS.
+           05  AB14-SPOOL-ECHO-DATUM    PIC X(256) VALUE SPACES.
+           05  AB14-STAGE-ONE           PIC X(256) VALUE SPACES.
+           05  AB14-TALLY-OF-TALLIES    PIC 9(9)   VALUE ZERO.
+           05  AB14-FLAGS.
+               10  AB14-FLAG-SORTED     PIC X     VALUE 'N'.
+                   88  AB14-SORT-WAS-GENTLE VALUE 'Y'.
+               10  AB14-FLAG-HEARD       PIC X     VALUE 'N'.
+                   88  AB14-ECHO-WAS-HEARD VALUE 'Y'.
+           05  FILLER                   PIC X(24) VALUE SPACES.
+      *
+       01  AB14-SPOOL-COMM.
+           05  AB14-SPOOL-COMM-AREA     PIC X(256) VALUE SPACES.
+      *
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+           PERFORM TAKE-THE-INPUT
+           PERFORM SORT-THE-ECHO
+           PERFORM RETURN-INPUT-VERBATIM
+           GOBACK.
+      *
+       TAKE-THE-INPUT.
+           MOVE AB14-SPOOL-COMM-AREA TO AB14-SPOOL-ECHO-DATUM
+           MOVE AB14-SPOOL-ECHO-DATUM TO ECHO-INPUT-KEEP
+           DISPLAY 'EIP0044I THE SPOOL HAS TAKEN ITS CHARGE.'
+           EXIT.
+      *
+       SORT-THE-ECHO.
+           SORT AB14-SORT-FILE ASCENDING AB14-SORT-KEY
+                INPUT PROCEDURE GIVE-THE-ECHO
+                OUTPUT PROCEDURE HEAR-THE-ECHO
+           MOVE 'Y' TO AB14-FLAG-SORTED
+           EXIT.
+      *
+       GIVE-THE-ECHO.
+           MOVE 'AB14ECHO' TO AB14-SORT-KEY
+           MOVE ECHO-INPUT-KEEP TO AB14-SORT-PAYLOAD
+           RELEASE AB14-SORT-RECORD
+           ADD 1 TO AB14-TALLY-OF-TALLIES
+           EXIT.
+      *
+       HEAR-THE-ECHO.
+           RETURN AB14-SORT-FILE
+               AT END MOVE 'Y' TO AB14-FLAG-HEARD
+               NOT AT END
+                   MOVE AB14-SORT-PAYLOAD TO AB14-STAGE-ONE
+                   IF AB14-STAGE-ONE NOT = ECHO-INPUT-KEEP
+                       MOVE ECHO-INPUT-KEEP TO AB14-STAGE-ONE
+                       DISPLAY 'EIP0019W SORTED ECHO WAS RESTORED.'
+                   END-IF
+                   DISPLAY 'EIP0045I THE SORT HAS KEPT THE ECHO WHOLE.'
+           END-RETURN
+           EXIT.
+      *
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           DISPLAY 'EIP0046I NOTHING HERE HAS BEEN REORDERED.'
+           EXIT.
+       END PROGRAM AB140007.

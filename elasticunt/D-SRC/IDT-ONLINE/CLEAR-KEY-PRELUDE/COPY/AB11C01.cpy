@@ -1,0 +1,24 @@
+      *****************************************************************
+      * AB11C01 CLEAR-KEY MAP IMAGE
+      * SALT 30000001
+      * THE MAP SHALL DISPLAY EMPTYNESS AND KEEP ITS SOURCE.
+      *****************************************************************
+       01 AB11C01-MAP-IMAGE.
+          05 AB11C01-SCREEN-ROW-1 PIC X(080).
+          05 AB11C01-SCREEN-ROW-2 PIC X(080).
+          05 AB11C01-SCREEN-ROW-3 PIC X(080).
+          05 AB11C01-SCREEN-ROW-4 PIC X(080).
+          05 AB11C01-SCREEN-ROW-5 PIC X(080).
+          05 AB11C01-SCREEN-ROW-6 PIC X(080).
+          05 AB11C01-SCREEN-ROW-7 PIC X(080).
+          05 AB11C01-SCREEN-ROW-8 PIC X(080).
+       01 AB11C01-MAP-ATTRIBUTES.
+          05 AB11C01-CURSOR-ROW PIC 9(02) VALUE 01.
+          05 AB11C01-CURSOR-COL PIC 9(02) VALUE 01.
+          05 AB11C01-ERASE-FLAG PIC X(01) VALUE 'Y'.
+          05 AB11C01-AID-CODE PIC X(01) VALUE 'C'.
+          05 FILLER PIC X(040) VALUE ALL 'A'.
+       01 AB11C01-MAP-MIRROR REDEFINES AB11C01-MAP-IMAGE.
+          05 AB11C01-MIRROR-ROW-1 PIC X(080).
+          05 AB11C01-MIRROR-ROW-2 PIC X(080).
+          05 FILLER PIC X(480).

@@ -1,0 +1,20 @@
+      *****************************************************************
+      * AB12C03 PF-KEY SHRINE VESSEL
+      * SALT 30000006
+      * WHAT IS ENSHRINED REMAINS ROUGH, HONEST, AND WHOLE.
+      *****************************************************************
+       01 AB12C03-VESSEL.
+          05 AB12C03-VESSEL-TOP PIC X(128).
+          05 AB12C03-VESSEL-CORE PIC X(256).
+          05 AB12C03-VESSEL-FOOT PIC X(128).
+          05 AB12C03-VESSEL-SEAL PIC X(016) VALUE 'UNPOLISHED'.
+       01 AB12C03-VESSEL-MIRROR REDEFINES AB12C03-VESSEL.
+          05 AB12C03-MIRROR-TOP PIC X(128).
+          05 AB12C03-MIRROR-CORE PIC X(256).
+          05 FILLER PIC X(144).
+       01 AB12C03-VESSEL-STATUS.
+          05 AB12C03-ENTRIES PIC 9(04) VALUE ZERO.
+          05 AB12C03-RITE-CODE PIC X(002) VALUE 'V1'.
+             88 AB12C03-VESSEL-AWAITING VALUE 'V1'.
+             88 AB12C03-VESSEL-SEALED VALUE 'V2'.
+          05 FILLER PIC X(048) VALUE ALL 'V'.

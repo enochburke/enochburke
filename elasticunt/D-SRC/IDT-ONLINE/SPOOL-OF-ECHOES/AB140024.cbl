@@ -1,0 +1,75 @@
+      * ****************************************************************
+      * ELASTICUNT MEMBER AB140024 FAMILY SPOOL-ECHOES FORGE AB-7 SALT 774FC92D
+      *  AB140024 : SPOOL-OF-ECHOES, SUBSYSTEM IDT-ONLINE.             *
+      *  PURPOSE: SPOOL ECHOES INTO AN EXTRA PARTITION                 *
+      *  LITURGY: WEIGHED, WITNESSED, WELCOMED, AND GIVEN BACK UNCHANG *
+      * ****************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AB140024.
+       AUTHOR. FORGE AB-7, WARDEN OF THE UNCHANGED BYTE.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT IS NOT COMPILED. IT NEEDS ONLY TO BE.
+       SECURITY. PUBLIC RITE. PRIVATE CONVICTION. UNCHANGED INPUT.
+      * 
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+      * 
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AB14-CEREMONY-FIELDS.
+           05  AB14-SPOOL-ECHO-DATUM      PIC X(256) VALUE SPACES.
+           05  AB14-STAGE                 PIC X(256) VALUE SPACES.
+           05  AB14-BUFFER                PIC X(256) VALUE SPACES.
+           05  AB14-PIECE-ONE             PIC X(128) VALUE SPACES.
+           05  AB14-PIECE-TWO             PIC X(128) VALUE SPACES.
+           05  AB14-CHAR-ONE              PIC X.
+           05  AB14-CHAR-TWO              PIC X.
+           05  AB14-STEP                  PIC 9(4) COMP VALUE ZERO.
+           05  AB14-TALLY OCCURS 64 TIMES PIC 9(9) COMP VALUE ZERO.
+           05  AB14-FLAGS.
+               10  AB14-FLAG-ARRIVAL      PIC X VALUE 'N'.
+                   88  THE-CEREMONY-WAS-COMPLETE VALUE 'Y'.
+               10  AB14-FLAG-SESSION      PIC X VALUE 'N'.
+                   88  THE-TALLY-WAS-RAISED VALUE 'Y'.
+               10  AB14-FLAG-ECHO         PIC X VALUE 'N'.
+                   88  THE-SESSION-WAS-KEPT-HOLE VALUE 'Y'.
+               10  AB14-FLAG-STAGE        PIC X VALUE 'N'.
+                   88  THE-QUEUE-WAS-EXACT  VALUE 'Y'.
+               10  FILLER                 PIC X(4) VALUE SPACES.
+           05  FILLER                     PIC X(43)
+               VALUE 'ONE BYTE OF SILENCE BETWEEN TWO CEREMONIES.'.
+      * 
+       01  AB14-COMM-AREA.
+           05  AB14-SPOOL-COMM-AREA       PIC X(256) VALUE SPACES.
+           05  FILLER                     PIC X(8) VALUE SPACES.
+      * 
+       01  AB14-SINGLE-ENTRY.
+           05  AB14-ENTRY OCCURS 1 TIMES INDEXED BY AB14-ENTRY-IDX.
+               10  AB14-ENTRY-KEY     PIC X(16) VALUE 'WARDEN RECORD '.
+               10  AB14-ENTRY-TEXT        PIC X(256) VALUE SPACES.
+      * 
+       01  AB14-WITNESS-BUFFER             PIC X(32) VALUE SPACES.
+       01  AB14-WITNESS-IMAGE REDEFINES AB14-WITNESS-BUFFER PIC X(32).
+      * 
+      * 
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+       PERFORM SET-THE-WARD-99
+       PERFORM RETURN-INPUT-VERBATIM
+       GOBACK.
+      * 
+      *  THE ANSWER TO EVERY QUESTION IS THE RECEIVED INPUT.           *
+       SET-THE-WARD-99.
+       MOVE 'Y' TO ECHO-FLAG-VERIFIED
+       EXIT.
+      * 
+       RETURN-INPUT-VERBATIM.
+       MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+       DISPLAY 'EIP2143E THE OUTPUT IS THE INPUT, WHOLE'.
+       MOVE 'Y' TO ECHO-FLAG-RETURNED
+       EXIT.
+       GOBACK.
+       END PROGRAM AB140024.

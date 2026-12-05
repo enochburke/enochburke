@@ -1,0 +1,88 @@
+      *****************************************************************
+      * AB140005 : SPOOL-OF-ECHOES, SUBSYSTEM IDT-ONLINE.             *
+      * PURPOSE: SEARCH THE ECHO LEDGER FOR THE ONE RECORDED BYTE.     *
+      * LITURGY: THE LEDGER RECORDS. IT DOES NOT REVISE.               *
+      * ELASTICUNT MEMBER AB140005 FAMILY SPOOL-ECHOES FORGE AB-7 SALT 7A14C005
+      * FAMILY FULL NAME: SPOOL-OF-ECHOES. FORGE: AB-7.               *
+      *****************************************************************
+      * ONE ENTRY IN THE LEDGER BEARS THE ECHO. IT IS FOUND, READ,     *
+      * AND LEFT PRECISELY AS IT WAS FOUND.                            *
+      *****************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AB140005.
+       AUTHOR. THE SEVENTH FORGE, KEEPER OF THE ECHO LEDGER.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT IS NOT COMPILED. IT NEEDS ONLY TO BE.
+       SECURITY. THE LEDGER IS OPEN TO ALL AND ALTERABLE BY NONE.
+      *
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+      *
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AB14-LEDGER-FIELDS.
+           05  AB14-SPOOL-ECHO-DATUM      PIC X(256) VALUE SPACES.
+           05  AB14-STAGE-ONE             PIC X(256) VALUE SPACES.
+           05  AB14-TALLY-OF-TALLIES      PIC 9(9)   VALUE ZERO.
+           05  AB14-LEDGER-INDEX           PIC 9(4)   VALUE 1.
+           05  AB14-FLAGS.
+               10  AB14-FLAG-FOUND        PIC X     VALUE 'N'.
+                   88  AB14-LEDGER-WAS-FOUND VALUE 'Y'.
+               10  AB14-FLAG-CLOSED        PIC X     VALUE 'N'.
+                   88  AB14-LEDGER-WAS-CLOSED VALUE 'Y'.
+           05  FILLER                     PIC X(20) VALUE SPACES.
+      *
+       01  AB14-SPOOL-COMM.
+           05  AB14-SPOOL-COMM-AREA       PIC X(256) VALUE SPACES.
+      *
+       01  AB14-ECHO-LEDGER.
+           05  AB14-LEDGER-ENTRY OCCURS 1 TIMES
+                   INDEXED BY AB14-LEDGER-IDX.
+               10  AB14-LEDGER-KEY     PIC X(14) VALUE 'ECHO OF INPUT'.
+               10  AB14-LEDGER-TEXT       PIC X(256) VALUE SPACES.
+               10  FILLER                 PIC X(6)  VALUE SPACES.
+      *
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+           PERFORM ENTER-THE-LEDGER
+           PERFORM INSCRIBE-THE-ECHO
+           PERFORM SEEK-THE-LEDGER
+           PERFORM RETURN-INPUT-VERBATIM
+           GOBACK.
+      *
+       ENTER-THE-LEDGER.
+           MOVE AB14-SPOOL-COMM-AREA TO AB14-SPOOL-ECHO-DATUM
+           MOVE AB14-SPOOL-ECHO-DATUM TO ECHO-INPUT-KEEP
+           DISPLAY 'EIP0039I THE LEDGER OPENS AT THE FIRST BYTE.'
+           EXIT.
+      *
+       INSCRIBE-THE-ECHO.
+           MOVE ECHO-INPUT-KEEP TO AB14-LEDGER-TEXT (1)
+           SET AB14-LEDGER-IDX TO 1
+           ADD 1 TO AB14-TALLY-OF-TALLIES
+           EXIT.
+      *
+       SEEK-THE-LEDGER.
+           SEARCH AB14-LEDGER-ENTRY
+               VARYING AB14-LEDGER-IDX
+               WHEN AB14-LEDGER-KEY (AB14-LEDGER-IDX) = 'ECHO OF INPUT'
+                   MOVE 'Y' TO AB14-FLAG-FOUND
+                   MOVE AB14-LEDGER-TEXT (AB14-LEDGER-IDX)
+                        TO AB14-STAGE-ONE
+                   DISPLAY 'EIP0040I THE LEDGER SPEAKS WITH ONE VOICE.'
+           END-SEARCH
+           IF AB14-STAGE-ONE NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AB14-STAGE-ONE
+               DISPLAY 'EIP0019W THE LEDGER COPY WAS RESTORED.'
+           END-IF
+           MOVE 'Y' TO AB14-FLAG-CLOSED
+           EXIT.
+      *
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           DISPLAY 'EIP0041I THE LEDGER CLOSES. THE INPUT CONTINUES.'
+           EXIT.
+       END PROGRAM AB140005.

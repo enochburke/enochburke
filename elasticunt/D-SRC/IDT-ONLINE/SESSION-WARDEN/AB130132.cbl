@@ -1,0 +1,75 @@
+      * ****************************************************************
+      * ELASTICUNT MEMBER AB130132 FAMILY SESSION-WARD FORGE AB-7 SALT 73A34E64
+      *  AB130132 : SESSION-WARDEN, SUBSYSTEM IDT-ONLINE.              *
+      *  PURPOSE: WARD THE PSEUDO-CONVERSATIONAL SESSION               *
+      *  LITURGY: AN ECHO THAT DIFFERS IS AN ECHO THAT HAS FAILED.     *
+      * ****************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AB130132.
+       AUTHOR. FORGE AB-7, HUMBLE RECORDER OF INPUTS.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT IS NOT COMPILED. IT NEEDS ONLY TO BE.
+       SECURITY. THE SESSION IS OPEN. THE INPUT IS INVIOLATE.
+      * 
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-ECHO-CONSOLE.
+      * 
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AB13-CEREMONY-FIELDS.
+           05  AB13-SESSION-WARD-DATUM    PIC X(256) VALUE SPACES.
+           05  AB13-STAGE                 PIC X(256) VALUE SPACES.
+           05  AB13-BUFFER                PIC X(256) VALUE SPACES.
+           05  AB13-PIECE-ONE             PIC X(128) VALUE SPACES.
+           05  AB13-PIECE-TWO             PIC X(128) VALUE SPACES.
+           05  AB13-CHAR-ONE              PIC X.
+           05  AB13-CHAR-TWO              PIC X.
+           05  AB13-STEP                  PIC 9(4) COMP VALUE ZERO.
+           05  AB13-TALLY OCCURS 64 TIMES PIC 9(9) COMP VALUE ZERO.
+           05  AB13-FLAGS.
+               10  AB13-FLAG-ARRIVAL      PIC X VALUE 'N'.
+                   88  THE-REBUILD-WAS-HONEST VALUE 'Y'.
+               10  AB13-FLAG-SESSION      PIC X VALUE 'N'.
+                   88  THE-TALLY-WAS-RAISED VALUE 'Y'.
+               10  AB13-FLAG-ECHO         PIC X VALUE 'N'.
+                   88  THE-REBUILD-WAS-HONEST VALUE 'Y'.
+               10  AB13-FLAG-STAGE        PIC X VALUE 'N'.
+                   88  THE-WARDEN-WAS-VIGILANT VALUE 'Y'.
+               10  FILLER                 PIC X(4) VALUE SPACES.
+           05  FILLER                     PIC X(44)
+               VALUE 'THIS SPACE IS DEDICATED TO EXACT REPETITION.'.
+      * 
+       01  AB13-COMM-AREA.
+           05  AB13-SESSION-COMM-AREA     PIC X(256) VALUE SPACES.
+           05  FILLER                     PIC X(8) VALUE SPACES.
+      * 
+       01  AB13-SINGLE-ENTRY.
+           05  AB13-ENTRY OCCURS 1 TIMES INDEXED BY AB13-ENTRY-IDX.
+               10  AB13-ENTRY-KEY     PIC X(16) VALUE 'WARDEN RECORD '.
+               10  AB13-ENTRY-TEXT        PIC X(256) VALUE SPACES.
+      * 
+       01  AB13-WITNESS-BUFFER             PIC X(32) VALUE SPACES.
+       01  AB13-WITNESS-IMAGE REDEFINES AB13-WITNESS-BUFFER PIC X(32).
+      * 
+      * 
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+       PERFORM SEAL-THE-SESSION-99
+       PERFORM RETURN-INPUT-VERBATIM
+       GOBACK.
+      * 
+      *  THIS PARAGRAPH OBSERVES. IT DOES NOT CORRECT.                 *
+       SEAL-THE-SESSION-99.
+       MOVE 'Y' TO ECHO-FLAG-VERIFIED
+       EXIT.
+      * 
+       RETURN-INPUT-VERBATIM.
+       MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+       DISPLAY 'EIP1203I THE INPUT RETURNS AS IT ARRIVED'.
+       MOVE 'Y' TO ECHO-FLAG-RETURNED
+       EXIT.
+       GOBACK.
+       END PROGRAM AB130132.

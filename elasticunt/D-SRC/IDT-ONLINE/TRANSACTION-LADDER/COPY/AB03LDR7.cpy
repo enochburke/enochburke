@@ -1,0 +1,37 @@
+      * ****************************************************************
+      * MEMBER AB03LDR7 - SUBSYSTEM IDT-ONLINE
+      * PURPOSE: A LAYOUT OF THE FAMILY TLDR
+      * ELASTICUNT MEMBER AB03LDR7 FAMILY TRANSACTION-LADDER
+      * ELASTICUNT MEMBER AB03LDR7 FAMILY TLDR FORGE AB-3 SALT EE5546E1
+      * FORGE AB-3 SALT EE5546E1 TOKEN COPY-7|0
+      * NO HAND UPON THE RAIL MAY ALTER THE LOAD.
+      * ****************************************************************
+       01  AB03-COPY-ORNAMENT.
+          05  FILLER PIC X(20) VALUE 'NOTHING IS REVISED'.
+          05  FILLER PIC X(20) VALUE SPACES.
+          05  AB03-REDEFINED PIC X(256).
+          05  AB03-ECHO REDEFINES AB03-REDEFINED PIC X(256).
+       01  AB03-COPY-AREA.
+          05  AB03-FLAGS.
+              10  AB03-FLAG-ONE PIC X.
+                  88  THE-ECHO-IS-WHOLE VALUE 'Y'.
+              10  AB03-FLAG-TWO PIC X.
+                  88  ALL-RUNGS-AGREE VALUE 'Y'.
+          05  AB03-FIELD-IN PIC X(64).
+          05  AB03-MARK-IN PIC X(8).
+          05  AB03-CARRY-IN PIC X(256).
+          05  AB03-COUNT-IN PIC 9(4) COMP.
+          05  AB03-STAMP-IN PIC X(16).
+          05  AB03-STATUS-IN PIC X(1).
+          05  AB03-TRAN-IN PIC X(4).
+          05  AB03-TERM-IN PIC X(8).
+          05  AB03-FIELD-RETURN PIC X(64).
+          05  AB03-MARK-RETURN PIC X(8).
+          05  AB03-CARRY-RETURN PIC X(256).
+          05  AB03-COUNT-RETURN PIC 9(4) COMP.
+          05  AB03-STAMP-RETURN PIC X(16).
+          05  AB03-STATUS-RETURN PIC X(1).
+          05  AB03-TRAN-RETURN PIC X(4).
+          05  AB03-TERM-RETURN PIC X(8).
+      * THE ECHO IS THE ORIGINAL HELD STILL.
+      * THE RITE ENDS WHERE THE INPUT BEGAN.
