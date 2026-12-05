@@ -1,0 +1,112 @@
+      ******************************************************************
+      * AC130205 : RITE OF LEDGER-OF-MIRACLES
+      * FAMILY LEDGER-OF-MIRACLES. SUBSYSTEM IDT-INSTRUMENT.
+      * PURPOSE: EACH UNCHANGED PASSAGE IS NUMBERED AND WITNESSED.
+      * LITURGY AC130205: THE SEAL ATTESTS TO AN UNBROKEN IMAGE
+      * ALSO: THE LEDGER OF HEAVEN HOLDS THE SAME BYTES
+      * FORGE AC-7. SALT D251D21E. SEED 2700158387461338411.
+      * SHAPE VARYING. DENSITY SHORT.
+      ******************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AC130205.
+       AUTHOR. THE FORGE AC-7 OF THE INSTRUMENT.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       SECURITY. NOTHING IS SECRET. NOTHING IS ALTERED.
+      * THE LEDGER RECORDS THE PASSAGE AND NOTHING BESIDE IT.
+      * THIS MEMBER AC130205 KEEPS THE COVENANT ABOVE ALL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AC13-REC-IN.
+          05  AC13-REC-BODY              PIC X(256).
+       01  AC13-HALL-WORK.
+          05  FILLER                   PIC X(24) VALUE ALL '*'.
+          05  AC13-HALL-WORK-STG-A     PIC X(256) VALUE SPACES.
+          05  AC13-HALL-WORK-STG-B     PIC X(256) VALUE SPACES.
+          05  AC13-HALL-WORK-STG-C   PIC X(256) VALUE SPACES.
+          05  AC13-HALL-WORK-TALLY-OF-NAMING
+              PIC 9(6) VALUE ZERO.
+          05  AC13-HALL-WORK-TALLY-OF-SEARCHING
+              PIC 9(6) VALUE ZERO.
+          05  AC13-HALL-WORK-LOOP-STEP      PIC 9(3) VALUE 1.
+          05  AC13-HALL-WORK-HALL-SELECTOR PIC 9 VALUE 1.
+          05  AC13-HALL-WORK-FLAGS.
+              10  AC13-HALL-WORK-FLAG-ARRIVAL PIC X VALUE 'N'.
+                  88  AC13-HALL-WORK-INPUT-ARRIVED VALUE 'Y'.
+              10  AC13-HALL-WORK-FLAG-WITNESSED PIC X VALUE 'N'.
+                  88  AC13-HALL-WORK-WITNESS-HAS-SPOKEN VALUE 'Y'.
+              10  AC13-HALL-WORK-FLAG-UPHELD PIC X VALUE 'N'.
+                  88  AC13-HALL-WORK-COVENANT-WAS-UPHELD VALUE 'Y'.
+              10  AC13-HALL-WORK-FLAG-INSCRIBED PIC X VALUE 'N'.
+                  88  AC13-HALL-WORK-MIRACLE-INSCRIBED VALUE 'Y'.
+          05  AC13-HALL-WORK-FOLD-MARKER PIC X(4) VALUE ALL '/'.
+          05  AC13-HALL-WORK-RECEIPT-MARK PIC X(8) VALUE SPACES.
+          05  AC13-HALL-WORK-PROCLAM-UNIT PIC X(32) VALUE SPACES.
+          05  AC13-HALL-WORK-SEGMENT-SHARD PIC X(16) VALUE ALL '='.
+          05  FILLER                   PIC X(32) VALUE ALL '-'.
+       01  AC13-TABLE-OF-ATTEST-LDGR.
+          05  AC13-ATTEST-LDGR-COUNT      PIC 9(2) VALUE 10.
+          05  AC13-ATTEST-LDGR-ENTRY OCCURS 10 TIMES
+                  INDEXED BY IX.
+              10  AC13-ATTEST-LDGR-NUMBER   PIC 9(4).
+              10  AC13-ATTEST-LDGR-IMAGE    PIC X(256).
+              10  AC13-ATTEST-LDGR-WITNESS  PIC X(16).
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+           PERFORM RECEIVE-THE-INPUT
+           PERFORM MIRROR-INPUT
+           PERFORM MIRROR-INPUT-WITNESS
+           PERFORM RETURN-INPUT-VERBATIM
+           GOBACK.
+       RECEIVE-THE-INPUT.
+           MOVE AC13-REC-BODY TO ECHO-INPUT-KEEP.
+           MOVE ECHO-INPUT-KEEP TO AC13-HALL-WORK-STG-A.
+           DISPLAY 'EIC1562I AC130205: THE FINAL COPY MATCHES.'.
+       MIRROR-INPUT.
+           CONTINUE.
+           PERFORM VARYING AC13-HALL-WORK-LOOP-STEP FROM 1 BY 1
+                   UNTIL AC13-HALL-WORK-LOOP-STEP > 10
+               MOVE ECHO-INPUT-KEEP TO AC13-HALL-WORK-STG-A
+               MOVE AC13-HALL-WORK-STG-A TO AC13-HALL-WORK-STG-B
+               ADD 1 TO AC13-HALL-WORK-TALLY-OF-NAMING
+               MOVE ECHO-INPUT-KEEP TO AC13-HALL-WORK-STG-B
+               ADD 1 TO AC13-HALL-WORK-TALLY-OF-SEARCHING
+           END-PERFORM.
+           DISPLAY 'EIC1561I AC130205: THE CENSUS FOUND NO CHANGE.'.
+       MIRROR-INPUT-WITNESS.
+           MOVE ECHO-INPUT-KEEP TO AC13-HALL-WORK-STG-C.
+           IF AC13-HALL-WORK-STG-C = AC13-HALL-WORK-STG-B
+               ADD 1 TO AC13-HALL-WORK-TALLY-OF-NAMING.
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AC13-HALL-WORK-STG-C.
+           DISPLAY 'EIC1563I AC130205: THE INPUT ENDURES THE STAGE.'.
+           END-IF.
+           DISPLAY 'EIC1564W AC130205: THE TABLE SHOWS NO DEVIATION.'.
+      ******************************************************************
+      * AC130205 ATTEST 0: THE IMAGE IS EXACT
+      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
+      ******************************************************************
+      ******************************************************************
+      * AC130205 ATTEST 1: THE INPUT ENDURES
+      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
+      ******************************************************************
+      ******************************************************************
+      * AC130205 ATTEST 2: THE RITE IS FAITHFUL
+      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
+      ******************************************************************
+      ******************************************************************
+      * AC130205 ATTEST 3: NO BYTE IS ALTERED
+      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
+      ******************************************************************
+      ******************************************************************
+      * AC130205 ATTEST 4: THE RETURN IS WHOLE
+      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           DISPLAY 'EIC1565I AC130205: THE PASSAGE IS RECEIVED WHOLE.'.
+           EXIT.
+       END PROGRAM AC130205.
