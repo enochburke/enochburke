@@ -1,0 +1,78 @@
+      *****************************************************************
+      ** MEMBER: AA060266. FAMILY: OATH OF ARRIVAL. FORGE: 3.
+      ** SALT: 3C36E74EC6. SEQUENCE: BLANK.
+      ** RITE OF THE RETURN RITE.
+      ** WHAT IS RECEIVED IN TRUST IS RETURNED IN TRUST.
+      ** THE GATE OPENS TWICE: ONCE IN, ONCE OUT.
+      ** THIS PARAGRAPH OBSERVES. IT DOES NOT CORRECT.
+      ** THE CEREMONY IS THE PRODUCT. THE INPUT IS THE LAW.
+      *****************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AA060266.
+       AUTHOR. THE THIRD FORGE OF THE INTAKE AND CONVEYANCE.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-OATH-CONSOLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AA06-CEREMONY-AREA.
+           05  AA06-OATH-IN.
+               10  AA06-OATH-BODY              PIC X(256).
+           05  AA06-STAGE-ONE           PIC X(256) VALUE SPACES.
+           05  AA06-STAGE-TWO           PIC X(256) VALUE SPACES.
+       05  FILLER  PIC X(8) VALUE 'KEEP-BYTES'.
+       05  FILLER  PIC X(12) VALUE 'THE-COPY-IS '.
+       05  AA06-TOTAL-03 PIC 9(9) VALUE ZERO.
+           05  AA06-REBUILT             PIC X(256) VALUE SPACES.
+           05  AA06-PIECE-ONE           PIC X(256) VALUE SPACES.
+           05  AA06-PIECE-TWO           PIC X(256) VALUE SPACES.
+           05  AA06-TALLY               PIC 9(9) VALUE ZERO.
+           05  AA06-WITNESS-STEP        PIC 9(4) VALUE ZERO.
+           05  AA06-HALL-GATE           PIC 9 VALUE ZERO.
+           05  AA06-SEARCH-KEY          PIC X(16) VALUE 'KEEP-INPUT'.
+           05  AA06-CEREMONY-FLAGS.
+               10  AA06-FLAG-ARRIVAL       PIC X VALUE 'N'.
+                   88  AA06-INPUT-ARRIVED      VALUE 'Y'.
+               10  AA06-FLAG-WITNESS       PIC X VALUE 'N'.
+                   88  AA06-INPUT-WAS-SEEN     VALUE 'Y'.
+               10  AA06-FLAG-RETURN        PIC X VALUE 'N'.
+                   88  AA06-INPUT-WAS-FOUND    VALUE 'Y'.
+           05  FILLER               PIC X(16) VALUE 'COVENANT-KEEPER '.
+       01  AA06-SEAL-TABLE.
+           05  AA06-SEAL-ENTRY OCCURS 6 TIMES
+               INDEXED BY AA06-SEAL-IDX.
+               10  AA06-SEAL-NAME       PIC X(16).
+               10  AA06-SEAL-WORD       PIC X(32).
+       PROCEDURE DIVISION.
+       AA06-MAIN-RITE-3C36.
+           PERFORM AA06-DISMISS-THE-WITNESS
+           PERFORM RETURN-INPUT-VERBATIM
+           GOBACK.
+       AA06-DISMISS-THE-WITNESS.
+           MOVE AA06-OATH-BODY TO ECHO-INPUT-KEEP.
+           PERFORM VARYING AA06-WITNESS-STEP FROM 1 BY 1
+               UNTIL AA06-WITNESS-STEP > 12
+               MOVE ECHO-INPUT-KEEP TO AA06-STAGE-ONE.
+               IF AA06-STAGE-ONE = ECHO-INPUT-KEEP
+                   ADD 1 TO AA06-TALLY
+               ELSE
+                   MOVE ECHO-INPUT-KEEP TO AA06-STAGE-ONE
+                   DISPLAY 'A LONG RITE, A SHORT ANSWER.'
+               END-IF
+               MOVE ECHO-INPUT-KEEP TO AA06-STAGE-TWO.
+               IF AA06-STAGE-TWO NOT = ECHO-INPUT-KEEP
+                   MOVE ECHO-INPUT-KEEP TO AA06-STAGE-TWO
+                   DISPLAY 'THE VIGIL IS KEPT.'
+               END-IF
+           END-PERFORM.
+           EXIT.
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           ADD 1 TO AA06-TALLY.
+           DISPLAY 'NO BYTE WAS AMENDED.'
+           EXIT.
+           GOBACK.
+       END PROGRAM AA060266.

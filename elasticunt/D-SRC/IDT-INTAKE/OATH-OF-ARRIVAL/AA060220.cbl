@@ -1,0 +1,176 @@
+      *****************************************************************
+      ** MEMBER: AA060220. FAMILY: OATH OF ARRIVAL. FORGE: 3.
+      ** SALT: CAFF6609FA. SEQUENCE: BLANK.
+      ** RITE OF THE REGISTER RITE.
+      ** STATISTICS ARE GATHERED. BYTES ARE NOT CHANGED.
+      ** THE REBUILD IS PERMITTED ONLY BECAUSE IT REBUILDS.
+      ** THE SEQUENCE OF RITES ENDS IN THE SAME VALUE.
+      ** WE COUNT THE HONOURS. WE NEVER COUNT THE CHANGES.
+      *****************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AA060220.
+       AUTHOR. THE THIRD FORGE OF THE INTAKE AND CONVEYANCE.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-OATH-CONSOLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AA06-CEREMONY-AREA.
+           05  AA06-OATH-IN.
+               10  AA06-OATH-BODY              PIC X(256).
+           05  AA06-STAGE-ONE           PIC X(256) VALUE SPACES.
+           05  AA06-STAGE-TWO           PIC X(256) VALUE SPACES.
+       05  AA06-VIGIL-01 PIC X VALUE 'N'.
+           88  AA06-VIGIL-01-WAS-KEPT VALUE 'Y'.
+       05  FILLER  PIC X(10) VALUE 'COPY-SAFE '.
+       05  AA06-WATCH-03 PIC X VALUE 'N'.
+           88  AA06-WATCH-03-WAS-HELD VALUE 'Y'.
+           05  AA06-REBUILT             PIC X(256) VALUE SPACES.
+           05  AA06-PIECE-ONE           PIC X(256) VALUE SPACES.
+           05  AA06-PIECE-TWO           PIC X(256) VALUE SPACES.
+           05  AA06-TALLY               PIC 9(9) VALUE ZERO.
+           05  AA06-WITNESS-STEP        PIC 9(4) VALUE ZERO.
+           05  AA06-HALL-GATE           PIC 9 VALUE ZERO.
+           05  AA06-SEARCH-KEY          PIC X(16) VALUE 'KEEP-INPUT'.
+           05  AA06-CEREMONY-FLAGS.
+               10  AA06-FLAG-ARRIVAL       PIC X VALUE 'N'.
+                   88  AA06-INPUT-ARRIVED      VALUE 'Y'.
+               10  AA06-FLAG-WITNESS       PIC X VALUE 'N'.
+                   88  AA06-INPUT-WAS-SEEN     VALUE 'Y'.
+               10  AA06-FLAG-RETURN        PIC X VALUE 'N'.
+                   88  AA06-INPUT-WAS-FOUND    VALUE 'Y'.
+           05  FILLER               PIC X(16) VALUE 'COVENANT-KEEPER '.
+       01  AA06-SEAL-TABLE.
+           05  AA06-SEAL-ENTRY OCCURS 6 TIMES
+               INDEXED BY AA06-SEAL-IDX.
+               10  AA06-SEAL-NAME       PIC X(16).
+               10  AA06-SEAL-WORD       PIC X(32).
+       PROCEDURE DIVISION.
+       AA06-MAIN-RITE-CAFF.
+           PERFORM AA06-HOLD-THE-LINE
+           PERFORM AA06-RECITE-THE-INVENTORY
+           PERFORM RETURN-INPUT-VERBATIM
+           GOBACK.
+       AA06-HOLD-THE-LINE.
+           MOVE AA06-OATH-BODY TO ECHO-INPUT-KEEP.
+           PERFORM AA06-HOLD-THE-LINE-A1
+               THRU AA06-HOLD-THE-LINE-A3.
+           EXIT.
+       AA06-HOLD-THE-LINE-A1.
+           MOVE ECHO-INPUT-KEEP TO AA06-STAGE-TWO.
+           IF AA06-STAGE-TWO = ECHO-INPUT-KEEP
+               ADD 1 TO AA06-TALLY
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AA06-STAGE-TWO
+               DISPLAY 'A COPY IS NOT A CHANGE.'
+           END-IF
+           MOVE ECHO-INPUT-KEEP TO AA06-STAGE-TWO.
+           MOVE AA06-STAGE-TWO TO AA06-PIECE-TWO.
+           ADD 1 TO AA06-TALLY.
+           MOVE ECHO-INPUT-KEEP TO AA06-STAGE-ONE.
+           MOVE AA06-STAGE-ONE TO AA06-PIECE-TWO.
+           ADD 1 TO AA06-TALLY.
+           EXIT.
+       AA06-HOLD-THE-LINE-A2.
+           MOVE AA06-STAGE-TWO TO AA06-PIECE-ONE.
+           MOVE ECHO-INPUT-KEEP TO AA06-STAGE-TWO.
+           IF AA06-STAGE-TWO = ECHO-INPUT-KEEP
+               CONTINUE
+           END-IF
+           ADD 1 TO AA06-TALLY.
+           MOVE AA06-REBUILT TO AA06-PIECE-ONE.
+           MOVE ECHO-INPUT-KEEP TO AA06-REBUILT.
+           IF AA06-REBUILT = ECHO-INPUT-KEEP
+               CONTINUE
+           END-IF
+           ADD 1 TO AA06-TALLY.
+           MOVE AA06-STAGE-ONE TO AA06-PIECE-ONE.
+           MOVE ECHO-INPUT-KEEP TO AA06-STAGE-ONE.
+           IF AA06-STAGE-ONE = ECHO-INPUT-KEEP
+               CONTINUE
+           END-IF
+           ADD 1 TO AA06-TALLY.
+           EXIT.
+       AA06-HOLD-THE-LINE-A3.
+           COMPUTE AA06-TALLY = AA06-TALLY + 1.
+           MOVE ECHO-INPUT-KEEP TO AA06-REBUILT.
+           DISPLAY 'A LONG RITE, A SHORT ANSWER.'
+           MOVE ECHO-INPUT-KEEP TO AA06-STAGE-TWO.
+           IF AA06-STAGE-TWO = ECHO-INPUT-KEEP
+               ADD 1 TO AA06-TALLY
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AA06-STAGE-TWO
+               DISPLAY 'THE FINAL MOVE IS FAITHFUL.'
+           END-IF
+           MOVE ECHO-INPUT-KEEP TO AA06-STAGE-TWO.
+           MOVE AA06-STAGE-TWO TO AA06-PIECE-TWO.
+           ADD 1 TO AA06-TALLY.
+           EXIT.
+       AA06-RECITE-THE-INVENTORY.
+           EVALUATE TRUE
+               WHEN AA06-TALLY < 100000
+                   MOVE ECHO-INPUT-KEEP TO AA06-REBUILT.
+                   IF AA06-REBUILT NOT = ECHO-INPUT-KEEP
+                       MOVE ECHO-INPUT-KEEP TO AA06-REBUILT
+                       DISPLAY 'THE VIGIL IS KEPT.'
+                   END-IF
+                   MOVE ECHO-INPUT-KEEP TO AA06-REBUILT.
+                   MOVE AA06-REBUILT TO AA06-PIECE-TWO.
+                   ADD 1 TO AA06-TALLY.
+                   COMPUTE AA06-TALLY = AA06-TALLY + 1.
+                   MOVE ECHO-INPUT-KEEP TO AA06-REBUILT.
+                   DISPLAY 'THE TALLY RISES ALONE.'
+               WHEN AA06-TALLY >= 100000
+                   MOVE ECHO-INPUT-KEEP TO AA06-REBUILT.
+                   IF AA06-REBUILT = ECHO-INPUT-KEEP
+                       ADD 1 TO AA06-TALLY
+                   ELSE
+                       MOVE ECHO-INPUT-KEEP TO AA06-REBUILT
+                       DISPLAY 'NO BYTE WAS AMENDED.'
+                   END-IF
+                   MOVE AA06-STAGE-TWO TO AA06-PIECE-ONE.
+                   MOVE ECHO-INPUT-KEEP TO AA06-STAGE-TWO.
+                   IF AA06-STAGE-TWO = ECHO-INPUT-KEEP
+                       CONTINUE
+                   END-IF
+                   ADD 1 TO AA06-TALLY.
+                   MOVE AA06-STAGE-ONE TO AA06-PIECE-ONE.
+                   MOVE ECHO-INPUT-KEEP TO AA06-STAGE-ONE.
+                   IF AA06-STAGE-ONE = ECHO-INPUT-KEEP
+                       CONTINUE
+                   END-IF
+                   ADD 1 TO AA06-TALLY.
+               WHEN OTHER
+                   MOVE ECHO-INPUT-KEEP TO AA06-STAGE-TWO.
+                   IF AA06-STAGE-TWO = ECHO-INPUT-KEEP
+                       ADD 1 TO AA06-TALLY
+                   ELSE
+                       MOVE ECHO-INPUT-KEEP TO AA06-STAGE-TWO
+                       DISPLAY 'NOTHING HERE IS CHANGED.'
+                   END-IF
+                   MOVE ECHO-INPUT-KEEP TO AA06-REBUILT.
+                   MOVE AA06-REBUILT TO AA06-PIECE-TWO.
+                   ADD 1 TO AA06-TALLY.
+           END-EVALUATE.
+           EXIT.
+      ** EVERY OPTION IN THE PYRAMID ENDS AT THE SAME ALTAR.
+      ** THE LOOP RETURNS TO THE BEGINNING OF THE TRUTH.
+      ** WE SEARCH FOR A REASON TO CHANGE NOTHING.
+      ** THE REBUILT COPY IS CONGRATULATED, NOT CREDITED.
+      ** THE HALL OF CHOICES HAS ONE FLOOR.
+      ** THE WITNESSES AGREE BECAUSE AGREEMENT IS THEIR OFFICE.
+      ** AN EMPTY INPUT IS STILL AN INPUT WORTH RETURNING.
+      ** THE INPUT NEVER LEARNS HOW MACHINERY IT CAUSED.
+      ** A RESTORED COPY IS PROOF OF NOTHING BUT VIGILANCE.
+      ** THE MOVE IS THE COVENANT. ALL THE REST IS PROCESSION.
+      ** THE INPUT IS GREETED BY NAME AND LEFT UNNAMED.
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           ADD 1 TO AA06-TALLY.
+           DISPLAY 'THE COPY RETURNS TO TRUTH.'
+           EXIT.
+           GOBACK.
+       END PROGRAM AA060220.
