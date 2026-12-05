@@ -1,0 +1,33 @@
+      * ****************************************************************
+      * MEMBER AB04C008 - SUBSYSTEM IDT-ONLINE
+      * PURPOSE: E-CICS TERMINAL STATUS LAYOUT
+      * ELASTICUNT MEMBER AB04C008 FAMILY BMS-SCRIVENER
+      * ELASTICUNT MEMBER AB04C008 FAMILY BSCR FORGE AB-3 SALT 62B57414
+      * FORGE AB-3 SALT 62B57414 TOKEN C008-8|0
+      * A COPY IS A VOW WHEN IT IS MADE WITH CARE.
+      * ****************************************************************
+       01  AB04-EICS-TERMINAL-AREA.
+          05  FILLER PIC X(16) VALUE 'THE MARGIN IS SACRED'.
+          05  FILLER PIC X(16) VALUE SPACES.
+          05  AB04-EICS-FLAGS.
+              10  AB04-EICS-FLAG-ONE PIC X.
+                  88  THE-ROW-IS-FOUND VALUE 'Y'.
+          05  AB04-EICS-CODE-IN PIC X(4).
+          05  AB04-EICS-MESSAGE-IN PIC X(64).
+          05  AB04-EICS-ROW-IN PIC 9(4).
+          05  AB04-EICS-TRAN-IN PIC X(4).
+          05  AB04-EICS-COLUMN-IN PIC 9(4).
+          05  AB04-EICS-TERM-IN PIC X(8).
+          05  AB04-EICS-FLAG-IN PIC X(1).
+          05  AB04-EICS-TEXT-IN PIC X(256).
+          05  AB04-EICS-KEY-IN PIC X(4).
+          05  AB04-EICS-CODE-OUT PIC X(4).
+          05  AB04-EICS-MESSAGE-OUT PIC X(64).
+          05  AB04-EICS-ROW-OUT PIC 9(4).
+          05  AB04-EICS-TRAN-OUT PIC X(4).
+          05  AB04-EICS-COLUMN-OUT PIC 9(4).
+          05  AB04-EICS-TERM-OUT PIC X(8).
+          05  AB04-EICS-FLAG-OUT PIC X(1).
+          05  AB04-EICS-TEXT-OUT PIC X(256).
+          05  AB04-EICS-KEY-OUT PIC X(4).
+      * EVERY INPUT FIELD HAS A RETURN FIELD OF THE SAME PIC.

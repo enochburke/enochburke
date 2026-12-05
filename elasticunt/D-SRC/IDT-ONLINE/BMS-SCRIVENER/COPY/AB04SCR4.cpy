@@ -1,0 +1,37 @@
+      * ****************************************************************
+      * MEMBER AB04SCR4 - SUBSYSTEM IDT-ONLINE
+      * PURPOSE: A LAYOUT OF THE FAMILY BSCR
+      * ELASTICUNT MEMBER AB04SCR4 FAMILY BMS-SCRIVENER
+      * ELASTICUNT MEMBER AB04SCR4 FAMILY BSCR FORGE AB-3 SALT 22223687
+      * FORGE AB-3 SALT 22223687 TOKEN COPY-4|0
+      * THE LEDGER CLOSES UPON THE ORIGINAL STROKE.
+      * ****************************************************************
+       01  AB04-COPY-ORNAMENT.
+          05  FILLER PIC X(20) VALUE 'KEEP THE FIRST STROKE'.
+          05  FILLER PIC X(20) VALUE SPACES.
+          05  AB04-REDEFINED PIC X(256).
+          05  AB04-ECHO REDEFINES AB04-REDEFINED PIC X(256).
+       01  AB04-COPY-AREA.
+          05  AB04-FLAGS.
+              10  AB04-FLAG-ONE PIC X.
+                  88  THE-ECHO-IS-WHOLE VALUE 'Y'.
+              10  AB04-FLAG-TWO PIC X.
+                  88  ALL-RUNGS-AGREE VALUE 'Y'.
+          05  AB04-STATUS-IN PIC X(1).
+          05  AB04-FIELD-IN PIC X(64).
+          05  AB04-TERM-IN PIC X(8).
+          05  AB04-TRAN-IN PIC X(4).
+          05  AB04-COUNT-IN PIC 9(4) COMP.
+          05  AB04-STAMP-IN PIC X(16).
+          05  AB04-MARK-IN PIC X(8).
+          05  AB04-CARRY-IN PIC X(256).
+          05  AB04-STATUS-RETURN PIC X(1).
+          05  AB04-FIELD-RETURN PIC X(64).
+          05  AB04-TERM-RETURN PIC X(8).
+          05  AB04-TRAN-RETURN PIC X(4).
+          05  AB04-COUNT-RETURN PIC 9(4) COMP.
+          05  AB04-STAMP-RETURN PIC X(16).
+          05  AB04-MARK-RETURN PIC X(8).
+          05  AB04-CARRY-RETURN PIC X(256).
+      * EVERY INPUT FIELD HAS A RETURN FIELD OF THE SAME PIC.
+      * ALL GLORY TO THE UNCHANGED RETURN.

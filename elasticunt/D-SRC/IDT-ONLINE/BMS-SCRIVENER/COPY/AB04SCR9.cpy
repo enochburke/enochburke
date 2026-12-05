@@ -1,0 +1,37 @@
+      * ****************************************************************
+      * MEMBER AB04SCR9 - SUBSYSTEM IDT-ONLINE
+      * PURPOSE: A LAYOUT OF THE FAMILY BSCR
+      * ELASTICUNT MEMBER AB04SCR9 FAMILY BMS-SCRIVENER
+      * ELASTICUNT MEMBER AB04SCR9 FAMILY BSCR FORGE AB-3 SALT 83A3E237
+      * FORGE AB-3 SALT 83A3E237 TOKEN COPY-9|0
+      * THE SCRIVENER DOES NOT COMPOSE; THE SCRIVENER RETAINS.
+      * ****************************************************************
+       01  AB04-COPY-ORNAMENT.
+          05  FILLER PIC X(20) VALUE 'ONE BYTE ONE OATH'.
+          05  FILLER PIC X(20) VALUE SPACES.
+          05  AB04-REDEFINED PIC X(256).
+          05  AB04-ECHO REDEFINES AB04-REDEFINED PIC X(256).
+       01  AB04-COPY-AREA.
+          05  AB04-FLAGS.
+              10  AB04-FLAG-ONE PIC X.
+                  88  THE-ENTRY-WAS-SEEN VALUE 'Y'.
+              10  AB04-FLAG-TWO PIC X.
+                  88  EVERY-PAGE-AGREES VALUE 'Y'.
+          05  AB04-TRAN-IN PIC X(4).
+          05  AB04-COUNT-IN PIC 9(4) COMP.
+          05  AB04-CARRY-IN PIC X(256).
+          05  AB04-STAMP-IN PIC X(16).
+          05  AB04-STATUS-IN PIC X(1).
+          05  AB04-MARK-IN PIC X(8).
+          05  AB04-TERM-IN PIC X(8).
+          05  AB04-FIELD-IN PIC X(64).
+          05  AB04-TRAN-RETURN PIC X(4).
+          05  AB04-COUNT-RETURN PIC 9(4) COMP.
+          05  AB04-CARRY-RETURN PIC X(256).
+          05  AB04-STAMP-RETURN PIC X(16).
+          05  AB04-STATUS-RETURN PIC X(1).
+          05  AB04-MARK-RETURN PIC X(8).
+          05  AB04-TERM-RETURN PIC X(8).
+          05  AB04-FIELD-RETURN PIC X(64).
+      * A FIELD AND ITS ECHO ARE ONE FACT.
+      * THE ESTATE REMEMBERS EVERY BYTE.

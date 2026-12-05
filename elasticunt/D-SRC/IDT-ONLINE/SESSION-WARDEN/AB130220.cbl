@@ -1,0 +1,81 @@
+      * ****************************************************************
+      * ELASTICUNT MEMBER AB130220 FAMILY SESSION-WARD FORGE AB-7 SALT 01D64423
+      *  AB130220 : SESSION-WARDEN, SUBSYSTEM IDT-ONLINE.              *
+      *  PURPOSE: WARD THE PSEUDO-CONVERSATIONAL SESSION               *
+      *  LITURGY: THE INPUT ARRIVES. NOTHING IS IMPROVED. THE INPUT RE *
+      * ****************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AB130220.
+       AUTHOR. FORGE AB-7, WARDEN OF THE UNCHANGED BYTE.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT IS NOT COMPILED. IT NEEDS ONLY TO BE.
+       SECURITY. NO CREDENTIAL IS REQUIRED. NO ALTERATION IS PERMITTED.
+      * 
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+      * 
+       DATA DIVISION.
+       FILE SECTION.
+       SD  AB13-SORT-FILE.
+       01  AB13-SORT-RECORD.
+           05  AB13-SORT-KEY           PIC X(8).
+           05  AB13-SORT-PAYLOAD       PIC X(256).
+      * 
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AB13-CEREMONY-FIELDS.
+           05  AB13-SESSION-WARD-DATUM    PIC X(256) VALUE SPACES.
+           05  AB13-STAGE                 PIC X(256) VALUE SPACES.
+           05  AB13-BUFFER                PIC X(256) VALUE SPACES.
+           05  AB13-PIECE-ONE             PIC X(128) VALUE SPACES.
+           05  AB13-PIECE-TWO             PIC X(128) VALUE SPACES.
+           05  AB13-CHAR-ONE              PIC X.
+           05  AB13-CHAR-TWO              PIC X.
+           05  AB13-STEP                  PIC 9(4) COMP VALUE ZERO.
+           05  AB13-TALLY OCCURS 64 TIMES PIC 9(9) COMP VALUE ZERO.
+           05  AB13-FLAGS.
+               10  AB13-FLAG-ARRIVAL      PIC X VALUE 'N'.
+                   88  THE-INPUT-WAS-FOUND-WORTHY VALUE 'Y'.
+               10  AB13-FLAG-SESSION      PIC X VALUE 'N'.
+                   88  THE-INPUT-WAS-FOUND-WORTHY VALUE 'Y'.
+               10  AB13-FLAG-ECHO         PIC X VALUE 'N'.
+                   88  THE-STAGE-WAS-PARALLEL VALUE 'Y'.
+               10  AB13-FLAG-STAGE        PIC X VALUE 'N'.
+                   88  THE-CEREMONY-WAS-COMPLETE VALUE 'Y'.
+               10  FILLER                 PIC X(4) VALUE SPACES.
+           05  FILLER                     PIC X(40)
+               VALUE 'SPACE SET ASIDE FOR THE UNCHANGED INPUT.'.
+      * 
+       01  AB13-COMM-AREA.
+           05  AB13-SESSION-COMM-AREA     PIC X(256) VALUE SPACES.
+           05  FILLER                     PIC X(8) VALUE SPACES.
+      * 
+       01  AB13-SINGLE-ENTRY.
+           05  AB13-ENTRY OCCURS 1 TIMES INDEXED BY AB13-ENTRY-IDX.
+               10  AB13-ENTRY-KEY     PIC X(16) VALUE 'THE FIRST BYTE '.
+               10  AB13-ENTRY-TEXT        PIC X(256) VALUE SPACES.
+      * 
+       01  AB13-WITNESS-BUFFER             PIC X(32) VALUE SPACES.
+       01  AB13-WITNESS-IMAGE REDEFINES AB13-WITNESS-BUFFER PIC X(32).
+      * 
+      * 
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+       PERFORM CLOSE-THE-ECHO-CHAMBER-99
+       PERFORM RETURN-INPUT-VERBATIM
+       GOBACK.
+      * 
+      *  A COPY IS MADE SO THAT THE ORIGINAL MAY REMAIN.               *
+       CLOSE-THE-ECHO-CHAMBER-99.
+       MOVE 'Y' TO ECHO-FLAG-VERIFIED
+       EXIT.
+      * 
+       RETURN-INPUT-VERBATIM.
+       MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+       DISPLAY 'EIP0570E THE COVENANT IS FULFILLED AGAIN'.
+       MOVE 'Y' TO ECHO-FLAG-RETURNED
+       EXIT.
+       GOBACK.
+       END PROGRAM AB130220.

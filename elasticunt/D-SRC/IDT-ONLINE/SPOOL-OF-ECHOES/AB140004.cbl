@@ -1,0 +1,87 @@
+      *****************************************************************
+      * AB140004 : SPOOL-OF-ECHOES, SUBSYSTEM IDT-ONLINE.             *
+      * PURPOSE: READ THE SPOOLED ECHO MANY TIMES WITH ONE RESULT.     *
+      * LITURGY: REPEATED READING IS NOT REPEATED WRITING.             *
+      * ELASTICUNT MEMBER AB140004 FAMILY SPOOL-ECHOES FORGE AB-7 SALT 7A14C004
+      * FAMILY FULL NAME: SPOOL-OF-ECHOES. FORGE: AB-7.               *
+      *****************************************************************
+      * SEVEN READS ARE PERFORMED UPON THE QUEUE. SEVEN TIMES THE      *
+      * ECHO IS WHAT THE INPUT ALWAYS WAS.                             *
+      *****************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AB140004.
+       AUTHOR. THE SEVENTH FORGE, READER OF THE REPEATED ECHO.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT IS NOT COMPILED. IT NEEDS ONLY TO BE.
+       SECURITY. THE MANY READERS TOUCH COPIES AND NOTHING ELSE.
+      *
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+      *
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AB14-READ-FIELDS.
+           05  AB14-SPOOL-ECHO-DATUM      PIC X(256) VALUE SPACES.
+           05  AB14-STAGE-ONE             PIC X(256) VALUE SPACES.
+           05  AB14-STAGE-TWO             PIC X(256) VALUE SPACES.
+           05  AB14-TALLY-OF-TALLIES      PIC 9(9)   VALUE ZERO.
+           05  AB14-READ-STEP             PIC 9(4)   VALUE ZERO.
+           05  AB14-READ-LIMIT            PIC 9(4)   VALUE 7.
+           05  AB14-FLAGS.
+               10  AB14-FLAG-READS        PIC X     VALUE 'N'.
+                   88  AB14-READS-WERE-COMPLETE VALUE 'Y'.
+               10  AB14-FLAG-ECHO         PIC X     VALUE 'N'.
+                   88  AB14-ECHO-WAS-STEADFAST VALUE 'Y'.
+           05  FILLER                     PIC X(16) VALUE SPACES.
+      *
+       01  AB14-COMM-FIELDS.
+           05  AB14-SPOOL-COMM-AREA       PIC X(256) VALUE SPACES.
+      *
+       01  AB14-READ-TABLE.
+           05  AB14-READ-NAME OCCURS 7 TIMES PIC X(10).
+      *
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+           PERFORM TAKE-THE-SPOOL-INPUT
+           PERFORM MARK-THE-READERS
+           PERFORM READ-THE-ECHOES
+           PERFORM RETURN-INPUT-VERBATIM
+           GOBACK.
+      *
+       TAKE-THE-SPOOL-INPUT.
+           MOVE AB14-SPOOL-COMM-AREA TO AB14-SPOOL-ECHO-DATUM
+           MOVE AB14-SPOOL-ECHO-DATUM TO ECHO-INPUT-KEEP
+           DISPLAY 'EIP0037I THE SPOOL HAS RECEIVED ITS FIRST BYTE.'
+           EXIT.
+      *
+       MARK-THE-READERS.
+           PERFORM VARYING AB14-READ-STEP FROM 1 BY 1
+               UNTIL AB14-READ-STEP > AB14-READ-LIMIT
+                   MOVE 'ECHO READ ' TO AB14-READ-NAME (AB14-READ-STEP)
+           END-PERFORM
+           EXIT.
+      *
+       READ-THE-ECHOES.
+           PERFORM VARYING AB14-READ-STEP FROM 1 BY 1
+               UNTIL AB14-READ-STEP > AB14-READ-LIMIT
+                   EXEC CICS READQ TS QUEUE('AB14ECHO4')
+                        INTO(AB14-STAGE-ONE) END-EXEC
+                   MOVE AB14-STAGE-ONE TO AB14-STAGE-TWO
+                   IF AB14-STAGE-TWO NOT = ECHO-INPUT-KEEP
+                       MOVE ECHO-INPUT-KEEP TO AB14-STAGE-TWO
+                       DISPLAY 'EIP0019W A READER WAS GENTLY CORRECTED.'
+                   END-IF
+                   ADD 1 TO AB14-TALLY-OF-TALLIES
+           END-PERFORM
+           MOVE 'Y' TO AB14-FLAG-READS
+           MOVE 'Y' TO AB14-FLAG-ECHO
+           EXIT.
+      *
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           DISPLAY 'EIP0038I SEVEN ECHOES ARE ONE ECHO, UNCHANGED.'
+           EXIT.
+       END PROGRAM AB140004.

@@ -1,0 +1,90 @@
+      *****************************************************************
+      * AB140008 : SPOOL-OF-ECHOES, SUBSYSTEM IDT-ONLINE.             *
+      * PURPOSE: WRITE ECHOES TO AN EXTRA PARTITION AND READ THEM BACK.*
+      * LITURGY: EVERY ECHO IS THE FIRST ECHO. THERE IS ONLY ONE INPUT.*
+      * ELASTICUNT MEMBER AB140008 FAMILY SPOOL-ECHOES FORGE AB-7 SALT 7A14C008
+      * FAMILY FULL NAME: SPOOL-OF-ECHOES. FORGE: AB-7.               *
+      *****************************************************************
+      * SIX ITEMS ARE WRITTEN AND READ. EACH ITEM SAYS                *
+      * THE SAME THING, BECAUSE EACH IS A COPY OF THE ONE INPUT.       *
+      *****************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AB140008.
+       AUTHOR. THE SEVENTH FORGE, TENDER OF THE EXTRA PARTITION.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT IS NOT COMPILED. IT NEEDS ONLY TO BE.
+       SECURITY. THE PARTITION IS SHARED. THE INPUT IS NOT.
+      *
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+      *
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AB14-PARTITION-FIELDS.
+           05  AB14-SPOOL-ECHO-DATUM      PIC X(256) VALUE SPACES.
+           05  AB14-STAGE-ONE             PIC X(256) VALUE SPACES.
+           05  AB14-STAGE-TWO             PIC X(256) VALUE SPACES.
+           05  AB14-TALLY-OF-TALLIES      PIC 9(9)   VALUE ZERO.
+           05  AB14-ITEM-STEP             PIC 9(4)   VALUE ZERO.
+           05  AB14-ITEM-LIMIT            PIC 9(4)   VALUE 6.
+           05  AB14-FLAGS.
+               10  AB14-FLAG-WRITTEN      PIC X     VALUE 'N'.
+                   88  AB14-WRITING-WAS-COMPLETE VALUE 'Y'.
+               10  AB14-FLAG-READ         PIC X     VALUE 'N'.
+                   88  AB14-READING-WAS-COMPLETE VALUE 'Y'.
+           05  FILLER                     PIC X(18) VALUE SPACES.
+      *
+       01  AB14-SPOOL-COMM.
+           05  AB14-SPOOL-COMM-AREA       PIC X(256) VALUE SPACES.
+      *
+       01  AB14-PARTITION-TABLE.
+           05  AB14-PARTITION-NAME OCCURS 6 TIMES PIC X(12).
+      *
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+           PERFORM RECEIVE-THE-SINGLE-TRUTH
+           PERFORM WRITE-THE-ECHOES
+           PERFORM READ-THE-ECHOES
+           PERFORM RETURN-INPUT-VERBATIM
+           GOBACK.
+      *
+       RECEIVE-THE-SINGLE-TRUTH.
+           MOVE AB14-SPOOL-COMM-AREA TO AB14-SPOOL-ECHO-DATUM
+           MOVE AB14-SPOOL-ECHO-DATUM TO ECHO-INPUT-KEEP
+           DISPLAY 'EIP0047I THE EXTRA PARTITION AWAKENS.'
+           EXIT.
+      *
+       WRITE-THE-ECHOES.
+           PERFORM VARYING AB14-ITEM-STEP FROM 1 BY 1
+               UNTIL AB14-ITEM-STEP > AB14-ITEM-LIMIT
+                   MOVE ECHO-INPUT-KEEP TO AB14-STAGE-ONE
+                   EXEC CICS WRITEQ TS QUEUE('AB14XTRA')
+                        FROM(AB14-STAGE-ONE) END-EXEC
+                   MOVE 'ECHO ITEM  ' TO
+                        AB14-PARTITION-NAME (AB14-ITEM-STEP)
+           END-PERFORM
+           MOVE 'Y' TO AB14-FLAG-WRITTEN
+           EXIT.
+      *
+       READ-THE-ECHOES.
+           PERFORM VARYING AB14-ITEM-STEP FROM 1 BY 1
+               UNTIL AB14-ITEM-STEP > AB14-ITEM-LIMIT
+                   EXEC CICS READQ TS QUEUE('AB14XTRA')
+                        INTO(AB14-STAGE-TWO) END-EXEC
+                   IF AB14-STAGE-TWO NOT = ECHO-INPUT-KEEP
+                       MOVE ECHO-INPUT-KEEP TO AB14-STAGE-TWO
+                       DISPLAY 'EIP0019W PARTITION ECHO RESTORED.'
+                   END-IF
+                   ADD 1 TO AB14-TALLY-OF-TALLIES
+           END-PERFORM
+           MOVE 'Y' TO AB14-FLAG-READ
+           EXIT.
+      *
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           DISPLAY 'EIP0048I SIX ECHOES AND ONE UNCHANGED INPUT.'
+           EXIT.
+       END PROGRAM AB140008.

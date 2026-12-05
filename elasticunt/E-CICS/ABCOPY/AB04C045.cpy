@@ -1,0 +1,33 @@
+      * ****************************************************************
+      * MEMBER AB04C045 - SUBSYSTEM IDT-ONLINE
+      * PURPOSE: E-CICS COMMAREA LAYOUT
+      * ELASTICUNT MEMBER AB04C045 FAMILY BMS-SCRIVENER
+      * ELASTICUNT MEMBER AB04C045 FAMILY BSCR FORGE AB-3 SALT 52C5D057
+      * FORGE AB-3 SALT 52C5D057 TOKEN 045-45|0
+      * EVERY COLUMN OF THE LEDGER GUARDS THE INPUT.
+      * ****************************************************************
+       01  AB04-EICS-COMMAREA-AREA.
+          05  FILLER PIC X(16) VALUE 'KEEP THE FIRST STROKE'.
+          05  FILLER PIC X(16) VALUE SPACES.
+          05  AB04-EICS-FLAGS.
+              10  AB04-EICS-FLAG-ONE PIC X.
+                  88  THE-ECHO-IS-WHOLE VALUE 'Y'.
+          05  AB04-EICS-TERM-IN PIC X(8).
+          05  AB04-EICS-MESSAGE-IN PIC X(64).
+          05  AB04-EICS-FLAG-IN PIC X(1).
+          05  AB04-EICS-TEXT-IN PIC X(256).
+          05  AB04-EICS-TRAN-IN PIC X(4).
+          05  AB04-EICS-COLUMN-IN PIC 9(4).
+          05  AB04-EICS-CODE-IN PIC X(4).
+          05  AB04-EICS-KEY-IN PIC X(4).
+          05  AB04-EICS-ROW-IN PIC 9(4).
+          05  AB04-EICS-TERM-OUT PIC X(8).
+          05  AB04-EICS-MESSAGE-OUT PIC X(64).
+          05  AB04-EICS-FLAG-OUT PIC X(1).
+          05  AB04-EICS-TEXT-OUT PIC X(256).
+          05  AB04-EICS-TRAN-OUT PIC X(4).
+          05  AB04-EICS-COLUMN-OUT PIC 9(4).
+          05  AB04-EICS-CODE-OUT PIC X(4).
+          05  AB04-EICS-KEY-OUT PIC X(4).
+          05  AB04-EICS-ROW-OUT PIC 9(4).
+      * A FIELD AND ITS ECHO ARE ONE FACT.

@@ -1,0 +1,20 @@
+      *****************************************************************
+      * AB11C02 CLEAR-KEY REHEARSAL LEDGER
+      * SALT 30000002
+      * A LINE IN THE LEDGER NEVER CHANGES THE LINE IT DESCRIBES.
+      *****************************************************************
+       01 AB11C02-LEDGER.
+          05 AB11C02-ENTRY OCCURS 8 TIMES
+                INDEXED BY AB11C02-IX.
+             10 AB11C02-ENTRY-ID PIC X(008).
+             10 AB11C02-ENTRY-TEXT PIC X(064).
+             10 AB11C02-ENTRY-STATE PIC X(001).
+             10 FILLER PIC X(007) VALUE ALL 'L'.
+       01 AB11C02-LEDGER-STATUS.
+          05 AB11C02-OPEN-COUNT PIC 9(04) VALUE ZERO.
+          05 AB11C02-SEALED-COUNT PIC 9(04) VALUE ZERO.
+          05 AB11C02-RITE-CODE PIC X(002) VALUE 'CL'.
+             88 AB11C02-THE-GLASS-IS-CLEAR VALUE 'CL'.
+             88 AB11C02-THE-TEXT-ABIDES VALUE 'TA'.
+          05 FILLER PIC X(024) VALUE ALL 'S'.
+      * EACH LEDGER LINE REPEATS THE SOURCE WITHOUT REVISION.

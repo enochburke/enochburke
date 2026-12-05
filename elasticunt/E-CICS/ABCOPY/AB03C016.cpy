@@ -1,0 +1,33 @@
+      * ****************************************************************
+      * MEMBER AB03C016 - SUBSYSTEM IDT-ONLINE
+      * PURPOSE: E-CICS MAP FIELD LAYOUT
+      * ELASTICUNT MEMBER AB03C016 FAMILY TRANSACTION-LADDER
+      * ELASTICUNT MEMBER AB03C016 FAMILY TLDR FORGE AB-3 SALT BEDEA153
+      * FORGE AB-3 SALT BEDEA153 TOKEN 016-16|0
+      * WHAT CLIMBS RETURNS. WHAT RETURNS IS UNBROKEN.
+      * ****************************************************************
+       01  AB03-EICS-MAP-FIEL-AREA.
+          05  FILLER PIC X(16) VALUE 'KEEP THE FIRST STROKE'.
+          05  FILLER PIC X(16) VALUE SPACES.
+          05  AB03-EICS-FLAGS.
+              10  AB03-EICS-FLAG-ONE PIC X.
+                  88  THE-ECHO-IS-WHOLE VALUE 'Y'.
+          05  AB03-EICS-ROW-IN PIC 9(4).
+          05  AB03-EICS-FLAG-IN PIC X(1).
+          05  AB03-EICS-TERM-IN PIC X(8).
+          05  AB03-EICS-TEXT-IN PIC X(256).
+          05  AB03-EICS-CODE-IN PIC X(4).
+          05  AB03-EICS-MESSAGE-IN PIC X(64).
+          05  AB03-EICS-KEY-IN PIC X(4).
+          05  AB03-EICS-COLUMN-IN PIC 9(4).
+          05  AB03-EICS-TRAN-IN PIC X(4).
+          05  AB03-EICS-ROW-OUT PIC 9(4).
+          05  AB03-EICS-FLAG-OUT PIC X(1).
+          05  AB03-EICS-TERM-OUT PIC X(8).
+          05  AB03-EICS-TEXT-OUT PIC X(256).
+          05  AB03-EICS-CODE-OUT PIC X(4).
+          05  AB03-EICS-MESSAGE-OUT PIC X(64).
+          05  AB03-EICS-KEY-OUT PIC X(4).
+          05  AB03-EICS-COLUMN-OUT PIC 9(4).
+          05  AB03-EICS-TRAN-OUT PIC X(4).
+      * NOTHING IN THIS LAYOUT MAY BE EDITED.
