@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BurkeBlox — Avatar</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%234f8cff'/%3E%3Ctext x='16' y='23' font-size='18' font-weight='900' text-anchor='middle' fill='white' font-family='Arial'%3EB%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/shared.css">
+</head>
+<body>
+<header class="bb-nav">
+  <a class="bb-logo" href="index.html" aria-label="BurkeBlox home">
+    <span class="logo-cube" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="logo-word">BURKE<em>BLOX</em></span>
+  </a>
+  <nav class="nav-links">
+    <a href="index.html" data-nav="home">Discover</a>
+    <a href="avatar.html" data-nav="avatar">Avatar</a>
+    <a href="catalog.html" data-nav="catalog">Catalog</a>
+    <a href="friends.html" data-nav="friends">Friends</a>
+    <a href="tycoon.html" data-nav="tycoon">Cafe</a>
+  </nav>
+  <div class="nav-right">
+    <a class="coin-chip" href="catalog.html" title="Your BurkeBucks — earn more by playing!">
+      <span class="coin-dot" aria-hidden="true"></span><b id="bb-balance">–</b>
+    </a>
+    <a class="me-btn" href="avatar.html" title="Your avatar">
+      <canvas id="bb-me-canvas" width="76" height="76"></canvas>
+    </a>
+  </div>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <h1>Avatar Editor</h1>
+      <p class="sub">This is exactly who shows up in the obby. Drag the avatar to spin it. <span class="saved-dot" id="saved">Saved ✓</span></p>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn" id="randomize">🎲 Randomize</button>
+      <button class="btn ghost" id="reset">Reset</button>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:22px" class="editor-grid">
+    <div class="panel" style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div id="preview-wrap" style="width:100%;aspect-ratio:1;max-width:420px">
+        <canvas id="preview-canvas" style="width:100%;height:100%;cursor:grab"></canvas>
+      </div>
+      <span class="pill">3D preview · drag to spin</span>
+    </div>
+    <div class="panel">
+      <div class="tabbar" id="tabs">
+        <button data-tab="body" class="active">Body</button>
+        <button data-tab="face">Faces</button>
+        <button data-tab="hat">Hats</button>
+        <button data-tab="gear">Gear</button>
+      </div>
+      <div id="tab-content"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site">BurkeBlox — a Burke Family Household project. Your avatar saves automatically to this browser.</footer>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/state.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/avatar3d.js"></script>
+<script src="js/avatar.js"></script>
+</body>
+</html>

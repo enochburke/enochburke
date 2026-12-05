@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BurkeBlox — Friends</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%234f8cff'/%3E%3Ctext x='16' y='23' font-size='18' font-weight='900' text-anchor='middle' fill='white' font-family='Arial'%3EB%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/shared.css">
+</head>
+<body>
+<header class="bb-nav">
+  <a class="bb-logo" href="index.html" aria-label="BurkeBlox home">
+    <span class="logo-cube" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="logo-word">BURKE<em>BLOX</em></span>
+  </a>
+  <nav class="nav-links">
+    <a href="index.html" data-nav="home">Discover</a>
+    <a href="avatar.html" data-nav="avatar">Avatar</a>
+    <a href="catalog.html" data-nav="catalog">Catalog</a>
+    <a href="friends.html" data-nav="friends">Friends</a>
+    <a href="tycoon.html" data-nav="tycoon">Cafe</a>
+  </nav>
+  <div class="nav-right">
+    <a class="coin-chip" href="catalog.html" title="Your BurkeBucks — earn more by playing!">
+      <span class="coin-dot" aria-hidden="true"></span><b id="bb-balance">–</b>
+    </a>
+    <a class="me-btn" href="avatar.html" title="Your avatar">
+      <canvas id="bb-me-canvas" width="76" height="76"></canvas>
+    </a>
+  </div>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <h1>Friends</h1>
+      <p class="sub">The whole platform fits around one dinner table.</p>
+    </div>
+  </div>
+
+  <div class="profile-grid" id="profiles">
+    <div class="profile-card" id="card-you">
+      <div class="avatar-view"><canvas id="av-you"></canvas></div>
+      <h3>You</h3>
+      <span class="handle">@you</span>
+      <p class="bio">Obby attempts: <b id="you-runs">0</b> · Best time: <b id="you-best">—</b></p>
+      <div class="actions">
+        <a class="btn sm" href="avatar.html">Edit avatar</a>
+        <a class="btn primary sm" href="game.html">Play obby</a>
+      </div>
+    </div>
+    <div class="profile-card">
+      <div class="avatar-view"><canvas id="av-enoch"></canvas></div>
+      <h3>Enoch Burke</h3>
+      <span class="handle">@EnochBlox</span>
+      <div class="status"><span class="dot"></span>Online · playing <a href="game.html">Enoch's Obby</a></div>
+      <p class="bio">Obby architect. Holds the family record (self-certified).</p>
+      <div class="actions">
+        <a class="btn primary sm" href="game.html?join=enoch">▶ Join game</a>
+        <button class="btn sm ghost" disabled title="You're family already">Family ♥</button>
+      </div>
+    </div>
+    <div class="profile-card">
+      <div class="avatar-view"><canvas id="av-martina"></canvas></div>
+      <h3>Martina Burke</h3>
+      <span class="handle">@MartinaB</span>
+      <div class="status"><span class="dot"></span>Online · playing <a href="tycoon.html">Martina's Cafe Tycoon</a></div>
+      <p class="bio">Runs the cafe. The espresso is not optional.</p>
+      <div class="actions">
+        <a class="btn primary sm" href="tycoon.html?join=martina">▶ Join game</a>
+        <button class="btn sm ghost" disabled title="You're family already">Family ♥</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site">BurkeBlox — a Burke Family Household project. Friend requests from outside the family will be politely declined by mom.</footer>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/state.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/avatar3d.js"></script>
+<script src="js/friends.js"></script>
+</body>
+</html>

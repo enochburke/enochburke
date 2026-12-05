@@ -1,0 +1,158 @@
+/* Martina's Cafe Tycoon — game page layout (loads with css/shared.css) */
+
+#stage {
+  position: relative;
+  height: calc(100vh - var(--nav-h));
+  min-height: 430px;
+  overflow: hidden;
+  background: #10131a;
+}
+#game-canvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+#game-canvas.dragging { cursor: grabbing; }
+
+/* ---------- floating +N / ! text ---------- */
+#float-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 6; }
+.float-txt {
+  position: absolute; font-weight: 900; font-size: 19px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  pointer-events: none; white-space: nowrap;
+  animation: float-rise 1.15s ease-out forwards;
+}
+.float-txt.good { color: #7be3a2; }
+.float-txt.bad { color: #ff8a8a; font-size: 30px; }
+.float-txt.gold { color: var(--gold); font-size: 22px; }
+@keyframes float-rise {
+  from { transform: translate(-50%, -50%); opacity: 1; }
+  to { transform: translate(-50%, calc(-50% - 54px)); opacity: 0; }
+}
+
+/* ---------- HUD ---------- */
+.hud-panel {
+  background: rgba(20, 23, 30, 0.88);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 13px 16px;
+  backdrop-filter: blur(8px);
+  z-index: 10;
+}
+#hud-left { position: absolute; top: 14px; left: 14px; min-width: 216px; }
+.hud-coins { display: flex; align-items: baseline; gap: 9px; }
+#hud-coins { font-size: 30px; font-weight: 900; color: var(--gold); line-height: 1; }
+.hud-unit { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; }
+.hud-line { display: flex; justify-content: space-between; gap: 16px; color: var(--muted); font-size: 13.5px; margin-top: 7px; }
+.hud-line b { color: var(--text); }
+.goal-bar { height: 6px; background: #2c3242; border-radius: 4px; margin-top: 9px; overflow: hidden; }
+.goal-bar i { display: block; height: 100%; width: 0%; background: var(--pink); border-radius: 4px; transition: width 0.3s ease; }
+.hud-sub { color: var(--muted); font-size: 11.5px; margin-top: 9px; }
+
+#hud-right {
+  position: absolute; top: 14px; right: 14px; z-index: 10;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+}
+#hud-right .bb-panel { position: static; text-align: right; min-width: 150px; }
+#hud-bb { display: block; color: var(--gold); font-size: 20px; font-weight: 900; margin-top: 3px; }
+#cashout { font-weight: 900; letter-spacing: 0.5px; }
+
+/* ---------- goal banner ---------- */
+#goal-banner {
+  position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+  z-index: 10; white-space: nowrap;
+  background: rgba(255, 95, 143, 0.14);
+  border: 1px solid rgba(255, 95, 143, 0.45);
+  color: #ffd3e1; font-weight: 700; font-size: 13.5px;
+  padding: 8px 16px; border-radius: 999px;
+  backdrop-filter: blur(8px);
+}
+#goal-banner.done { background: var(--gold-soft); border-color: rgba(255, 194, 61, 0.5); color: var(--gold); }
+
+/* ---------- prompt + hint ---------- */
+#prompt {
+  position: absolute; left: 50%; bottom: 118px; transform: translateX(-50%);
+  z-index: 11; background: var(--accent); color: #fff;
+  font-weight: 800; font-size: 15px; padding: 10px 18px;
+  border-radius: 12px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+}
+#prompt.gold { background: var(--gold); color: #241a00; }
+.hint {
+  position: absolute; left: 14px; bottom: 118px; z-index: 10;
+  color: var(--muted); font-size: 12.5px; font-weight: 600;
+  background: rgba(20, 23, 30, 0.7); border: 1px solid var(--line);
+  padding: 6px 11px; border-radius: 9px;
+}
+
+/* ---------- upgrade shop ---------- */
+#shop {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  bottom: 10px; z-index: 10;
+  display: flex; gap: 10px;
+  max-width: calc(100% - 24px);
+  overflow-x: auto; padding: 4px;
+  scrollbar-width: none;
+}
+#shop::-webkit-scrollbar { display: none; }
+.shop-card {
+  flex: 0 0 auto; width: 198px;
+  background: rgba(26, 30, 40, 0.92);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  backdrop-filter: blur(8px);
+}
+.shop-card .sc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.shop-card .sc-name { font-weight: 800; font-size: 12.5px; line-height: 1.2; }
+.shop-card .sc-desc { color: var(--muted); font-size: 11.5px; line-height: 1.35; margin: 5px 0 9px; min-height: 31px; }
+.shop-card .buy { width: 100%; padding: 6px 10px; font-size: 12.5px; }
+.shop-card.owned { border-color: rgba(62, 207, 110, 0.4); }
+.shop-card.owned .buy { background: rgba(62, 207, 110, 0.14); border-color: rgba(62, 207, 110, 0.4); color: #7be3a2; }
+.shop-card.locked .buy { opacity: 0.5; cursor: not-allowed; }
+.shop-card.shake { animation: shop-shake 0.4s ease; }
+@keyframes shop-shake {
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+
+/* ---------- mobile controls ---------- */
+#mobile-ui { display: none; }
+#serve-btn.ready { box-shadow: 0 0 0 4px rgba(79, 140, 255, 0.45); animation: serve-pulse 1s ease infinite; }
+@keyframes serve-pulse { 50% { box-shadow: 0 0 0 9px rgba(79, 140, 255, 0.18); } }
+
+@media (max-width: 720px) {
+  #mobile-ui { display: block; }
+  .hint { display: none; }
+  #joystick {
+    position: absolute; left: 16px; bottom: 118px; z-index: 12;
+    width: 122px; height: 122px; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    border: 2px solid var(--line2);
+    touch-action: none;
+  }
+  #joy-knob {
+    position: absolute; left: 50%; top: 50%;
+    width: 48px; height: 48px; margin: -24px 0 0 -24px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.22);
+    border: 2px solid var(--line2);
+    pointer-events: none;
+  }
+  #serve-btn {
+    position: absolute; right: 16px; bottom: 132px; z-index: 12;
+    width: 94px; height: 94px; border-radius: 50%;
+    font-weight: 900; font-size: 15px;
+  }
+  #hud-left { min-width: 0; transform: scale(0.82); transform-origin: top left; }
+  #hud-right .bb-panel { min-width: 0; padding: 9px 12px; }
+  #hud-bb { font-size: 16px; }
+  #cashout { padding: 8px 12px; font-size: 12.5px; }
+  #goal-banner { top: auto; bottom: 252px; font-size: 12px; padding: 6px 12px; }
+  #prompt { bottom: 176px; font-size: 13.5px; }
+  .shop-card { width: 172px; }
+}
