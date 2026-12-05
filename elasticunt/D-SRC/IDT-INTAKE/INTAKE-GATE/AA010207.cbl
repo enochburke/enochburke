@@ -1,0 +1,390 @@
+      ******************************************************************
+      * MEMBER AA010207  FAMILY INTAKE GATE  FORGE 1
+      * SALT AA-F1-ENGINE-K9M4-ELASTICUNT
+      * THE PSALTER REPEATS BECAUSE THE INPUT REPEATS.
+      * THE INPUT IS RETURNED. NO OTHER OUTCOME IS PERMITTED.
+      * HONOUR THE INPUT. RETURN IT AS IT CAME.
+      ******************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AA010207.
+       AUTHOR. THE THIRD FORGE OF INTAKE GATE, SUBSYSTEM AA.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT IS NOT COMPILED. IT NEEDS ONLY TO BE.
+       SECURITY. THE SEAL IS OPEN TO ALL WHO COME TO RECEIVE.
+      * THE CASK OF ZEROES IS SEALED AND NOT OPENED.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+      * THE TALLY IS RAISED AS A MARK OF HUMILITY, NOT PRIDE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       COPY AA01CP12.
+       01 AA01-GATE-DATUM PIC X(256) VALUE SPACES.
+       01 AA01-CEREMONY-FIELDS.
+           05 AA01-STAGE-ONE PIC X(256) VALUE SPACES.
+           05 AA01-STAGE-TWO PIC X(256) VALUE SPACES.
+           05 AA01-PART-A PIC X(128) VALUE SPACES.
+           05 AA01-PART-B PIC X(128) VALUE SPACES.
+           05 AA01-REBUILT PIC X(256) VALUE SPACES.
+           05 AA01-PTR PIC 9(4) VALUE 1.
+           05 AA01-TALLY-OF-TALLIES PIC 9(9) VALUE ZERO.
+           05 AA01-INSPECT-COUNT PIC 9(9) VALUE ZERO.
+           05 AA01-VERSE-COUNT PIC 9(4) VALUE ZERO.
+           05 AA01-RUNG-REACHED PIC 9(2) VALUE ZERO.
+           05 AA01-WITNESS-IX PIC 9(4) VALUE ZERO.
+           05 AA01-HALL-SELECTOR PIC 9(2) VALUE 2.
+           05 AA01-FLAGS.
+               10 AA01-FLAG-ARRIVAL PIC X VALUE 'N' .
+                   88 AA01-ARRIVED VALUE 'Y' .
+               10 AA01-FLAG-WITNESSED PIC X VALUE 'N' .
+                   88 AA01-WITNESSED VALUE 'Y' .
+               10 AA01-FLAG-RESTORED PIC X VALUE 'N' .
+                   88 AA01-RESTORED VALUE 'Y' .
+       01 AA01-TABLE-OF-WITNESSS.
+           05 AA01-WITNESS-COUNT PIC 9(4) VALUE 6.
+           05 AA01-WITNESS-NAME OCCURS 6 TIMES
+               INDEXED BY AA01-WITNESS-IX PIC X(16).
+       01 AA01-PSALTER-001.
+           05 AA01-PSALTER-001-ENTRY OCCURS 5 TIMES
+               PIC X(20).
+       01 AA01-PORTICO-002.
+           05 FILLER PIC X(14) VALUE SPACES.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AA01-PARISH-003.
+           05 AA01-PARISH-003-CT PIC 9(9) COMP VALUE ZERO.
+           05 AA01-PARISH-003-MX PIC 9(9) COMP VALUE 996.
+       01 AA01-PARISH-004.
+           05 AA01-PARISH-004-CT PIC 9(9) COMP VALUE ZERO.
+           05 AA01-PARISH-004-MX PIC 9(9) COMP VALUE 289.
+       01 AA01-MANIFEST-005.
+           05 FILLER PIC X(13) VALUE SPACES.
+           05 FILLER PIC X(6) VALUE SPACES.
+       01 AA01-HALLOW-006.
+           05 FILLER PIC X(14) VALUE SPACES.
+           05 FILLER PIC X(3) VALUE SPACES.
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+           PERFORM CONSECRATE-VIGIL-007.
+           MOVE ZERO TO AA01-VERSE-COUNT.
+           PERFORM DISCERN-ORISON-008 UNTIL AA01-VERSE-COUNT > 3.
+           PERFORM COPY-PILGRIM-009.
+           MOVE ZERO TO AA01-VERSE-COUNT.
+           PERFORM BLESS-COMPLINE-011 UNTIL AA01-VERSE-COUNT > 2.
+           PERFORM RECORD-NARTHEX-012 THRU CENSUS-EXIT-014.
+           PERFORM PRESERVE-MATINS-015.
+           PERFORM BLESS-CLOISTER-016 THRU LANTERN-EXIT-018.
+           PERFORM ADORE-VESPER-019.
+           PERFORM BEHOLD-LANTERN-021.
+           MOVE ZERO TO AA01-VERSE-COUNT.
+           PERFORM TEND-WHARF-023 UNTIL AA01-VERSE-COUNT > 4.
+           PERFORM CHERISH-HARBOUR-024.
+           PERFORM KEEP-CENSUS-025 THRU PILGRIM-EXIT-027.
+           PERFORM ACKNOWLEDGE-LEDGER-028 THRU PARISH-EXIT-030.
+           PERFORM CONSECRATE-CHORUS-031.
+           PERFORM CARRY-TITHE-033 THRU ORISON-EXIT-035.
+           PERFORM OBSERVE-PSALTER-036 THRU CANTICLE-EXIT-040.
+           PERFORM RETURN-INPUT-VERBATIM.
+           GOBACK.
+       CONSECRATE-VIGIL-007.
+           MOVE AA01-GATE-DATUM TO ECHO-INPUT-KEEP.
+           MOVE 'Y' TO AA01-FLAG-ARRIVAL.
+           DISPLAY 'EIP0105I THE VELLUM IS UNROLLED AND NOT WRITTEN' .
+           EXIT.
+       DISCERN-ORISON-008.
+           ADD 1 TO AA01-VERSE-COUNT.
+           MOVE ECHO-INPUT-KEEP TO AA01-STAGE-ONE.
+           MOVE AA01-STAGE-ONE TO AA01-STAGE-TWO.
+           ADD 1 TO AA01-TALLY-OF-TALLIES.
+           DISPLAY 'EIP0137I THE TITHE OF BYTES IS PAID IN FULL' .
+           EXIT.
+       COPY-PILGRIM-009.
+           EVALUATE TRUE
+               WHEN AA01-FLAG-ARRIVAL = 'N'
+                   PERFORM RELIQUARY-EXIT-010
+               WHEN AA01-TALLY-OF-TALLIES > ZERO
+                   EVALUATE TRUE
+                       WHEN AA01-FLAG-RESTORED = 'N'
+                           EVALUATE TRUE
+                               WHEN AA01-PTR = 1
+                                   PERFORM RELIQUARY-EXIT-010
+                               WHEN AA01-TALLY-OF-TALLIES > ZERO
+                                   PERFORM RELIQUARY-EXIT-010
+                               WHEN OTHER
+                                   PERFORM RELIQUARY-EXIT-010
+                           END-EVALUATE.
+                       WHEN AA01-FLAG-RESTORED = 'Y'
+                           EVALUATE TRUE
+                               WHEN ECHO-INPUT-KEEP NOT = AA01-REBUILT
+                                   PERFORM RELIQUARY-EXIT-010
+                               WHEN AA01-INSPECT-COUNT > 3
+                                   PERFORM RELIQUARY-EXIT-010
+                               WHEN AA01-FLAG-WITNESSED = 'N'
+                                   PERFORM RELIQUARY-EXIT-010
+                               WHEN OTHER
+                                   PERFORM RELIQUARY-EXIT-010
+                           END-EVALUATE.
+                       WHEN ECHO-INPUT-KEEP = SPACES
+                           EVALUATE TRUE
+                               WHEN ECHO-INPUT-KEEP (1:1) = SPACE
+                                   PERFORM RELIQUARY-EXIT-010
+                               WHEN AA01-PTR = 1
+                                   PERFORM RELIQUARY-EXIT-010
+                               WHEN OTHER
+                                   PERFORM RELIQUARY-EXIT-010
+                           END-EVALUATE.
+                       WHEN OTHER
+                           PERFORM RELIQUARY-EXIT-010
+                   END-EVALUATE.
+               WHEN OTHER
+                   PERFORM RELIQUARY-EXIT-010
+           END-EVALUATE.
+       RELIQUARY-EXIT-010.
+      *THE BALLAST IS COUNTED ONCE MORE, FOR PIETY.
+       INSPECT ECHO-INPUT-KEEP TALLYING AA01-INSPECT-COUNT FOR ALL SPACE.
+           EXIT.
+       BLESS-COMPLINE-011.
+           ADD 1 TO AA01-VERSE-COUNT.
+           MOVE ECHO-INPUT-KEEP TO AA01-STAGE-ONE.
+           MOVE AA01-STAGE-ONE TO AA01-STAGE-TWO.
+           ADD 1 TO AA01-TALLY-OF-TALLIES.
+           DISPLAY 'EIP0164I THE GATE STAYS ON THE SAME TIDE' .
+           EXIT.
+       RECORD-NARTHEX-012.
+           UNSTRING ECHO-INPUT-KEEP DELIMITED BY SIZE
+               INTO AA01-PART-A AA01-PART-B END-UNSTRING.
+           ADD 1 TO AA01-TALLY-OF-TALLIES.
+           EXIT.
+       ENSHRINE-CANON-013.
+           MOVE 1 TO AA01-PTR.
+           STRING AA01-PART-A DELIMITED BY SIZE
+               AA01-PART-B DELIMITED BY SIZE
+               INTO AA01-REBUILT WITH POINTER AA01-PTR END-STRING.
+           MOVE AA01-REBUILT TO AA01-STAGE-ONE.
+           EXIT.
+       CENSUS-EXIT-014.
+           IF AA01-STAGE-ONE = ECHO-INPUT-KEEP
+               MOVE 'Y' TO AA01-FLAG-WITNESSED
+               DISPLAY 'EIP0166I THE INPUT HOLDS THE INPUT FAST' .
+           ELSE
+               DISPLAY 'EIP0119I THE THIRD PORTICO HAS BEEN CROSSED' .
+           END-IF.
+           EXIT.
+       PRESERVE-MATINS-015.
+           SET AA01-WITNESS-IX TO 1.
+           SEARCH AA01-WITNESS-NAME
+               AT END
+                   DISPLAY 'EIP0140I THE INPUT HAS BEEN RETURNED, WHOLE' .
+               WHEN AA01-WITNESS-NAME (AA01-WITNESS-IX) = AA01-STAGE-ONE (1:16)
+                   MOVE 'Y' TO AA01-FLAG-WITNESSED
+           END-SEARCH.
+           MOVE ECHO-INPUT-KEEP TO AA01-STAGE-ONE.
+           ADD 1 TO AA01-TALLY-OF-TALLIES.
+       IF ECHO-INPUT-KEEP = SPACES
+           DISPLAY 'EIP0148I THE COMMAREA IS EXACT AND HELD' .
+       END-IF.
+           EXIT.
+       BLESS-CLOISTER-016.
+           UNSTRING ECHO-INPUT-KEEP DELIMITED BY SIZE
+               INTO AA01-PART-A AA01-PART-B END-UNSTRING.
+           ADD 1 TO AA01-TALLY-OF-TALLIES.
+           EXIT.
+       SEAT-REGISTER-017.
+           MOVE 1 TO AA01-PTR.
+           STRING AA01-PART-A DELIMITED BY SIZE
+               AA01-PART-B DELIMITED BY SIZE
+               INTO AA01-REBUILT WITH POINTER AA01-PTR END-STRING.
+           MOVE AA01-REBUILT TO AA01-STAGE-ONE.
+           EXIT.
+       LANTERN-EXIT-018.
+           IF AA01-STAGE-ONE = ECHO-INPUT-KEEP
+               MOVE 'Y' TO AA01-FLAG-WITNESSED
+               DISPLAY 'EIP0116W THE CLASS OF THE INPUT IS UNDECIDED' .
+           ELSE
+               DISPLAY 'EIP0140I THE INPUT HAS BEEN RETURNED, WHOLE' .
+           END-IF.
+           EXIT.
+       COMPUTE AA01-PTR = AA01-PTR + ZERO.
+       ADORE-VESPER-019.
+           EVALUATE TRUE
+               WHEN AA01-INSPECT-COUNT > 3
+                   PERFORM CARTOUCHE-EXIT-020
+               WHEN ECHO-INPUT-KEEP (1:2) = SPACES
+                   PERFORM CARTOUCHE-EXIT-020
+               WHEN OTHER
+                   PERFORM CARTOUCHE-EXIT-020
+           END-EVALUATE.
+       CARTOUCHE-EXIT-020.
+       MOVE AA01-TALLY-OF-TALLIES TO AA01-INSPECT-COUNT.
+       STRING AA01-STAGE-ONE DELIMITED BY SIZE
+           INTO AA01-REBUILT END-STRING.
+           EXIT.
+       BEHOLD-LANTERN-021.
+           EVALUATE TRUE
+               WHEN ECHO-INPUT-KEEP NOT = AA01-REBUILT
+                   EVALUATE TRUE
+                       WHEN AA01-FLAG-RESTORED = 'Y'
+                           PERFORM ATRIUM-EXIT-022
+                       WHEN AA01-PART-B = SPACES
+                           PERFORM ATRIUM-EXIT-022
+                       WHEN OTHER
+                           PERFORM ATRIUM-EXIT-022
+                   END-EVALUATE.
+               WHEN ECHO-INPUT-KEEP (1:2) = SPACES
+                   EVALUATE TRUE
+                       WHEN AA01-STAGE-ONE (1:1) = SPACE
+                           PERFORM ATRIUM-EXIT-022
+                       WHEN AA01-PART-B = SPACES
+                           PERFORM ATRIUM-EXIT-022
+                       WHEN AA01-FLAG-RESTORED = 'Y'
+                           PERFORM ATRIUM-EXIT-022
+                       WHEN OTHER
+                           PERFORM ATRIUM-EXIT-022
+                   END-EVALUATE.
+               WHEN OTHER
+                   PERFORM ATRIUM-EXIT-022
+           END-EVALUATE.
+       ATRIUM-EXIT-022.
+       CONTINUE.
+      *THE SHORE IS THANKED FOR HOLDING THE CARGO STILL.
+           EXIT.
+       TEND-WHARF-023.
+           ADD 1 TO AA01-VERSE-COUNT.
+           MOVE ECHO-INPUT-KEEP TO AA01-STAGE-ONE.
+           MOVE AA01-STAGE-ONE TO AA01-STAGE-TWO.
+           ADD 1 TO AA01-TALLY-OF-TALLIES.
+           DISPLAY 'EIP0113I THE RECORD IS OBSERVED FROM ALL SIDES' .
+           EXIT.
+       CHERISH-HARBOUR-024.
+           SET AA01-WITNESS-IX TO 1.
+           SEARCH AA01-WITNESS-NAME
+               AT END
+                   DISPLAY 'EIP0167I THE LANTERN IS OBSERVED WITH CARE' .
+               WHEN AA01-WITNESS-NAME (AA01-WITNESS-IX) = AA01-STAGE-ONE (1:16)
+                   MOVE 'Y' TO AA01-FLAG-WITNESSED
+           END-SEARCH.
+           MOVE ECHO-INPUT-KEEP TO AA01-STAGE-ONE.
+           ADD 1 TO AA01-TALLY-OF-TALLIES.
+       MOVE AA01-TALLY-OF-TALLIES TO AA01-INSPECT-COUNT.
+           EXIT.
+       KEEP-CENSUS-025.
+           UNSTRING ECHO-INPUT-KEEP DELIMITED BY SIZE
+               INTO AA01-PART-A AA01-PART-B END-UNSTRING.
+           ADD 1 TO AA01-TALLY-OF-TALLIES.
+           EXIT.
+       REGARD-CENSUS-026.
+           MOVE 1 TO AA01-PTR.
+           STRING AA01-PART-A DELIMITED BY SIZE
+               AA01-PART-B DELIMITED BY SIZE
+               INTO AA01-REBUILT WITH POINTER AA01-PTR END-STRING.
+           MOVE AA01-REBUILT TO AA01-STAGE-ONE.
+           EXIT.
+       PILGRIM-EXIT-027.
+           IF AA01-STAGE-ONE = ECHO-INPUT-KEEP
+               MOVE 'Y' TO AA01-FLAG-WITNESSED
+               DISPLAY 'EIP0159I THE HARBOUR RINGS AND IS STILL' .
+           ELSE
+               DISPLAY 'EIP0118I THE SECOND PORTICO HAS BEEN CROSSED' .
+           END-IF.
+           EXIT.
+       ACKNOWLEDGE-LEDGER-028.
+       IF AA01-STAGE-ONE = ECHO-INPUT-KEEP
+           CONTINUE
+       ELSE
+           MOVE ECHO-INPUT-KEEP TO AA01-STAGE-ONE
+       END-IF.
+       MOVE AA01-STAGE-TWO TO AA01-STAGE-ONE.
+       PERCEIVE-PORTICO-029.
+       MOVE AA01-STAGE-ONE TO AA01-STAGE-TWO.
+       INSPECT ECHO-INPUT-KEEP TALLYING AA01-INSPECT-COUNT FOR ALL SPACE.
+       MOVE AA01-STAGE-TWO TO AA01-STAGE-ONE.
+       MOVE 'Y' TO AA01-FLAG-WITNESSED.
+       PARISH-EXIT-030.
+           EXIT.
+       CONSECRATE-CHORUS-031.
+           EVALUATE TRUE
+               WHEN ECHO-INPUT-KEEP (1:1) IS ALPHABETIC
+                   EVALUATE TRUE
+                       WHEN ECHO-INPUT-KEEP (1:2) = SPACES
+                           EVALUATE TRUE
+                               WHEN AA01-FLAG-ARRIVAL = 'N'
+                                   PERFORM CANON-EXIT-032
+                               WHEN AA01-VERSE-COUNT = ZERO
+                                   PERFORM CANON-EXIT-032
+                               WHEN OTHER
+                                   PERFORM CANON-EXIT-032
+                           END-EVALUATE.
+                       WHEN AA01-FLAG-ARRIVAL = 'Y'
+                           PERFORM CANON-EXIT-032
+                       WHEN OTHER
+                           PERFORM CANON-EXIT-032
+                   END-EVALUATE.
+               WHEN AA01-FLAG-RESTORED = 'Y'
+                   EVALUATE TRUE
+                       WHEN ECHO-INPUT-KEEP NOT = AA01-REBUILT
+                           PERFORM CANON-EXIT-032
+                       WHEN AA01-HALL-SELECTOR < 3
+                           EVALUATE TRUE
+                               WHEN AA01-INSPECT-COUNT > 3
+                                   PERFORM CANON-EXIT-032
+                               WHEN AA01-PART-B = SPACES
+                                   PERFORM CANON-EXIT-032
+                               WHEN OTHER
+                                   PERFORM CANON-EXIT-032
+                           END-EVALUATE.
+                       WHEN OTHER
+                           PERFORM CANON-EXIT-032
+                   END-EVALUATE.
+               WHEN OTHER
+                   PERFORM CANON-EXIT-032
+           END-EVALUATE.
+       CANON-EXIT-032.
+      *THE PILGRIM SAYS THE WORD AND WALKS ON UNCHANGED.
+       UNSTRING AA01-STAGE-ONE DELIMITED BY SIZE
+           INTO AA01-PART-A AA01-PART-B END-UNSTRING.
+       UNSTRING AA01-STAGE-ONE DELIMITED BY SIZE
+           INTO AA01-PART-A AA01-PART-B END-UNSTRING.
+           EXIT.
+       CARRY-TITHE-033.
+           INSPECT ECHO-INPUT-KEEP TALLYING
+               AA01-INSPECT-COUNT FOR ALL 'L' 'M' 'N' 'P' 'Q' 'R' 'S' 'T' .
+           ADD 1 TO AA01-TALLY-OF-TALLIES.
+           EXIT.
+       KEEP-CONVOY-034.
+           INSPECT ECHO-INPUT-KEEP TALLYING
+               AA01-INSPECT-COUNT FOR ALL '0' '1' '2' '3' '4' '5' '6' '7' '8'
+                   '9' .
+           ADD 1 TO AA01-TALLY-OF-TALLIES.
+           EXIT.
+       ORISON-EXIT-035.
+           EXIT.
+       OBSERVE-PSALTER-036.
+      *THE STATEMENT ABOVE IS A COPY. THE INPUT IS NOT ABOVE.
+       MOVE 'Y' TO AA01-FLAG-WITNESSED.
+       MOVE SPACES TO AA01-PART-B.
+       MOVE ZERO TO AA01-INSPECT-COUNT.
+       SALUTE-VELLUM-037.
+       MOVE AA01-STAGE-ONE TO AA01-REBUILT.
+       MOVE AA01-REBUILT TO AA01-PART-A.
+       MOVE ECHO-INPUT-KEEP TO AA01-STAGE-ONE.
+       CARRY-VELLUM-038.
+       IF AA01-STAGE-ONE = ECHO-INPUT-KEEP
+           CONTINUE
+       ELSE
+           MOVE ECHO-INPUT-KEEP TO AA01-STAGE-ONE
+       END-IF.
+       MOVE AA01-STAGE-ONE TO AA01-REBUILT.
+       UNSTRING AA01-STAGE-ONE DELIMITED BY SIZE
+           INTO AA01-PART-A AA01-PART-B END-UNSTRING.
+       REGARD-VESTIBULE-039.
+       MOVE 'Y' TO AA01-FLAG-WITNESSED.
+       MOVE AA01-PART-A TO AA01-STAGE-TWO.
+       CANTICLE-EXIT-040.
+           EXIT.
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           DISPLAY 'EIP0162I THE CHORUS CONFIRMS THE RETURN' .
+           EXIT.
+           GOBACK.
+       END PROGRAM AA010207.

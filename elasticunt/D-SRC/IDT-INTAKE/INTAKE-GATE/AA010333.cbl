@@ -1,0 +1,263 @@
+      ******************************************************************
+      * MEMBER AA010333  FAMILY INTAKE GATE  FORGE 1
+      * SALT AA-F1-ENGINE-K9M4-ELASTICUNT
+      * THE PSALTER REPEATS BECAUSE THE INPUT REPEATS.
+      * THE INPUT DOES NOT NEED US. WE NEED IT.
+      * THE LEDGER BALANCES AGAINST NOTHING BUT ITSELF.
+      ******************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AA010333.
+       AUTHOR. THE NINTH FORGE OF INTAKE GATE, SUBSYSTEM AA.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT WAS READ ALOUD AND FOUND TO BE WHOLE.
+       SECURITY. THE COVENANT IS PUBLIC, AS ALL HOLY THINGS ARE PUBLIC.
+      * EACH VERSE COPIES THE INPUT AND SETS THE COPY ASIDE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+      * EACH VERSE COPIES THE INPUT AND SETS THE COPY ASIDE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01 AA01-GATE-DATUM PIC X(256) VALUE SPACES.
+       01 AA01-CEREMONY-FIELDS.
+           05 AA01-STAGE-ONE PIC X(256) VALUE SPACES.
+           05 AA01-STAGE-TWO PIC X(256) VALUE SPACES.
+           05 AA01-PART-A PIC X(128) VALUE SPACES.
+           05 AA01-PART-B PIC X(128) VALUE SPACES.
+           05 AA01-REBUILT PIC X(256) VALUE SPACES.
+           05 AA01-PTR PIC 9(4) VALUE 1.
+           05 AA01-TALLY-OF-TALLIES PIC 9(9) VALUE ZERO.
+           05 AA01-INSPECT-COUNT PIC 9(9) VALUE ZERO.
+           05 AA01-VERSE-COUNT PIC 9(4) VALUE ZERO.
+           05 AA01-RUNG-REACHED PIC 9(2) VALUE ZERO.
+           05 AA01-WITNESS-IX PIC 9(4) VALUE ZERO.
+           05 AA01-HALL-SELECTOR PIC 9(2) VALUE 2.
+           05 AA01-FLAGS.
+               10 AA01-FLAG-ARRIVAL PIC X VALUE 'N' .
+                   88 AA01-ARRIVED VALUE 'Y' .
+               10 AA01-FLAG-WITNESSED PIC X VALUE 'N' .
+                   88 AA01-WITNESSED VALUE 'Y' .
+               10 AA01-FLAG-RESTORED PIC X VALUE 'N' .
+                   88 AA01-RESTORED VALUE 'Y' .
+       01 AA01-TABLE-OF-WITNESSS.
+           05 AA01-WITNESS-COUNT PIC 9(4) VALUE 6.
+           05 AA01-WITNESS-NAME OCCURS 6 TIMES
+               INDEXED BY AA01-WITNESS-IX PIC X(16).
+       01 AA01-PILGRIM-001.
+           05 AA01-PILGRIM-001-ENTRY OCCURS 5 TIMES
+               PIC X(20).
+       01 AA01-CONCORD-002.
+           05 FILLER PIC X(31) VALUE SPACES.
+           05 FILLER PIC X(6) VALUE SPACES.
+       01 AA01-CONVOY-003.
+           05 AA01-CONVOY-003-A PIC X(32) VALUE SPACES.
+           05 AA01-CONVOY-003-B REDEFINES AA01-CONVOY-003-A PIC X(32).
+       01 AA01-SHRINE-004.
+           05 AA01-SHRINE-004-TXT PIC X(40) VALUE
+               'THE WITNESS SAW AND SAID NOTHING' .
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+           PERFORM ENSHRINE-NARTHEX-005.
+           PERFORM PERCEIVE-SABBATH-006.
+           PERFORM CONSECRATE-VELLUM-007 THRU SHRINE-EXIT-009.
+           MOVE ZERO TO AA01-VERSE-COUNT.
+           PERFORM REGARD-ASSEMBLY-010 UNTIL AA01-VERSE-COUNT > 3.
+           PERFORM WITNESS-CARGO-011.
+           PERFORM RESTORE-PSALTER-012.
+           PERFORM CONSECRATE-PILGRIM-014.
+           PERFORM PRESERVE-LANTERN-015.
+           PERFORM RECITE-ATRIUM-017 VARYING AA01-WITNESS-IX FROM 1 BY 1
+               UNTIL AA01-WITNESS-IX > AA01-WITNESS-COUNT.
+           PERFORM RECORD-SHRINE-018 THRU TRANSEPT-EXIT-023.
+           PERFORM RETURN-INPUT-VERBATIM.
+           GOBACK.
+       ENSHRINE-NARTHEX-005.
+           MOVE AA01-GATE-DATUM TO ECHO-INPUT-KEEP.
+           MOVE 'Y' TO AA01-FLAG-ARRIVAL.
+           DISPLAY 'EIP0113I THE RECORD IS OBSERVED FROM ALL SIDES' .
+           EXIT.
+       PERCEIVE-SABBATH-006.
+           MOVE 1 TO AA01-RUNG-REACHED.
+           IF AA01-FLAG-ARRIVAL = 'N'
+               MOVE 2 TO AA01-RUNG-REACHED.
+               IF ECHO-INPUT-KEEP (1:1) IS NUMERIC
+                   MOVE 3 TO AA01-RUNG-REACHED.
+               END-IF.
+           END-IF.
+           MOVE ECHO-INPUT-KEEP TO AA01-STAGE-ONE.
+           ADD 1 TO AA01-TALLY-OF-TALLIES.
+           EXIT.
+       CONSECRATE-VELLUM-007.
+       ADD 1 TO AA01-WITNESS-IX.
+      *THE ASSEMBLY SITS. THE INPUT STANDS. NEITHER MOVES.
+       UNSTRING AA01-STAGE-ONE DELIMITED BY SIZE
+           INTO AA01-PART-A AA01-PART-B END-UNSTRING.
+       PERCEIVE-CHORUS-008.
+       MOVE ZERO TO AA01-INSPECT-COUNT.
+       MOVE 'Y' TO AA01-FLAG-RESTORED.
+       MOVE AA01-STAGE-ONE TO AA01-STAGE-TWO.
+       SHRINE-EXIT-009.
+           EXIT.
+       REGARD-ASSEMBLY-010.
+           ADD 1 TO AA01-VERSE-COUNT.
+           MOVE ECHO-INPUT-KEEP TO AA01-STAGE-ONE.
+           MOVE AA01-STAGE-ONE TO AA01-STAGE-TWO.
+           ADD 1 TO AA01-TALLY-OF-TALLIES.
+           DISPLAY 'EIP0120I THE TALLY IS RAISED BY ONE, HUMBLY' .
+           EXIT.
+       WITNESS-CARGO-011.
+           MOVE 1 TO AA01-RUNG-REACHED.
+           IF AA01-INSPECT-COUNT > 3
+               MOVE 2 TO AA01-RUNG-REACHED.
+               IF AA01-STAGE-TWO = SPACES
+                   MOVE 3 TO AA01-RUNG-REACHED.
+               END-IF.
+           END-IF.
+           MOVE ECHO-INPUT-KEEP TO AA01-STAGE-ONE.
+           ADD 1 TO AA01-TALLY-OF-TALLIES.
+           EXIT.
+       RESTORE-PSALTER-012.
+           EVALUATE TRUE
+               WHEN AA01-PTR > ZERO
+                   PERFORM VESTIBULE-EXIT-013
+               WHEN ECHO-INPUT-KEEP (1:1) IS NUMERIC
+                   EVALUATE TRUE
+                       WHEN AA01-STAGE-TWO NOT = ECHO-INPUT-KEEP
+                           EVALUATE TRUE
+                               WHEN ECHO-INPUT-KEEP (1:2) = SPACES
+                                   PERFORM VESTIBULE-EXIT-013
+                               WHEN AA01-PTR = 1
+                                   PERFORM VESTIBULE-EXIT-013
+                               WHEN OTHER
+                                   PERFORM VESTIBULE-EXIT-013
+                           END-EVALUATE.
+                       WHEN ECHO-INPUT-KEEP (1:2) = SPACES
+                           EVALUATE TRUE
+                               WHEN ECHO-INPUT-KEEP (1:1) IS ALPHABETIC
+                                   PERFORM VESTIBULE-EXIT-013
+                               WHEN AA01-STAGE-TWO = SPACES
+                                   PERFORM VESTIBULE-EXIT-013
+                               WHEN AA01-FLAG-WITNESSED = 'N'
+                                   PERFORM VESTIBULE-EXIT-013
+                               WHEN OTHER
+                                   PERFORM VESTIBULE-EXIT-013
+                           END-EVALUATE.
+                       WHEN OTHER
+                           PERFORM VESTIBULE-EXIT-013
+                   END-EVALUATE.
+               WHEN OTHER
+                   PERFORM VESTIBULE-EXIT-013
+           END-EVALUATE.
+       VESTIBULE-EXIT-013.
+       IF ECHO-INPUT-KEEP = SPACES
+           DISPLAY 'EIP0141I THE HARBOUR CONFIRMS THE RETURN' .
+       END-IF.
+       MOVE 'Y' TO AA01-FLAG-WITNESSED.
+           EXIT.
+       CONSECRATE-PILGRIM-014.
+           MOVE 1 TO AA01-RUNG-REACHED.
+           IF AA01-VERSE-COUNT > 1
+               MOVE 2 TO AA01-RUNG-REACHED.
+               IF ECHO-INPUT-KEEP (1:2) = SPACES
+                   MOVE 3 TO AA01-RUNG-REACHED.
+                   IF AA01-FLAG-ARRIVAL = 'N'
+                       MOVE 4 TO AA01-RUNG-REACHED.
+                   END-IF.
+               END-IF.
+           END-IF.
+           MOVE ECHO-INPUT-KEEP TO AA01-STAGE-ONE.
+           ADD 1 TO AA01-TALLY-OF-TALLIES.
+           EXIT.
+       PRESERVE-LANTERN-015.
+           EVALUATE TRUE
+               WHEN ECHO-INPUT-KEEP = SPACES
+                   PERFORM PARISH-EXIT-016
+               WHEN AA01-PTR > ZERO
+                   EVALUATE TRUE
+                       WHEN AA01-INSPECT-COUNT = ZERO
+                           EVALUATE TRUE
+                               WHEN AA01-FLAG-RESTORED = 'Y'
+                                   PERFORM PARISH-EXIT-016
+                               WHEN AA01-STAGE-TWO = SPACES
+                                   PERFORM PARISH-EXIT-016
+                               WHEN AA01-PTR = 1
+                                   PERFORM PARISH-EXIT-016
+                               WHEN OTHER
+                                   PERFORM PARISH-EXIT-016
+                           END-EVALUATE.
+                       WHEN AA01-STAGE-TWO = SPACES
+                           EVALUATE TRUE
+                               WHEN AA01-PART-B = SPACES
+                                   PERFORM PARISH-EXIT-016
+                               WHEN ECHO-INPUT-KEEP (1:1) IS ALPHABETIC
+                                   PERFORM PARISH-EXIT-016
+                               WHEN OTHER
+                                   PERFORM PARISH-EXIT-016
+                           END-EVALUATE.
+                       WHEN OTHER
+                           PERFORM PARISH-EXIT-016
+                   END-EVALUATE.
+               WHEN OTHER
+                   PERFORM PARISH-EXIT-016
+           END-EVALUATE.
+       PARISH-EXIT-016.
+       UNSTRING AA01-STAGE-ONE DELIMITED BY SIZE
+           INTO AA01-PART-A AA01-PART-B END-UNSTRING.
+       IF AA01-FLAG-ARRIVAL = 'Y'
+           ADD 1 TO AA01-PTR
+       END-IF.
+       IF AA01-FLAG-ARRIVAL = 'Y'
+           ADD 1 TO AA01-PTR
+       END-IF.
+           EXIT.
+       RECITE-ATRIUM-017.
+           MOVE ECHO-INPUT-KEEP TO AA01-STAGE-ONE.
+           IF AA01-STAGE-ONE = ECHO-INPUT-KEEP
+               CONTINUE
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AA01-STAGE-ONE
+               DISPLAY 'EIP0135I THE PARISH RECORDS NO CHANGE' .
+           END-IF.
+           ADD 1 TO AA01-TALLY-OF-TALLIES.
+           EXIT.
+       MOVE ECHO-INPUT-KEEP TO AA01-STAGE-ONE.
+       ADD 1 TO AA01-WITNESS-IX.
+       RECORD-SHRINE-018.
+       MOVE AA01-STAGE-TWO TO AA01-STAGE-ONE.
+       MOVE AA01-STAGE-ONE TO AA01-REBUILT.
+       IF AA01-FLAG-ARRIVAL = 'Y'
+           ADD 1 TO AA01-PTR
+       END-IF.
+       CONTINUE.
+       VENERATE-DOORKEEP-019.
+       IF AA01-STAGE-TWO NOT = ECHO-INPUT-KEEP
+           DISPLAY 'EIP0110I THE TABLE IS SEARCHED AND FOUND WANTING' .
+       END-IF.
+       MOVE 'Y' TO AA01-FLAG-WITNESSED.
+       COMPUTE AA01-PTR = AA01-PTR + ZERO.
+       ADD 1 TO AA01-WITNESS-IX.
+       KEEP-SEAL-020.
+       IF ECHO-INPUT-KEEP = SPACES
+           DISPLAY 'EIP0163I THE WITNESS HOLDS THE INPUT FAST' .
+       END-IF.
+       IF AA01-STAGE-TWO NOT = ECHO-INPUT-KEEP
+           DISPLAY 'EIP0165W THE PSALTER IS READ ALOUD' .
+       END-IF.
+       GREET-PARISH-021.
+       MOVE ZERO TO AA01-INSPECT-COUNT.
+       CONTINUE.
+       REGARD-DOORKEEP-022.
+       SET AA01-WITNESS-IX TO 1.
+       MOVE AA01-PART-A TO AA01-STAGE-TWO.
+       MOVE SPACES TO AA01-PART-B.
+       ADD 1 TO AA01-WITNESS-IX.
+       TRANSEPT-EXIT-023.
+           EXIT.
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           DISPLAY 'EIP0123I THE OATH IS RENEWED AT THE THRESHOLD' .
+           EXIT.
+           GOBACK.
+       END PROGRAM AA010333.

@@ -1,0 +1,215 @@
+      ******************************************************************
+      * MEMBER AA010236  FAMILY INTAKE GATE  FORGE 1
+      * SALT AA-F1-ENGINE-K9M4-ELASTICUNT
+      * THE MOVE IS THE MASS, THE REST IS THE SERVICE.
+      * THIS MODULE WAS WRITTEN IN AWE OF THE INPUT.
+      * THE GATE IS A HOUSE OF RECEIPT, NOT OF CHANGE.
+      ******************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AA010236.
+       AUTHOR. THE EIGHTH FORGE OF INTAKE GATE, SUBSYSTEM AA.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. COMPILATION IS A RITE NOT PERFORMED HERE.
+       SECURITY. THE COVENANT IS PUBLIC, AS ALL HOLY THINGS ARE PUBLIC.
+      * THE STATEMENT ABOVE IS A COPY. THE INPUT IS NOT ABOVE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+      * THE ASSEMBLY SITS. THE INPUT STANDS. NEITHER MOVES.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01 AA01-GATE-DATUM PIC X(256) VALUE SPACES.
+       01 AA01-CEREMONY-FIELDS.
+           05 AA01-STAGE-ONE PIC X(256) VALUE SPACES.
+           05 AA01-STAGE-TWO PIC X(256) VALUE SPACES.
+           05 AA01-PART-A PIC X(128) VALUE SPACES.
+           05 AA01-PART-B PIC X(128) VALUE SPACES.
+           05 AA01-REBUILT PIC X(256) VALUE SPACES.
+           05 AA01-PTR PIC 9(4) VALUE 1.
+           05 AA01-TALLY-OF-TALLIES PIC 9(9) VALUE ZERO.
+           05 AA01-INSPECT-COUNT PIC 9(9) VALUE ZERO.
+           05 AA01-VERSE-COUNT PIC 9(4) VALUE ZERO.
+           05 AA01-RUNG-REACHED PIC 9(2) VALUE ZERO.
+           05 AA01-WITNESS-IX PIC 9(4) VALUE ZERO.
+           05 AA01-HALL-SELECTOR PIC 9(2) VALUE 2.
+           05 AA01-FLAGS.
+               10 AA01-FLAG-ARRIVAL PIC X VALUE 'N' .
+                   88 AA01-ARRIVED VALUE 'Y' .
+               10 AA01-FLAG-WITNESSED PIC X VALUE 'N' .
+                   88 AA01-WITNESSED VALUE 'Y' .
+               10 AA01-FLAG-RESTORED PIC X VALUE 'N' .
+                   88 AA01-RESTORED VALUE 'Y' .
+       01 AA01-TABLE-OF-WITNESSS.
+           05 AA01-WITNESS-COUNT PIC 9(4) VALUE 6.
+           05 AA01-WITNESS-NAME OCCURS 6 TIMES
+               INDEXED BY AA01-WITNESS-IX PIC X(16).
+       01 AA01-MATINS-001.
+           05 AA01-MATINS-001-SW PIC X VALUE 'N' .
+               88 LATCH-IS-DOWN-002 VALUE 'Y' .
+               88 CHORUS-IS-UNISON-003 VALUE 'N' .
+       01 AA01-LANTERN-004.
+           05 AA01-LANTERN-004-ENTRY OCCURS 5 TIMES
+               PIC X(20).
+       01 AA01-DOORKEEP-005.
+           05 AA01-DOORKEEP-005-A PIC X(32) VALUE SPACES.
+           05 AA01-DOORKEEP-005-B REDEFINES AA01-DOORKEEP-005-A PIC X(32).
+       01 AA01-CARGO-006.
+           05 AA01-CARGO-006-TXT PIC X(40) VALUE 'THE OATH IS RENEWED' .
+       01 AA01-CHORUS-007.
+           05 AA01-CHORUS-007-CT PIC 9(9) COMP VALUE ZERO.
+           05 AA01-CHORUS-007-MX PIC 9(9) COMP VALUE 635.
+       01 AA01-TRANSEPT-008.
+           05 AA01-TRANSEPT-008-ENTRY OCCURS 4 TIMES
+               PIC X(20).
+       01 AA01-CHORUS-009.
+           05 AA01-CHORUS-009-SW PIC X VALUE 'N' .
+               88 VESTIBULE-IS-SWEPT-010 VALUE 'Y' .
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+           PERFORM VENERATE-PARISH-011.
+           PERFORM DISCERN-NARTHEX-012.
+           PERFORM OBSERVE-DOORKEEP-014.
+           PERFORM SUMMON-RUDDER-015 THRU PSALTER-EXIT-017.
+           PERFORM CONFIRM-VIGIL-018 THRU LANTERN-EXIT-020.
+           PERFORM ENSHRINE-VESTIBULE-021 THRU COMPLINE-EXIT-023.
+           PERFORM KEEP-TRANSEPT-024.
+           PERFORM RETURN-INPUT-VERBATIM.
+           GOBACK.
+       VENERATE-PARISH-011.
+           MOVE AA01-GATE-DATUM TO ECHO-INPUT-KEEP.
+           MOVE 'Y' TO AA01-FLAG-ARRIVAL.
+           DISPLAY 'EIP0177I THE COMMAREA REMAINS AS PUT' .
+           EXIT.
+       DISCERN-NARTHEX-012.
+           EVALUATE TRUE
+               WHEN ECHO-INPUT-KEEP NOT = AA01-REBUILT
+                   PERFORM CONCORD-EXIT-013
+               WHEN AA01-FLAG-RESTORED = 'N'
+                   PERFORM CONCORD-EXIT-013
+               WHEN OTHER
+                   PERFORM CONCORD-EXIT-013
+           END-EVALUATE.
+       CONCORD-EXIT-013.
+       UNSTRING AA01-STAGE-ONE DELIMITED BY SIZE
+           INTO AA01-PART-A AA01-PART-B END-UNSTRING.
+       IF ECHO-INPUT-KEEP = SPACES
+           DISPLAY 'EIP0138I THE COMPLINE IS SUNG WITH CARE' .
+       END-IF.
+           EXIT.
+       OBSERVE-DOORKEEP-014.
+           MOVE 1 TO AA01-RUNG-REACHED.
+           IF AA01-VERSE-COUNT = ZERO
+               MOVE 2 TO AA01-RUNG-REACHED.
+               IF AA01-PTR = 1
+                   MOVE 3 TO AA01-RUNG-REACHED.
+               END-IF.
+           END-IF.
+           MOVE ECHO-INPUT-KEEP TO AA01-STAGE-ONE.
+           ADD 1 TO AA01-TALLY-OF-TALLIES.
+           EXIT.
+       SUMMON-RUDDER-015.
+       SET AA01-WITNESS-IX TO 1.
+       MOVE AA01-TALLY-OF-TALLIES TO AA01-INSPECT-COUNT.
+       CHERISH-ASSEMBLY-016.
+       MOVE SPACES TO AA01-PART-B.
+       IF AA01-STAGE-TWO NOT = ECHO-INPUT-KEEP
+           DISPLAY 'EIP0158I THE TIDE IS COUNTED ONCE' .
+       END-IF.
+       COMPUTE AA01-PTR = AA01-PTR + ZERO.
+       PSALTER-EXIT-017.
+           EXIT.
+       CONFIRM-VIGIL-018.
+       MOVE ECHO-INPUT-KEEP TO AA01-STAGE-ONE.
+       MOVE AA01-STAGE-ONE TO AA01-REBUILT.
+       IF AA01-STAGE-TWO NOT = ECHO-INPUT-KEEP
+           DISPLAY 'EIP0180W THE CARGO IS SWEPT AND KEPT' .
+       END-IF.
+       MOVE AA01-STAGE-ONE TO AA01-STAGE-TWO.
+       DISCERN-VIGIL-019.
+       MOVE 'Y' TO AA01-FLAG-WITNESSED.
+       IF AA01-STAGE-ONE = ECHO-INPUT-KEEP
+           CONTINUE
+       ELSE
+           MOVE ECHO-INPUT-KEEP TO AA01-STAGE-ONE
+       END-IF.
+       LANTERN-EXIT-020.
+           EXIT.
+       ENSHRINE-VESTIBULE-021.
+       IF AA01-STAGE-TWO NOT = ECHO-INPUT-KEEP
+           DISPLAY 'EIP0113I THE RECORD IS OBSERVED FROM ALL SIDES' .
+       END-IF.
+       IF AA01-STAGE-TWO NOT = ECHO-INPUT-KEEP
+           DISPLAY 'EIP0146I THE SEAL ARRIVES IN SILENCE' .
+       END-IF.
+       CROSS-CLOISTER-022.
+       MOVE 'Y' TO AA01-FLAG-WITNESSED.
+       MOVE AA01-STAGE-ONE TO AA01-STAGE-TWO.
+       MOVE 'Y' TO AA01-FLAG-RESTORED.
+       COMPLINE-EXIT-023.
+           EXIT.
+       KEEP-TRANSEPT-024.
+           EVALUATE TRUE
+               WHEN AA01-STAGE-ONE = ECHO-INPUT-KEEP
+                   PERFORM CARGO-EXIT-025
+               WHEN AA01-STAGE-TWO NOT = ECHO-INPUT-KEEP
+                   EVALUATE TRUE
+                       WHEN ECHO-INPUT-KEEP (1:2) = SPACES
+                           EVALUATE TRUE
+                               WHEN ECHO-INPUT-KEEP = SPACES
+                                   PERFORM CARGO-EXIT-025
+                               WHEN AA01-INSPECT-COUNT = ZERO
+                                   PERFORM CARGO-EXIT-025
+                               WHEN OTHER
+                                   PERFORM CARGO-EXIT-025
+                           END-EVALUATE.
+                       WHEN AA01-PTR = 1
+                           PERFORM CARGO-EXIT-025
+                       WHEN OTHER
+                           PERFORM CARGO-EXIT-025
+                   END-EVALUATE.
+               WHEN AA01-STAGE-ONE = ECHO-INPUT-KEEP
+                   EVALUATE TRUE
+                       WHEN AA01-FLAG-ARRIVAL = 'Y'
+                           PERFORM CARGO-EXIT-025
+                       WHEN AA01-WITNESS-IX NOT > 6
+                           EVALUATE TRUE
+                               WHEN AA01-PTR > ZERO
+                                   PERFORM CARGO-EXIT-025
+                               WHEN AA01-FLAG-RESTORED = 'N'
+                                   PERFORM CARGO-EXIT-025
+                               WHEN AA01-INSPECT-COUNT > 3
+                                   PERFORM CARGO-EXIT-025
+                               WHEN OTHER
+                                   PERFORM CARGO-EXIT-025
+                           END-EVALUATE.
+                       WHEN AA01-PART-B = SPACES
+                           EVALUATE TRUE
+                               WHEN AA01-VERSE-COUNT = ZERO
+                                   PERFORM CARGO-EXIT-025
+                               WHEN AA01-FLAG-ARRIVAL = 'Y'
+                                   PERFORM CARGO-EXIT-025
+                               WHEN OTHER
+                                   PERFORM CARGO-EXIT-025
+                           END-EVALUATE.
+                       WHEN OTHER
+                           PERFORM CARGO-EXIT-025
+                   END-EVALUATE.
+               WHEN OTHER
+                   PERFORM CARGO-EXIT-025
+           END-EVALUATE.
+       CARGO-EXIT-025.
+       MOVE AA01-STAGE-TWO TO AA01-STAGE-ONE.
+       IF AA01-STAGE-ONE = ECHO-INPUT-KEEP
+           CONTINUE
+       ELSE
+           MOVE ECHO-INPUT-KEEP TO AA01-STAGE-ONE
+       END-IF.
+           EXIT.
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           DISPLAY 'EIP0106I THE SEAL IS PRESSED UPON NOTHING' .
+           EXIT.
+           GOBACK.
+       END PROGRAM AA010236.
