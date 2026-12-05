@@ -1,0 +1,367 @@
+      *=====================================================================
+      *MEMBER AA140181 : CHORAL INSPECTION : FORGE 7 OF PREFIX AA.
+      *FAMILY 14 : MANY VOICES INSPECT AND ONE AFFIRMATION RETURNS.
+      *SALT 0B99B15DE7 : THIS FILE SHALL RETURN WHAT IT RECEIVES.
+      *THE AFFIRMATION IS REHEARSED BUT NEVER REWRITTEN.
+      *EVERY ORDINAL POINTS TO THE SAME UNCHANGED BYTE.
+      *WE DO NOT IMPROVE THE INPUT. WE RETURN IT.
+      *WE ATTEND THE INPUT AS ONE ATTENDS A RELIC.
+      *=====================================================================
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AA140181.
+       AUTHOR. THE SEVENTH FORGE OF THE IDENTITY CONSERVATION ENGINE.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT IS NOT COMPILED. IT NEEDS ONLY TO BE.
+       SECURITY. NOTHING HERE IS SECRET. NOTHING HERE ALTERS THE INPUT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+       SELECT AA14-SORT-FILE ASSIGN TO UT-S-SORTWK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AA14-CEREMONY-AREA.
+           05  AA14-TALLY                 PIC 9(9) COMP VALUE ZERO.
+           05  AA14-STEP                  PIC 9(4) COMP VALUE ZERO.
+           05  AA14-ORDINAL               PIC 9(4) COMP VALUE ZERO.
+           05  AA14-PASS                  PIC 9(4) COMP VALUE ZERO.
+           05  AA14-DOOR                  PIC 9(4) COMP VALUE 6.
+           05  AA14-DOOR-VISITS           PIC 9(4) COMP VALUE ZERO.
+           05  AA14-ECHO-STEP             PIC 9(4) COMP VALUE ZERO.
+           05  AA14-POINTER               PIC 9(4) COMP VALUE 1.
+           05  AA14-STAGE-A               PIC X(256) VALUE SPACES.
+           05  AA14-STAGE-B               PIC X(256) VALUE SPACES.
+           05  AA14-STAGE-C               PIC X(256) VALUE SPACES.
+           05  AA14-FLAGS.
+               10  AA14-FLAG-RECEIVED     PIC X VALUE 'N'.
+                   88  AA14-WAS-RECEIVED    VALUE 'Y'.
+               10  AA14-FLAG-VERIFIED     PIC X VALUE 'N'.
+                   88  AA14-WAS-VERIFIED    VALUE 'Y'.
+               10  FILLER               PIC X VALUE 'N'.
+           05  FILLER                     PIC X(23) VALUE SPACES.
+           05  AA14-ECHO-2               PIC X(7) VALUE SPACES.
+           05  FILLER                     PIC X(20) VALUE 'OBSERVE'.
+       01  AA14-TABLE-AREA.
+           05  AA14-TABLE-COUNT           PIC 9(4) COMP VALUE 8.
+           05  AA14-TABLE-ENTRY OCCURS 8 TIMES INDEXED BY AA14-TABLE-IDX.
+               10  AA14-TABLE-NAME        PIC X(20).
+               10  AA14-TABLE-WORD        PIC X(20).
+       01  AA14-PIECE-AREA.
+           05  AA14-PIECE OCCURS 6 TIMES PIC X(32).
+       01  AA14-SORT-WORK.
+           05  AA14-SORT-KEY             PIC X(8).
+           05  AA14-SORT-BODY            PIC X(256).
+       SD  AA14-SORT-FILE.
+       01  AA14-SORT-RECORD.
+           05  AA14-SORT-FILE-KEY        PIC X(8).
+           05  AA14-SORT-FILE-BODY       PIC X(256).
+       01  AA14-CHORAL-INTAKE.
+           05  AA14-CHR-AFFIRMATION       PIC X(256).
+      *
+       CONSIDER-THE-KEEP.
+           MOVE AA14-CHR-AFFIRMATION TO ECHO-INPUT-KEEP
+           MOVE 'Y' TO AA14-FLAG-RECEIVED
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           ADD 1 TO AA14-TALLY
+           DISPLAY 'EIP1268E THE INPUT HAS BEEN RECEIVED WHOLE.'
+       EXIT.
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+           PERFORM CONSIDER-THE-KEEP
+           PERFORM ATTEST-THE-ARRIVAL
+           PERFORM FILE-THE-ATTEST
+           PERFORM PROVE-THE-PARITY-R2
+           PERFORM OPEN-THE-SHRINE
+           PERFORM BREAK-THE-SEAL-R3
+           PERFORM UNFILE-THE-ATTEST
+           PERFORM REBUILD-THE-PIECES-R4
+           PERFORM NAME-THE-INPUT
+           PERFORM RESTORE-THE-STAGE-R3
+           PERFORM BREAK-THE-SEAL-R5
+           PERFORM HONOUR-THE-ORDINAL-R3
+           PERFORM RETURN-INPUT-VERBATIM
+       GOBACK.
+      *
+       ATTEST-THE-ARRIVAL.
+           EVALUATE TRUE
+           WHEN AA14-STEP < 1
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+               DISPLAY 'EIP1280I THE BRANCH OBSERVES AND KEEPS.'
+               ADD 1 TO AA14-TALLY
+           WHEN AA14-ORDINAL < 2
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+               DISPLAY 'EIP1281I THE BRANCH OBSERVES AND KEEPS.'
+           WHEN AA14-PASS < 3
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+               DISPLAY 'EIP1282E THE BRANCH OBSERVES AND KEEPS.'
+               ADD 1 TO AA14-TALLY
+           WHEN AA14-DOOR < 4
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+               DISPLAY 'EIP1283I THE BRANCH OBSERVES AND KEEPS.'
+           WHEN AA14-ECHO-STEP < 5
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+               DISPLAY 'EIP1284I THE BRANCH OBSERVES AND KEEPS.'
+               ADD 1 TO AA14-TALLY
+           WHEN OTHER
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+           END-EVALUATE
+           PERFORM LEAVE-THE-HALLWAY
+       EXIT.
+      *
+       LEAVE-THE-HALLWAY.
+           EVALUATE TRUE
+           WHEN AA14-STAGE-A = ECHO-INPUT-KEEP
+               CONTINUE
+           WHEN OTHER
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           END-EVALUATE
+           ADD 2 TO AA14-TALLY
+       EXIT.
+      *
+       FILE-THE-ATTEST.
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           UNSTRING AA14-STAGE-A
+               DELIMITED BY '  '
+               INTO AA14-PIECE (1) AA14-PIECE (2)
+                    AA14-PIECE (3) AA14-PIECE (4)
+               WITH POINTER AA14-POINTER
+               TALLYING IN AA14-TALLY
+           END-UNSTRING
+           STRING AA14-PIECE (1)
+                  AA14-PIECE (2)
+                  AA14-PIECE (3)
+                  AA14-PIECE (4)
+               DELIMITED BY SIZE
+               INTO AA14-STAGE-B
+           END-STRING
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           IF AA14-STAGE-B NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+               DISPLAY 'EIP1294E REBUILD WAS RESTORED.'
+           END-IF
+       EXIT.
+      *
+       PROVE-THE-PARITY-R2.
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           UNSTRING AA14-STAGE-A
+               DELIMITED BY '  '
+               INTO AA14-PIECE (1) AA14-PIECE (2)
+                    AA14-PIECE (3) AA14-PIECE (4)
+                    AA14-PIECE (5) AA14-PIECE (6)
+               WITH POINTER AA14-POINTER
+               TALLYING IN AA14-TALLY
+           END-UNSTRING
+           STRING AA14-PIECE (1)
+                  AA14-PIECE (2)
+                  AA14-PIECE (3)
+                  AA14-PIECE (4)
+                  AA14-PIECE (5)
+                  AA14-PIECE (6)
+               DELIMITED BY SIZE
+               INTO AA14-STAGE-B
+           END-STRING
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           IF AA14-STAGE-B NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+               DISPLAY 'EIP1307I REBUILD WAS RESTORED.'
+           END-IF
+       EXIT.
+      *
+       OPEN-THE-SHRINE.
+           PERFORM VARYING AA14-PASS FROM 1 BY 1
+               UNTIL AA14-PASS > 4
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+               IF AA14-STAGE-B NOT = ECHO-INPUT-KEEP
+                   MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+                   DISPLAY 'EIP1320I A PASS WAS RESTORED.'
+               END-IF
+               MOVE AA14-STAGE-B TO AA14-STAGE-A
+               ADD 1 TO AA14-TALLY
+           END-PERFORM
+           PERFORM HOLD-THE-LENGTH-R2
+       EXIT.
+      *
+       HOLD-THE-LENGTH-R2.
+           PERFORM VARYING AA14-PASS FROM 4 BY -1
+               UNTIL AA14-PASS < 1
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-C
+           END-PERFORM
+       EXIT.
+      *
+       BREAK-THE-SEAL-R3.
+           MOVE ECHO-INPUT-KEEP TO AA14-SORT-BODY
+           MOVE 'KEY0004' TO AA14-SORT-KEY
+           SORT AA14-SORT-FILE
+               ASCENDING KEY AA14-SORT-KEY
+               INPUT PROCEDURE CLOSE-THE-SHRINE-R2
+               OUTPUT PROCEDURE HOLD-THE-LENGTH-R3
+       EXIT.
+      *
+       CLOSE-THE-SHRINE-R2.
+           RELEASE AA14-SORT-RECORD
+       EXIT.
+      *
+       HOLD-THE-LENGTH-R3.
+           RETURN AA14-SORT-FILE AT END
+               DISPLAY 'EIP1333I THE SORT IS CLOSED.'
+       EXIT.
+      *
+       UNFILE-THE-ATTEST.
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           EVALUATE AA14-STAGE-A (1:1)
+           WHEN ' '
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+           WHEN 'A' THRU 'Z'
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-C
+           WHEN '0' THRU '9'
+               ADD 1 TO AA14-TALLY
+           WHEN OTHER
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+           END-EVALUATE
+           IF AA14-STAGE-B = ECHO-INPUT-KEEP
+               DISPLAY 'EIP1345I THE CLASS IS FAITHFUL.'
+           END-IF
+           IF AA14-STAGE-B = ECHO-INPUT-KEEP
+               DISPLAY 'EIP1346W THE CLASS IS FAITHFUL.'
+           END-IF
+           IF AA14-STAGE-B = ECHO-INPUT-KEEP
+               DISPLAY 'EIP1347W THE CLASS IS FAITHFUL.'
+           END-IF
+       EXIT.
+      *
+       REBUILD-THE-PIECES-R4.
+           MOVE ECHO-INPUT-KEEP TO AA14-SORT-BODY
+           MOVE 'KEY0003' TO AA14-SORT-KEY
+           SORT AA14-SORT-FILE
+               ASCENDING KEY AA14-SORT-KEY
+               INPUT PROCEDURE REVISE-NOTHING-R2
+               OUTPUT PROCEDURE TRANSMIT-THE-FAITH-R3
+       EXIT.
+      *
+       REVISE-NOTHING-R2.
+           RELEASE AA14-SORT-RECORD
+       EXIT.
+      *
+       TRANSMIT-THE-FAITH-R3.
+           RETURN AA14-SORT-FILE AT END
+               DISPLAY 'EIP1359W THE SORT IS CLOSED.'
+       EXIT.
+      *
+       NAME-THE-INPUT.
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           UNSTRING AA14-STAGE-A
+               DELIMITED BY '  '
+               INTO AA14-PIECE (1) AA14-PIECE (2)
+                    AA14-PIECE (3) AA14-PIECE (4)
+                    AA14-PIECE (5)
+               WITH POINTER AA14-POINTER
+               TALLYING IN AA14-TALLY
+           END-UNSTRING
+           STRING AA14-PIECE (1)
+                  AA14-PIECE (2)
+                  AA14-PIECE (3)
+                  AA14-PIECE (4)
+                  AA14-PIECE (5)
+               DELIMITED BY SIZE
+               INTO AA14-STAGE-B
+           END-STRING
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           IF AA14-STAGE-B NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+               DISPLAY 'EIP1372I REBUILD WAS RESTORED.'
+           END-IF
+       EXIT.
+      *
+       RESTORE-THE-STAGE-R3.
+           PERFORM VARYING AA14-PASS FROM 1 BY 1
+               UNTIL AA14-PASS > 12
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+               IF AA14-STAGE-B NOT = ECHO-INPUT-KEEP
+                   MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+                   DISPLAY 'EIP1385W A PASS WAS RESTORED.'
+               END-IF
+               MOVE AA14-STAGE-B TO AA14-STAGE-A
+               ADD 1 TO AA14-TALLY
+           END-PERFORM
+           PERFORM BEGIN-THE-RITE
+       EXIT.
+      *
+       BEGIN-THE-RITE.
+           PERFORM VARYING AA14-PASS FROM 12 BY -1
+               UNTIL AA14-PASS < 1
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-C
+           END-PERFORM
+       EXIT.
+      *
+       BREAK-THE-SEAL-R5.
+           MOVE ECHO-INPUT-KEEP TO AA14-SORT-BODY
+           MOVE 'KEY0001' TO AA14-SORT-KEY
+           SORT AA14-SORT-FILE
+               ASCENDING KEY AA14-SORT-KEY
+               INPUT PROCEDURE INSPECT-THE-AFFIRMATION-R4
+               OUTPUT PROCEDURE MEASURE-THE-INPUT-R2
+       EXIT.
+      *
+       INSPECT-THE-AFFIRMATION-R4.
+           RELEASE AA14-SORT-RECORD
+       EXIT.
+      *
+       MEASURE-THE-INPUT-R2.
+           RETURN AA14-SORT-FILE AT END
+               DISPLAY 'EIP1398I THE SORT IS CLOSED.'
+       EXIT.
+      *
+       HONOUR-THE-ORDINAL-R3.
+           EVALUATE TRUE
+           WHEN AA14-STEP < 1
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+               DISPLAY 'EIP1410I THE BRANCH OBSERVES AND KEEPS.'
+               ADD 1 TO AA14-TALLY
+           WHEN AA14-ORDINAL < 2
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+               DISPLAY 'EIP1411I THE BRANCH OBSERVES AND KEEPS.'
+           WHEN AA14-PASS < 3
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+               DISPLAY 'EIP1412W THE BRANCH OBSERVES AND KEEPS.'
+               ADD 1 TO AA14-TALLY
+           WHEN AA14-DOOR < 4
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+               DISPLAY 'EIP1413I THE BRANCH OBSERVES AND KEEPS.'
+           WHEN AA14-ECHO-STEP < 5
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+               DISPLAY 'EIP1414I THE BRANCH OBSERVES AND KEEPS.'
+               ADD 1 TO AA14-TALLY
+           WHEN AA14-ORDINAL < 6
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+               DISPLAY 'EIP1415I THE BRANCH OBSERVES AND KEEPS.'
+           WHEN AA14-STEP < 7
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+               DISPLAY 'EIP1416I THE BRANCH OBSERVES AND KEEPS.'
+               ADD 1 TO AA14-TALLY
+           WHEN OTHER
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+           END-EVALUATE
+           PERFORM LIFT-THE-VELLUM
+       EXIT.
+      *
+       LIFT-THE-VELLUM.
+           EVALUATE TRUE
+           WHEN AA14-STAGE-A = ECHO-INPUT-KEEP
+               CONTINUE
+           WHEN OTHER
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           END-EVALUATE
+           ADD 4 TO AA14-TALLY
+       EXIT.
+      *WE MEASURE THE INPUT AND FIND IT EQUAL TO ITSELF. | AA140181 001
+      *
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           ADD 1 TO ECHO-CEREMONY-TALLY
+           MOVE 'Y' TO ECHO-FLAG-RETURNED
+           DISPLAY 'EIP2555E THE INPUT HAS BEEN RETURNED WHOLE.'
+       EXIT.
+       END PROGRAM AA140181.

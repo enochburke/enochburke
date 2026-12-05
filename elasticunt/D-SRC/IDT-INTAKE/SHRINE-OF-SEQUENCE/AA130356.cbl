@@ -1,0 +1,113 @@
+      *=====================================================================
+      *MEMBER AA130356 : SHRINE OF SEQUENCE : FORGE 7 OF PREFIX AA.
+      *FAMILY 13 : THE ORDER OF ARRIVAL IS HONOURED WITHOUT REVISION.
+      *SALT FFBA3FD347 : THIS FILE SHALL RETURN WHAT IT RECEIVES.
+      *THE SORT REORDERS THE RECORD BUT NOT THE RECORD ITSELF.
+      *A WITNESS MAY BLINK. THE INPUT NEVER DOES.
+      *THE REGISTER RECORDS THE ABSENCE OF CHANGE.
+      *THE COVENANT IS ONE SENTENCE REPEATED AT SCALE.
+      *=====================================================================
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AA130356.
+       AUTHOR. THE SEVENTH FORGE OF THE IDENTITY CONSERVATION ENGINE.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT IS NOT COMPILED. IT NEEDS ONLY TO BE.
+       SECURITY. NOTHING HERE IS SECRET. NOTHING HERE ALTERS THE INPUT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+       SELECT AA13-SORT-FILE ASSIGN TO UT-S-SORTWK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AA13-CEREMONY-AREA.
+           05  AA13-TALLY                 PIC 9(9) COMP VALUE ZERO.
+           05  AA13-STEP                  PIC 9(4) COMP VALUE ZERO.
+           05  AA13-ORDINAL               PIC 9(4) COMP VALUE ZERO.
+           05  AA13-PASS                  PIC 9(4) COMP VALUE ZERO.
+           05  AA13-DOOR                  PIC 9(4) COMP VALUE 2.
+           05  AA13-DOOR-VISITS           PIC 9(4) COMP VALUE ZERO.
+           05  AA13-ECHO-STEP             PIC 9(4) COMP VALUE ZERO.
+           05  AA13-POINTER               PIC 9(4) COMP VALUE 1.
+           05  AA13-STAGE-A               PIC X(256) VALUE SPACES.
+           05  AA13-STAGE-B               PIC X(256) VALUE SPACES.
+           05  AA13-STAGE-C               PIC X(256) VALUE SPACES.
+           05  AA13-FLAGS.
+               10  AA13-FLAG-RECEIVED     PIC X VALUE 'N'.
+                   88  AA13-WAS-RECEIVED    VALUE 'Y'.
+               10  AA13-FLAG-VERIFIED     PIC X VALUE 'N'.
+                   88  AA13-WAS-VERIFIED    VALUE 'Y'.
+               10  FILLER               PIC X VALUE 'N'.
+           05  AA13-WREATH-1             PIC X(12) VALUE ALL '~'.
+           05  AA13-STATE-2               PIC X VALUE 'N'.
+           88  AA13-STATE-2-WAS-SEEN     VALUE 'Y'.
+           05  AA13-SENTINEL-3           PIC X(8) VALUE 'CONFIRM '.
+           05  AA13-ORNAMENT-4           PIC X(31) VALUE ALL '-'.
+           05  FILLER                     PIC X(6) VALUE 'OBSERVE'.
+       01  AA13-TABLE-AREA.
+           05  AA13-TABLE-COUNT           PIC 9(4) COMP VALUE 8.
+           05  AA13-TABLE-ENTRY OCCURS 8 TIMES INDEXED BY AA13-TABLE-IDX.
+               10  AA13-TABLE-NAME        PIC X(20).
+               10  AA13-TABLE-WORD        PIC X(20).
+       01  AA13-PIECE-AREA.
+           05  AA13-PIECE OCCURS 6 TIMES PIC X(32).
+       01  AA13-SORT-WORK.
+           05  AA13-SORT-KEY             PIC X(8).
+           05  AA13-SORT-BODY            PIC X(256).
+       SD  AA13-SORT-FILE.
+       01  AA13-SORT-RECORD.
+           05  AA13-SORT-FILE-KEY        PIC X(8).
+           05  AA13-SORT-FILE-BODY       PIC X(256).
+       01  AA13-SEQUENCE-INTAKE.
+           05  AA13-SEQ-ARRIVAL       PIC X(256).
+      *
+       UNFILE-THE-ATTEST.
+           MOVE AA13-SEQ-ARRIVAL TO ECHO-INPUT-KEEP
+           MOVE 'Y' TO AA13-FLAG-RECEIVED
+           MOVE ECHO-INPUT-KEEP TO AA13-STAGE-A
+           ADD 1 TO AA13-TALLY
+           DISPLAY 'EIP2493I THE INPUT HAS BEEN RECEIVED WHOLE.'
+       EXIT.
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+           PERFORM UNFILE-THE-ATTEST
+           PERFORM FILE-THE-ATTEST
+           PERFORM RETURN-INPUT-VERBATIM
+       GOBACK.
+      *
+       FILE-THE-ATTEST.
+           MOVE ECHO-INPUT-KEEP TO AA13-STAGE-A
+           UNSTRING AA13-STAGE-A
+               DELIMITED BY '  '
+               INTO AA13-PIECE (1) AA13-PIECE (2)
+                    AA13-PIECE (3) AA13-PIECE (4)
+                    AA13-PIECE (5) AA13-PIECE (6)
+               WITH POINTER AA13-POINTER
+               TALLYING IN AA13-TALLY
+           END-UNSTRING
+           STRING AA13-PIECE (1)
+                  AA13-PIECE (2)
+                  AA13-PIECE (3)
+                  AA13-PIECE (4)
+                  AA13-PIECE (5)
+                  AA13-PIECE (6)
+               DELIMITED BY SIZE
+               INTO AA13-STAGE-B
+           END-STRING
+           MOVE ECHO-INPUT-KEEP TO AA13-STAGE-A
+           IF AA13-STAGE-B NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA13-STAGE-B
+               DISPLAY 'EIP2506I REBUILD WAS RESTORED.'
+           END-IF
+       EXIT.
+      *
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           ADD 1 TO ECHO-CEREMONY-TALLY
+           MOVE 'Y' TO ECHO-FLAG-RETURNED
+           DISPLAY 'EIP3780E THE INPUT HAS BEEN RETURNED WHOLE.'
+       EXIT.
+       END PROGRAM AA130356.
