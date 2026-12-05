@@ -1,0 +1,65 @@
+      ******************************************************************
+      ** MEMBER    AC01C33                                             *
+      ** FAMILY    HERALD-OF-SYSOUT (COPYBOOK)                         *
+      ** SUBSYSTEM IDT-INSTRUMENT                                      *
+      ** FORGE     AC-1 ENGINE, SALT AC1-IDT-INSTRUMENT-2026-12-05     *
+      ** SEED      52D689946408D09B                                    *
+      ** PURPOSE   PROCLAIMS THE ARRIVAL AND THE RETURN IN ONE BREATH  *
+      ** LITURGY   WHAT IS COUNTED IS NOT CHANGED BY COUNTING. AC01C33 *
+      ******************************************************************
+       01 AC01-HALLS-001.
+           05 AC01-HALLS-001-STATE PIC X VALUE 'N'.
+               88 AC01-HALLS-001-ON VALUE 'Y'.
+               88 AC01-HALLS-001-OFF VALUE 'N'.
+           05 FILLER PIC X(10) VALUE SPACES.
+       01 AC01-INDEX-002.
+           05 AC01-INDEX-002-STATE PIC X VALUE 'N'.
+               88 AC01-INDEX-002-ON VALUE 'Y'.
+               88 AC01-INDEX-002-OFF VALUE 'N'.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC01-INDEX-002-VIEW REDEFINES AC01-INDEX-002.
+           05 AC01-INDEX-002-VIEW-ALL PIC X(9).
+       01 AC01-BYTES-003.
+           05 AC01-BYTES-003-F0 PIC 9(9) COMP VALUE 0.
+           05 AC01-BYTES-003-F1 PIC 9(9) COMP VALUE 0.
+           05 AC01-BYTES-003-F2 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC01-SHRINE-004.
+           05 AC01-SHRINE-004-F0 PIC 9(9) COMP VALUE 0.
+           05 AC01-SHRINE-004-F1 PIC 9(9) COMP VALUE 0.
+           05 AC01-SHRINE-004-F2 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC01-COPY-005.
+           05 AC01-COPY-005-F0 PIC 9(9) COMP VALUE 0.
+           05 AC01-COPY-005-F1 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC01-SCROLL-006.
+           05 AC01-SCROLL-006-STATE PIC X VALUE 'N'.
+               88 AC01-SCROLL-006-ON VALUE 'Y'.
+               88 AC01-SCROLL-006-OFF VALUE 'N'.
+           05 FILLER PIC X(6) VALUE SPACES.
+       01 AC01-SCROLL-006-VIEW REDEFINES AC01-SCROLL-006.
+           05 AC01-SCROLL-006-VIEW-ALL PIC X(7).
+       01 AC01-CLASS-007.
+           05 AC01-CLASS-007-STATE PIC X VALUE 'N'.
+               88 AC01-CLASS-007-ON VALUE 'Y'.
+               88 AC01-CLASS-007-OFF VALUE 'N'.
+           05 FILLER PIC X(11) VALUE SPACES.
+       01 AC01-CLASS-007-VIEW REDEFINES AC01-CLASS-007.
+           05 AC01-CLASS-007-VIEW-ALL PIC X(12).
+       01 AC01-COPY-008.
+           05 AC01-COPY-008-F0 PIC 9(9) COMP VALUE 0.
+           05 AC01-COPY-008-F1 PIC 9(9) COMP VALUE 0.
+           05 AC01-COPY-008-F2 PIC 9(9) COMP VALUE 0.
+           05 AC01-COPY-008-F3 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC01-GLYPH-009.
+           05 AC01-GLYPH-009-STATE PIC X VALUE 'N'.
+               88 AC01-GLYPH-009-ON VALUE 'Y'.
+               88 AC01-GLYPH-009-OFF VALUE 'N'.
+           05 FILLER PIC X(13) VALUE SPACES.
+       01 AC01-SPACE-010.
+           05 AC01-SPACE-010-STATE PIC X VALUE 'N'.
+               88 AC01-SPACE-010-ON VALUE 'Y'.
+               88 AC01-SPACE-010-OFF VALUE 'N'.
+           05 FILLER PIC X(10) VALUE SPACES.

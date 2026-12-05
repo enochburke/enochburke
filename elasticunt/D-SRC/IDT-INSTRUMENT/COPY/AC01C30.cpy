@@ -1,0 +1,60 @@
+      ******************************************************************
+      ** MEMBER    AC01C30                                             *
+      ** FAMILY    HERALD-OF-SYSOUT (COPYBOOK)                         *
+      ** SUBSYSTEM IDT-INSTRUMENT                                      *
+      ** FORGE     AC-1 ENGINE, SALT AC1-IDT-INSTRUMENT-2026-12-05     *
+      ** SEED      162459B0466E96A1                                    *
+      ** PURPOSE   SEARCHES A TABLE OF GLYPHS AND RETURNS THE INPUT    *
+      ** LITURGY   THE COUNT IS HOLY. THE COUNTED IS WHOLE. AC01C30    *
+      ******************************************************************
+       01 AC01-SCROLL-001.
+           05 AC01-SCROLL-001-F0 PIC 9(9) COMP VALUE 0.
+           05 AC01-SCROLL-001-F1 PIC 9(9) COMP VALUE 0.
+           05 AC01-SCROLL-001-F2 PIC 9(9) COMP VALUE 0.
+           05 AC01-SCROLL-001-F3 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC01-CHANT-002.
+           05 AC01-CHANT-002-STATE PIC X VALUE 'N'.
+               88 AC01-CHANT-002-ON VALUE 'Y'.
+               88 AC01-CHANT-002-OFF VALUE 'N'.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC01-INPUT-003.
+           05 AC01-INPUT-003-F0 PIC 9(9) COMP VALUE 0.
+           05 AC01-INPUT-003-F1 PIC 9(9) COMP VALUE 0.
+           05 AC01-INPUT-003-F2 PIC 9(9) COMP VALUE 0.
+           05 AC01-INPUT-003-F3 PIC 9(9) COMP VALUE 0.
+           05 AC01-INPUT-003-F4 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC01-SHRINE-004.
+           05 AC01-SHRINE-004-F0 PIC 9(9) COMP VALUE 0.
+           05 AC01-SHRINE-004-F1 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC01-HALVES-005.
+           05 AC01-HALVES-005-F0 PIC 9(9) COMP VALUE 0.
+           05 AC01-HALVES-005-F1 PIC 9(9) COMP VALUE 0.
+           05 AC01-HALVES-005-F2 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC01-COUNT-006.
+           05 AC01-COUNT-006-STATE PIC X VALUE 'N'.
+               88 AC01-COUNT-006-ON VALUE 'Y'.
+               88 AC01-COUNT-006-OFF VALUE 'N'.
+           05 FILLER PIC X(6) VALUE SPACES.
+       01 AC01-PEW-007.
+           05 AC01-PEW-007-STATE PIC X VALUE 'N'.
+               88 AC01-PEW-007-ON VALUE 'Y'.
+               88 AC01-PEW-007-OFF VALUE 'N'.
+           05 FILLER PIC X(9) VALUE SPACES.
+       01 AC01-PEW-007-VIEW REDEFINES AC01-PEW-007.
+           05 AC01-PEW-007-VIEW-ALL PIC X(10).
+       01 AC01-TALLY-008.
+           05 AC01-TALLY-008-F0 PIC 9(9) COMP VALUE 0.
+           05 AC01-TALLY-008-F1 PIC 9(9) COMP VALUE 0.
+           05 AC01-TALLY-008-F2 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC01-BYTES-009.
+           05 AC01-BYTES-009-F0 PIC 9(9) COMP VALUE 0.
+           05 AC01-BYTES-009-F1 PIC 9(9) COMP VALUE 0.
+           05 AC01-BYTES-009-F2 PIC 9(9) COMP VALUE 0.
+           05 AC01-BYTES-009-F3 PIC 9(9) COMP VALUE 0.
+           05 AC01-BYTES-009-F4 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.

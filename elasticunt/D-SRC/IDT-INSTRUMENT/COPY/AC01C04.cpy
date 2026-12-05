@@ -1,0 +1,72 @@
+      ******************************************************************
+      ** MEMBER    AC01C04                                             *
+      ** FAMILY    HERALD-OF-SYSOUT (COPYBOOK)                         *
+      ** SUBSYSTEM IDT-INSTRUMENT                                      *
+      ** FORGE     AC-1 ENGINE, SALT AC1-IDT-INSTRUMENT-2026-12-05     *
+      ** SEED      CF5163122BAD5F5D                                    *
+      ** PURPOSE   CLASSIFIES EACH POSITION AND RESTORES THE POSITION  *
+      ** LITURGY   THE LOOP RETURNS WHAT IT TOOK. AC01C04              *
+      ******************************************************************
+       01 AC01-PEWS-001.
+           05 AC01-PEWS-001-F0 PIC 9(9) COMP VALUE 0.
+           05 AC01-PEWS-001-F1 PIC 9(9) COMP VALUE 0.
+           05 AC01-PEWS-001-F2 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC01-HALLWAY-002.
+           05 AC01-HALLWAY-002-F0 PIC 9(9) COMP VALUE 0.
+           05 AC01-HALLWAY-002-F1 PIC 9(9) COMP VALUE 0.
+           05 AC01-HALLWAY-002-F2 PIC 9(9) COMP VALUE 0.
+           05 AC01-HALLWAY-002-F3 PIC 9(9) COMP VALUE 0.
+           05 AC01-HALLWAY-002-F4 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC01-GRAND-003.
+           05 AC01-GRAND-003-STATE PIC X VALUE 'N'.
+               88 AC01-GRAND-003-ON VALUE 'Y'.
+               88 AC01-GRAND-003-OFF VALUE 'N'.
+           05 FILLER PIC X(10) VALUE SPACES.
+       01 AC01-SHRINE-004.
+           05 AC01-SHRINE-004-F0 PIC 9(9) COMP VALUE 0.
+           05 AC01-SHRINE-004-F1 PIC 9(9) COMP VALUE 0.
+           05 AC01-SHRINE-004-F2 PIC 9(9) COMP VALUE 0.
+           05 AC01-SHRINE-004-F3 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC01-FIFE-005.
+           05 AC01-FIFE-005-STATE PIC X VALUE 'N'.
+               88 AC01-FIFE-005-ON VALUE 'Y'.
+               88 AC01-FIFE-005-OFF VALUE 'N'.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC01-RECORD-006.
+           05 AC01-RECORD-006-F0 PIC 9(9) COMP VALUE 0.
+           05 AC01-RECORD-006-F1 PIC 9(9) COMP VALUE 0.
+           05 AC01-RECORD-006-F2 PIC 9(9) COMP VALUE 0.
+           05 AC01-RECORD-006-F3 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC01-CANDLE-007.
+           05 AC01-CANDLE-007-STATE PIC X VALUE 'N'.
+               88 AC01-CANDLE-007-ON VALUE 'Y'.
+               88 AC01-CANDLE-007-OFF VALUE 'N'.
+           05 FILLER PIC X(13) VALUE SPACES.
+       01 AC01-CANDLE-007-VIEW REDEFINES AC01-CANDLE-007.
+           05 AC01-CANDLE-007-VIEW-ALL PIC X(14).
+       01 AC01-ECHO-008.
+           05 AC01-ECHO-008-STATE PIC X VALUE 'N'.
+               88 AC01-ECHO-008-ON VALUE 'Y'.
+               88 AC01-ECHO-008-OFF VALUE 'N'.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC01-COVENANT-009.
+           05 AC01-COVENANT-009-STATE PIC X VALUE 'N'.
+               88 AC01-COVENANT-009-ON VALUE 'Y'.
+               88 AC01-COVENANT-009-OFF VALUE 'N'.
+           05 FILLER PIC X(7) VALUE SPACES.
+       01 AC01-BANNER-010.
+           05 AC01-BANNER-010-STATE PIC X VALUE 'N'.
+               88 AC01-BANNER-010-ON VALUE 'Y'.
+               88 AC01-BANNER-010-OFF VALUE 'N'.
+           05 FILLER PIC X(9) VALUE SPACES.
+       01 AC01-BANNER-010-VIEW REDEFINES AC01-BANNER-010.
+           05 AC01-BANNER-010-VIEW-ALL PIC X(10).
+       01 AC01-TALLY-011.
+           05 AC01-TALLY-011-STATE PIC X VALUE 'N'.
+               88 AC01-TALLY-011-ON VALUE 'Y'.
+               88 AC01-TALLY-011-OFF VALUE 'N'.
+           05 FILLER PIC X(8) VALUE SPACES.

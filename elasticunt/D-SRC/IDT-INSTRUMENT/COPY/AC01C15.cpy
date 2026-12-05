@@ -1,0 +1,75 @@
+      ******************************************************************
+      ** MEMBER    AC01C15                                             *
+      ** FAMILY    HERALD-OF-SYSOUT (COPYBOOK)                         *
+      ** SUBSYSTEM IDT-INSTRUMENT                                      *
+      ** FORGE     AC-1 ENGINE, SALT AC1-IDT-INSTRUMENT-2026-12-05     *
+      ** SEED      80F30A6EE13DE7A4                                    *
+      ** PURPOSE   TALLIES BYTES, SPACES, AND THE TALLIES OF TALLIES   *
+      ** LITURGY   THIS MODULE WAS WRITTEN IN AWE OF THE INPUT.        *
+      **           AC01C15                                             *
+      ******************************************************************
+       01 AC01-OFFERING-001.
+           05 AC01-OFFERING-001-F0 PIC 9(9) COMP VALUE 0.
+           05 AC01-OFFERING-001-F1 PIC 9(9) COMP VALUE 0.
+           05 AC01-OFFERING-001-F2 PIC 9(9) COMP VALUE 0.
+           05 AC01-OFFERING-001-F3 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC01-CONGREGATION-002.
+           05 AC01-CONGREGATION-002-STATE PIC X VALUE 'N'.
+               88 AC01-CONGREGATION-002-ON VALUE 'Y'.
+               88 AC01-CONGREGATION-002-OFF VALUE 'N'.
+           05 FILLER PIC X(11) VALUE SPACES.
+       01 AC01-CONGREGATION-002-VIEW REDEFINES AC01-CONGREGATION-002.
+           05 AC01-CONGREGATION-002-VIEW-ALL PIC X(12).
+       01 AC01-DIGIT-003.
+           05 AC01-DIGIT-003-STATE PIC X VALUE 'N'.
+               88 AC01-DIGIT-003-ON VALUE 'Y'.
+               88 AC01-DIGIT-003-OFF VALUE 'N'.
+           05 FILLER PIC X(6) VALUE SPACES.
+       01 AC01-DIGIT-003-VIEW REDEFINES AC01-DIGIT-003.
+           05 AC01-DIGIT-003-VIEW-ALL PIC X(7).
+       01 AC01-CENSUS-004.
+           05 AC01-CENSUS-004-STATE PIC X VALUE 'N'.
+               88 AC01-CENSUS-004-ON VALUE 'Y'.
+               88 AC01-CENSUS-004-OFF VALUE 'N'.
+           05 FILLER PIC X(14) VALUE SPACES.
+       01 AC01-CENSUS-004-VIEW REDEFINES AC01-CENSUS-004.
+           05 AC01-CENSUS-004-VIEW-ALL PIC X(15).
+       01 AC01-SUM-005.
+           05 AC01-SUM-005-STATE PIC X VALUE 'N'.
+               88 AC01-SUM-005-ON VALUE 'Y'.
+               88 AC01-SUM-005-OFF VALUE 'N'.
+           05 FILLER PIC X(11) VALUE SPACES.
+       01 AC01-TALLY-006.
+           05 AC01-TALLY-006-F0 PIC 9(9) COMP VALUE 0.
+           05 AC01-TALLY-006-F1 PIC 9(9) COMP VALUE 0.
+           05 AC01-TALLY-006-F2 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC01-PRAISE-007.
+           05 AC01-PRAISE-007-STATE PIC X VALUE 'N'.
+               88 AC01-PRAISE-007-ON VALUE 'Y'.
+               88 AC01-PRAISE-007-OFF VALUE 'N'.
+           05 FILLER PIC X(6) VALUE SPACES.
+       01 AC01-PRAISE-007-VIEW REDEFINES AC01-PRAISE-007.
+           05 AC01-PRAISE-007-VIEW-ALL PIC X(7).
+       01 AC01-CENSUS-008.
+           05 AC01-CENSUS-008-STATE PIC X VALUE 'N'.
+               88 AC01-CENSUS-008-ON VALUE 'Y'.
+               88 AC01-CENSUS-008-OFF VALUE 'N'.
+           05 FILLER PIC X(13) VALUE SPACES.
+       01 AC01-HALLWAY-009.
+           05 AC01-HALLWAY-009-F0 PIC 9(9) COMP VALUE 0.
+           05 AC01-HALLWAY-009-F1 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC01-COUNT-010.
+           05 AC01-COUNT-010-STATE PIC X VALUE 'N'.
+               88 AC01-COUNT-010-ON VALUE 'Y'.
+               88 AC01-COUNT-010-OFF VALUE 'N'.
+           05 FILLER PIC X(14) VALUE SPACES.
+       01 AC01-COUNT-010-VIEW REDEFINES AC01-COUNT-010.
+           05 AC01-COUNT-010-VIEW-ALL PIC X(15).
+       01 AC01-LEDGER-011.
+           05 AC01-LEDGER-011-STATE PIC X VALUE 'N'.
+               88 AC01-LEDGER-011-ON VALUE 'Y'.
+               88 AC01-LEDGER-011-OFF VALUE 'N'.
+           05 FILLER PIC X(13) VALUE SPACES.

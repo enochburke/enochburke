@@ -1,0 +1,53 @@
+      ******************************************************************
+      ** MEMBER    AC02C22                                             *
+      ** FAMILY    STATISTICIAN (COPYBOOK)                             *
+      ** SUBSYSTEM IDT-INSTRUMENT                                      *
+      ** FORGE     AC-1 ENGINE, SALT AC1-IDT-INSTRUMENT-2026-12-05     *
+      ** SEED      6195BFDDB5CF29CB                                    *
+      ** PURPOSE   CLASSIFIES EACH POSITION AND RESTORES THE POSITION  *
+      ** LITURGY   THE SEARCH ENDS. THE INPUT WAITS. AC02C22           *
+      ******************************************************************
+       01 AC02-HALVES-001.
+           05 AC02-HALVES-001-F0 PIC 9(9) COMP VALUE 0.
+           05 AC02-HALVES-001-F1 PIC 9(9) COMP VALUE 0.
+           05 AC02-HALVES-001-F2 PIC 9(9) COMP VALUE 0.
+           05 AC02-HALVES-001-F3 PIC 9(9) COMP VALUE 0.
+           05 AC02-HALVES-001-F4 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC02-SCROLL-002.
+           05 AC02-SCROLL-002-STATE PIC X VALUE 'N'.
+               88 AC02-SCROLL-002-ON VALUE 'Y'.
+               88 AC02-SCROLL-002-OFF VALUE 'N'.
+           05 FILLER PIC X(12) VALUE SPACES.
+       01 AC02-SCROLL-002-VIEW REDEFINES AC02-SCROLL-002.
+           05 AC02-SCROLL-002-VIEW-ALL PIC X(13).
+       01 AC02-PEWS-003.
+           05 AC02-PEWS-003-F0 PIC 9(9) COMP VALUE 0.
+           05 AC02-PEWS-003-F1 PIC 9(9) COMP VALUE 0.
+           05 AC02-PEWS-003-F2 PIC 9(9) COMP VALUE 0.
+           05 AC02-PEWS-003-F3 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC02-SHRINE-004.
+           05 AC02-SHRINE-004-F0 PIC 9(9) COMP VALUE 0.
+           05 AC02-SHRINE-004-F1 PIC 9(9) COMP VALUE 0.
+           05 AC02-SHRINE-004-F2 PIC 9(9) COMP VALUE 0.
+           05 AC02-SHRINE-004-F3 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC02-COVENANT-005.
+           05 AC02-COVENANT-005-STATE PIC X VALUE 'N'.
+               88 AC02-COVENANT-005-ON VALUE 'Y'.
+               88 AC02-COVENANT-005-OFF VALUE 'N'.
+           05 FILLER PIC X(6) VALUE SPACES.
+       01 AC02-COVENANT-005-VIEW REDEFINES AC02-COVENANT-005.
+           05 AC02-COVENANT-005-VIEW-ALL PIC X(7).
+       01 AC02-GLYPHS-006.
+           05 AC02-GLYPHS-006-F0 PIC 9(9) COMP VALUE 0.
+           05 AC02-GLYPHS-006-F1 PIC 9(9) COMP VALUE 0.
+           05 AC02-GLYPHS-006-F2 PIC 9(9) COMP VALUE 0.
+           05 AC02-GLYPHS-006-F3 PIC 9(9) COMP VALUE 0.
+           05 AC02-GLYPHS-006-F4 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC02-LEDGER-007.
+           05 AC02-LEDGER-007-F0 PIC 9(9) COMP VALUE 0.
+           05 AC02-LEDGER-007-F1 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.

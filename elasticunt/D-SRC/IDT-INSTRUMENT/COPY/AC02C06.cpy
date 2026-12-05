@@ -1,0 +1,68 @@
+      ******************************************************************
+      ** MEMBER    AC02C06                                             *
+      ** FAMILY    STATISTICIAN (COPYBOOK)                             *
+      ** SUBSYSTEM IDT-INSTRUMENT                                      *
+      ** FORGE     AC-1 ENGINE, SALT AC1-IDT-INSTRUMENT-2026-12-05     *
+      ** SEED      EA224C37951B9693                                    *
+      ** PURPOSE   PROCLAIMS THE ARRIVAL AND THE RETURN IN ONE BREATH  *
+      ** LITURGY   THE FIGURE IS SPOKEN. THE INPUT IS KEPT. AC02C06    *
+      ******************************************************************
+       01 AC02-BYTE-001.
+           05 AC02-BYTE-001-STATE PIC X VALUE 'N'.
+               88 AC02-BYTE-001-ON VALUE 'Y'.
+               88 AC02-BYTE-001-OFF VALUE 'N'.
+           05 FILLER PIC X(6) VALUE SPACES.
+       01 AC02-BYTE-001-VIEW REDEFINES AC02-BYTE-001.
+           05 AC02-BYTE-001-VIEW-ALL PIC X(7).
+       01 AC02-HALLWAY-002.
+           05 AC02-HALLWAY-002-F0 PIC 9(9) COMP VALUE 0.
+           05 AC02-HALLWAY-002-F1 PIC 9(9) COMP VALUE 0.
+           05 AC02-HALLWAY-002-F2 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC02-BANNER-003.
+           05 AC02-BANNER-003-STATE PIC X VALUE 'N'.
+               88 AC02-BANNER-003-ON VALUE 'Y'.
+               88 AC02-BANNER-003-OFF VALUE 'N'.
+           05 FILLER PIC X(10) VALUE SPACES.
+       01 AC02-BANNER-003-VIEW REDEFINES AC02-BANNER-003.
+           05 AC02-BANNER-003-VIEW-ALL PIC X(11).
+       01 AC02-LEDGER-004.
+           05 AC02-LEDGER-004-F0 PIC 9(9) COMP VALUE 0.
+           05 AC02-LEDGER-004-F1 PIC 9(9) COMP VALUE 0.
+           05 AC02-LEDGER-004-F2 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC02-BELL-005.
+           05 AC02-BELL-005-STATE PIC X VALUE 'N'.
+               88 AC02-BELL-005-ON VALUE 'Y'.
+               88 AC02-BELL-005-OFF VALUE 'N'.
+           05 FILLER PIC X(6) VALUE SPACES.
+       01 AC02-GLYPHS-006.
+           05 AC02-GLYPHS-006-F0 PIC 9(9) COMP VALUE 0.
+           05 AC02-GLYPHS-006-F1 PIC 9(9) COMP VALUE 0.
+           05 AC02-GLYPHS-006-F2 PIC 9(9) COMP VALUE 0.
+           05 AC02-GLYPHS-006-F3 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC02-REMAINDER-007.
+           05 AC02-REMAINDER-007-STATE PIC X VALUE 'N'.
+               88 AC02-REMAINDER-007-ON VALUE 'Y'.
+               88 AC02-REMAINDER-007-OFF VALUE 'N'.
+           05 FILLER PIC X(11) VALUE SPACES.
+       01 AC02-CLASS-008.
+           05 AC02-CLASS-008-STATE PIC X VALUE 'N'.
+               88 AC02-CLASS-008-ON VALUE 'Y'.
+               88 AC02-CLASS-008-OFF VALUE 'N'.
+           05 FILLER PIC X(10) VALUE SPACES.
+       01 AC02-CLASS-008-VIEW REDEFINES AC02-CLASS-008.
+           05 AC02-CLASS-008-VIEW-ALL PIC X(11).
+       01 AC02-BYTE-009.
+           05 AC02-BYTE-009-STATE PIC X VALUE 'N'.
+               88 AC02-BYTE-009-ON VALUE 'Y'.
+               88 AC02-BYTE-009-OFF VALUE 'N'.
+           05 FILLER PIC X(14) VALUE SPACES.
+       01 AC02-GRAND-010.
+           05 AC02-GRAND-010-STATE PIC X VALUE 'N'.
+               88 AC02-GRAND-010-ON VALUE 'Y'.
+               88 AC02-GRAND-010-OFF VALUE 'N'.
+           05 FILLER PIC X(14) VALUE SPACES.
+       01 AC02-GRAND-010-VIEW REDEFINES AC02-GRAND-010.
+           05 AC02-GRAND-010-VIEW-ALL PIC X(15).
