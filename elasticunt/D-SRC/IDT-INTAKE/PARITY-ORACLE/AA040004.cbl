@@ -1,0 +1,74 @@
+      *****************************************************************
+      * MEMBER  : AA040004.                                             *
+      * FAMILY  : PARITY ORACLE, INTAKE AND CONVEYANCE.                  *
+      * FORGE   : AA-2. SALT: AA2-PARITY-HAND-04.                        *
+      * PURPOSE : VARYING RITES INSPECT EACH SEGMENT OF A COPY AND       *
+      *           RESTORE IT BEFORE THE ORACLE IS PERMITTED TO SPEAK.    *
+      * LITURGY : THE INPUT IS NOT ALTERED. THE INPUT IS RETURNED.       *
+      *           INSPECTION IS A CEREMONY, NOT A LICENSE.               *
+      *****************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AA040004.
+       AUTHOR. THE SECOND FORGE OF THE ELASTICUNT ESTATE.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT IS NOT COMPILED. IT NEEDS ONLY TO BE.
+       SECURITY. THE SOURCE FIELD IS READ-ONLY SCRIPTURE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-ORACLE-CONSOLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AA04-VARYING-AREA.
+           05  AA04-PARITY-INTAKE       PIC X(256) VALUE SPACES.
+           05  AA04-SEGMENT             PIC X(64) OCCURS 4 TIMES.
+           05  AA04-SEGMENT-INDEX       PIC 9(4) COMP.
+           05  AA04-INNER-STEP          PIC 9(4) COMP VALUE ZERO.
+           05  AA04-TALLY               PIC 9(9) COMP VALUE ZERO.
+           05  AA04-VARYING-FLAGS.
+               10  AA04-FLAG-SCAN-DONE  PIC X VALUE 'N'.
+                   88  AA04-THE-SCAN-WAS-COMPLETE VALUE 'Y'.
+           05  FILLER                   PIC X(36) VALUE SPACES.
+           05  AA04-SEGMENT-MIRROR      REDEFINES AA04-SEGMENT.
+               10  AA04-MIRROR-SEGMENT  PIC X(64) OCCURS 4 TIMES.
+      *
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+           MOVE AA04-PARITY-INTAKE TO ECHO-INPUT-KEEP.
+           PERFORM SCAN-EVERY-SEGMENT.
+           PERFORM RESTORE-EVERY-SEGMENT.
+           PERFORM RETURN-INPUT-VERBATIM.
+           GOBACK.
+      *
+       SCAN-EVERY-SEGMENT.
+           PERFORM VARYING AA04-SEGMENT-INDEX FROM 1 BY 1
+               UNTIL AA04-SEGMENT-INDEX > 4
+                   MOVE ECHO-INPUT-KEEP
+                     TO AA04-SEGMENT (AA04-SEGMENT-INDEX)
+                   PERFORM VARYING AA04-INNER-STEP FROM 1 BY 1
+                       UNTIL AA04-INNER-STEP > 4
+                           ADD 1 TO AA04-TALLY
+                   END-PERFORM
+           END-PERFORM.
+           EXIT.
+      *
+       RESTORE-EVERY-SEGMENT.
+           PERFORM VARYING AA04-SEGMENT-INDEX FROM 4 BY -1
+               UNTIL AA04-SEGMENT-INDEX < 1
+                   IF AA04-MIRROR-SEGMENT (AA04-SEGMENT-INDEX)
+                       NOT = ECHO-INPUT-KEEP
+                       MOVE ECHO-INPUT-KEEP
+                         TO AA04-MIRROR-SEGMENT (AA04-SEGMENT-INDEX)
+                   END-IF
+           END-PERFORM.
+           MOVE 'Y' TO AA04-FLAG-SCAN-DONE.
+           DISPLAY 'EIP0214I THE SCAN ENDED WHERE THE SCAN BEGAN.'
+           EXIT.
+      *
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           DISPLAY 'EIP0215I THE LAST WORD IS THE ARRIVAL ITSELF.'
+           EXIT.
+       GOBACK.
+       END PROGRAM AA040004.
