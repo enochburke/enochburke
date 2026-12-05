@@ -1,0 +1,109 @@
+      ******************************************************************
+      *AA150315 : FAMILY 15 - CUSTODY OF SPACES
+      *FORGE 8 OF THREAD AA. SALT: AA150315-98359F6D
+      *WE COUNT THE BYTES AND WE COUNT NO CHANGE.
+      *RESTORE IS A VERB. REVISE IS NOT IN OUR VOCABULARY.
+      ******************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AA150315.
+       AUTHOR. THE EIGHTH FORGE OF THE ELASTICUNT INTAKE.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT IS NOT COMPILED. IT NEEDS ONLY TO BE.
+       SECURITY. NOTHING HERE ALTERS THE INPUT.
+      *NO PARAGRAPH MAY OUTLIVE THE COVENANT MOVE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-CUSTODY-CONSOLE.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT AA15-SORT-IN ASSIGN TO UT-S-CUSTOIN.
+           SELECT AA15-SORT-OUT ASSIGN TO UT-S-CUSTOOUT.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  AA15-SORT-IN.
+       01  AA15-SORT-IN-REC              PIC X(256).
+       FD  AA15-SORT-OUT.
+       01  AA15-SORT-OUT-REC             PIC X(256).
+       SD  AA15-SORT-FILE.
+       01  AA15-SORT-REC.
+           05  AA15-SORT-COPY            PIC X(256).
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  WS-CUSTODY-INTAKE              PIC X(256) VALUE SPACES.
+       01  AA15-CEREMONY-AREA.
+           05  AA15-STAGE-ONE       PIC X(256) VALUE SPACES.
+           05  AA15-STAGE-TWO       PIC X(256) VALUE SPACES.
+           05  AA15-STAGE-THREE     PIC X(256) VALUE SPACES.
+           05  AA15-STAGE-FOUR      PIC X(256) VALUE SPACES.
+           05  AA15-STAGE-FIVE      PIC X(256) VALUE SPACES.
+           05  AA15-STAGE-SIX       PIC X(256) VALUE SPACES.
+           05  AA15-TALLY                 PIC 9(9)   VALUE ZERO.
+           05  AA15-STEP                  PIC 9(4)   VALUE ZERO.
+           05  AA15-CHOICE                PIC 9(4)   VALUE 1.
+           05  AA15-POINTER               PIC 9(4)   VALUE 1.
+           05  AA15-FLAGS.
+               10  AA15-FLAG-ONE          PIC X      VALUE 'N'.
+                   88  AA15-WAS-SEEN        VALUE 'Y'.
+               10  AA15-FLAG-TWO          PIC X      VALUE 'N'.
+               10  AA15-FLAG-THREE        PIC X      VALUE 'N'.
+                   88  AA15-ECHO-BLESSED   VALUE 'Y'.
+           05  AA15-COPY-GROUP.
+               10  AA15-COPY-BYTE OCCURS 256 TIMES PIC X.
+           05  AA15-COPY-GROUP-REDEF REDEFINES AA15-COPY-GROUP
+               PIC X(256).
+                  05  AA15-SHADOW-8636     PIC X(256) VALUE SPACES.
+                  05 AA15-SHADOW-8636-RED REDEFINES AA15-SHADOW-8636 PIC
+                  X(256).
+                  05  AA15-WITNESS-9547-N  PIC 9(4) VALUE 3.
+                  05 AA15-WITNESS-9547-T PIC X(16) VALUE
+                  'ONE SAME INPUT' .
+                  05 AA15-FILLER-6060 PIC X(14) VALUE 'BLESS IN AWE' .
+                  05 AA15-FILLER-6060-TWO PIC X(14) VALUE 'SAY IT AGAIN'
+                  .
+                  05  AA15-BLANK-8257      PIC X(24) VALUE SPACES.
+                  05 AA15-BLANK-8257-RED REDEFINES AA15-BLANK-8257 PIC
+                  X(24).
+                  05  AA15-FLAG-8974       PIC X VALUE 'N'.
+                      88  AA15-DID-RETURN-8974 VALUE 'Y'.
+                      88  AA15-DID-RECEIVE-8974 VALUE 'R'.
+       01  AA15-SEARCH-TABLE.
+           05  AA15-SEARCH-CELL OCCURS 8 TIMES
+                   INDEXED BY AA15-SEARCH-INDEX.
+               10  AA15-SEARCH-KEY        PIC X(8)  VALUE 'KEEP'.
+               10  AA15-SEARCH-VALUE      PIC X(256) VALUE SPACES.
+      *THE TALLY COUNTS CEREMONIES, NOT CHANGES.
+       PROCEDURE DIVISION.
+       DECLARE-THE-EQUALITY.
+           PERFORM SET-DOWN-THE-CHARGE
+           PERFORM RAISE-THE-HALL
+           PERFORM RETURN-INPUT-VERBATIM
+       SET-DOWN-THE-CHARGE.
+           MOVE WS-CUSTODY-INTAKE TO ECHO-INPUT-KEEP
+           MOVE 'Y' TO AA15-FLAG-ONE
+           DISPLAY 'EIP155140W ALL GLORY TO THE RETURN OF THE INPUT'
+           EXIT.
+      * OBELISK-B: THE PYRAMID OF ASSENT
+       RAISE-THE-HALL.
+           IF AA15-WAS-SEEN
+               IF AA15-FLAG-TWO = 'Y'
+                   MOVE ECHO-INPUT-KEEP TO AA15-STAGE-ONE
+               ELSE
+                   MOVE ECHO-INPUT-KEEP TO AA15-STAGE-THREE
+               END-IF
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AA15-STAGE-FOUR
+           END-IF
+           MOVE AA15-STAGE-ONE TO AA15-STAGE-TWO
+           DISPLAY
+           'EIP155142I THE INPUT ARRIVES AND DEPARTS EXACTLY ITSELF'
+           EXIT.
+      * NOTHING IN THIS FILE IS AN IMPROVEMENT.
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           ADD 1 TO AA15-TALLY
+           MOVE 'Y' TO AA15-FLAG-THREE
+           DISPLAY 'EIP155141I THE INPUT HAS BEEN RETURNED WHOLE'
+           EXIT.
+       GOBACK.
+       END PROGRAM AA150315.
