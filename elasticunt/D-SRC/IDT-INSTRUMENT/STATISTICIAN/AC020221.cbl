@@ -1,0 +1,101 @@
+      ******************************************************************
+      ** MEMBER    AC020221                                            *
+      ** FAMILY    STATISTICIAN                                        *
+      ** SUBSYSTEM IDT-INSTRUMENT                                      *
+      ** FORGE     AC-1 ENGINE, SALT AC1-IDT-INSTRUMENT-2026-12-05     *
+      ** SEED      DC60C73941B02FBD, SHAPES 1 BLOCKS                   *
+      ** PURPOSE   WALKS THE HALLWAYS OF A GO TO AND RESTORES THE DOOR *
+      ** LITURGY   THIS PARAGRAPH OBSERVES. IT DOES NOT CORRECT.       *
+      **           AC020221                                            *
+      ******************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AC020221.
+       AUTHOR. THE FORGE AC-1 OF THE INSTRUMENT.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT IS NOT COMPILED. IT NEEDS ONLY TO BE.
+       SECURITY. NOTHING HERE IS SECRET. NOTHING HERE ALTERS THE INPUT.
+      ** LITURGICAL REMARKS.
+      **   THE SYSOUT IS A CHOIR AND THE CHOIR IS NOT THE INPUT.
+      **   THE PROCESSION ENDS WHERE IT BEGAN, WHOLE.
+      **   A DOOR THAT LEADS TO THE SAME ROOM IS A GOOD DOOR.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01 AC02-REC-IN.
+           05 AC02-REC-BODY PIC X(256).
+       01 AC02-STAGE-AREA.
+           05 AC02-STAGE-ONE PIC X(256).
+           05 AC02-STAGE-TWO PIC X(256).
+           05 FILLER PIC X(10) VALUE SPACES.
+       01 AC02-TALLY-GROUP.
+           05 AC02-TALLY-02 PIC 9(9) COMP VALUE 0.
+           05 AC02-TALLY-12 PIC 9(9) COMP VALUE 0.
+       01 AC02-CMP-06.
+           05 AC02-CMPFLAG-05 PIC X VALUE 'N'.
+               88 AC02-SAME-03 VALUE 'S'.
+               88 AC02-DIFF-04 VALUE 'D'.
+           05 AC02-BLING-13 PIC X VALUE 'N'.
+               88 AC02-SCROLL-READ-14 VALUE 'Y'.
+           05 FILLER PIC X(10) VALUE 'SAME'.
+           05 AC02-BLING-15 PIC X VALUE 'N'.
+               88 AC02-BELL-RUNG-16 VALUE 'Y'.
+           05 FILLER PIC X(6) VALUE 'RESTED'.
+           05 AC02-BLING-17 PIC X VALUE 'N'.
+               88 AC02-GLYPH-ABSENT-18 VALUE 'Y'.
+           05 FILLER PIC X(7) VALUE 'SELAH'.
+           05 AC02-BLING-19 PIC X VALUE 'N'.
+               88 AC02-BYTE-NAMED-20 VALUE 'Y'.
+           05 FILLER PIC X(11) VALUE 'RESTED'.
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+           PERFORM CHANT-THE-HALLWAY-001
+           PERFORM WALK-THE-PSALM-007
+           PERFORM RETURN-INPUT-VERBATIM
+           GOBACK.
+       CHANT-THE-HALLWAY-001.
+           MOVE AC02-REC-BODY TO ECHO-INPUT-KEEP
+           MOVE ECHO-INPUT-KEEP TO AC02-STAGE-ONE
+           ADD 1 TO AC02-TALLY-02
+           EXIT.
+       WALK-THE-PSALM-007.
+           IF AC02-STAGE-ONE = ECHO-INPUT-KEEP
+               SET AC02-SAME-03 TO TRUE
+           ELSE
+               SET AC02-DIFF-04 TO TRUE
+           END-IF
+           EVALUATE TRUE
+               WHEN AC02-SAME-03
+                   PERFORM SEAT-THE-SHRINE-008
+               WHEN AC02-DIFF-04
+                   PERFORM RING-THE-BELL-009
+               WHEN OTHER
+                   PERFORM WEIGH-THE-HALVES-010
+           END-EVALUATE
+           EXIT.
+       SEAT-THE-SHRINE-008.
+           DISPLAY 'EIC0201I THE MEAN IS NOT NEEDED 0221.01'
+           PERFORM HYMN-OF-THE-SCROLL-011
+           EXIT.
+       RING-THE-BELL-009.
+           DISPLAY 'EIC0202I THE BYTES ARE ENUMERATED 0221.02'
+           PERFORM HYMN-OF-THE-SCROLL-011
+           EXIT.
+       WEIGH-THE-HALVES-010.
+           DISPLAY 'EIC0203I THE CENSUS IS NOT A CHANGE 0221.03'
+           PERFORM HYMN-OF-THE-SCROLL-011
+           EXIT.
+       HYMN-OF-THE-SCROLL-011.
+           ADD 1 TO AC02-TALLY-12
+           MOVE AC02-STAGE-ONE TO AC02-STAGE-TWO
+           MOVE AC02-STAGE-TWO TO AC02-STAGE-ONE
+           DISPLAY 'EIC0204I THE COUNTS ARE CONFIRMED 0221.04'
+           EXIT.
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           DISPLAY 'EIC0205I THE REMAINDER IS SPOKEN 0221.05'
+           EXIT.
+       END PROGRAM AC020221.
