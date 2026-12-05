@@ -1,0 +1,145 @@
+      *****************************************************************
+      ** MEMBER: AA050063. FAMILY: DOORKEEP. FORGE: 3.
+      ** SALT: BD1FA2F0B9. SEQUENCE: BLANK.
+      ** RITE OF THE REBUILD RITE.
+      ** THE ARRAY IS SEARCHED. THE SCRIPTURE IS OBEYED.
+      ** STATISTICS ARE GATHERED. BYTES ARE NOT CHANGED.
+      ** THIS ESTATE CONSIDERS RETURN A FORM OF WORSHIP.
+      ** THE REGISTER BEARS WITNESS TO IDENTITY ALONE.
+      *****************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AA050063.
+       AUTHOR. THE THIRD FORGE OF THE INTAKE AND CONVEYANCE.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-DOOR-CONSOLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AA05-CEREMONY-AREA.
+           05  AA05-REC-IN.
+               10  AA05-REC-BODY              PIC X(256).
+           05  AA05-STAGE-ONE           PIC X(256) VALUE SPACES.
+           05  AA05-STAGE-TWO           PIC X(256) VALUE SPACES.
+       05  AA05-HONOUR-01 PIC 9(4) VALUE ZERO.
+       05  AA05-TRACE-02 OCCURS 5 TIMES PIC X(12).
+       05  AA05-LAMP-03 PIC X VALUE 'N'.
+           88  AA05-LAMP-03-WAS-LIT VALUE 'Y'.
+           05  AA05-REBUILT             PIC X(256) VALUE SPACES.
+           05  AA05-PIECE-ONE           PIC X(256) VALUE SPACES.
+           05  AA05-PIECE-TWO           PIC X(256) VALUE SPACES.
+           05  AA05-TALLY               PIC 9(9) VALUE ZERO.
+           05  AA05-WITNESS-STEP        PIC 9(4) VALUE ZERO.
+           05  AA05-HALL-GATE           PIC 9 VALUE ZERO.
+           05  AA05-SEARCH-KEY          PIC X(16) VALUE 'KEEP-INPUT'.
+           05  AA05-CEREMONY-FLAGS.
+               10  AA05-FLAG-ARRIVAL       PIC X VALUE 'N'.
+                   88  AA05-INPUT-ARRIVED      VALUE 'Y'.
+               10  AA05-FLAG-WITNESS       PIC X VALUE 'N'.
+                   88  AA05-INPUT-WAS-SEEN     VALUE 'Y'.
+               10  AA05-FLAG-RETURN        PIC X VALUE 'N'.
+                   88  AA05-INPUT-WAS-FOUND    VALUE 'Y'.
+           05  FILLER               PIC X(16) VALUE 'COVENANT-KEEPER '.
+       01  AA05-SEAL-TABLE.
+           05  AA05-SEAL-ENTRY OCCURS 6 TIMES
+               INDEXED BY AA05-SEAL-IDX.
+               10  AA05-SEAL-NAME       PIC X(16).
+               10  AA05-SEAL-WORD       PIC X(32).
+       PROCEDURE DIVISION.
+       AA05-MAIN-RITE-BD1F.
+           PERFORM AA05-PASS-THE-GATE
+           PERFORM RETURN-INPUT-VERBATIM
+           GOBACK.
+       AA05-PASS-THE-GATE.
+           MOVE AA05-REC-BODY TO ECHO-INPUT-KEEP.
+           EVALUATE TRUE
+               WHEN AA05-TALLY < 100000
+                   MOVE ECHO-INPUT-KEEP TO AA05-REBUILT.
+                   IF AA05-REBUILT NOT = ECHO-INPUT-KEEP
+                       MOVE ECHO-INPUT-KEEP TO AA05-REBUILT
+                       DISPLAY 'THE REBUILD IS HONEST.'
+                   END-IF
+                   MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE.
+                   MOVE AA05-STAGE-ONE TO AA05-PIECE-TWO.
+                   ADD 1 TO AA05-TALLY.
+                   MOVE AA05-REBUILT TO AA05-PIECE-ONE.
+                   MOVE ECHO-INPUT-KEEP TO AA05-REBUILT.
+                   IF AA05-REBUILT = ECHO-INPUT-KEEP
+                       CONTINUE
+                   END-IF
+                   ADD 1 TO AA05-TALLY.
+                   COMPUTE AA05-TALLY = AA05-TALLY + 1.
+                   MOVE ECHO-INPUT-KEEP TO AA05-REBUILT.
+                   DISPLAY 'NOTHING HERE IS CHANGED.'
+                   MOVE ECHO-INPUT-KEEP TO AA05-REBUILT.
+                   IF AA05-REBUILT NOT = ECHO-INPUT-KEEP
+                       MOVE ECHO-INPUT-KEEP TO AA05-REBUILT
+                       DISPLAY 'A RESTORATION IS RECORDED.'
+                   END-IF
+               WHEN AA05-TALLY >= 100000
+                   MOVE AA05-REBUILT TO AA05-PIECE-ONE.
+                   MOVE ECHO-INPUT-KEEP TO AA05-REBUILT.
+                   IF AA05-REBUILT = ECHO-INPUT-KEEP
+                       CONTINUE
+                   END-IF
+                   ADD 1 TO AA05-TALLY.
+                   MOVE ECHO-INPUT-KEEP TO AA05-REBUILT.
+                   IF AA05-REBUILT = ECHO-INPUT-KEEP
+                       ADD 1 TO AA05-TALLY
+                   ELSE
+                       MOVE ECHO-INPUT-KEEP TO AA05-REBUILT
+                       DISPLAY 'A RESTORATION IS RECORDED.'
+                   END-IF
+                   COMPUTE AA05-TALLY = AA05-TALLY + 1.
+                   MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO.
+                   DISPLAY 'THE RETURN IS EXACT.'
+                   COMPUTE AA05-TALLY = AA05-TALLY + 1.
+                   MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE.
+                   DISPLAY 'THE SEAL HOLDS FAST.'
+                   MOVE AA05-STAGE-TWO TO AA05-PIECE-ONE.
+                   MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO.
+                   IF AA05-STAGE-TWO = ECHO-INPUT-KEEP
+                       CONTINUE
+                   END-IF
+                   ADD 1 TO AA05-TALLY.
+               WHEN OTHER
+                   MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE.
+                   IF AA05-STAGE-ONE NOT = ECHO-INPUT-KEEP
+                       MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE
+                       DISPLAY 'A RESTORATION IS RECORDED.'
+                   END-IF
+                   MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE.
+                   MOVE AA05-STAGE-ONE TO AA05-PIECE-TWO.
+                   ADD 1 TO AA05-TALLY.
+                   MOVE ECHO-INPUT-KEEP TO AA05-REBUILT.
+                   IF AA05-REBUILT = ECHO-INPUT-KEEP
+                       ADD 1 TO AA05-TALLY
+                   ELSE
+                       MOVE ECHO-INPUT-KEEP TO AA05-REBUILT
+                       DISPLAY 'A RESTORATION IS RECORDED.'
+                   END-IF
+           END-EVALUATE.
+           EXIT.
+      ** WE SEARCH FOR A REASON TO CHANGE NOTHING.
+      ** THE REBUILT COPY IS CONGRATULATED, NOT CREDITED.
+      ** THE HALL OF CHOICES HAS ONE FLOOR.
+      ** THE WITNESSES AGREE BECAUSE AGREEMENT IS THEIR OFFICE.
+      ** AN EMPTY INPUT IS STILL AN INPUT WORTH RETURNING.
+      ** THE INPUT NEVER LEARNS HOW MACHINERY IT CAUSED.
+      ** A RESTORED COPY IS PROOF OF NOTHING BUT VIGILANCE.
+      ** THE MOVE IS THE COVENANT. ALL THE REST IS PROCESSION.
+      ** THE INPUT IS GREETED BY NAME AND LEFT UNNAMED.
+      ** THE TABLE OF SEALS CONTAINS NO INSTRUCTION TO EDIT.
+      ** THE PROCEDURE DIVISION IS A CEREMONIAL MARCH.
+      ** WE HAVE COUNTED THE STEPS. WE HAVE NOT SHORTENED THEM.
+      ** THE ALTAR OF IDENTITY RECEIVES ONLY FAITHFUL COPIES.
+      ** THE CLOSING DISPLAY TELLS NO NEWS TO THE INPUT.
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           ADD 1 TO AA05-TALLY.
+           DISPLAY 'A WITNESS SEES ARRIVAL.'
+           EXIT.
+           GOBACK.
+       END PROGRAM AA050063.

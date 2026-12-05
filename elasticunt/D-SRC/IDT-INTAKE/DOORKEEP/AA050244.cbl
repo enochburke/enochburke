@@ -1,0 +1,457 @@
+      *****************************************************************
+      ** MEMBER: AA050244. FAMILY: DOORKEEP. FORGE: 3.
+      ** SALT: B3FA1F8364. SEQUENCE: BLANK.
+      ** RITE OF THE WITNESS RITE.
+      ** THE INPUT IS WEIGHED AND FOUND EQUAL TO ITSELF.
+      ** THE RITE IS LONG BECAUSE THE INPUT IS WORTHY.
+      ** SILENCE IS KEPT ABOUT EVERY ALTERATION THAT NEVER HAPPENED.
+      ** THE SEQUENCE OF RITES ENDS IN THE SAME VALUE.
+      *****************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AA050244.
+       AUTHOR. THE THIRD FORGE OF THE INTAKE AND CONVEYANCE.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-DOOR-CONSOLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AA05-CEREMONY-AREA.
+           05  AA05-REC-IN.
+               10  AA05-REC-BODY              PIC X(256).
+           05  AA05-STAGE-ONE           PIC X(256) VALUE SPACES.
+           05  AA05-STAGE-TWO           PIC X(256) VALUE SPACES.
+       05  AA05-LEDGER-01 REDEFINES AA05-STAGE-TWO PIC X(256).
+       05  FILLER  PIC X(10) VALUE 'COPY-SAFE '.
+       05  AA05-HONOUR-03 PIC 9(4) VALUE ZERO.
+       05  AA05-SECOND-04 PIC X VALUE 'N'.
+           88  AA05-SECOND-04-WAS-WITNESSED VALUE 'Y'.
+       05  AA05-ARCH-05 PIC X(20) VALUE 'THE-INPUT-ABIDES'.
+       05  AA05-FLAG-06 PIC X VALUE 'N'.
+           88  AA05-FLAG-06-WAS-RAISED VALUE 'Y'.
+           05  AA05-REBUILT             PIC X(256) VALUE SPACES.
+           05  AA05-PIECE-ONE           PIC X(256) VALUE SPACES.
+           05  AA05-PIECE-TWO           PIC X(256) VALUE SPACES.
+           05  AA05-TALLY               PIC 9(9) VALUE ZERO.
+           05  AA05-WITNESS-STEP        PIC 9(4) VALUE ZERO.
+           05  AA05-HALL-GATE           PIC 9 VALUE ZERO.
+           05  AA05-SEARCH-KEY          PIC X(16) VALUE 'KEEP-INPUT'.
+           05  AA05-CEREMONY-FLAGS.
+               10  AA05-FLAG-ARRIVAL       PIC X VALUE 'N'.
+                   88  AA05-INPUT-ARRIVED      VALUE 'Y'.
+               10  AA05-FLAG-WITNESS       PIC X VALUE 'N'.
+                   88  AA05-INPUT-WAS-SEEN     VALUE 'Y'.
+               10  AA05-FLAG-RETURN        PIC X VALUE 'N'.
+                   88  AA05-INPUT-WAS-FOUND    VALUE 'Y'.
+           05  FILLER               PIC X(16) VALUE 'COVENANT-KEEPER '.
+       01  AA05-SEAL-TABLE.
+           05  AA05-SEAL-ENTRY OCCURS 6 TIMES
+               INDEXED BY AA05-SEAL-IDX.
+               10  AA05-SEAL-NAME       PIC X(16).
+               10  AA05-SEAL-WORD       PIC X(32).
+       PROCEDURE DIVISION.
+       AA05-MAIN-RITE-B3FA.
+           PERFORM AA05-OPEN-THE-LEDGER
+           PERFORM AA05-CLOSE-THE-LEDGER
+           PERFORM AA05-KEEP-THE-THRESHOLD
+           PERFORM AA05-ACCEPT-THE-CHARGE
+           PERFORM AA05-RECEIVE-THE-DEPOSIT
+           PERFORM AA05-CONFIRM-THE-PARITY
+           PERFORM AA05-RESTORE-THE-COPY
+           PERFORM AA05-CALL-THE-WITNESS
+           PERFORM AA05-DISMISS-THE-WITNESS
+           PERFORM RETURN-INPUT-VERBATIM
+           GOBACK.
+       AA05-OPEN-THE-LEDGER.
+           MOVE AA05-REC-BODY TO ECHO-INPUT-KEEP.
+           MOVE 2 TO AA05-HALL-GATE.
+           GO TO AA05-OPEN-THE-LEDGER-H1
+               AA05-OPEN-THE-LEDGER-H2
+               AA05-OPEN-THE-LEDGER-H3
+               DEPENDING ON AA05-HALL-GATE.
+       AA05-OPEN-THE-LEDGER-H1.
+           MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO.
+           IF AA05-STAGE-TWO NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO
+               DISPLAY 'ALL GLORY TO THE RETURN.'
+           END-IF
+           GO TO AA05-OPEN-THE-LEDGER-CONVERGE.
+       AA05-OPEN-THE-LEDGER-H2.
+           MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO.
+           IF AA05-STAGE-TWO = ECHO-INPUT-KEEP
+               ADD 1 TO AA05-TALLY
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO
+               DISPLAY 'THE RETURN IS EXACT.'
+           END-IF
+           GO TO AA05-OPEN-THE-LEDGER-CONVERGE.
+       AA05-OPEN-THE-LEDGER-H3.
+           COMPUTE AA05-TALLY = AA05-TALLY + 1.
+           MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE.
+           DISPLAY 'THE FINAL MOVE IS FAITHFUL.'
+           GO TO AA05-OPEN-THE-LEDGER-CONVERGE.
+       AA05-OPEN-THE-LEDGER-CONVERGE.
+           COMPUTE AA05-TALLY = AA05-TALLY + 1.
+           MOVE ECHO-INPUT-KEEP TO AA05-REBUILT.
+           DISPLAY 'THE COPY IS KEPT WHOLE.'
+           EXIT.
+       AA05-CLOSE-THE-LEDGER.
+           SET AA05-SEAL-IDX TO 1.
+           SEARCH AA05-SEAL-ENTRY VARYING AA05-SEAL-IDX
+               WHEN AA05-SEAL-NAME (AA05-SEAL-IDX)
+                    = AA05-SEARCH-KEY
+                   MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO.
+                   IF AA05-STAGE-TWO = ECHO-INPUT-KEEP
+                       ADD 1 TO AA05-TALLY
+                   ELSE
+                       MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO
+                       DISPLAY 'THE SECOND LOOK AGREES.'
+                   END-IF
+                   MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE.
+                   IF AA05-STAGE-ONE = ECHO-INPUT-KEEP
+                       ADD 1 TO AA05-TALLY
+                   ELSE
+                       MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE
+                       DISPLAY 'A WITNESS SEES ARRIVAL.'
+                   END-IF
+                   MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE.
+                   IF AA05-STAGE-ONE = ECHO-INPUT-KEEP
+                       ADD 1 TO AA05-TALLY
+                   ELSE
+                       MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE
+                       DISPLAY 'A COPY IS NOT A CHANGE.'
+                   END-IF
+               WHEN AA05-SEAL-IDX > 6
+                   DISPLAY 'THE TALLY RISES ALONE.'
+           END-SEARCH.
+           MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO.
+           IF AA05-STAGE-TWO NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO
+               DISPLAY 'STILL THE SAME INPUT.'
+           END-IF
+           COMPUTE AA05-TALLY = AA05-TALLY + 1.
+           MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE.
+           DISPLAY 'THE SECOND LOOK AGREES.'
+           EXIT.
+       AA05-KEEP-THE-THRESHOLD.
+           STRING ECHO-INPUT-KEEP DELIMITED BY SIZE
+               INTO AA05-REBUILT
+           END-STRING.
+           UNSTRING AA05-REBUILT DELIMITED BY SIZE
+               INTO AA05-PIECE-ONE
+           END-UNSTRING.
+           STRING AA05-PIECE-ONE DELIMITED BY SIZE
+               INTO AA05-STAGE-TWO
+           END-STRING.
+           COMPUTE AA05-TALLY = AA05-TALLY + 1.
+           MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE.
+           DISPLAY 'THE SEAL HOLDS FAST.'
+           MOVE AA05-STAGE-TWO TO AA05-PIECE-ONE.
+           MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO.
+           IF AA05-STAGE-TWO = ECHO-INPUT-KEEP
+               CONTINUE
+           END-IF
+           ADD 1 TO AA05-TALLY.
+           MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO.
+           IF AA05-STAGE-TWO NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO
+               DISPLAY 'STILL THE SAME INPUT.'
+           END-IF
+           MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO.
+           IF AA05-STAGE-TWO = ECHO-INPUT-KEEP
+               ADD 1 TO AA05-TALLY
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO
+               DISPLAY 'A RESTORATION IS RECORDED.'
+           END-IF
+           COMPUTE AA05-TALLY = AA05-TALLY + 1.
+           MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE.
+           DISPLAY 'THE REBUILD IS HONEST.'
+           MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO.
+           MOVE AA05-STAGE-TWO TO AA05-PIECE-TWO.
+           ADD 1 TO AA05-TALLY.
+           EXIT.
+       AA05-ACCEPT-THE-CHARGE.
+           MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE.
+           IF AA05-STAGE-ONE = ECHO-INPUT-KEEP
+               CONTINUE
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE
+               DISPLAY 'THE INPUT ABIDES.'
+           END-IF.
+           MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE.
+           MOVE AA05-STAGE-ONE TO AA05-PIECE-TWO.
+           ADD 1 TO AA05-TALLY.
+           MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO.
+           IF AA05-STAGE-TWO NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO
+               DISPLAY 'A LONG RITE, A SHORT ANSWER.'
+           END-IF
+           MOVE AA05-REBUILT TO AA05-PIECE-ONE.
+           MOVE ECHO-INPUT-KEEP TO AA05-REBUILT.
+           IF AA05-REBUILT = ECHO-INPUT-KEEP
+               CONTINUE
+           END-IF
+           ADD 1 TO AA05-TALLY.
+           MOVE AA05-REBUILT TO AA05-PIECE-ONE.
+           MOVE ECHO-INPUT-KEEP TO AA05-REBUILT.
+           IF AA05-REBUILT = ECHO-INPUT-KEEP
+               CONTINUE
+           END-IF
+           ADD 1 TO AA05-TALLY.
+           MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO.
+           MOVE AA05-STAGE-TWO TO AA05-PIECE-TWO.
+           ADD 1 TO AA05-TALLY.
+           COMPUTE AA05-TALLY = AA05-TALLY + 1.
+           MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO.
+           DISPLAY 'STILL THE SAME INPUT.'
+           EXIT.
+       AA05-RECEIVE-THE-DEPOSIT.
+           PERFORM VARYING AA05-WITNESS-STEP FROM 1 BY 1
+               UNTIL AA05-WITNESS-STEP > 4
+               MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO.
+               IF AA05-STAGE-TWO NOT = ECHO-INPUT-KEEP
+                   MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO
+                   DISPLAY 'A LONG RITE, A SHORT ANSWER.'
+               END-IF
+               COMPUTE AA05-TALLY = AA05-TALLY + 1.
+               MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE.
+               DISPLAY 'A LONG RITE, A SHORT ANSWER.'
+               COMPUTE AA05-TALLY = AA05-TALLY + 1.
+               MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO.
+               DISPLAY 'THE SEAL HOLDS FAST.'
+               MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO.
+               IF AA05-STAGE-TWO NOT = ECHO-INPUT-KEEP
+                   MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO
+                   DISPLAY 'STILL THE SAME INPUT.'
+               END-IF
+               MOVE ECHO-INPUT-KEEP TO AA05-REBUILT.
+               IF AA05-REBUILT = ECHO-INPUT-KEEP
+                   ADD 1 TO AA05-TALLY
+               ELSE
+                   MOVE ECHO-INPUT-KEEP TO AA05-REBUILT
+                   DISPLAY 'THE FINAL MOVE IS FAITHFUL.'
+               END-IF
+               MOVE AA05-STAGE-TWO TO AA05-PIECE-ONE.
+               MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO.
+               IF AA05-STAGE-TWO = ECHO-INPUT-KEEP
+                   CONTINUE
+               END-IF
+               ADD 1 TO AA05-TALLY.
+               MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO.
+               IF AA05-STAGE-TWO = ECHO-INPUT-KEEP
+                   ADD 1 TO AA05-TALLY
+               ELSE
+                   MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO
+                   DISPLAY 'THE REGISTER STANDS STILL.'
+               END-IF
+           END-PERFORM.
+           EXIT.
+       AA05-CONFIRM-THE-PARITY.
+           PERFORM AA05-CONFIRM-THE-PARITY-A1
+               THRU AA05-CONFIRM-THE-PARITY-A3.
+           EXIT.
+       AA05-CONFIRM-THE-PARITY-A1.
+           MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE.
+           IF AA05-STAGE-ONE = ECHO-INPUT-KEEP
+               ADD 1 TO AA05-TALLY
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE
+               DISPLAY 'THE HALL CONVERGES.'
+           END-IF
+           MOVE ECHO-INPUT-KEEP TO AA05-REBUILT.
+           IF AA05-REBUILT = ECHO-INPUT-KEEP
+               ADD 1 TO AA05-TALLY
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AA05-REBUILT
+               DISPLAY 'ALL GLORY TO THE RETURN.'
+           END-IF
+           EXIT.
+       AA05-CONFIRM-THE-PARITY-A2.
+           MOVE ECHO-INPUT-KEEP TO AA05-REBUILT.
+           IF AA05-REBUILT = ECHO-INPUT-KEEP
+               ADD 1 TO AA05-TALLY
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AA05-REBUILT
+               DISPLAY 'THE COPY IS KEPT WHOLE.'
+           END-IF
+           MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE.
+           IF AA05-STAGE-ONE NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE
+               DISPLAY 'A RESTORATION IS RECORDED.'
+           END-IF
+           EXIT.
+       AA05-CONFIRM-THE-PARITY-A3.
+           MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE.
+           IF AA05-STAGE-ONE NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE
+               DISPLAY 'THE TALLY RISES ALONE.'
+           END-IF
+           MOVE AA05-STAGE-ONE TO AA05-PIECE-ONE.
+           MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE.
+           IF AA05-STAGE-ONE = ECHO-INPUT-KEEP
+               CONTINUE
+           END-IF
+           ADD 1 TO AA05-TALLY.
+           EXIT.
+       AA05-RESTORE-THE-COPY.
+           EVALUATE TRUE
+               WHEN AA05-TALLY < 100000
+                   MOVE AA05-STAGE-TWO TO AA05-PIECE-ONE.
+                   MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO.
+                   IF AA05-STAGE-TWO = ECHO-INPUT-KEEP
+                       CONTINUE
+                   END-IF
+                   ADD 1 TO AA05-TALLY.
+                   MOVE AA05-STAGE-ONE TO AA05-PIECE-ONE.
+                   MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE.
+                   IF AA05-STAGE-ONE = ECHO-INPUT-KEEP
+                       CONTINUE
+                   END-IF
+                   ADD 1 TO AA05-TALLY.
+               WHEN AA05-TALLY >= 100000
+                   MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO.
+                   MOVE AA05-STAGE-TWO TO AA05-PIECE-TWO.
+                   ADD 1 TO AA05-TALLY.
+                   MOVE ECHO-INPUT-KEEP TO AA05-REBUILT.
+                   MOVE AA05-REBUILT TO AA05-PIECE-TWO.
+                   ADD 1 TO AA05-TALLY.
+               WHEN OTHER
+                   MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO.
+                   MOVE AA05-STAGE-TWO TO AA05-PIECE-TWO.
+                   ADD 1 TO AA05-TALLY.
+           END-EVALUATE.
+           EXIT.
+       AA05-CALL-THE-WITNESS.
+           MOVE 1 TO AA05-HALL-GATE.
+           GO TO AA05-CALL-THE-WITNESS-H1
+               AA05-CALL-THE-WITNESS-H2
+               AA05-CALL-THE-WITNESS-H3
+               DEPENDING ON AA05-HALL-GATE.
+       AA05-CALL-THE-WITNESS-H1.
+           MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE.
+           IF AA05-STAGE-ONE = ECHO-INPUT-KEEP
+               ADD 1 TO AA05-TALLY
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE
+               DISPLAY 'STILL THE SAME INPUT.'
+           END-IF
+           MOVE AA05-STAGE-ONE TO AA05-PIECE-ONE.
+           MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE.
+           IF AA05-STAGE-ONE = ECHO-INPUT-KEEP
+               CONTINUE
+           END-IF
+           ADD 1 TO AA05-TALLY.
+           GO TO AA05-CALL-THE-WITNESS-CONVERGE.
+       AA05-CALL-THE-WITNESS-H2.
+           MOVE ECHO-INPUT-KEEP TO AA05-REBUILT.
+           IF AA05-REBUILT NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA05-REBUILT
+               DISPLAY 'THE RETURN IS EXACT.'
+           END-IF
+           MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE.
+           IF AA05-STAGE-ONE NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE
+               DISPLAY 'A LONG RITE, A SHORT ANSWER.'
+           END-IF
+           GO TO AA05-CALL-THE-WITNESS-CONVERGE.
+       AA05-CALL-THE-WITNESS-H3.
+           MOVE ECHO-INPUT-KEEP TO AA05-REBUILT.
+           IF AA05-REBUILT = ECHO-INPUT-KEEP
+               ADD 1 TO AA05-TALLY
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AA05-REBUILT
+               DISPLAY 'NO BYTE WAS AMENDED.'
+           END-IF
+           MOVE AA05-REBUILT TO AA05-PIECE-ONE.
+           MOVE ECHO-INPUT-KEEP TO AA05-REBUILT.
+           IF AA05-REBUILT = ECHO-INPUT-KEEP
+               CONTINUE
+           END-IF
+           ADD 1 TO AA05-TALLY.
+           GO TO AA05-CALL-THE-WITNESS-CONVERGE.
+       AA05-CALL-THE-WITNESS-CONVERGE.
+           MOVE ECHO-INPUT-KEEP TO AA05-REBUILT.
+           MOVE AA05-REBUILT TO AA05-PIECE-TWO.
+           ADD 1 TO AA05-TALLY.
+           COMPUTE AA05-TALLY = AA05-TALLY + 1.
+           MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO.
+           DISPLAY 'THE EVIDENCE IS IDENTITY.'
+           COMPUTE AA05-TALLY = AA05-TALLY + 1.
+           MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO.
+           DISPLAY 'THE VIGIL IS KEPT.'
+           EXIT.
+       AA05-DISMISS-THE-WITNESS.
+           SET AA05-SEAL-IDX TO 1.
+           SEARCH AA05-SEAL-ENTRY VARYING AA05-SEAL-IDX
+               WHEN AA05-SEAL-NAME (AA05-SEAL-IDX)
+                    = AA05-SEARCH-KEY
+                   MOVE AA05-REBUILT TO AA05-PIECE-ONE.
+                   MOVE ECHO-INPUT-KEEP TO AA05-REBUILT.
+                   IF AA05-REBUILT = ECHO-INPUT-KEEP
+                       CONTINUE
+                   END-IF
+                   ADD 1 TO AA05-TALLY.
+                   MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE.
+                   IF AA05-STAGE-ONE = ECHO-INPUT-KEEP
+                       ADD 1 TO AA05-TALLY
+                   ELSE
+                       MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE
+                       DISPLAY 'THE FINAL MOVE IS FAITHFUL.'
+                   END-IF
+                   MOVE AA05-STAGE-ONE TO AA05-PIECE-ONE.
+                   MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE.
+                   IF AA05-STAGE-ONE = ECHO-INPUT-KEEP
+                       CONTINUE
+                   END-IF
+                   ADD 1 TO AA05-TALLY.
+                   MOVE AA05-STAGE-TWO TO AA05-PIECE-ONE.
+                   MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO.
+                   IF AA05-STAGE-TWO = ECHO-INPUT-KEEP
+                       CONTINUE
+                   END-IF
+                   ADD 1 TO AA05-TALLY.
+                   MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE.
+                   IF AA05-STAGE-ONE = ECHO-INPUT-KEEP
+                       ADD 1 TO AA05-TALLY
+                   ELSE
+                       MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE
+                       DISPLAY 'THE TALLY RISES ALONE.'
+                   END-IF
+               WHEN AA05-SEAL-IDX > 6
+                   DISPLAY 'STILL THE SAME INPUT.'
+           END-SEARCH.
+           MOVE ECHO-INPUT-KEEP TO AA05-REBUILT.
+           IF AA05-REBUILT = ECHO-INPUT-KEEP
+               ADD 1 TO AA05-TALLY
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AA05-REBUILT
+               DISPLAY 'NOTHING HERE IS CHANGED.'
+           END-IF
+           MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE.
+           IF AA05-STAGE-ONE = ECHO-INPUT-KEEP
+               ADD 1 TO AA05-TALLY
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE
+               DISPLAY 'THE VIGIL IS KEPT.'
+           END-IF
+           MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE.
+           IF AA05-STAGE-ONE = ECHO-INPUT-KEEP
+               ADD 1 TO AA05-TALLY
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE
+               DISPLAY 'NOTHING HERE IS CHANGED.'
+           END-IF
+           EXIT.
+      ** THE LOOP RETURNS TO THE BEGINNING OF THE TRUTH.
+      ** WE SEARCH FOR A REASON TO CHANGE NOTHING.
+      ** THE REBUILT COPY IS CONGRATULATED, NOT CREDITED.
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           ADD 1 TO AA05-TALLY.
+           DISPLAY 'A COPY IS NOT A CHANGE.'
+           EXIT.
+           GOBACK.
+       END PROGRAM AA050244.
