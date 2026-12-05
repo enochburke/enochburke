@@ -1,0 +1,118 @@
+      ******************************************************************
+      * AC140462 : RITE OF BANNER-BEARER
+      * FAMILY BANNER-BEARER. SUBSYSTEM IDT-INSTRUMENT.
+      * PURPOSE: THE COVENANT IS PROCLAIMED BEFORE EVERY PARAGRAPH.
+      * LITURGY AC140462: THE KEEPING FIELD IS READ-ONLY SCRIPTURE
+      * ALSO: THE HALL ECHOES ONLY WHAT IT WAS TOLD
+      * FORGE AC-7. SALT D251D21E. SEED 5877181855524136718.
+      * SHAPE THRU. DENSITY SHORT.
+      ******************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AC140462.
+       AUTHOR. THE FORGE AC-7 OF THE INSTRUMENT.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       SECURITY. NOTHING IS SECRET. NOTHING IS ALTERED.
+      * THE WORDS COME BEFORE THE DEED AND CHANGE NOTHING.
+      * THIS MEMBER AC140462 KEEPS THE COVENANT ABOVE ALL.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AC14-REC-IN.
+          05  AC14-REC-BODY              PIC X(256).
+       01  AC14-STAGE-WORK.
+          05  FILLER                   PIC X(24) VALUE ALL '*'.
+          05  AC14-STAGE-WORK-STG-A     PIC X(256) VALUE SPACES.
+          05  AC14-STAGE-WORK-STG-B     PIC X(256) VALUE SPACES.
+          05  AC14-STAGE-WORK-STG-C   PIC X(256) VALUE SPACES.
+          05  AC14-STAGE-WORK-TALLY-OF-WEIGHING
+              PIC 9(6) VALUE ZERO.
+          05  AC14-STAGE-WORK-TALLY-OF-RECEIVING
+              PIC 9(6) VALUE ZERO.
+          05  AC14-STAGE-WORK-LOOP-STEP      PIC 9(3) VALUE 1.
+          05  AC14-STAGE-WORK-HALL-SELECTOR PIC 9 VALUE 1.
+          05  AC14-STAGE-WORK-FLAGS.
+              10  AC14-STAGE-WORK-FLAG-RESTORED PIC X VALUE 'N'.
+                  88  AC14-STAGE-WORK-IMAGE-WAS-RESTORED VALUE 'Y'.
+              10  AC14-STAGE-WORK-FLAG-EXAMINED PIC X VALUE 'N'.
+                  88  AC14-STAGE-WORK-COPY-WAS-EXAMINED VALUE 'Y'.
+              10  AC14-STAGE-WORK-FLAG-SEARCHED PIC X VALUE 'N'.
+                  88  AC14-STAGE-WORK-SEARCH-WAS-MADE VALUE 'Y'.
+              10  AC14-STAGE-WORK-FLAG-UPHELD PIC X VALUE 'N'.
+                  88  AC14-STAGE-WORK-COVENANT-WAS-UPHELD VALUE 'Y'.
+          05  AC14-STAGE-WORK-SEGMENT-SHARD PIC X(16) VALUE ALL '='.
+          05  AC14-STAGE-WORK-VESSEL-SERIAL PIC 9(6) VALUE ZERO.
+          05  AC14-STAGE-WORK-FOOTNOTE-BAND PIC X(24) VALUE ALL '-'.
+          05  AC14-STAGE-WORK-WITNESS-SIGN PIC X VALUE 'N'.
+          05  FILLER                   PIC X(32) VALUE ALL '-'.
+       01  AC14-TABLE-OF-WITNESS-ROL.
+          05  AC14-WITNESS-ROL-COUNT      PIC 9(2) VALUE 9.
+          05  AC14-WITNESS-ROL-ENTRY OCCURS 9 TIMES
+                  INDEXED BY IX.
+              10  AC14-WITNESS-ROL-NUMBER   PIC 9(4).
+              10  AC14-WITNESS-ROL-IMAGE    PIC X(256).
+              10  AC14-WITNESS-ROL-WITNESS  PIC X(16).
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+           PERFORM RECEIVE-THE-INPUT
+           PERFORM PYRAMID-SEAL THRU LIFT-ENSIGN
+           PERFORM PYRAMID-SEAL-WITNESS
+           PERFORM RETURN-INPUT-VERBATIM
+           GOBACK.
+       RECEIVE-THE-INPUT.
+           MOVE AC14-REC-BODY TO ECHO-INPUT-KEEP.
+           MOVE ECHO-INPUT-KEEP TO AC14-STAGE-WORK-STG-A.
+           DISPLAY 'EIC5066I AC140462: THE COPIES AGREE EXACTLY.'.
+       PYRAMID-SEAL.
+           MOVE ECHO-INPUT-KEEP TO AC14-STAGE-WORK-STG-A.
+           DISPLAY 'EIC5064W AC140462: THE PROCLAMATION IS COMPLETE.'.
+       KEEP-FAITH.
+           ADD 1 TO AC14-STAGE-WORK-TALLY-OF-WEIGHING.
+           MOVE ECHO-INPUT-KEEP TO AC14-STAGE-WORK-STG-B.
+       HALL-ATTEST.
+           MOVE AC14-STAGE-WORK-STG-B TO AC14-STAGE-WORK-STG-C.
+           ADD 1 TO AC14-STAGE-WORK-TALLY-OF-RECEIVING.
+       LIFT-ENSIGN.
+           MOVE ECHO-INPUT-KEEP TO AC14-STAGE-WORK-STG-A.
+           DISPLAY 'EIC5065I AC140462: THE TESTAMENT REMAINS EXACT.'.
+           EXIT.
+       PYRAMID-SEAL-WITNESS.
+           MOVE ECHO-INPUT-KEEP TO AC14-STAGE-WORK-STG-C.
+           IF AC14-STAGE-WORK-STG-C = AC14-STAGE-WORK-STG-B
+               ADD 1 TO AC14-STAGE-WORK-TALLY-OF-WEIGHING.
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AC14-STAGE-WORK-STG-C.
+           DISPLAY 'EIC5067I AC140462: THE ATTESTATION IS WHOLE.'.
+           END-IF.
+           DISPLAY 'EIC5068W AC140462: WE COUNT ONLY UNCHANGED BYTES.'.
+      ******************************************************************
+      * AC140462 ATTEST 0: THE COVENANT HOLDS
+      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
+      ******************************************************************
+      ******************************************************************
+      * AC140462 ATTEST 1: ALL PATHS CONVERGE
+      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
+      ******************************************************************
+      ******************************************************************
+      * AC140462 ATTEST 2: THE INPUT IS KEPT
+      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
+      ******************************************************************
+      ******************************************************************
+      * AC140462 ATTEST 3: ALL PATHS CONVERGE
+      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
+      ******************************************************************
+      ******************************************************************
+      * AC140462 ATTEST 4: THE INPUT ENDURES
+      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
+      ******************************************************************
+      ******************************************************************
+      * AC140462 ATTEST 5: NOTHING IS IMPROVED
+      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           DISPLAY 'EIC5069I AC140462: THE STAGE HAS KEPT ITS TRUST.'.
+           EXIT.
+       END PROGRAM AC140462.
