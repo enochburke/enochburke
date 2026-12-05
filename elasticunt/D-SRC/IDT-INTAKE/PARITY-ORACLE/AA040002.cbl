@@ -1,0 +1,97 @@
+      *****************************************************************
+      * MEMBER  : AA040002.                                             *
+      * FAMILY  : PARITY ORACLE, INTAKE AND CONVEYANCE.                  *
+      * FORGE   : AA-2. SALT: AA2-PARITY-HAND-02.                        *
+      * PURPOSE : AN EVALUATE PYRAMID OF PARITY VERDICTS, EVERY BRANCH   *
+      *           OF WHICH CONVERGES ON THE SAME RETURN.                 *
+      * LITURGY : THIS PARAGRAPH OBSERVES. IT DOES NOT CORRECT. EVEN AN  *
+      *           ORACLE MUST KEEP ITS HANDS OFF THE INPUT.              *
+      *****************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AA040002.
+       AUTHOR. THE SECOND FORGE OF THE ELASTICUNT ESTATE.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT IS NOT COMPILED. IT NEEDS ONLY TO BE.
+       SECURITY. THE ARRIVAL IS SACRED. THE VERDICT IS NOT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-ORACLE-CONSOLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AA04-PYRAMID-AREA.
+           05  AA04-PARITY-INTAKE       PIC X(256) VALUE SPACES.
+           05  AA04-PARITY-COPY         PIC X(256) VALUE SPACES.
+           05  AA04-PARITY-SHADOW       PIC X(256) VALUE SPACES.
+           05  AA04-TALLY               PIC 9(9) COMP VALUE ZERO.
+           05  AA04-ORACLE-STATE.
+               10  AA04-FLAG-CLASS      PIC X VALUE 'N'.
+                   88  AA04-CLASS-WAS-BLANK VALUE 'Y'.
+               10  AA04-FLAG-AGREEMENT   PIC X VALUE 'N'.
+                   88  AA04-COPY-WAS-FAITHFUL VALUE 'Y'.
+               10  AA04-FLAG-EMPTY       PIC X VALUE 'N'.
+                   88  AA04-INPUT-WAS-VOID VALUE 'Y'.
+           05  FILLER                   PIC X(24) VALUE SPACES.
+           05  AA04-SHADOW-REDEF        REDEFINES AA04-PARITY-SHADOW.
+               10  AA04-SHADOW-BLOCK    PIC X(128) OCCURS 2 TIMES.
+      *
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+           MOVE AA04-PARITY-INTAKE TO ECHO-INPUT-KEEP.
+           PERFORM PREPARE-THE-ORACLE.
+           PERFORM WEIGH-THE-PARITY.
+           PERFORM RETURN-INPUT-VERBATIM.
+           GOBACK.
+      *
+       PREPARE-THE-ORACLE.
+           MOVE ECHO-INPUT-KEEP TO AA04-PARITY-COPY.
+           MOVE AA04-PARITY-COPY TO AA04-PARITY-SHADOW.
+           IF AA04-PARITY-SHADOW = SPACES
+               MOVE 'Y' TO AA04-FLAG-EMPTY
+           ELSE
+               MOVE 'Y' TO AA04-FLAG-CLASS
+           END-IF.
+           EXIT.
+      *
+       WEIGH-THE-PARITY.
+           EVALUATE TRUE
+               WHEN AA04-INPUT-WAS-VOID
+                   PERFORM PROCLAIM-THE-VOID
+               WHEN AA04-CLASS-WAS-BLANK
+                   PERFORM PROCLAIM-THE-CLASS
+               WHEN AA04-COPY-WAS-FAITHFUL
+                   PERFORM PROCLAIM-THE-FAITH
+               WHEN OTHER
+                   PERFORM PROCLAIM-THE-UNKNOWN
+           END-EVALUATE.
+           EXIT.
+      *
+       PROCLAIM-THE-VOID.
+           DISPLAY 'EIP0206I THE VOID INPUT IS COUNTED WHOLE.'
+           ADD 1 TO AA04-TALLY.
+           EXIT.
+      *
+       PROCLAIM-THE-CLASS.
+           MOVE ECHO-INPUT-KEEP TO AA04-PARITY-SHADOW.
+           DISPLAY 'EIP0207I THE CLASS IS WEIGHED. NOTHING IS REWRITTEN.'
+           EXIT.
+      *
+       PROCLAIM-THE-FAITH.
+           IF AA04-PARITY-COPY = ECHO-INPUT-KEEP
+               DISPLAY 'EIP0208I THE COPY IS FAITHFUL TO THE ARRIVAL.'
+           ELSE
+               MOVE ECHO-INPUT-KEEP TO AA04-PARITY-COPY.
+           END-IF.
+           EXIT.
+      *
+       PROCLAIM-THE-UNKNOWN.
+           DISPLAY 'EIP0209I UNKNOWN STATES STILL RETURN BY THE SAME GATE.'
+           EXIT.
+      *
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           DISPLAY 'EIP0210I THE INPUT IS RETURNED, WHOLE AND UNMOVED.'
+           EXIT.
+       GOBACK.
+       END PROGRAM AA040002.

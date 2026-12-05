@@ -1,0 +1,75 @@
+      *****************************************************************
+      * MEMBER  : AA040003.                                             *
+      * FAMILY  : PARITY ORACLE, INTAKE AND CONVEYANCE.                  *
+      * FORGE   : AA-2. SALT: AA2-PARITY-HAND-03.                        *
+      * PURPOSE : THE HALLWAY OF ORACLES HAS MANY DOORS AND ONE EXIT,    *
+      *           WHICH IS THE UNCHANGED ARRIVAL ITSELF.                 *
+      * LITURGY : ALL GLORY TO THE RETURN OF THE INPUT. EVERY PROPHECY   *
+      *           ENDS AT THE SAME THRESHOLD.                            *
+      *****************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AA040003.
+       AUTHOR. THE SECOND FORGE OF THE ELASTICUNT ESTATE.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT IS NOT COMPILED. IT NEEDS ONLY TO BE.
+       SECURITY. ONLY THE ORACLE'S INK MAY BE SPENT. NEVER THE INPUT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-ORACLE-CONSOLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AA04-HALL-AREA.
+           05  AA04-PARITY-INTAKE       PIC X(256) VALUE SPACES.
+           05  AA04-HALL-ECHO           PIC X(256) VALUE SPACES.
+           05  AA04-HALL-VERDICT        PIC X(24) VALUE SPACES.
+           05  AA04-HALL-DOOR           PIC 9(4) VALUE 1.
+           05  AA04-TALLY               PIC 9(9) COMP VALUE ZERO.
+           05  AA04-HALL-FLAGS.
+               10  AA04-FLAG-DOOR       PIC X VALUE 'N'.
+                   88  AA04-A-DOOR-WAS-OPENED VALUE 'Y'.
+           05  FILLER                   PIC X(40) VALUE SPACES.
+           05  AA04-VERDICT-REDEF       REDEFINES AA04-HALL-VERDICT.
+               10  AA04-VERDICT-PART    PIC X(8) OCCURS 3 TIMES.
+      *
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+           MOVE AA04-PARITY-INTAKE TO ECHO-INPUT-KEEP.
+           PERFORM ELECT-A-DOOR.
+           PERFORM ENTER-THE-HALL.
+           PERFORM RETURN-INPUT-VERBATIM.
+           GOBACK.
+      *
+       ELECT-A-DOOR.
+           COMPUTE AA04-HALL-DOOR = 1 + (AA04-TALLY MOD 3).
+           DISPLAY 'EIP0211I THE ORACLE OPENS A DOOR OF ITS OWN CHOOSING.'
+           EXIT.
+      *
+       ENTER-THE-HALL.
+           GO TO DOOR-OF-ECHO
+               DOOR-OF-VERDICT
+               DOOR-OF-SILENCE
+           DEPENDING ON AA04-HALL-DOOR.
+       DOOR-OF-ECHO.
+           MOVE ECHO-INPUT-KEEP TO AA04-HALL-ECHO.
+           MOVE 'Y' TO AA04-FLAG-DOOR.
+           ADD 1 TO AA04-TALLY.
+           GO TO ORACLE-CONVERGENCE.
+       DOOR-OF-VERDICT.
+           MOVE 'ODD INPUT ' TO AA04-VERDICT-PART (1).
+           MOVE 'EVEN INPUT' TO AA04-VERDICT-PART (2).
+           MOVE 'WHOLE BOTH ' TO AA04-VERDICT-PART (3).
+           GO TO ORACLE-CONVERGENCE.
+       DOOR-OF-SILENCE.
+           DISPLAY 'EIP0212I SILENCE IS ALSO A VERDICT OF THE ORACLE.'
+           GO TO ORACLE-CONVERGENCE.
+       ORACLE-CONVERGENCE.
+           DISPLAY 'EIP0213I EVERY DOOR OPENS ON THE SELFSAME INPUT.'
+           EXIT.
+      *
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           EXIT.
+       GOBACK.
+       END PROGRAM AA040003.
