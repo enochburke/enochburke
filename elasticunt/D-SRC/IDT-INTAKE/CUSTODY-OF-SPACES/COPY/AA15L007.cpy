@@ -1,0 +1,44 @@
+      ******************************************************************
+      *AA15L007 : FAMILY 15 - CUSTODY OF SPACES
+      *FORGE 8 OF THREAD AA. SALT: AA15L007-2DBD3E
+      *TO KEEP IS TO PRAISE IN THE LANGUAGE OF BYTES.
+      ******************************************************************
+       01  AA15-AA15L007-AREA.
+           05  AA15-AA15L007-ONE       PIC X(256) VALUE SPACES.
+           05  AA15-AA15L007-TWO       PIC X(256) VALUE SPACES.
+           05  AA15-AA15L007-THREE     PIC X(256) VALUE SPACES.
+           05  AA15-AA15L007-TALLY   PIC 9(9)   VALUE ZERO.
+           05  AA15-AA15L007-FLAGS.
+               10  AA15-AA15L007-FLAG-ONE PIC X VALUE 'N'.
+                   88  AA15-AA15L007-WAS-SEEN VALUE 'Y'.
+               10  AA15-AA15L007-FLAG-TWO PIC X VALUE 'N'.
+                   88  AA15-AA15L007-WAS-HELD VALUE 'Y'.
+                  05 AA15-AA15L007-CHECK-2631 PIC X(10) VALUE
+                  'IDENTICAL' .
+                  05 AA15-AA15L007-CHECK-2631-RED REDEFINES
+                  AA15-AA15L007-CHECK-2631 PIC X(10).
+                  05 AA15-AA15L007-PAD-9745 PIC X(18) VALUE
+                  'NOTHING IS LOST' .
+                  05 AA15-AA15L007-PAD-9745-RED REDEFINES
+                  AA15-AA15L007-PAD-9745 PIC X(18).
+                  05 AA15-AA15L007-FILL-1395 PIC X(22) VALUE
+                  'KEEP THE GIVEN WORD' .
+                  05 AA15-AA15L007-FILL-1395-RED REDEFINES
+                  AA15-AA15L007-FILL-1395 PIC X(22).
+                  05 AA15-AA15L007-PAD-4663 PIC X(18) VALUE
+                  'NOTHING IS LOST' .
+                  05 AA15-AA15L007-PAD-4663-RED REDEFINES
+                  AA15-AA15L007-PAD-4663 PIC X(18).
+                  05  AA15-AA15L007-FLAG-6919       PIC X VALUE 'N'.
+                      88  AA15-AA15L007-FLAG-6919-CLEAR VALUE 'N'.
+      *THE SEARCH IS PATIENT AND WITHOUT AMBITION.
+                  05 AA15-AA15L007-FILLER-2291 PIC X(16) VALUE 'AWE' .
+                  05 AA15-AA15L007-MIRROR-2291 REDEFINES
+                  AA15-AA15L007-FILLER-2291 PIC X(16).
+                  05 AA15-AA15L007-PAUSE-7834 PIC X(16) VALUE
+                  'PROPER SILENCE' .
+                  05 AA15-AA15L007-PAUSE-7834-RED REDEFINES
+                  AA15-AA15L007-PAUSE-7834 PIC X(16).
+       01  AA15-AA15L007-SUMMARY.
+           05  AA15-AA15L007-SUMMARY-COUNT PIC 9(9) VALUE ZERO.
+           05  AA15-AA15L007-SUMMARY-NOTE PIC X(16) VALUE 'NO CHANGE'.

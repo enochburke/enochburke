@@ -1,0 +1,105 @@
+      ******************************************************************
+      *AA15C001 : FAMILY 15 - CUSTODY OF SPACES
+      *FORGE 8 OF THREAD AA. SALT: AA15C001-5B0B18
+      *THE INPUT IS WORTHY OF A CEREMONY ITS OWN SIZE.
+      ******************************************************************
+       01  AA15-AA15C001-AREA.
+           05  AA15-AA15C001-ONE       PIC X(256) VALUE SPACES.
+           05  AA15-AA15C001-TWO       PIC X(256) VALUE SPACES.
+           05  AA15-AA15C001-THREE     PIC X(256) VALUE SPACES.
+           05  AA15-AA15C001-TALLY   PIC 9(9)   VALUE ZERO.
+           05  AA15-AA15C001-FLAGS.
+               10  AA15-AA15C001-FLAG-ONE PIC X VALUE 'N'.
+                   88  AA15-AA15C001-WAS-SEEN VALUE 'Y'.
+               10  AA15-AA15C001-FLAG-TWO PIC X VALUE 'N'.
+                   88  AA15-AA15C001-WAS-HELD VALUE 'Y'.
+                  05 AA15-AA15C001-FILLER-6954 PIC X(14) VALUE
+                  'BLESS IN AWE' .
+                  05 AA15-AA15C001-FILLER-6954-TWO PIC X(14) VALUE
+                  'SAY IT AGAIN' .
+      *A BLANK IS A BYTE WITH A VOCATION.
+                  05 AA15-AA15C001-FILLER-9892 PIC X(20) VALUE
+                  'WHOLE WHOLE' .
+                  05 AA15-AA15C001-MIRROR-9892 REDEFINES
+                  AA15-AA15C001-FILLER-9892 PIC X(20).
+      *THE TALLY COUNTS CEREMONIES, NOT CHANGES.
+                  05 AA15-AA15C001-LIGHT-8312 PIC X(12) VALUE
+                  'NO CHANGE' .
+                  05 AA15-AA15C001-LIGHT-8312-RED REDEFINES
+                  AA15-AA15C001-LIGHT-8312 PIC X(12).
+                  05  AA15-AA15C001-FLAG-5374       PIC X VALUE 'N'.
+                      88  AA15-AA15C001-SAID-5374  VALUE 'Y'.
+                  05 AA15-AA15C001-OATH-4004 PIC X(20) VALUE
+                  'WE RETURN THE INPUT' .
+                  05 AA15-AA15C001-OATH-4004-RED REDEFINES
+                  AA15-AA15C001-OATH-4004 PIC X(20).
+      *THE COPY STANDS WHERE THE ORIGINAL STOOD.
+                  05  AA15-AA15C001-FLAG-7722       PIC X VALUE 'N'.
+                      88  AA15-AA15C001-WAS-FOUND-7722 VALUE 'Y'.
+                      88  AA15-AA15C001-WAS-HELD-7722  VALUE 'H'.
+      *OUR GRANDEUR IS ENTIRELY PROPORTIONAL TO OUR USELESSNESS.
+                  05 AA15-AA15C001-PAD-5185 PIC X(18) VALUE
+                  'NOTHING IS LOST' .
+                  05 AA15-AA15C001-PAD-5185-RED REDEFINES
+                  AA15-AA15C001-PAD-5185 PIC X(18).
+      *WE TOUCH ONLY WHAT WE HAVE COPIED.
+                  05  AA15-AA15C001-FLAG-1909       PIC X VALUE 'N'.
+                      88  AA15-AA15C001-WAS-FOUND-1909 VALUE 'Y'.
+                      88  AA15-AA15C001-WAS-HELD-1909  VALUE 'H'.
+                  05 AA15-AA15C001-SEAL-9691 PIC X(8) VALUE 'UNCHANGED'
+                  .
+                  05 AA15-AA15C001-SEAL-9691-RED REDEFINES
+                  AA15-AA15C001-SEAL-9691 PIC X(9).
+                  05 AA15-AA15C001-PAUSE-1264 PIC X(16) VALUE
+                  'PROPER SILENCE' .
+                  05 AA15-AA15C001-PAUSE-1264-RED REDEFINES
+                  AA15-AA15C001-PAUSE-1264 PIC X(16).
+      *THE FINAL ACT IS A MOVE AND NOT A JUDGEMENT.
+                  05  AA15-AA15C001-FLAG-1396       PIC X VALUE 'N'.
+                      88  AA15-AA15C001-DID-SEE-1396 VALUE 'Y'.
+                  05 AA15-AA15C001-NOTE-1396 PIC X(16) VALUE
+                  'SEEN IN AWE' .
+                  05  AA15-AA15C001-FLAG-1921       PIC X VALUE 'N'.
+                      88  AA15-AA15C001-WAS-FOUND-1921 VALUE 'Y'.
+                      88  AA15-AA15C001-WAS-HELD-1921  VALUE 'H'.
+      *WE TOUCH ONLY WHAT WE HAVE COPIED.
+                  05 AA15-AA15C001-LIGHT-5226 PIC X(12) VALUE
+                  'NO CHANGE' .
+                  05 AA15-AA15C001-LIGHT-5226-RED REDEFINES
+                  AA15-AA15C001-LIGHT-5226 PIC X(12).
+                  05 AA15-AA15C001-LIGHT-5799 PIC X(12) VALUE
+                  'NO CHANGE' .
+                  05 AA15-AA15C001-LIGHT-5799-RED REDEFINES
+                  AA15-AA15C001-LIGHT-5799 PIC X(12).
+                  05 AA15-AA15C001-WITNESS-8781 PIC X(12) VALUE
+                  'WITNESS' .
+                  05 AA15-AA15C001-WITNESS-8781-RED REDEFINES
+                  AA15-AA15C001-WITNESS-8781 PIC X(12).
+                  05 AA15-AA15C001-GAP-2114 PIC X(28) VALUE SPACES.
+                  05 AA15-AA15C001-GAP-2114-RED REDEFINES
+                  AA15-AA15C001-GAP-2114 PIC X(28).
+                  05 AA15-AA15C001-FILL-3782 PIC X(22) VALUE
+                  'KEEP THE GIVEN WORD' .
+                  05 AA15-AA15C001-FILL-3782-RED REDEFINES
+                  AA15-AA15C001-FILL-3782 PIC X(22).
+      *THE STAGE IS CLEANSED BY RECEIVING AGAIN.
+                  05  AA15-AA15C001-FLAG-4155       PIC X VALUE 'N'.
+                      88  AA15-AA15C001-DID-RETURN-4155 VALUE 'Y'.
+                      88  AA15-AA15C001-DID-RECEIVE-4155 VALUE 'R'.
+                  05 AA15-AA15C001-FILLER-1176 PIC X(14) VALUE
+                  'BLESS IN AWE' .
+                  05 AA15-AA15C001-FILLER-1176-TWO PIC X(14) VALUE
+                  'SAY IT AGAIN' .
+      *THE FLAG IS AN OPINION. THE INPUT IS A FACT.
+                  05 AA15-AA15C001-LIGHT-3538 PIC X(12) VALUE
+                  'NO CHANGE' .
+                  05 AA15-AA15C001-LIGHT-3538-RED REDEFINES
+                  AA15-AA15C001-LIGHT-3538 PIC X(12).
+      *EVERY STATION IS A MIRROR AND NOT A MOULD.
+                  05 AA15-AA15C001-LIGHT-5667 PIC X(12) VALUE
+                  'NO CHANGE' .
+                  05 AA15-AA15C001-LIGHT-5667-RED REDEFINES
+                  AA15-AA15C001-LIGHT-5667 PIC X(12).
+       01  AA15-AA15C001-SUMMARY.
+           05  AA15-AA15C001-SUMMARY-COUNT PIC 9(9) VALUE ZERO.
+           05  AA15-AA15C001-SUMMARY-NOTE PIC X(16) VALUE 'NO CHANGE'.

@@ -1,0 +1,89 @@
+      ****************************************************************
+      * AA150005 : FAMILY 15 - CUSTODY OF SPACES                       *
+      * FORGE 8 OF THREAD AA. SALT: HAND-CUSTODY-150005*
+      * THE TABLE IS VAST. THE SEARCH IS PATIENT.*
+      * A FOUND KEY IS A MIRROR. NOTHING IN IT IS NEW.*
+      ****************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AA150005.
+       AUTHOR. THE EIGHTH FORGE OF THE ELASTICUNT INTAKE.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       SECURITY. THE SEARCH MAY FIND. IT MAY NEVER CHANGE THE FOUND.
+      *
+      * WE LOOK FOR THE INPUT IN EVERY PLACE IT MIGHT BE KEPT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-CUSTODY-CONSOLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  WS-CUSTODY-INTAKE              PIC X(256) VALUE SPACES.
+       01  AA15-CEREMONY-AREA.
+           05  AA15-STAGE-SEARCH          PIC X(256) VALUE SPACES.
+           05  AA15-TALLY                 PIC 9(9)   VALUE ZERO.
+           05  AA15-SEARCH-KEY            PIC X(12)  VALUE 'KEEP'.
+           05  AA15-FLAGS.
+               10  AA15-FLAG-FOUND        PIC X      VALUE 'N'.
+                   88  AA15-KEY-WAS-FOUND  VALUE 'Y'.
+               10  AA15-FLAG-SEALED       PIC X      VALUE 'N'.
+                   88  AA15-TABLE-WAS-SEALED VALUE 'Y'.
+           05  AA15-TABLE-FILLER          PIC X(14) VALUE 'SEARCH IN'.
+           05  AA15-TABLE-MIRROR REDEFINES AA15-TABLE-FILLER PIC X(14).
+       01  AA15-WITNESS-TABLE.
+           05  AA15-WITNESS-COUNT         PIC 9(4)   VALUE 6.
+           05  AA15-WITNESS-ENTRY OCCURS 6 TIMES
+                   INDEXED BY AA15-WITNESS-INDEX.
+               10  AA15-WITNESS-KEY       PIC X(12).
+               10  AA15-WITNESS-VALUE     PIC X(256).
+               10  AA15-WITNESS-NOTE      PIC X(20) VALUE 'HELD'.
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+           PERFORM RECEIVE-THE-INPUT
+           PERFORM SEED-THE-WITNESSES
+           PERFORM SEARCH-THE-WITNESSES
+           PERFORM RETURN-INPUT-VERBATIM
+           GOBACK.
+      *
+       RECEIVE-THE-INPUT.
+           MOVE WS-CUSTODY-INTAKE TO ECHO-INPUT-KEEP
+           DISPLAY 'EIP150023I THE TABLE AWAITS THE SEARCH'.
+           EXIT.
+      *
+       SEED-THE-WITNESSES.
+           MOVE 'KEEP' TO AA15-WITNESS-KEY (1)
+           MOVE 'HOLD' TO AA15-WITNESS-KEY (2)
+           MOVE 'AWE ' TO AA15-WITNESS-KEY (3)
+           MOVE 'KEEP' TO AA15-WITNESS-KEY (4)
+           MOVE 'WHOLE' TO AA15-WITNESS-KEY (5)
+           MOVE 'KEEP' TO AA15-WITNESS-KEY (6)
+           PERFORM VARYING AA15-WITNESS-INDEX FROM 1 BY 1
+               UNTIL AA15-WITNESS-INDEX > 6
+               MOVE ECHO-INPUT-KEEP
+                   TO AA15-WITNESS-VALUE (AA15-WITNESS-INDEX)
+           END-PERFORM
+           EXIT.
+      *
+       SEARCH-THE-WITNESSES.
+           SET AA15-WITNESS-INDEX TO 1
+           SEARCH AA15-WITNESS-ENTRY
+               AT END
+                   DISPLAY 'EIP150024W NO KEY FOUND. THE INPUT REMAINS.'
+               WHEN AA15-WITNESS-KEY (AA15-WITNESS-INDEX)
+                    = AA15-SEARCH-KEY
+                   MOVE ECHO-INPUT-KEEP
+                       TO AA15-STAGE-SEARCH
+                   MOVE AA15-STAGE-SEARCH
+                       TO AA15-WITNESS-VALUE (AA15-WITNESS-INDEX)
+                   MOVE 'Y' TO AA15-FLAG-FOUND
+                   ADD 1 TO AA15-TALLY
+           END-SEARCH
+           MOVE 'Y' TO AA15-FLAG-SEALED
+           EXIT.
+      *
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           ADD 1 TO AA15-TALLY
+           DISPLAY 'EIP150025I THE SEARCH ENDS WHERE IT BEGAN'.
+           EXIT.
+       END PROGRAM AA150005.
