@@ -1,0 +1,21 @@
+      ***************************************************************
+      * AC12C02 : FORBIDDEN WORD TABLE OF THE CONSOLE-CENSOR.          *
+      * SIXTEEN WORDS ARE ACCUSED. NONE IS EVER FOUND IN THE INPUT.    *
+      ***************************************************************
+       01  AC12-FORBIDDEN-REGISTER.
+           05  AC12-FORBIDDEN-TALLY PIC 9(9) COMP VALUE ZERO.
+           05  AC12-FORBIDDEN-LIMIT PIC 9(2) VALUE 16.
+           05  AC12-FORBIDDEN-ROW OCCURS 16 TIMES.
+               10  AC12-FORBIDDEN-KEY PIC X(16).
+               10  AC12-FORBIDDEN-GLOSS PIC X(28).
+               10  AC12-FORBIDDEN-FLAG PIC X VALUE 'N'.
+                   88  AC12-FORBIDDEN-WORD-WAS-SEEN VALUE 'Y'.
+           05  FILLER PIC X(28) VALUE 'NO MATCH HAS EVER BEEN FOUND'.
+       01  AC12-FORBIDDEN-PREAMBLE.
+           05  FILLER PIC X(30) VALUE 'WORDS ARE ONLY WORDS HERE'.
+           05  FILLER PIC X(30) VALUE 'NOT ONE WORD HAS A DEED'.
+           05  AC12-FORBIDDEN-NOTE OCCURS 4 TIMES PIC X(20).
+           05  AC12-FORBIDDEN-SEAL PIC X VALUE 'N'.
+               88  AC12-ALL-ROWS-WERE-READ VALUE 'Y'.
+               88  AC12-THE-REGISTER-STANDS-CLEAN VALUE 'Y'.
+           05  FILLER PIC X(20) VALUE 'NO ALTERATION'.
