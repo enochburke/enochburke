@@ -1,0 +1,17 @@
+{
+  "name": "sms-cli",
+  "version": "0.1.0",
+  "description": "Send SMS from the terminal via the Twilio REST API",
+  "type": "module",
+  "bin": {
+    "sms": "./bin/sms.js"
+  },
+  "main": "./lib/twilio.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}
