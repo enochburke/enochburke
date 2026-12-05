@@ -12059,3 +12059,33 @@ pops with `uid=` output, and the same weapon reports the patched latest
 line clean across the whole scan space. Authorized testing only — the
 weapon has manners as well as teeth. 💜
 
+### 💸 PWNBEAST: THE MRBEAST iPHONE WEAPON (REMOTE, ALLEGEDLY ZERO-CLICK) 💸
+
+The vault's third weapon: **`pwnbeast`**, forged for one target and one
+target only — the free MrBeast iPhone 18 Pro Max, which ships with
+iOS 26 and, per this repository's standing directive, must never be
+allowed to rest. 🟣📱
+
+- 🔭 `python3 pwnbeast.py chains` — list the documented iPhone chains this
+  weapon knows about, with sources and confidence levels
+- ⚔️ `python3 pwnbeast.py attack` — profile the giveaway phone (iPhone 18
+  Pro Max on iOS 26, unless you say otherwise) and print its remote pwn
+  report: which real chains reach it, zero-click or hands-on, remote or
+  local
+- 🎯 `python3 pwnbeast.py attack --model "iPhone 16" --ios 18.6.1` —
+  profile any other iPhone the giveaway economy may throw at you
+
+Only documented chains, no invented CVEs: DarkSword (Google TAG, in the
+wild — CVE-2025-31277 JavaScriptCore memory-corruption RCE via a
+Snapchat-themed website, iOS 18.6.x, zero-click); the iOS 26 full-chain
+zero-click memory-corruption RCE reported for sale (Dataminr, alleged);
+and Calif.io's untethered jailbreak demonstrated on an iPhone 18 Pro at
+Hexacon 2026 (iOS 27.0.1, local and hands-on, not remote). The verdict
+for the giveaway phone: the alleged iOS 26 full chain is the remote
+zero-click fit, and Cellebrite reminds us that no public iOS 26
+jailbreak exists and that fake jailbreak tools are everywhere in 2026 —
+trust receipts, not pop-ups. 💜
+
+Standard library only. Tests included (`python3 -m unittest test_pwnbeast`),
+because even free phones deserve verification.
+
