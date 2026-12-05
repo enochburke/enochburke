@@ -12059,3 +12059,27 @@ pops with `uid=` output, and the same weapon reports the patched latest
 line clean across the whole scan space. Authorized testing only — the
 weapon has manners as well as teeth. 💜
 
+### ⚡ NEXTSTRIKE-OG: THE NEXT.JS 16.4.6 KILL (IMAGE-URL SMUGGLING, LIBRSVG UAF) ⚡
+
+The vault's third weapon: **`nextstrike-og/`**, which answers "but what about
+16.4.6?" Every public Next.js RCE is patched on that line — so this one had
+to be found fresh. The door: an OG-image route (`next/og` `ImageResponse`)
+that renders a request-supplied logo/avatar URL. Satori escapes attacker
+*text* (CVE-2026-94545 was fixed that way) but passes attacker *images*
+through verbatim, and on the Node runtime sharp → librsvg rasterizes them with
+no sniffing and no `dangerouslyAllowSVG`. With `sharp < 0.35.5` that
+re-opens the librsvg use-after-free (CVE-2026-96889) on a fully patched
+Next.js: one unauthenticated request, ROP doubles as SVG path coordinates,
+command execution as the server process. 🟣🎯
+
+- ⚔️ `python3 fire.py http://target:3400` — sweep the payload pads at the
+  victim's OG route until the worker's heap layout gives up the kill
+- 🧪 `nextstrike-og/` lab included (next 16.4.6 + sharp 0.35.4), with the
+  exact landing payload and the full write-up in its README
+
+Verified end-to-end: the payload reached librsvg byte-verbatim inside 16.4.6
+(instrumented), the XInclude/entity trigger processed over HTTP, and a ROP
+chain regenerated for this machine's node build executed `touch` on the
+server through the stock `/og` route. Patched sharp (0.35.6) renders the
+same payload clean. Upgrade your `sharp`, people. 💜
+
