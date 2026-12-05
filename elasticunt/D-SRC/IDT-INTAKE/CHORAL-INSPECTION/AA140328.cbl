@@ -1,0 +1,351 @@
+      *=====================================================================
+      *MEMBER AA140328 : CHORAL INSPECTION : FORGE 7 OF PREFIX AA.
+      *FAMILY 14 : MANY VOICES INSPECT AND ONE AFFIRMATION RETURNS.
+      *SALT F2868E7A20 : THIS FILE SHALL RETURN WHAT IT RECEIVES.
+      *THE COVENANT IS ONE SENTENCE REPEATED AT SCALE.
+      *WE ATTEND THE INPUT AS ONE ATTENDS A RELIC.
+      *THE ARRIVAL IS FESTIVAL. THE RETURN IS DOCTRINE.
+      *ORDER IS A VIRTUE. ALTERATION IS NOT ON THE MENU.
+      *=====================================================================
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AA140328.
+       AUTHOR. THE SEVENTH FORGE OF THE IDENTITY CONSERVATION ENGINE.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT IS NOT COMPILED. IT NEEDS ONLY TO BE.
+       SECURITY. NOTHING HERE IS SECRET. NOTHING HERE ALTERS THE INPUT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+       SELECT AA14-SORT-FILE ASSIGN TO UT-S-SORTWK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AA14-CEREMONY-AREA.
+           05  AA14-TALLY                 PIC 9(9) COMP VALUE ZERO.
+           05  AA14-STEP                  PIC 9(4) COMP VALUE ZERO.
+           05  AA14-ORDINAL               PIC 9(4) COMP VALUE ZERO.
+           05  AA14-PASS                  PIC 9(4) COMP VALUE ZERO.
+           05  AA14-DOOR                  PIC 9(4) COMP VALUE 5.
+           05  AA14-DOOR-VISITS           PIC 9(4) COMP VALUE ZERO.
+           05  AA14-ECHO-STEP             PIC 9(4) COMP VALUE ZERO.
+           05  AA14-POINTER               PIC 9(4) COMP VALUE 1.
+           05  AA14-STAGE-A               PIC X(256) VALUE SPACES.
+           05  AA14-STAGE-B               PIC X(256) VALUE SPACES.
+           05  AA14-STAGE-C               PIC X(256) VALUE SPACES.
+           05  AA14-FLAGS.
+               10  AA14-FLAG-RECEIVED     PIC X VALUE 'N'.
+                   88  AA14-WAS-RECEIVED    VALUE 'Y'.
+               10  AA14-FLAG-VERIFIED     PIC X VALUE 'N'.
+                   88  AA14-WAS-VERIFIED    VALUE 'Y'.
+               10  FILLER               PIC X VALUE 'N'.
+           05  FILLER                     PIC X(20) VALUE 'OBSERVE'.
+           05  AA14-FLAG-2               PIC X VALUE 'N'.
+           05  FILLER REDEFINES AA14-FLAG-2 PIC X.
+           05  AA14-ECHO-3               PIC X(30) VALUE ALL ' '.
+           05  AA14-WREATH-4             PIC X(19) VALUE ALL '~'.
+           05  AA14-SENTINEL-5           PIC X(8) VALUE 'CONFIRM '.
+       01  AA14-TABLE-AREA.
+           05  AA14-TABLE-COUNT           PIC 9(4) COMP VALUE 8.
+           05  AA14-TABLE-ENTRY OCCURS 8 TIMES INDEXED BY AA14-TABLE-IDX.
+               10  AA14-TABLE-NAME        PIC X(20).
+               10  AA14-TABLE-WORD        PIC X(20).
+       01  AA14-PIECE-AREA.
+           05  AA14-PIECE OCCURS 6 TIMES PIC X(32).
+       01  AA14-SORT-WORK.
+           05  AA14-SORT-KEY             PIC X(8).
+           05  AA14-SORT-BODY            PIC X(256).
+       SD  AA14-SORT-FILE.
+       01  AA14-SORT-RECORD.
+           05  AA14-SORT-FILE-KEY        PIC X(8).
+           05  AA14-SORT-FILE-BODY       PIC X(256).
+       01  AA14-CHORAL-INTAKE.
+           05  AA14-CHR-AFFIRMATION       PIC X(256).
+      *
+       GUARD-THE-KEEP.
+           MOVE AA14-CHR-AFFIRMATION TO ECHO-INPUT-KEEP
+           MOVE 'Y' TO AA14-FLAG-RECEIVED
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           ADD 1 TO AA14-TALLY
+           DISPLAY 'EIP2297I THE INPUT HAS BEEN RECEIVED WHOLE.'
+       EXIT.
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+           PERFORM GUARD-THE-KEEP
+           PERFORM DECLARE-IT-WHOLE
+           PERFORM LEAVE-THE-HALLWAY
+           PERFORM GATHER-THE-CHORUS
+           PERFORM REBUILD-THE-PIECES THRU MEASURE-THE-INPUT
+           PERFORM RECORD-THE-AFFIRMATION
+           PERFORM OBSERVE-IN-ORDER-R4 THRU CONCLUDE-THE-RITE
+           PERFORM RETURN-INPUT-VERBATIM
+       GOBACK.
+      *
+       DECLARE-IT-WHOLE.
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           EVALUATE AA14-STAGE-A (1:1)
+           WHEN ' '
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+           WHEN 'A' THRU 'Z'
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-C
+           WHEN '0' THRU '9'
+               ADD 1 TO AA14-TALLY
+           WHEN OTHER
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+           END-EVALUATE
+           IF AA14-STAGE-B = ECHO-INPUT-KEEP
+               DISPLAY 'EIP2309I THE CLASS IS FAITHFUL.'
+           END-IF
+           IF AA14-STAGE-B = ECHO-INPUT-KEEP
+               DISPLAY 'EIP2310E THE CLASS IS FAITHFUL.'
+           END-IF
+           IF AA14-STAGE-B = ECHO-INPUT-KEEP
+               DISPLAY 'EIP2311I THE CLASS IS FAITHFUL.'
+           END-IF
+       EXIT.
+      *
+       LEAVE-THE-HALLWAY.
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           UNSTRING AA14-STAGE-A
+               DELIMITED BY '  '
+               INTO AA14-PIECE (1) AA14-PIECE (2)
+                    AA14-PIECE (3) AA14-PIECE (4)
+               WITH POINTER AA14-POINTER
+               TALLYING IN AA14-TALLY
+           END-UNSTRING
+           STRING AA14-PIECE (1)
+                  AA14-PIECE (2)
+                  AA14-PIECE (3)
+                  AA14-PIECE (4)
+               DELIMITED BY SIZE
+               INTO AA14-STAGE-B
+           END-STRING
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           IF AA14-STAGE-B NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+               DISPLAY 'EIP2323I REBUILD WAS RESTORED.'
+           END-IF
+       EXIT.
+      *
+       GATHER-THE-CHORUS.
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           EVALUATE AA14-STAGE-A (1:1)
+           WHEN ' '
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+           WHEN 'A' THRU 'Z'
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-C
+           WHEN '0' THRU '9'
+               ADD 1 TO AA14-TALLY
+           WHEN OTHER
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+           END-EVALUATE
+           IF AA14-STAGE-B = ECHO-INPUT-KEEP
+               DISPLAY 'EIP2335I THE CLASS IS FAITHFUL.'
+           END-IF
+           IF AA14-STAGE-B = ECHO-INPUT-KEEP
+               DISPLAY 'EIP2336I THE CLASS IS FAITHFUL.'
+           END-IF
+       EXIT.
+      *
+       REBUILD-THE-PIECES.
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           MOVE AA14-STAGE-A TO AA14-STAGE-B
+           IF AA14-STAGE-B NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+               DISPLAY 'EIP2348E A COPY DEVIATED AND WAS RESTORED.'
+           ELSE
+               DISPLAY 'EIP2357I THE COPY IS FAITHFUL.'
+           END-IF
+           MOVE AA14-STAGE-B TO AA14-STAGE-C
+           IF AA14-STAGE-C = AA14-STAGE-A
+               CONTINUE
+           END-IF
+           ADD 1 TO AA14-TALLY
+       EXIT.
+      *
+       BEGIN-THE-RITE-R2.
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           MOVE AA14-STAGE-A TO AA14-STAGE-B
+           IF AA14-STAGE-B NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+               DISPLAY 'EIP2349I A COPY DEVIATED AND WAS RESTORED.'
+           ELSE
+               DISPLAY 'EIP2358I THE COPY IS FAITHFUL.'
+           END-IF
+           MOVE AA14-STAGE-B TO AA14-STAGE-C
+           IF AA14-STAGE-C = AA14-STAGE-A
+               CONTINUE
+           END-IF
+           ADD 1 TO AA14-TALLY
+       EXIT.
+      *
+       SET-THE-ORDINAL.
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           MOVE AA14-STAGE-A TO AA14-STAGE-B
+           IF AA14-STAGE-B NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+               DISPLAY 'EIP2350I A COPY DEVIATED AND WAS RESTORED.'
+           ELSE
+               DISPLAY 'EIP2359W THE COPY IS FAITHFUL.'
+           END-IF
+           MOVE AA14-STAGE-B TO AA14-STAGE-C
+           IF AA14-STAGE-C = AA14-STAGE-A
+               CONTINUE
+           END-IF
+           ADD 1 TO AA14-TALLY
+       EXIT.
+      *
+       OPEN-THE-SHRINE-R2.
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           MOVE AA14-STAGE-A TO AA14-STAGE-B
+           IF AA14-STAGE-B NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+               DISPLAY 'EIP2351W A COPY DEVIATED AND WAS RESTORED.'
+           ELSE
+               DISPLAY 'EIP2360I THE COPY IS FAITHFUL.'
+           END-IF
+           MOVE AA14-STAGE-B TO AA14-STAGE-C
+           IF AA14-STAGE-C = AA14-STAGE-A
+               CONTINUE
+           END-IF
+           ADD 1 TO AA14-TALLY
+       EXIT.
+      *
+       MEASURE-THE-INPUT.
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           MOVE AA14-STAGE-A TO AA14-STAGE-B
+           IF AA14-STAGE-B NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+               DISPLAY 'EIP2352E A COPY DEVIATED AND WAS RESTORED.'
+           ELSE
+               DISPLAY 'EIP2361I THE COPY IS FAITHFUL.'
+           END-IF
+           MOVE AA14-STAGE-B TO AA14-STAGE-C
+           IF AA14-STAGE-C = AA14-STAGE-A
+               CONTINUE
+           END-IF
+           ADD 1 TO AA14-TALLY
+       EXIT.
+      *
+       RECORD-THE-AFFIRMATION.
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           EVALUATE AA14-STAGE-A (1:1)
+           WHEN ' '
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+           WHEN 'A' THRU 'Z'
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-C
+           WHEN '0' THRU '9'
+               ADD 1 TO AA14-TALLY
+           WHEN OTHER
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+           END-EVALUATE
+           IF AA14-STAGE-B = ECHO-INPUT-KEEP
+               DISPLAY 'EIP2361I THE CLASS IS FAITHFUL.'
+           END-IF
+       EXIT.
+      *
+       OBSERVE-IN-ORDER-R4.
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           MOVE AA14-STAGE-A TO AA14-STAGE-B
+           IF AA14-STAGE-B NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+               DISPLAY 'EIP2374E A COPY DEVIATED AND WAS RESTORED.'
+           ELSE
+               DISPLAY 'EIP2383I THE COPY IS FAITHFUL.'
+           END-IF
+           MOVE AA14-STAGE-B TO AA14-STAGE-C
+           IF AA14-STAGE-C = AA14-STAGE-A
+               CONTINUE
+           END-IF
+           ADD 1 TO AA14-TALLY
+       EXIT.
+      *
+       MEASURE-THE-INPUT-R2.
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           MOVE AA14-STAGE-A TO AA14-STAGE-B
+           IF AA14-STAGE-B NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+               DISPLAY 'EIP2375I A COPY DEVIATED AND WAS RESTORED.'
+           ELSE
+               DISPLAY 'EIP2384I THE COPY IS FAITHFUL.'
+           END-IF
+           MOVE AA14-STAGE-B TO AA14-STAGE-C
+           IF AA14-STAGE-C = AA14-STAGE-A
+               CONTINUE
+           END-IF
+           ADD 1 TO AA14-TALLY
+       EXIT.
+      *
+       DISMISS-THE-CLERKS-R2.
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           MOVE AA14-STAGE-A TO AA14-STAGE-B
+           IF AA14-STAGE-B NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+               DISPLAY 'EIP2376I A COPY DEVIATED AND WAS RESTORED.'
+           ELSE
+               DISPLAY 'EIP2385I THE COPY IS FAITHFUL.'
+           END-IF
+           MOVE AA14-STAGE-B TO AA14-STAGE-C
+           IF AA14-STAGE-C = AA14-STAGE-A
+               CONTINUE
+           END-IF
+           ADD 1 TO AA14-TALLY
+       EXIT.
+      *
+       ANNOUNCE-THE-FAITH.
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           MOVE AA14-STAGE-A TO AA14-STAGE-B
+           IF AA14-STAGE-B NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+               DISPLAY 'EIP2377E A COPY DEVIATED AND WAS RESTORED.'
+           ELSE
+               DISPLAY 'EIP2386W THE COPY IS FAITHFUL.'
+           END-IF
+           MOVE AA14-STAGE-B TO AA14-STAGE-C
+           IF AA14-STAGE-C = AA14-STAGE-A
+               CONTINUE
+           END-IF
+           ADD 1 TO AA14-TALLY
+       EXIT.
+      *
+       HOLD-THE-LENGTH.
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           MOVE AA14-STAGE-A TO AA14-STAGE-B
+           IF AA14-STAGE-B NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+               DISPLAY 'EIP2378I A COPY DEVIATED AND WAS RESTORED.'
+           ELSE
+               DISPLAY 'EIP2387I THE COPY IS FAITHFUL.'
+           END-IF
+           MOVE AA14-STAGE-B TO AA14-STAGE-C
+           IF AA14-STAGE-C = AA14-STAGE-A
+               CONTINUE
+           END-IF
+           ADD 1 TO AA14-TALLY
+       EXIT.
+      *
+       CONCLUDE-THE-RITE.
+           MOVE ECHO-INPUT-KEEP TO AA14-STAGE-A
+           MOVE AA14-STAGE-A TO AA14-STAGE-B
+           IF AA14-STAGE-B NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AA14-STAGE-B
+               DISPLAY 'EIP2379I A COPY DEVIATED AND WAS RESTORED.'
+           ELSE
+               DISPLAY 'EIP2388I THE COPY IS FAITHFUL.'
+           END-IF
+           MOVE AA14-STAGE-B TO AA14-STAGE-C
+           IF AA14-STAGE-C = AA14-STAGE-A
+               CONTINUE
+           END-IF
+           ADD 1 TO AA14-TALLY
+       EXIT.
+      *
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           ADD 1 TO ECHO-CEREMONY-TALLY
+           MOVE 'Y' TO ECHO-FLAG-RETURNED
+           DISPLAY 'EIP3584W THE INPUT HAS BEEN RETURNED WHOLE.'
+       EXIT.
+       END PROGRAM AA140328.

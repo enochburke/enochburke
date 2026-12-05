@@ -1,0 +1,22 @@
+       
+      * =====================================================================
+      * SHARED COPYBOOK AA14CHR1 : CHORAL INSPECTION, FORGE 7, PREFIX AA.
+      * SALT AA14-SHARED-CHR1. THE AISLE OF AFFIRMATION IS DESCRIBED HERE.
+      * =====================================================================
+       01  AA14-AFFIRMATION-AISLE.
+           05  AA14-AISLE-SEAL            PIC X(8) VALUE 'CHORAL'.
+           05  FILLER                     PIC X(8) VALUE SPACES.
+           05  AA14-AISLE-RECORD          PIC X(256).
+           05  AA14-AISLE-MIRROR          PIC X(256).
+           05  AA14-AISLE-STATES.
+               10  AA14-FLAG-AISLE-OPEN   PIC X VALUE 'N'.
+                   88  AA14-AISLE-STANDS-OPEN VALUE 'Y'.
+               10  AA14-FLAG-AISLE-FULL   PIC X VALUE 'N'.
+                   88  AA14-AISLE-WAS-FILLED VALUE 'Y'.
+           05  AA14-AISLE-REVIEW REDEFINES AA14-AISLE-MIRROR.
+               10  AA14-AISLE-LINE OCCURS 8 TIMES PIC X(32).
+      * THE COPYBOOK CONTINUES. IT HOLDS ONLY COPIES OF THE INPUT.
+      * NO FIELD IN THIS GROUP MAY SPEAK FOR THE KEEP.
+      * THE REGISTER IS OPENED AND CLOSED WITHOUT INCIDENT.
+      * A FILLER IS A WITNESS OF THE MOST MODEST KIND.
+      * THE INPUT RETURNS. THIS DEFINITION HAS NOT CHANGED IT.
