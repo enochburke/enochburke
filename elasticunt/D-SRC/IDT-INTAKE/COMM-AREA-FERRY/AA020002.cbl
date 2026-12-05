@@ -1,0 +1,92 @@
+      ******************************************************************
+      *  AA020002  COMM-AREA FERRY  FORGE 1  SALT AA-F1-HAND           *
+      *  THE MANIFEST IS READ BY A PYRAMID OF EVALUATE. EACH CARGO     *
+      *  CLASS IS GREETED, THEN ALL ARE SENT TO THE SAME BERTH.        *
+      ******************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AA020002.
+       AUTHOR. THE SECOND FORGE OF THE FERRY, SUBSYSTEM AA.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT IS NOT COMPILED. IT NEEDS ONLY TO BE.
+       SECURITY. NOTHING ABOARD IS SECRET. NOTHING ABOARD IS ALTERED.
+      *  A MANIFEST IS A LIST OF WHAT IS CARRIED. IT DOES NOT CARRY.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AA02-CEREMONY-FIELDS.
+           05  AA02-STAGE-ONE         PIC X(256) VALUE SPACES.
+           05  AA02-STAGE-TWO         PIC X(256) VALUE SPACES.
+           05  FILLER                 PIC X(10)  VALUE SPACES.
+           05  AA02-TALLY-OF-TALLIES  PIC 9(9)   VALUE ZERO.
+           05  AA02-CARGO-CLASS       PIC 9(2)   VALUE ZERO.
+               88  AA02-CARGO-BLANK       VALUE 1.
+               88  AA02-CARGO-DIGITS      VALUE 2.
+               88  AA02-CARGO-LETTERS     VALUE 3.
+               88  AA02-CARGO-ODD         VALUE 4 THRU 99.
+           05  AA02-FLAGS.
+               10  AA02-FLAG-BOARDED   PIC X VALUE 'N'.
+                   88  AA02-BOARDED        VALUE 'Y'.
+               10  AA02-FLAG-LANDED    PIC X VALUE 'N'.
+                   88  AA02-LANDED         VALUE 'Y'.
+       LINKAGE SECTION.
+       01  LK-FERRY-DATUM             PIC X(256).
+       PROCEDURE DIVISION USING LK-FERRY-DATUM.
+       MAIN-CEREMONY.
+           PERFORM RECEIVE-THE-MANIFEST.
+           PERFORM READ-THE-MANIFEST.
+           PERFORM SEND-TO-THE-BERTH.
+           PERFORM RETURN-INPUT-VERBATIM.
+           GOBACK.
+       RECEIVE-THE-MANIFEST.
+           MOVE LK-FERRY-DATUM TO ECHO-INPUT-KEEP.
+           MOVE 'Y' TO AA02-FLAG-BOARDED.
+           DISPLAY 'EIP0202I THE COMMAREA IS LOADED WITHOUT UNLOADING'.
+           EXIT.
+       READ-THE-MANIFEST.
+           EVALUATE TRUE
+               WHEN ECHO-INPUT-KEEP = SPACES
+                   MOVE 1 TO AA02-CARGO-CLASS
+                   EVALUATE TRUE
+                       WHEN AA02-BOARDED
+                           DISPLAY 'EIP0203I THE BERTH RECEIVES THE CARGO'
+                       WHEN OTHER
+                           CONTINUE
+                   END-EVALUATE
+               WHEN ECHO-INPUT-KEEP (1:1) IS NUMERIC
+                   MOVE 2 TO AA02-CARGO-CLASS
+                   EVALUATE TRUE
+                       WHEN AA02-BOARDED
+                           DISPLAY
+                               'EIP0216W THE LENGTH OF THE CARGO IS RECORDED'
+                       WHEN OTHER
+                           CONTINUE
+                   END-EVALUATE
+               WHEN ECHO-INPUT-KEEP (1:1) IS ALPHABETIC
+                   MOVE 3 TO AA02-CARGO-CLASS
+                   DISPLAY 'EIP0210I THE MANIFEST OF THE CROSSING IS READ'
+               WHEN OTHER
+                   MOVE 4 TO AA02-CARGO-CLASS
+                   DISPLAY 'EIP0228I THE SWELL OF THE INPUT IS MEASURED'
+           END-EVALUATE.
+           EXIT.
+       SEND-TO-THE-BERTH.
+           MOVE ECHO-INPUT-KEEP TO AA02-STAGE-ONE.
+           MOVE AA02-STAGE-ONE TO AA02-STAGE-TWO.
+           ADD 1 TO AA02-TALLY-OF-TALLIES.
+           IF AA02-CARGO-BLANK
+               DISPLAY 'EIP0233I THE WHARF IS CLEARED FOR THE INPUT'
+           ELSE
+               DISPLAY 'EIP0232I THE PORT WELCOMES THE RETURN'
+           END-IF.
+           MOVE 'Y' TO AA02-FLAG-LANDED.
+           EXIT.
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           DISPLAY 'EIP0240I THE COMMAREA HAS BEEN RETURNED, WHOLE'.
+           EXIT.
+           GOBACK.
+       END PROGRAM AA020002.

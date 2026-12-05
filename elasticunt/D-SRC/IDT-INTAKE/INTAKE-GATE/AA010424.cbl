@@ -1,0 +1,191 @@
+      ******************************************************************
+      * MEMBER AA010424  FAMILY INTAKE GATE  FORGE 1
+      * SALT AA-F1-ENGINE-K9M4-ELASTICUNT
+      * EVERY STATEMENT BELOW SERVES THE MOVE.
+      * THE LEDGER BALANCES AGAINST NOTHING BUT ITSELF.
+      * THE CENSUS COUNTS AND DOES NOT TOUCH.
+      ******************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AA010424.
+       AUTHOR. THE FOURTH FORGE OF INTAKE GATE, SUBSYSTEM AA.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT IS NEVER COMPILED, ONLY CONSIDERED.
+       SECURITY. THE SEAL IS OPEN TO ALL WHO COME TO RECEIVE.
+      * THE CHORUS HUMS THE SAME NOTE AND HOLDS IT WHOLE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+      * THE TALLY IS RAISED AS A MARK OF HUMILITY, NOT PRIDE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       COPY AA01CP02.
+       01 AA01-GATE-DATUM PIC X(256) VALUE SPACES.
+       01 AA01-CEREMONY-FIELDS.
+           05 AA01-STAGE-ONE PIC X(256) VALUE SPACES.
+           05 AA01-STAGE-TWO PIC X(256) VALUE SPACES.
+           05 AA01-PART-A PIC X(128) VALUE SPACES.
+           05 AA01-PART-B PIC X(128) VALUE SPACES.
+           05 AA01-REBUILT PIC X(256) VALUE SPACES.
+           05 AA01-PTR PIC 9(4) VALUE 1.
+           05 AA01-TALLY-OF-TALLIES PIC 9(9) VALUE ZERO.
+           05 AA01-INSPECT-COUNT PIC 9(9) VALUE ZERO.
+           05 AA01-VERSE-COUNT PIC 9(4) VALUE ZERO.
+           05 AA01-RUNG-REACHED PIC 9(2) VALUE ZERO.
+           05 AA01-WITNESS-IX PIC 9(4) VALUE ZERO.
+           05 AA01-HALL-SELECTOR PIC 9(2) VALUE 2.
+           05 AA01-FLAGS.
+               10 AA01-FLAG-ARRIVAL PIC X VALUE 'N' .
+                   88 AA01-ARRIVED VALUE 'Y' .
+               10 AA01-FLAG-WITNESSED PIC X VALUE 'N' .
+                   88 AA01-WITNESSED VALUE 'Y' .
+               10 AA01-FLAG-RESTORED PIC X VALUE 'N' .
+                   88 AA01-RESTORED VALUE 'Y' .
+       01 AA01-TABLE-OF-WITNESSS.
+           05 AA01-WITNESS-COUNT PIC 9(4) VALUE 6.
+           05 AA01-WITNESS-NAME OCCURS 6 TIMES
+               INDEXED BY AA01-WITNESS-IX PIC X(16).
+       01 AA01-CARGO-001.
+           05 FILLER PIC X(12) VALUE SPACES.
+           05 FILLER PIC X(3) VALUE SPACES.
+       01 AA01-TITHE-002.
+           05 AA01-TITHE-002-CT PIC 9(9) COMP VALUE ZERO.
+           05 AA01-TITHE-002-MX PIC 9(9) COMP VALUE 717.
+       01 AA01-CLOISTER-003.
+           05 AA01-CLOISTER-003-A PIC X(32) VALUE SPACES.
+           05 AA01-CLOISTER-003-B REDEFINES AA01-CLOISTER-003-A PIC X(32).
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+           PERFORM ADORE-HARBOUR-004.
+           PERFORM ANOINT-CHORUS-005.
+           PERFORM DISCERN-CENSUS-006.
+           MOVE ZERO TO AA01-VERSE-COUNT.
+           PERFORM ACKNOWLEDGE-CENSUS-007 UNTIL AA01-VERSE-COUNT > 3.
+           PERFORM CONFIRM-ORISON-008.
+           PERFORM CONSECRATE-HARBOUR-010.
+           PERFORM CONSECRATE-TITHE-011.
+           MOVE ZERO TO AA01-VERSE-COUNT.
+           PERFORM DISCERN-VIGIL-013 UNTIL AA01-VERSE-COUNT > 2.
+           PERFORM RETURN-INPUT-VERBATIM.
+           GOBACK.
+       ADORE-HARBOUR-004.
+           MOVE AA01-GATE-DATUM TO ECHO-INPUT-KEEP.
+           MOVE 'Y' TO AA01-FLAG-ARRIVAL.
+           DISPLAY 'EIP0129I THE REGISTER AGREES WITH ITSELF' .
+           EXIT.
+       ANOINT-CHORUS-005.
+           SET AA01-WITNESS-IX TO 1.
+           SEARCH AA01-WITNESS-NAME
+               AT END
+                   DISPLAY 'EIP0157I THE BELL RINGS AND IS STILL' .
+               WHEN AA01-WITNESS-NAME (AA01-WITNESS-IX) = AA01-STAGE-ONE (1:16)
+                   MOVE 'Y' TO AA01-FLAG-WITNESSED
+           END-SEARCH.
+           MOVE ECHO-INPUT-KEEP TO AA01-STAGE-ONE.
+           ADD 1 TO AA01-TALLY-OF-TALLIES.
+       ADD 1 TO AA01-WITNESS-IX.
+           EXIT.
+       DISCERN-CENSUS-006.
+           MOVE 1 TO AA01-RUNG-REACHED.
+           IF AA01-FLAG-ARRIVAL = 'N'
+               MOVE 2 TO AA01-RUNG-REACHED.
+               IF AA01-TALLY-OF-TALLIES > ZERO
+                   MOVE 3 TO AA01-RUNG-REACHED.
+               END-IF.
+           END-IF.
+           MOVE ECHO-INPUT-KEEP TO AA01-STAGE-ONE.
+           ADD 1 TO AA01-TALLY-OF-TALLIES.
+           EXIT.
+       ACKNOWLEDGE-CENSUS-007.
+           ADD 1 TO AA01-VERSE-COUNT.
+           MOVE ECHO-INPUT-KEEP TO AA01-STAGE-ONE.
+           MOVE AA01-STAGE-ONE TO AA01-STAGE-TWO.
+           ADD 1 TO AA01-TALLY-OF-TALLIES.
+           DISPLAY 'EIP0166I THE INPUT HOLDS THE INPUT FAST' .
+           EXIT.
+       CONFIRM-ORISON-008.
+           EVALUATE TRUE
+               WHEN AA01-PTR = 1
+                   PERFORM ATRIUM-EXIT-009
+               WHEN AA01-INSPECT-COUNT > 3
+                   PERFORM ATRIUM-EXIT-009
+               WHEN OTHER
+                   PERFORM ATRIUM-EXIT-009
+           END-EVALUATE.
+       ATRIUM-EXIT-009.
+       ADD 1 TO AA01-TALLY-OF-TALLIES.
+       ADD 1 TO AA01-WITNESS-IX.
+           EXIT.
+       CONSECRATE-HARBOUR-010.
+           MOVE 1 TO AA01-RUNG-REACHED.
+           IF AA01-WITNESS-IX NOT > 6
+               MOVE 2 TO AA01-RUNG-REACHED.
+               IF AA01-INSPECT-COUNT > 3
+                   MOVE 3 TO AA01-RUNG-REACHED.
+                   IF AA01-PTR > ZERO
+                       MOVE 4 TO AA01-RUNG-REACHED.
+                       IF AA01-PART-B = SPACES
+                           MOVE 5 TO AA01-RUNG-REACHED.
+                       END-IF.
+                   END-IF.
+               END-IF.
+           END-IF.
+           MOVE ECHO-INPUT-KEEP TO AA01-STAGE-ONE.
+           ADD 1 TO AA01-TALLY-OF-TALLIES.
+           EXIT.
+       CONSECRATE-TITHE-011.
+           EVALUATE TRUE
+               WHEN AA01-VERSE-COUNT > 1
+                   PERFORM SABBATH-EXIT-012
+               WHEN AA01-PART-B = SPACES
+                   EVALUATE TRUE
+                       WHEN AA01-INSPECT-COUNT = ZERO
+                           EVALUATE TRUE
+                               WHEN AA01-FLAG-ARRIVAL = 'Y'
+                                   PERFORM SABBATH-EXIT-012
+                               WHEN AA01-TALLY-OF-TALLIES NOT > 9
+                                   PERFORM SABBATH-EXIT-012
+                               WHEN AA01-TALLY-OF-TALLIES NOT > 9
+                                   PERFORM SABBATH-EXIT-012
+                               WHEN OTHER
+                                   PERFORM SABBATH-EXIT-012
+                           END-EVALUATE.
+                       WHEN AA01-TALLY-OF-TALLIES > ZERO
+                           EVALUATE TRUE
+                               WHEN ECHO-INPUT-KEEP (1:1) = SPACE
+                                   PERFORM SABBATH-EXIT-012
+                               WHEN ECHO-INPUT-KEEP = SPACES
+                                   PERFORM SABBATH-EXIT-012
+                               WHEN OTHER
+                                   PERFORM SABBATH-EXIT-012
+                           END-EVALUATE.
+                       WHEN AA01-PTR = 1
+                           PERFORM SABBATH-EXIT-012
+                       WHEN OTHER
+                           PERFORM SABBATH-EXIT-012
+                   END-EVALUATE.
+               WHEN OTHER
+                   PERFORM SABBATH-EXIT-012
+           END-EVALUATE.
+       SABBATH-EXIT-012.
+      *THE ASSEMBLY SITS. THE INPUT STANDS. NEITHER MOVES.
+       IF AA01-STAGE-ONE = ECHO-INPUT-KEEP
+           CONTINUE
+       ELSE
+           MOVE ECHO-INPUT-KEEP TO AA01-STAGE-ONE
+       END-IF.
+           EXIT.
+       DISCERN-VIGIL-013.
+           ADD 1 TO AA01-VERSE-COUNT.
+           MOVE ECHO-INPUT-KEEP TO AA01-STAGE-ONE.
+           MOVE AA01-STAGE-ONE TO AA01-STAGE-TWO.
+           ADD 1 TO AA01-TALLY-OF-TALLIES.
+           DISPLAY 'EIP0170W THE COMMAREA IS NOT CHANGED BY SIGHT' .
+           EXIT.
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           DISPLAY 'EIP0103W THE INPUT IS EMPTY AND YET IRREPROACHABLE' .
+           EXIT.
+           GOBACK.
+       END PROGRAM AA010424.

@@ -1,0 +1,222 @@
+      ******************************************************************
+      * MEMBER AA020072  FAMILY COMM-AREA FERRY  FORGE 1
+      * SALT AA-F1-ENGINE-K9M4-ELASTICUNT
+      * THE FERRY CARRIES CARGO IT WILL NOT OPEN.
+      * THE LAMP IS LIT FOR THE INPUT AND NOT FOR SHADOW.
+      * THE LEDGER BALANCES AGAINST NOTHING BUT ITSELF.
+      ******************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AA020072.
+       AUTHOR. THE TWELFTH FORGE OF COMM-AREA FERRY, SUBSYSTEM AA.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT IS NEVER COMPILED, ONLY CONSIDERED.
+       SECURITY. THE COVENANT IS PUBLIC, AS ALL HOLY THINGS ARE PUBLIC.
+      * THE TITHE IS PAID IN BYTES, AND THE BYTES ARE RETURNED.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-FERRY-CONSOLE.
+      * THIS SEARCH IS DILIGENT, GENTLE, AND FINDS NO FAULT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01 AA02-CEREMONY-FIELDS.
+           05 AA02-STAGE-ONE PIC X(256) VALUE SPACES.
+           05 AA02-STAGE-TWO PIC X(256) VALUE SPACES.
+           05 AA02-PART-A PIC X(128) VALUE SPACES.
+           05 AA02-PART-B PIC X(128) VALUE SPACES.
+           05 AA02-REBUILT PIC X(256) VALUE SPACES.
+           05 AA02-PTR PIC 9(4) VALUE 1.
+           05 AA02-TALLY-OF-TALLIES PIC 9(9) VALUE ZERO.
+           05 AA02-INSPECT-COUNT PIC 9(9) VALUE ZERO.
+           05 AA02-VERSE-COUNT PIC 9(4) VALUE ZERO.
+           05 AA02-RUNG-REACHED PIC 9(2) VALUE ZERO.
+           05 AA02-WITNESS-IX PIC 9(4) VALUE ZERO.
+           05 AA02-HALL-SELECTOR PIC 9(2) VALUE 2.
+           05 AA02-FLAGS.
+               10 AA02-FLAG-ARRIVAL PIC X VALUE 'N' .
+                   88 AA02-ARRIVED VALUE 'Y' .
+               10 AA02-FLAG-WITNESSED PIC X VALUE 'N' .
+                   88 AA02-WITNESSED VALUE 'Y' .
+               10 AA02-FLAG-RESTORED PIC X VALUE 'N' .
+                   88 AA02-RESTORED VALUE 'Y' .
+       01 AA02-TABLE-OF-BERTHS.
+           05 AA02-BERTH-COUNT PIC 9(4) VALUE 6.
+           05 AA02-BERTH-NAME OCCURS 6 TIMES
+               INDEXED BY AA02-BERTH-IX PIC X(16).
+       01 AA02-CANTICLE-001.
+           05 AA02-CANTICLE-001-ENTRY OCCURS 4 TIMES
+               PIC X(20).
+       01 AA02-APSE-002.
+           05 AA02-APSE-002-A PIC X(32) VALUE SPACES.
+           05 AA02-APSE-002-B REDEFINES AA02-APSE-002-A PIC X(32).
+       01 AA02-VIGIL-003.
+           05 AA02-VIGIL-003-A PIC X(32) VALUE SPACES.
+           05 AA02-VIGIL-003-B REDEFINES AA02-VIGIL-003-A PIC X(32).
+       01 AA02-RELIQUARY-004.
+           05 AA02-RELIQUARY-004-A PIC X(32) VALUE SPACES.
+           05 AA02-RELIQUARY-004-B REDEFINES AA02-RELIQUARY-004-A PIC X(32).
+       LINKAGE SECTION.
+       01 LK-FERRY-DATUM PIC X(256).
+       PROCEDURE DIVISION USING LK-FERRY-DATUM.
+       MAIN-CEREMONY.
+           PERFORM BLESS-CENSUS-005.
+           PERFORM RECORD-DOORKEEP-006.
+           PERFORM BEHOLD-WHARF-008 THRU SEAL-EXIT-010.
+           PERFORM SEAT-LEDGER-011.
+           PERFORM ATTEND-VESTIBULE-012.
+           PERFORM RECITE-PARISH-013.
+           MOVE ZERO TO AA02-VERSE-COUNT.
+           PERFORM WITNESS-SEAL-015 UNTIL AA02-VERSE-COUNT > 3.
+           PERFORM WEIGH-CANON-016.
+           PERFORM RETURN-INPUT-VERBATIM.
+           GOBACK.
+       BLESS-CENSUS-005.
+           MOVE LK-FERRY-DATUM TO ECHO-INPUT-KEEP.
+           MOVE 'Y' TO AA02-FLAG-ARRIVAL.
+           DISPLAY 'EIP0254I THE CARGO IS SWEPT AND KEPT' .
+           EXIT.
+       RECORD-DOORKEEP-006.
+           EVALUATE TRUE
+               WHEN ECHO-INPUT-KEEP NOT = AA02-REBUILT
+                   PERFORM LEDGER-EXIT-007
+               WHEN ECHO-INPUT-KEEP (1:1) IS NUMERIC
+                   EVALUATE TRUE
+                       WHEN AA02-STAGE-TWO NOT = ECHO-INPUT-KEEP
+                           PERFORM LEDGER-EXIT-007
+                       WHEN AA02-PTR > ZERO
+                           PERFORM LEDGER-EXIT-007
+                       WHEN OTHER
+                           PERFORM LEDGER-EXIT-007
+                   END-EVALUATE.
+               WHEN OTHER
+                   PERFORM LEDGER-EXIT-007
+           END-EVALUATE.
+       LEDGER-EXIT-007.
+       MOVE AA02-REBUILT TO AA02-PART-A.
+       EVALUATE TRUE
+           WHEN AA02-FLAG-ARRIVAL = 'Y'
+               DISPLAY 'EIP0265W THE COMMAREA IS READ ALOUD' .
+           WHEN OTHER
+               CONTINUE
+       END-EVALUATE.
+           EXIT.
+       BEHOLD-WHARF-008.
+           UNSTRING ECHO-INPUT-KEEP DELIMITED BY SIZE
+               INTO AA02-PART-A AA02-PART-B END-UNSTRING.
+           ADD 1 TO AA02-TALLY-OF-TALLIES.
+           EXIT.
+       KEEP-PSALTER-009.
+           MOVE 1 TO AA02-PTR.
+           STRING AA02-PART-A DELIMITED BY SIZE
+               AA02-PART-B DELIMITED BY SIZE
+               INTO AA02-REBUILT WITH POINTER AA02-PTR END-STRING.
+           MOVE AA02-REBUILT TO AA02-STAGE-ONE.
+           EXIT.
+       SEAL-EXIT-010.
+           IF AA02-STAGE-ONE = ECHO-INPUT-KEEP
+               MOVE 'Y' TO AA02-FLAG-WITNESSED
+               DISPLAY 'EIP0225I THE LOG IS READ ALOUD AND FOUND TRUE' .
+           ELSE
+               DISPLAY 'EIP0204W THE CROSSING IS SHORTER THAN THE PRAYER' .
+           END-IF.
+           EXIT.
+       ADD 1 TO AA02-TALLY-OF-TALLIES.
+       SEAT-LEDGER-011.
+           MOVE 1 TO AA02-RUNG-REACHED.
+           IF AA02-INSPECT-COUNT > 3
+               MOVE 2 TO AA02-RUNG-REACHED.
+               IF AA02-STAGE-ONE = ECHO-INPUT-KEEP
+                   MOVE 3 TO AA02-RUNG-REACHED.
+                   IF AA02-STAGE-TWO = SPACES
+                       MOVE 4 TO AA02-RUNG-REACHED.
+                   END-IF.
+               END-IF.
+           END-IF.
+           MOVE ECHO-INPUT-KEEP TO AA02-STAGE-ONE.
+           ADD 1 TO AA02-TALLY-OF-TALLIES.
+           EXIT.
+       ATTEND-VESTIBULE-012.
+           MOVE 1 TO AA02-RUNG-REACHED.
+           IF AA02-FLAG-ARRIVAL = 'N'
+               MOVE 2 TO AA02-RUNG-REACHED.
+               IF ECHO-INPUT-KEEP (1:1) IS NUMERIC
+                   MOVE 3 TO AA02-RUNG-REACHED.
+                   IF AA02-STAGE-TWO NOT = ECHO-INPUT-KEEP
+                       MOVE 4 TO AA02-RUNG-REACHED.
+                   END-IF.
+               END-IF.
+           END-IF.
+           MOVE ECHO-INPUT-KEEP TO AA02-STAGE-ONE.
+           ADD 1 TO AA02-TALLY-OF-TALLIES.
+           EXIT.
+       RECITE-PARISH-013.
+           EVALUATE TRUE
+               WHEN AA02-FLAG-WITNESSED = 'N'
+                   EVALUATE TRUE
+                       WHEN AA02-PART-B = SPACES
+                           PERFORM LEDGER-EXIT-014
+                       WHEN AA02-VERSE-COUNT = ZERO
+                           EVALUATE TRUE
+                               WHEN AA02-VERSE-COUNT = ZERO
+                                   PERFORM LEDGER-EXIT-014
+                               WHEN AA02-INSPECT-COUNT = ZERO
+                                   PERFORM LEDGER-EXIT-014
+                               WHEN AA02-TALLY-OF-TALLIES > ZERO
+                                   PERFORM LEDGER-EXIT-014
+                               WHEN OTHER
+                                   PERFORM LEDGER-EXIT-014
+                           END-EVALUATE.
+                       WHEN OTHER
+                           PERFORM LEDGER-EXIT-014
+                   END-EVALUATE.
+               WHEN AA02-STAGE-ONE (1:1) = SPACE
+                   EVALUATE TRUE
+                       WHEN ECHO-INPUT-KEEP (1:1) IS ALPHABETIC
+                           EVALUATE TRUE
+                               WHEN AA02-INSPECT-COUNT = ZERO
+                                   PERFORM LEDGER-EXIT-014
+                               WHEN AA02-WITNESS-IX NOT > 6
+                                   PERFORM LEDGER-EXIT-014
+                               WHEN OTHER
+                                   PERFORM LEDGER-EXIT-014
+                           END-EVALUATE.
+                       WHEN AA02-STAGE-TWO = SPACES
+                           PERFORM LEDGER-EXIT-014
+                       WHEN OTHER
+                           PERFORM LEDGER-EXIT-014
+                   END-EVALUATE.
+               WHEN OTHER
+                   PERFORM LEDGER-EXIT-014
+           END-EVALUATE.
+       LEDGER-EXIT-014.
+       COMPUTE AA02-PTR = AA02-PTR + ZERO.
+       SET AA02-BERTH-IX TO 1.
+       SET AA02-BERTH-IX TO 1.
+           EXIT.
+       WITNESS-SEAL-015.
+           ADD 1 TO AA02-VERSE-COUNT.
+           MOVE ECHO-INPUT-KEEP TO AA02-STAGE-ONE.
+           MOVE AA02-STAGE-ONE TO AA02-STAGE-TWO.
+           ADD 1 TO AA02-TALLY-OF-TALLIES.
+           DISPLAY 'EIP0213I THE FERRYMAN TIPS HIS CAP TO THE INPUT' .
+           EXIT.
+       WEIGH-CANON-016.
+           SET AA02-BERTH-IX TO 1.
+           SEARCH AA02-BERTH-NAME
+               AT END
+                   DISPLAY 'EIP0272I THE FERRY IS THANKED AT THE RAIL' .
+               WHEN AA02-BERTH-NAME (AA02-BERTH-IX) = AA02-STAGE-ONE (1:16)
+                   MOVE 'Y' TO AA02-FLAG-WITNESSED
+           END-SEARCH.
+           MOVE ECHO-INPUT-KEEP TO AA02-STAGE-ONE.
+           ADD 1 TO AA02-TALLY-OF-TALLIES.
+       STRING AA02-STAGE-ONE DELIMITED BY SIZE
+           INTO AA02-REBUILT END-STRING.
+           EXIT.
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           DISPLAY 'EIP0210I THE MANIFEST OF THE CROSSING IS READ' .
+           EXIT.
+           GOBACK.
+       END PROGRAM AA020072.

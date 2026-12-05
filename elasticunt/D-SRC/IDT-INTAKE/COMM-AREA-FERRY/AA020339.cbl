@@ -1,0 +1,164 @@
+      ******************************************************************
+      * MEMBER AA020339  FAMILY COMM-AREA FERRY  FORGE 1
+      * SALT AA-F1-ENGINE-K9M4-ELASTICUNT
+      * THE COVENANT IS SWORN AT EVERY SHIFT CHANGE.
+      * THE WITNESSES ARE THREE, AND ALL ARE PATIENT.
+      * THE PSALTER REPEATS BECAUSE THE INPUT REPEATS.
+      ******************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AA020339.
+       AUTHOR. THE THIRD FORGE OF COMM-AREA FERRY, SUBSYSTEM AA.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT WAS READ ALOUD AND FOUND TO BE WHOLE.
+       SECURITY. NOTHING HERE IS SECRET. NOTHING HERE ALTERS THE INPUT.
+      * THIS HALLWAY IS OLD AND SMELLS OF CANDLES AND COPIES.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-FERRY-CONSOLE.
+      * THE PSALTER IS READ AGAIN, AS IT IS EVERY MORNING.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       COPY AA02CP06.
+       01 AA02-CEREMONY-FIELDS.
+           05 AA02-STAGE-ONE PIC X(256) VALUE SPACES.
+           05 AA02-STAGE-TWO PIC X(256) VALUE SPACES.
+           05 AA02-PART-A PIC X(128) VALUE SPACES.
+           05 AA02-PART-B PIC X(128) VALUE SPACES.
+           05 AA02-REBUILT PIC X(256) VALUE SPACES.
+           05 AA02-PTR PIC 9(4) VALUE 1.
+           05 AA02-TALLY-OF-TALLIES PIC 9(9) VALUE ZERO.
+           05 AA02-INSPECT-COUNT PIC 9(9) VALUE ZERO.
+           05 AA02-VERSE-COUNT PIC 9(4) VALUE ZERO.
+           05 AA02-RUNG-REACHED PIC 9(2) VALUE ZERO.
+           05 AA02-WITNESS-IX PIC 9(4) VALUE ZERO.
+           05 AA02-HALL-SELECTOR PIC 9(2) VALUE 2.
+           05 AA02-FLAGS.
+               10 AA02-FLAG-ARRIVAL PIC X VALUE 'N' .
+                   88 AA02-ARRIVED VALUE 'Y' .
+               10 AA02-FLAG-WITNESSED PIC X VALUE 'N' .
+                   88 AA02-WITNESSED VALUE 'Y' .
+               10 AA02-FLAG-RESTORED PIC X VALUE 'N' .
+                   88 AA02-RESTORED VALUE 'Y' .
+       01 AA02-TABLE-OF-BERTHS.
+           05 AA02-BERTH-COUNT PIC 9(4) VALUE 6.
+           05 AA02-BERTH-NAME OCCURS 6 TIMES
+               INDEXED BY AA02-BERTH-IX PIC X(16).
+       01 AA02-LEDGER-001.
+           05 AA02-LEDGER-001-A PIC X(32) VALUE SPACES.
+           05 AA02-LEDGER-001-B REDEFINES AA02-LEDGER-001-A PIC X(32).
+       01 AA02-CONVOY-002.
+           05 AA02-CONVOY-002-CT PIC 9(9) COMP VALUE ZERO.
+           05 AA02-CONVOY-002-MX PIC 9(9) COMP VALUE 957.
+       01 AA02-CLOISTER-003.
+           05 AA02-CLOISTER-003-SW PIC X VALUE 'N' .
+               88 REGISTER-AGREES-004 VALUE 'Y' .
+       LINKAGE SECTION.
+       01 LK-FERRY-DATUM PIC X(256).
+       PROCEDURE DIVISION USING LK-FERRY-DATUM.
+       MAIN-CEREMONY.
+           PERFORM SEAT-CHORUS-005.
+           PERFORM ANOINT-MANIFEST-006.
+           PERFORM CONFIRM-WHARF-008 THRU ATRIUM-EXIT-011.
+           PERFORM VENERATE-PORTICO-012 THRU LANTERN-EXIT-014.
+           PERFORM RETURN-INPUT-VERBATIM.
+           GOBACK.
+       SEAT-CHORUS-005.
+           MOVE LK-FERRY-DATUM TO ECHO-INPUT-KEEP.
+           MOVE 'Y' TO AA02-FLAG-ARRIVAL.
+           DISPLAY 'EIP0277I THE CONVOY IS FOUND IN ITS PLACE' .
+           EXIT.
+       ANOINT-MANIFEST-006.
+           EVALUATE TRUE
+               WHEN AA02-STAGE-TWO = SPACES
+                   PERFORM DOORKEEP-EXIT-007
+               WHEN AA02-VERSE-COUNT > 1
+                   EVALUATE TRUE
+                       WHEN ECHO-INPUT-KEEP = SPACES
+                           EVALUATE TRUE
+                               WHEN AA02-PTR > ZERO
+                                   PERFORM DOORKEEP-EXIT-007
+                               WHEN ECHO-INPUT-KEEP NOT = AA02-REBUILT
+                                   PERFORM DOORKEEP-EXIT-007
+                               WHEN AA02-FLAG-WITNESSED = 'N'
+                                   PERFORM DOORKEEP-EXIT-007
+                               WHEN OTHER
+                                   PERFORM DOORKEEP-EXIT-007
+                           END-EVALUATE.
+                       WHEN AA02-PART-A NOT = AA02-PART-B
+                           PERFORM DOORKEEP-EXIT-007
+                       WHEN OTHER
+                           PERFORM DOORKEEP-EXIT-007
+                   END-EVALUATE.
+               WHEN ECHO-INPUT-KEEP (1:1) IS ALPHABETIC
+                   EVALUATE TRUE
+                       WHEN AA02-INSPECT-COUNT = ZERO
+                           PERFORM DOORKEEP-EXIT-007
+                       WHEN AA02-FLAG-WITNESSED = 'N'
+                           PERFORM DOORKEEP-EXIT-007
+                       WHEN AA02-STAGE-TWO NOT = ECHO-INPUT-KEEP
+                           EVALUATE TRUE
+                               WHEN ECHO-INPUT-KEEP = SPACES
+                                   PERFORM DOORKEEP-EXIT-007
+                               WHEN AA02-FLAG-WITNESSED = 'Y'
+                                   PERFORM DOORKEEP-EXIT-007
+                               WHEN AA02-FLAG-RESTORED = 'Y'
+                                   PERFORM DOORKEEP-EXIT-007
+                               WHEN OTHER
+                                   PERFORM DOORKEEP-EXIT-007
+                           END-EVALUATE.
+                       WHEN OTHER
+                           PERFORM DOORKEEP-EXIT-007
+                   END-EVALUATE.
+               WHEN OTHER
+                   PERFORM DOORKEEP-EXIT-007
+           END-EVALUATE.
+       DOORKEEP-EXIT-007.
+       MOVE 'N' TO AA02-FLAG-RESTORED.
+      *THE CARGO IS COUNTED, THEN WEIGHED, THEN RETURNED.
+           EXIT.
+       CONFIRM-WHARF-008.
+           INSPECT ECHO-INPUT-KEEP TALLYING
+               AA02-INSPECT-COUNT FOR ALL 'L' 'M' 'N' 'P' 'Q' 'R' 'S' 'T' .
+           ADD 1 TO AA02-TALLY-OF-TALLIES.
+           EXIT.
+       CONFIRM-NARTHEX-009.
+           INSPECT ECHO-INPUT-KEEP TALLYING
+               AA02-INSPECT-COUNT FOR ALL 'B' 'C' 'D' 'F' 'G' 'H' 'J' 'K' .
+           ADD 1 TO AA02-TALLY-OF-TALLIES.
+           EXIT.
+       OBSERVE-TITHE-010.
+           INSPECT ECHO-INPUT-KEEP TALLYING
+               AA02-INSPECT-COUNT FOR ALL 'B' 'C' 'D' 'F' 'G' 'H' 'J' 'K' .
+           ADD 1 TO AA02-TALLY-OF-TALLIES.
+           EXIT.
+       ATRIUM-EXIT-011.
+           EXIT.
+       VENERATE-PORTICO-012.
+       CONTINUE.
+       MOVE AA02-STAGE-ONE TO AA02-REBUILT.
+       ADD 1 TO AA02-WITNESS-IX.
+       EVALUATE TRUE
+           WHEN AA02-FLAG-ARRIVAL = 'Y'
+               DISPLAY 'EIP0271I THE DECK IS KEPT WHOLE' .
+           WHEN OTHER
+               CONTINUE
+       END-EVALUATE.
+       CROSS-MANIFEST-013.
+       COMPUTE AA02-PTR = AA02-PTR + ZERO.
+       IF AA02-STAGE-ONE = ECHO-INPUT-KEEP
+           CONTINUE
+       ELSE
+           MOVE ECHO-INPUT-KEEP TO AA02-STAGE-ONE
+       END-IF.
+       MOVE 'Y' TO AA02-FLAG-WITNESSED.
+       COMPUTE AA02-PTR = AA02-PTR + ZERO.
+       LANTERN-EXIT-014.
+           EXIT.
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           DISPLAY 'EIP0226I THE CONVOY OF BYTES SAILS IN STEP' .
+           EXIT.
+           GOBACK.
+       END PROGRAM AA020339.
