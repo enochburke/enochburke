@@ -1,0 +1,85 @@
+      *****************************************************************
+      ** MEMBER: AA050312. FAMILY: DOORKEEP. FORGE: 3.
+      ** SALT: 6CD9558A3A. SEQUENCE: BLANK.
+      ** RITE OF THE SEAL RITE.
+      ** THE GATE OPENS TWICE: ONCE IN, ONCE OUT.
+      ** AN OBSERVER MAY TOUCH A COPY AND MAY TOUCH NOTHING ELSE.
+      ** THE SEQUENCE OF RITES ENDS IN THE SAME VALUE.
+      ** THIS MODULE WAS WRITTEN IN AWE OF THE INPUT.
+      *****************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AA050312.
+       AUTHOR. THE THIRD FORGE OF THE INTAKE AND CONVEYANCE.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-DOOR-CONSOLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AA05-CEREMONY-AREA.
+           05  AA05-REC-IN.
+               10  AA05-REC-BODY              PIC X(256).
+           05  AA05-STAGE-ONE           PIC X(256) VALUE SPACES.
+           05  AA05-STAGE-TWO           PIC X(256) VALUE SPACES.
+       05  AA05-LEDGER-02 REDEFINES AA05-STAGE-TWO PIC X(256).
+       05  AA05-COUNTER-01 PIC 9(4) VALUE ZERO.
+       05  AA05-WATCH-03 PIC X VALUE 'N'.
+           88  AA05-WATCH-03-WAS-HELD VALUE 'Y'.
+           05  AA05-REBUILT             PIC X(256) VALUE SPACES.
+           05  AA05-PIECE-ONE           PIC X(256) VALUE SPACES.
+           05  AA05-PIECE-TWO           PIC X(256) VALUE SPACES.
+           05  AA05-TALLY               PIC 9(9) VALUE ZERO.
+           05  AA05-WITNESS-STEP        PIC 9(4) VALUE ZERO.
+           05  AA05-HALL-GATE           PIC 9 VALUE ZERO.
+           05  AA05-SEARCH-KEY          PIC X(16) VALUE 'KEEP-INPUT'.
+           05  AA05-CEREMONY-FLAGS.
+               10  AA05-FLAG-ARRIVAL       PIC X VALUE 'N'.
+                   88  AA05-INPUT-ARRIVED      VALUE 'Y'.
+               10  AA05-FLAG-WITNESS       PIC X VALUE 'N'.
+                   88  AA05-INPUT-WAS-SEEN     VALUE 'Y'.
+               10  AA05-FLAG-RETURN        PIC X VALUE 'N'.
+                   88  AA05-INPUT-WAS-FOUND    VALUE 'Y'.
+           05  FILLER               PIC X(16) VALUE 'COVENANT-KEEPER '.
+       01  AA05-SEAL-TABLE.
+           05  AA05-SEAL-ENTRY OCCURS 6 TIMES
+               INDEXED BY AA05-SEAL-IDX.
+               10  AA05-SEAL-NAME       PIC X(16).
+               10  AA05-SEAL-WORD       PIC X(32).
+       PROCEDURE DIVISION.
+       AA05-MAIN-RITE-6CD9.
+           PERFORM AA05-SEARCH-THE-REGISTER
+           PERFORM RETURN-INPUT-VERBATIM
+           GOBACK.
+       AA05-SEARCH-THE-REGISTER.
+           MOVE AA05-REC-BODY TO ECHO-INPUT-KEEP.
+           PERFORM VARYING AA05-WITNESS-STEP FROM 1 BY 1
+               UNTIL AA05-WITNESS-STEP > 12
+               COMPUTE AA05-TALLY = AA05-TALLY + 1.
+               MOVE ECHO-INPUT-KEEP TO AA05-REBUILT.
+               DISPLAY 'A WITNESS SEES ARRIVAL.'
+               MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE.
+               IF AA05-STAGE-ONE = ECHO-INPUT-KEEP
+                   ADD 1 TO AA05-TALLY
+               ELSE
+                   MOVE ECHO-INPUT-KEEP TO AA05-STAGE-ONE
+                   DISPLAY 'THE SEAL HOLDS FAST.'
+               END-IF
+               MOVE AA05-STAGE-TWO TO AA05-PIECE-ONE.
+               MOVE ECHO-INPUT-KEEP TO AA05-STAGE-TWO.
+               IF AA05-STAGE-TWO = ECHO-INPUT-KEEP
+                   CONTINUE
+               END-IF
+               ADD 1 TO AA05-TALLY.
+           END-PERFORM.
+           EXIT.
+      ** WE PASS THROUGH THIS PARAGRAPH WITHOUT ARRIVING ANYWHERE.
+      ** THE FLAG IS SET. THE SCRIPTURE IS PRESERVED.
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           ADD 1 TO AA05-TALLY.
+           DISPLAY 'A RESTORATION IS RECORDED.'
+           EXIT.
+           GOBACK.
+       END PROGRAM AA050312.
