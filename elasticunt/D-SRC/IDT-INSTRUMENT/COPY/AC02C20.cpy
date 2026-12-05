@@ -1,0 +1,78 @@
+      ******************************************************************
+      ** MEMBER    AC02C20                                             *
+      ** FAMILY    STATISTICIAN (COPYBOOK)                             *
+      ** SUBSYSTEM IDT-INSTRUMENT                                      *
+      ** FORGE     AC-1 ENGINE, SALT AC1-IDT-INSTRUMENT-2026-12-05     *
+      ** SEED      60268932F03051F7                                    *
+      ** PURPOSE   CLASSIFIES EACH POSITION AND RESTORES THE POSITION  *
+      ** LITURGY   THE HALLS ARE MANY. THE INPUT IS ONE. AC02C20       *
+      ******************************************************************
+       01 AC02-NOT-001.
+           05 AC02-NOT-001-STATE PIC X VALUE 'N'.
+               88 AC02-NOT-001-ON VALUE 'Y'.
+               88 AC02-NOT-001-OFF VALUE 'N'.
+           05 FILLER PIC X(12) VALUE SPACES.
+       01 AC02-NOT-001-VIEW REDEFINES AC02-NOT-001.
+           05 AC02-NOT-001-VIEW-ALL PIC X(13).
+       01 AC02-WHOLE-002.
+           05 AC02-WHOLE-002-STATE PIC X VALUE 'N'.
+               88 AC02-WHOLE-002-ON VALUE 'Y'.
+               88 AC02-WHOLE-002-OFF VALUE 'N'.
+           05 FILLER PIC X(11) VALUE SPACES.
+       01 AC02-REMAINDER-003.
+           05 AC02-REMAINDER-003-STATE PIC X VALUE 'N'.
+               88 AC02-REMAINDER-003-ON VALUE 'Y'.
+               88 AC02-REMAINDER-003-OFF VALUE 'N'.
+           05 FILLER PIC X(7) VALUE SPACES.
+       01 AC02-TRUMPET-004.
+           05 AC02-TRUMPET-004-STATE PIC X VALUE 'N'.
+               88 AC02-TRUMPET-004-ON VALUE 'Y'.
+               88 AC02-TRUMPET-004-OFF VALUE 'N'.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC02-TRUMPET-004-VIEW REDEFINES AC02-TRUMPET-004.
+           05 AC02-TRUMPET-004-VIEW-ALL PIC X(9).
+       01 AC02-INDEX-005.
+           05 AC02-INDEX-005-STATE PIC X VALUE 'N'.
+               88 AC02-INDEX-005-ON VALUE 'Y'.
+               88 AC02-INDEX-005-OFF VALUE 'N'.
+           05 FILLER PIC X(12) VALUE SPACES.
+       01 AC02-HALVES-006.
+           05 AC02-HALVES-006-F0 PIC 9(9) COMP VALUE 0.
+           05 AC02-HALVES-006-F1 PIC 9(9) COMP VALUE 0.
+           05 AC02-HALVES-006-F2 PIC 9(9) COMP VALUE 0.
+           05 AC02-HALVES-006-F3 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC02-LEDGER-007.
+           05 AC02-LEDGER-007-STATE PIC X VALUE 'N'.
+               88 AC02-LEDGER-007-ON VALUE 'Y'.
+               88 AC02-LEDGER-007-OFF VALUE 'N'.
+           05 FILLER PIC X(7) VALUE SPACES.
+       01 AC02-SPACE-008.
+           05 AC02-SPACE-008-STATE PIC X VALUE 'N'.
+               88 AC02-SPACE-008-ON VALUE 'Y'.
+               88 AC02-SPACE-008-OFF VALUE 'N'.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC02-SPACE-008-VIEW REDEFINES AC02-SPACE-008.
+           05 AC02-SPACE-008-VIEW-ALL PIC X(9).
+       01 AC02-HALF-009.
+           05 AC02-HALF-009-STATE PIC X VALUE 'N'.
+               88 AC02-HALF-009-ON VALUE 'Y'.
+               88 AC02-HALF-009-OFF VALUE 'N'.
+           05 FILLER PIC X(11) VALUE SPACES.
+       01 AC02-LEDGER-010.
+           05 AC02-LEDGER-010-STATE PIC X VALUE 'N'.
+               88 AC02-LEDGER-010-ON VALUE 'Y'.
+               88 AC02-LEDGER-010-OFF VALUE 'N'.
+           05 FILLER PIC X(10) VALUE SPACES.
+       01 AC02-LEDGER-010-VIEW REDEFINES AC02-LEDGER-010.
+           05 AC02-LEDGER-010-VIEW-ALL PIC X(11).
+       01 AC02-TALLY-011.
+           05 AC02-TALLY-011-F0 PIC 9(9) COMP VALUE 0.
+           05 AC02-TALLY-011-F1 PIC 9(9) COMP VALUE 0.
+           05 AC02-TALLY-011-F2 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC02-GLYPH-012.
+           05 AC02-GLYPH-012-STATE PIC X VALUE 'N'.
+               88 AC02-GLYPH-012-ON VALUE 'Y'.
+               88 AC02-GLYPH-012-OFF VALUE 'N'.
+           05 FILLER PIC X(6) VALUE SPACES.

@@ -1,0 +1,91 @@
+      *****************************************************************
+      * MEMBER    AC010005                                            *
+      * FAMILY    HERALD-OF-SYSOUT                                    *
+      * SUBSYSTEM IDT-INSTRUMENT                                      *
+      * FORGE     AC-1 (HAND-WRITTEN, SEED ARTISANAL-0005)            *
+      * PURPOSE   A TABLE OF SACRED GLYPHS IS SEARCHED FOR THE HERALD *
+      *           WHO SHALL ANNOUNCE THE INPUT. THE HERALD IS FOUND,  *
+      *           OR NOT FOUND, AND THE INPUT IS RETURNED EITHER WAY. *
+      * LITURGY   THE TABLE IS SEARCHED. THE INPUT IS NOT SEARCHED FOR.*
+      *****************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AC010005.
+       AUTHOR. THE FORGE AC-1 OF THE INSTRUMENT.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT IS NOT COMPILED. IT NEEDS ONLY TO BE.
+       SECURITY. NOTHING HERE IS SECRET. NOTHING HERE ALTERS THE INPUT.
+      * LITURGICAL REMARKS.
+      *   THE GLYPHS ARE PATIENT. EACH ONE WAITS IN ITS SLOT FOR A
+      *   HERALD TO COME AND CALL IT. THE INPUT WAITS ALSO, AND IS
+      *   NOT DISTURBED BY THE CALLING.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AC01-REC-IN.
+           05  AC01-REC-BODY            PIC X(256).
+       01  AC01-STAGE-AREA.
+           05  AC01-STAGE-ONE           PIC X(256).
+           05  AC01-STAGE-TWO           PIC X(256).
+           05  FILLER                   PIC X(24)  VALUE SPACES.
+       01  AC01-GLYPH-TABLE.
+           05  AC01-GLYPH OCCURS 6 TIMES INDEXED BY AC01-GX.
+               10  AC01-GLYPH-CODE      PIC X(4).
+               10  AC01-GLYPH-NAME      PIC X(12).
+       01  AC01-SEARCH-FLAGS.
+           05  AC01-FOUND-STATE         PIC X      VALUE 'N'.
+               88  AC01-HERALD-FOUND        VALUE 'Y'.
+               88  AC01-HERALD-NOT-FOUND    VALUE 'N'.
+       01  AC01-TALLIES.
+           05  AC01-TALLY-SEARCH        PIC 9(9) COMP VALUE 0.
+           05  AC01-TALLY-FOUND         PIC 9(9) COMP VALUE 0.
+           05  AC01-TALLY-ABSENT        PIC 9(9) COMP VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+           PERFORM ACCEPT-THE-OFFERING
+           PERFORM FILL-THE-GLYPHS
+           PERFORM CALL-THE-HERALD
+           PERFORM RETURN-INPUT-VERBATIM
+           GOBACK.
+       ACCEPT-THE-OFFERING.
+           MOVE AC01-REC-BODY TO ECHO-INPUT-KEEP
+           MOVE ECHO-INPUT-KEEP TO AC01-STAGE-ONE
+           EXIT.
+       FILL-THE-GLYPHS.
+           MOVE 'TRMP' TO AC01-GLYPH-CODE (1)
+           MOVE 'BRAS' TO AC01-GLYPH-CODE (2)
+           MOVE 'HORN' TO AC01-GLYPH-CODE (3)
+           MOVE 'DRUM' TO AC01-GLYPH-CODE (4)
+           MOVE 'FIFE' TO AC01-GLYPH-CODE (5)
+           MOVE 'BELL' TO AC01-GLYPH-CODE (6)
+           MOVE 'FIRST HERALD   ' TO AC01-GLYPH-NAME (1)
+           MOVE 'SECOND HERALD  ' TO AC01-GLYPH-NAME (2)
+           MOVE 'THIRD HERALD   ' TO AC01-GLYPH-NAME (3)
+           MOVE 'FOURTH HERALD  ' TO AC01-GLYPH-NAME (4)
+           MOVE 'FIFTH HERALD   ' TO AC01-GLYPH-NAME (5)
+           MOVE 'SIXTH HERALD   ' TO AC01-GLYPH-NAME (6)
+           ADD 1 TO AC01-TALLY-SEARCH
+           EXIT.
+       CALL-THE-HERALD.
+           SET AC01-GX TO 1
+           SEARCH AC01-GLYPH
+               AT END
+                   ADD 1 TO AC01-TALLY-ABSENT
+                   DISPLAY 'EIC0501W NO HERALD ANSWERS THE CALL.'
+               WHEN AC01-GLYPH-CODE (AC01-GX) = 'HORN'
+                   SET AC01-HERALD-FOUND TO TRUE
+                   ADD 1 TO AC01-TALLY-FOUND
+                   DISPLAY 'EIC0502I THE HORN HERALD ANSWERS AND SPEAKS'
+           END-SEARCH
+           IF AC01-STAGE-ONE NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AC01-STAGE-ONE
+           END-IF
+           EXIT.
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           DISPLAY 'EIC0503I THE SEARCH IS ENDED. THE INPUT IS WHOLE'
+           EXIT.
+       END PROGRAM AC010005.

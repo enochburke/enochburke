@@ -1,0 +1,53 @@
+      ******************************************************************
+      ** MEMBER    AC02C17                                             *
+      ** FAMILY    STATISTICIAN (COPYBOOK)                             *
+      ** SUBSYSTEM IDT-INSTRUMENT                                      *
+      ** FORGE     AC-1 ENGINE, SALT AC1-IDT-INSTRUMENT-2026-12-05     *
+      ** SEED      6792C67ED6C69C06                                    *
+      ** PURPOSE   WALKS THE HALLWAYS OF A GO TO AND RESTORES THE DOOR *
+      ** LITURGY   THE INPUT ARRIVES. IT IS NOT ALTERED. AC02C17       *
+      ******************************************************************
+       01 AC02-LEDGER-001.
+           05 AC02-LEDGER-001-STATE PIC X VALUE 'N'.
+               88 AC02-LEDGER-001-ON VALUE 'Y'.
+               88 AC02-LEDGER-001-OFF VALUE 'N'.
+           05 FILLER PIC X(14) VALUE SPACES.
+       01 AC02-TALLY-002.
+           05 AC02-TALLY-002-F0 PIC 9(9) COMP VALUE 0.
+           05 AC02-TALLY-002-F1 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC02-INPUT-003.
+           05 AC02-INPUT-003-F0 PIC 9(9) COMP VALUE 0.
+           05 AC02-INPUT-003-F1 PIC 9(9) COMP VALUE 0.
+           05 AC02-INPUT-003-F2 PIC 9(9) COMP VALUE 0.
+           05 AC02-INPUT-003-F3 PIC 9(9) COMP VALUE 0.
+           05 AC02-INPUT-003-F4 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC02-SCROLL-004.
+           05 AC02-SCROLL-004-F0 PIC 9(9) COMP VALUE 0.
+           05 AC02-SCROLL-004-F1 PIC 9(9) COMP VALUE 0.
+           05 AC02-SCROLL-004-F2 PIC 9(9) COMP VALUE 0.
+           05 AC02-SCROLL-004-F3 PIC 9(9) COMP VALUE 0.
+           05 AC02-SCROLL-004-F4 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC02-RECORD-005.
+           05 AC02-RECORD-005-F0 PIC 9(9) COMP VALUE 0.
+           05 AC02-RECORD-005-F1 PIC 9(9) COMP VALUE 0.
+           05 AC02-RECORD-005-F2 PIC 9(9) COMP VALUE 0.
+           05 AC02-RECORD-005-F3 PIC 9(9) COMP VALUE 0.
+           05 AC02-RECORD-005-F4 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC02-LOOP-006.
+           05 AC02-LOOP-006-STATE PIC X VALUE 'N'.
+               88 AC02-LOOP-006-ON VALUE 'Y'.
+               88 AC02-LOOP-006-OFF VALUE 'N'.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC02-LOOP-006-VIEW REDEFINES AC02-LOOP-006.
+           05 AC02-LOOP-006-VIEW-ALL PIC X(9).
+       01 AC02-CONGREGATION-007.
+           05 AC02-CONGREGATION-007-STATE PIC X VALUE 'N'.
+               88 AC02-CONGREGATION-007-ON VALUE 'Y'.
+               88 AC02-CONGREGATION-007-OFF VALUE 'N'.
+           05 FILLER PIC X(13) VALUE SPACES.
+       01 AC02-CONGREGATION-007-VIEW REDEFINES AC02-CONGREGATION-007.
+           05 AC02-CONGREGATION-007-VIEW-ALL PIC X(14).

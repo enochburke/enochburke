@@ -1,0 +1,102 @@
+      ******************************************************************
+      ** MEMBER    AC01C20                                             *
+      ** FAMILY    HERALD-OF-SYSOUT (COPYBOOK)                         *
+      ** SUBSYSTEM IDT-INSTRUMENT                                      *
+      ** FORGE     AC-1 ENGINE, SALT AC1-IDT-INSTRUMENT-2026-12-05     *
+      ** SEED      FD3D2F346C0B30B5                                    *
+      ** PURPOSE   COUNTS THE COPY AND REPORTS FIGURES THAT CHANGE     *
+      **           NOTHING                                             *
+      ** LITURGY   IN THE MIDDLE OF THE PSALM THE INPUT RESTS. AC01C20 *
+      ******************************************************************
+       01 AC01-LOOP-001.
+           05 AC01-LOOP-001-STATE PIC X VALUE 'N'.
+               88 AC01-LOOP-001-ON VALUE 'Y'.
+               88 AC01-LOOP-001-OFF VALUE 'N'.
+           05 FILLER PIC X(9) VALUE SPACES.
+       01 AC01-SPACE-002.
+           05 AC01-SPACE-002-STATE PIC X VALUE 'N'.
+               88 AC01-SPACE-002-ON VALUE 'Y'.
+               88 AC01-SPACE-002-OFF VALUE 'N'.
+           05 FILLER PIC X(9) VALUE SPACES.
+       01 AC01-SPACE-002-VIEW REDEFINES AC01-SPACE-002.
+           05 AC01-SPACE-002-VIEW-ALL PIC X(10).
+       01 AC01-WHOLE-003.
+           05 AC01-WHOLE-003-STATE PIC X VALUE 'N'.
+               88 AC01-WHOLE-003-ON VALUE 'Y'.
+               88 AC01-WHOLE-003-OFF VALUE 'N'.
+           05 FILLER PIC X(9) VALUE SPACES.
+       01 AC01-INPUT-004.
+           05 AC01-INPUT-004-F0 PIC 9(9) COMP VALUE 0.
+           05 AC01-INPUT-004-F1 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC01-PASS-005.
+           05 AC01-PASS-005-STATE PIC X VALUE 'N'.
+               88 AC01-PASS-005-ON VALUE 'Y'.
+               88 AC01-PASS-005-OFF VALUE 'N'.
+           05 FILLER PIC X(10) VALUE SPACES.
+       01 AC01-PASS-006.
+           05 AC01-PASS-006-STATE PIC X VALUE 'N'.
+               88 AC01-PASS-006-ON VALUE 'Y'.
+               88 AC01-PASS-006-OFF VALUE 'N'.
+           05 FILLER PIC X(6) VALUE SPACES.
+       01 AC01-PASS-006-VIEW REDEFINES AC01-PASS-006.
+           05 AC01-PASS-006-VIEW-ALL PIC X(7).
+       01 AC01-GATE-007.
+           05 AC01-GATE-007-STATE PIC X VALUE 'N'.
+               88 AC01-GATE-007-ON VALUE 'Y'.
+               88 AC01-GATE-007-OFF VALUE 'N'.
+           05 FILLER PIC X(12) VALUE SPACES.
+       01 AC01-RECORD-008.
+           05 AC01-RECORD-008-F0 PIC 9(9) COMP VALUE 0.
+           05 AC01-RECORD-008-F1 PIC 9(9) COMP VALUE 0.
+           05 AC01-RECORD-008-F2 PIC 9(9) COMP VALUE 0.
+           05 AC01-RECORD-008-F3 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC01-SHRINE-009.
+           05 AC01-SHRINE-009-F0 PIC 9(9) COMP VALUE 0.
+           05 AC01-SHRINE-009-F1 PIC 9(9) COMP VALUE 0.
+           05 AC01-SHRINE-009-F2 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC01-TALLY-010.
+           05 AC01-TALLY-010-STATE PIC X VALUE 'N'.
+               88 AC01-TALLY-010-ON VALUE 'Y'.
+               88 AC01-TALLY-010-OFF VALUE 'N'.
+           05 FILLER PIC X(12) VALUE SPACES.
+       01 AC01-TALLY-010-VIEW REDEFINES AC01-TALLY-010.
+           05 AC01-TALLY-010-VIEW-ALL PIC X(13).
+       01 AC01-LEDGER-011.
+           05 AC01-LEDGER-011-STATE PIC X VALUE 'N'.
+               88 AC01-LEDGER-011-ON VALUE 'Y'.
+               88 AC01-LEDGER-011-OFF VALUE 'N'.
+           05 FILLER PIC X(14) VALUE SPACES.
+       01 AC01-LEDGER-011-VIEW REDEFINES AC01-LEDGER-011.
+           05 AC01-LEDGER-011-VIEW-ALL PIC X(15).
+       01 AC01-SCROLL-012.
+           05 AC01-SCROLL-012-F0 PIC 9(9) COMP VALUE 0.
+           05 AC01-SCROLL-012-F1 PIC 9(9) COMP VALUE 0.
+           05 AC01-SCROLL-012-F2 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC01-NOT-013.
+           05 AC01-NOT-013-STATE PIC X VALUE 'N'.
+               88 AC01-NOT-013-ON VALUE 'Y'.
+               88 AC01-NOT-013-OFF VALUE 'N'.
+           05 FILLER PIC X(12) VALUE SPACES.
+       01 AC01-LEDGER-014.
+           05 AC01-LEDGER-014-F0 PIC 9(9) COMP VALUE 0.
+           05 AC01-LEDGER-014-F1 PIC 9(9) COMP VALUE 0.
+           05 AC01-LEDGER-014-F2 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC01-HALVES-015.
+           05 AC01-HALVES-015-F0 PIC 9(9) COMP VALUE 0.
+           05 AC01-HALVES-015-F1 PIC 9(9) COMP VALUE 0.
+           05 AC01-HALVES-015-F2 PIC 9(9) COMP VALUE 0.
+           05 AC01-HALVES-015-F3 PIC 9(9) COMP VALUE 0.
+           05 AC01-HALVES-015-F4 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC01-NOT-016.
+           05 AC01-NOT-016-STATE PIC X VALUE 'N'.
+               88 AC01-NOT-016-ON VALUE 'Y'.
+               88 AC01-NOT-016-OFF VALUE 'N'.
+           05 FILLER PIC X(9) VALUE SPACES.
+       01 AC01-NOT-016-VIEW REDEFINES AC01-NOT-016.
+           05 AC01-NOT-016-VIEW-ALL PIC X(10).

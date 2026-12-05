@@ -1,0 +1,60 @@
+      ******************************************************************
+      ** MEMBER    AC02C12                                             *
+      ** FAMILY    STATISTICIAN (COPYBOOK)                             *
+      ** SUBSYSTEM IDT-INSTRUMENT                                      *
+      ** FORGE     AC-1 ENGINE, SALT AC1-IDT-INSTRUMENT-2026-12-05     *
+      ** SEED      C1AC93627CAE76C5                                    *
+      ** PURPOSE   SPLITS THE COPY, JOINS IT, AND COMPARES THE RESULT  *
+      ** LITURGY   ONE TRUMPET, THEN TEN, THEN NONE. AC02C12           *
+      ******************************************************************
+       01 AC02-LEDGER-001.
+           05 AC02-LEDGER-001-STATE PIC X VALUE 'N'.
+               88 AC02-LEDGER-001-ON VALUE 'Y'.
+               88 AC02-LEDGER-001-OFF VALUE 'N'.
+           05 FILLER PIC X(13) VALUE SPACES.
+       01 AC02-OFFERING-002.
+           05 AC02-OFFERING-002-F0 PIC 9(9) COMP VALUE 0.
+           05 AC02-OFFERING-002-F1 PIC 9(9) COMP VALUE 0.
+           05 AC02-OFFERING-002-F2 PIC 9(9) COMP VALUE 0.
+           05 AC02-OFFERING-002-F3 PIC 9(9) COMP VALUE 0.
+           05 FILLER PIC X(8) VALUE SPACES.
+       01 AC02-COVENANT-003.
+           05 AC02-COVENANT-003-STATE PIC X VALUE 'N'.
+               88 AC02-COVENANT-003-ON VALUE 'Y'.
+               88 AC02-COVENANT-003-OFF VALUE 'N'.
+           05 FILLER PIC X(14) VALUE SPACES.
+       01 AC02-COVENANT-003-VIEW REDEFINES AC02-COVENANT-003.
+           05 AC02-COVENANT-003-VIEW-ALL PIC X(15).
+       01 AC02-HALLS-004.
+           05 AC02-HALLS-004-STATE PIC X VALUE 'N'.
+               88 AC02-HALLS-004-ON VALUE 'Y'.
+               88 AC02-HALLS-004-OFF VALUE 'N'.
+           05 FILLER PIC X(7) VALUE SPACES.
+       01 AC02-HALLS-004-VIEW REDEFINES AC02-HALLS-004.
+           05 AC02-HALLS-004-VIEW-ALL PIC X(8).
+       01 AC02-WHOLE-005.
+           05 AC02-WHOLE-005-STATE PIC X VALUE 'N'.
+               88 AC02-WHOLE-005-ON VALUE 'Y'.
+               88 AC02-WHOLE-005-OFF VALUE 'N'.
+           05 FILLER PIC X(10) VALUE SPACES.
+       01 AC02-WHOLE-005-VIEW REDEFINES AC02-WHOLE-005.
+           05 AC02-WHOLE-005-VIEW-ALL PIC X(11).
+       01 AC02-GLORY-006.
+           05 AC02-GLORY-006-STATE PIC X VALUE 'N'.
+               88 AC02-GLORY-006-ON VALUE 'Y'.
+               88 AC02-GLORY-006-OFF VALUE 'N'.
+           05 FILLER PIC X(10) VALUE SPACES.
+       01 AC02-PEW-007.
+           05 AC02-PEW-007-STATE PIC X VALUE 'N'.
+               88 AC02-PEW-007-ON VALUE 'Y'.
+               88 AC02-PEW-007-OFF VALUE 'N'.
+           05 FILLER PIC X(13) VALUE SPACES.
+       01 AC02-PEW-007-VIEW REDEFINES AC02-PEW-007.
+           05 AC02-PEW-007-VIEW-ALL PIC X(14).
+       01 AC02-DRUM-008.
+           05 AC02-DRUM-008-STATE PIC X VALUE 'N'.
+               88 AC02-DRUM-008-ON VALUE 'Y'.
+               88 AC02-DRUM-008-OFF VALUE 'N'.
+           05 FILLER PIC X(13) VALUE SPACES.
+       01 AC02-DRUM-008-VIEW REDEFINES AC02-DRUM-008.
+           05 AC02-DRUM-008-VIEW-ALL PIC X(14).

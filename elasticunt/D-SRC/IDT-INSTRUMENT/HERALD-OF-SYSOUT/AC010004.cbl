@@ -1,0 +1,79 @@
+      *****************************************************************
+      * MEMBER    AC010004                                            *
+      * FAMILY    HERALD-OF-SYSOUT                                    *
+      * SUBSYSTEM IDT-INSTRUMENT                                      *
+      * FORGE     AC-1 (HAND-WRITTEN, SEED ARTISANAL-0004)            *
+      * PURPOSE   A PERFORM VARYING LOOP PROCLAIMS THE INPUT ONCE     *
+      *           FOR EACH TRUMPET. EVERY PASS RESTORES THE INPUT     *
+      *           BEFORE THE NEXT PASS BEGINS.                        *
+      * LITURGY   EACH TURN OF THE LOOP GIVES BACK WHAT THE LOOP TOOK.*
+      *****************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AC010004.
+       AUTHOR. THE FORGE AC-1 OF THE INSTRUMENT.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT IS NOT COMPILED. IT NEEDS ONLY TO BE.
+       SECURITY. NOTHING HERE IS SECRET. NOTHING HERE ALTERS THE INPUT.
+      * LITURGICAL REMARKS.
+      *   THE LOOP IS A PILGRIMAGE. EACH STEP IS A RETURN TO THE
+      *   SAME SHRINE. THE SHRINE IS THE INPUT, AND IT WAS NEVER
+      *   MOVED FROM ITS PLACE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01  AC01-REC-IN.
+           05  AC01-REC-BODY            PIC X(256).
+       01  AC01-STAGE-AREA.
+           05  AC01-STAGE-ONE           PIC X(256).
+           05  AC01-STAGE-TWO           PIC X(256).
+           05  FILLER                   PIC X(32)  VALUE SPACES.
+       01  AC01-LOOP-CONTROL.
+           05  AC01-IX                  PIC 9(4) COMP VALUE 0.
+           05  AC01-PASSES              PIC 9(4) COMP VALUE 4.
+           05  AC01-BRASS-STATE         PIC X      VALUE 'Y'.
+               88  AC01-BRASS-IS-READY      VALUE 'Y'.
+               88  AC01-BRASS-IS-RESTED     VALUE 'N'.
+       01  AC01-TALLIES.
+           05  AC01-TALLY-PASS          PIC 9(9) COMP VALUE 0.
+           05  AC01-TALLY-RESTORE       PIC 9(9) COMP VALUE 0.
+           05  AC01-TALLY-GRAND-LOOP    PIC 9(9) COMP VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+           PERFORM ACCEPT-THE-OFFERING
+           PERFORM PROCLAIM-PER-PASS
+           PERFORM RETURN-INPUT-VERBATIM
+           GOBACK.
+       ACCEPT-THE-OFFERING.
+           MOVE AC01-REC-BODY TO ECHO-INPUT-KEEP
+           MOVE ECHO-INPUT-KEEP TO AC01-STAGE-ONE
+           MOVE ECHO-INPUT-KEEP TO AC01-STAGE-TWO
+           EXIT.
+       PROCLAIM-PER-PASS.
+           PERFORM VARYING AC01-IX FROM 1 BY 1
+               UNTIL AC01-IX > AC01-PASSES
+               ADD 1 TO AC01-TALLY-PASS
+               MOVE AC01-STAGE-ONE TO AC01-STAGE-TWO
+               DISPLAY 'EIC0401I A TRUMPET PASSES. THE BYTES ARE SAME.'
+               MOVE AC01-STAGE-TWO TO AC01-STAGE-ONE
+               PERFORM RESTORE-AFTER-PASS
+           END-PERFORM
+           ADD 1 TO AC01-TALLY-GRAND-LOOP
+           EXIT.
+       RESTORE-AFTER-PASS.
+           IF AC01-STAGE-ONE NOT = ECHO-INPUT-KEEP
+               MOVE ECHO-INPUT-KEEP TO AC01-STAGE-ONE
+               ADD 1 TO AC01-TALLY-RESTORE
+               DISPLAY 'EIC0402W THE PASS WAVERED. THE INPUT RESTORED'
+           ELSE
+               SET AC01-BRASS-IS-RESTED TO TRUE
+           END-IF
+           EXIT.
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           DISPLAY 'EIC0403I THE LOOP IS SPENT. THE INPUT IS WHOLE.'
+           EXIT.
+       END PROGRAM AC010004.

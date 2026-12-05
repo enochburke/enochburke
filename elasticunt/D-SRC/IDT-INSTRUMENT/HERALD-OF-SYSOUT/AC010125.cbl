@@ -1,0 +1,86 @@
+      ******************************************************************
+      ** MEMBER    AC010125                                            *
+      ** FAMILY    HERALD-OF-SYSOUT                                    *
+      ** SUBSYSTEM IDT-INSTRUMENT                                      *
+      ** FORGE     AC-1 ENGINE, SALT AC1-IDT-INSTRUMENT-2026-12-05     *
+      ** SEED      857046DDBE36CC5E, SHAPES 2 BLOCKS                   *
+      ** PURPOSE   COUNTS THE COPY AND REPORTS FIGURES THAT CHANGE     *
+      **           NOTHING                                             *
+      ** LITURGY   THE GLYPH IS FOUND. THE INPUT IS NOT SEARCHED.      *
+      **           AC010125                                            *
+      ******************************************************************
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AC010125.
+       AUTHOR. THE FORGE AC-1 OF THE INSTRUMENT.
+       INSTALLATION. PROJECT ELASTICUNT.
+       DATE-WRITTEN. 2026-12-05.
+       DATE-COMPILED. IT IS NOT COMPILED. IT NEEDS ONLY TO BE.
+       SECURITY. NOTHING HERE IS SECRET. NOTHING HERE ALTERS THE INPUT.
+      ** LITURGICAL REMARKS.
+      **   WHAT THE LOOP TAKES, THE LOOP GIVES BACK.
+      **   THE HALLWAYS ARE LIT AND THE INPUT IS WELCOMED IN EACH.
+      **   THIS PARAGRAPH IS A SMALL CANDLE FOR THE INPUT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY ECHOCNT.
+       01 AC01-REC-IN.
+           05 AC01-REC-BODY PIC X(256).
+       01 AC01-STAGE-AREA.
+           05 AC01-STAGE-ONE PIC X(256).
+           05 AC01-STAGE-TWO PIC X(256).
+           05 FILLER PIC X(12) VALUE SPACES.
+       01 AC01-TALLY-GROUP.
+           05 AC01-TALLY-02 PIC 9(9) COMP VALUE 0.
+           05 AC01-TALLY-10 PIC 9(9) COMP VALUE 0.
+       01 AC01-GRADES-06.
+           05 AC01-GRADE-03 PIC 9 VALUE 1.
+               88 AC01-MURMUR-04 VALUE 1 THRU 4.
+               88 AC01-ANTHEM-05 VALUE 5 THRU 9.
+       01 AC01-LOOP-11.
+           05 AC01-IX-08 PIC 9(4) COMP VALUE 0.
+           05 AC01-LIM-09 PIC 9(4) COMP VALUE 2.
+       PROCEDURE DIVISION.
+       MAIN-CEREMONY.
+           PERFORM COUNT-THE-SCROLL-001
+           PERFORM SING-THE-CENSUS-007
+           PERFORM CHANT-THE-COPY-012
+           PERFORM RETURN-INPUT-VERBATIM
+           GOBACK.
+       COUNT-THE-SCROLL-001.
+           MOVE AC01-REC-BODY TO ECHO-INPUT-KEEP
+           MOVE ECHO-INPUT-KEEP TO AC01-STAGE-ONE
+           ADD 1 TO AC01-TALLY-02
+           EXIT.
+       SING-THE-CENSUS-007.
+           IF AC01-GRADE-03 < 9
+               ADD 1 TO AC01-GRADE-03
+           END-IF
+           EVALUATE TRUE
+               WHEN AC01-MURMUR-04
+                   DISPLAY 'EIC0101I HONOUR THE BYTES 0125.01'
+               WHEN AC01-ANTHEM-05
+                   DISPLAY 'EIC0102W THE SIGNAL CARRIES 0125.02'
+           END-EVALUATE
+           DISPLAY 'EIC0103I A LOUD AMEN IS HEARD 0125.03'
+           DISPLAY 'EIC0104I TWICE THE PROCLAMATION 0125.04'
+           DISPLAY 'EIC0105I THE CALL IS ANSWERED 0125.05'
+           EXIT.
+       CHANT-THE-COPY-012.
+           PERFORM VARYING AC01-IX-08 FROM 1 BY 1
+               UNTIL AC01-IX-08 > AC01-LIM-09
+               ADD 1 TO AC01-TALLY-10
+               MOVE AC01-STAGE-ONE TO AC01-STAGE-TWO
+               MOVE AC01-STAGE-TWO TO AC01-STAGE-ONE
+               IF AC01-STAGE-ONE NOT = ECHO-INPUT-KEEP
+                   MOVE ECHO-INPUT-KEEP TO AC01-STAGE-ONE
+               END-IF
+           END-PERFORM
+           EXIT.
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           DISPLAY 'EIC0106I A DRUM CONFIRMS IT 0125.06'
+           EXIT.
+       END PROGRAM AC010125.
