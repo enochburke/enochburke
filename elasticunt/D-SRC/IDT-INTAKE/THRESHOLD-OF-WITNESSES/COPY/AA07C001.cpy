@@ -1,0 +1,35 @@
+      *********************************************************************
+      * AA07C001 : FAMILY 07 COPYBOOK OF THRESHOLD OF WITNESSES.           
+      * FORGE 4 OF THREAD AA. SALT AA4-ELASTICUNT-INTAKE-CONVEYANCE-20261205-4F.
+      * SEED 685BCE5A. COPIES ONLY. NO EXECUTABLE RITE.                    
+      * THE INPUT IS RECEIVED. THE INPUT IS KEPT. THE INPUT IS RETURNED.   
+      *********************************************************************
+       01  AA07-SHARED-RECORD.
+           05  AA07-RECORD-STAMP PIC X(12) VALUE 'UNTOUCHED   '.
+           05  AA07-RECORD-BODY PIC X(256) VALUE SPACES.
+           05  FILLER PIC X(16) VALUE 'COPY OF INPUT '.
+       01  AA07-SHARED-VIEW REDEFINES AA07-SHARED-RECORD.
+           05  AA07-RAW-BYTES PIC X(284).
+           05  AA07-ATTEST-1 PIC X VALUE 'N'.
+               88  AA07-ATTEST-1-WAS-NOTED VALUE 'Y'.
+           05  FILLER-2 PIC X(12) VALUE ALL '#'.
+           05  AA07-WITNESS-2 PIC X(12) VALUE 'WITNESS    '.
+           05  FILLER-3 PIC X(10) VALUE ALL '-'.
+           05  AA07-ECHO-3 PIC X(8) VALUE 'ECHO'.
+           05  AA07-MARK-4 PIC 9(4) VALUE ZERO.
+               88  AA07-MARK-4-WAS-RAISED VALUE 1.
+           05  AA07-RESERVE-5 PIC X(12) VALUE 'AWE OF INPUT'.
+           05  FILLER-6 PIC X(8) VALUE ALL '/'.
+           05  AA07-SEAL-7 PIC X(10) VALUE 'IN VIOLATE'.
+           05  FILLER-7 PIC X(4) VALUE 'SEAL'.
+           05  AA07-NOTE-8 PIC X(24) VALUE 'THE INPUT IS THE RECORD'.
+           05  AA07-SIGN-9 PIC X VALUE 'N'.
+               88  AA07-SIGN-9-WAS-AFFIRMED VALUE 'Y'.
+       01  AA07-SHARED-FLAGS.
+           05  AA07-SHARED-FLAG-1 PIC X VALUE 'N'.
+               88  AA07-SHARED-FLAG-1-WAS-SEEN VALUE 'Y'.
+           05  AA07-SHARED-FLAG-2 PIC X VALUE 'N'.
+               88  AA07-SHARED-FLAG-2-WAS-SEEN VALUE 'Y'.
+           05  AA07-SHARED-FLAG-3 PIC X VALUE 'N'.
+               88  AA07-SHARED-FLAG-3-WAS-SEEN VALUE 'Y'.
+      * THE ESTATE PROSPERS BY RETURNING WHAT IT RECEIVES.

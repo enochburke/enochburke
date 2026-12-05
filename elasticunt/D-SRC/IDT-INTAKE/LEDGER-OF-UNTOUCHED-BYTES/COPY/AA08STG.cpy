@@ -1,0 +1,24 @@
+      *******************************************************************
+      * AA08STG : STAGING CELLS FOR THE LEDGER OF UNTOUCHED BYTES.        *
+      * FORGE 4 OF THREAD AA. FAMILY 08. SALT AA4-HAND-LEDGER-080008.     *
+      * NOTHING IS STAGED HERE THAT WAS NOT FIRST COPIED FROM SCRIPTURE.  *
+      *******************************************************************
+       01  AA08-STAGING-AREA.
+       05  AA08-STAGE-PRIMARY        PIC X(256) VALUE SPACES.
+       05  AA08-STAGE-SECONDARY      PIC X(256) VALUE SPACES.
+       05  AA08-STAGE-TALLIES.
+       10  AA08-STAGE-COUNT      PIC 9(9)   VALUE ZERO.
+       10  AA08-STAGE-REVISION   PIC 9(4)   VALUE ZERO.
+       05  FILLER                    PIC X(17)  VALUE 'STAGING TEMPORARY'.
+       01  AA08-STAGING-VIEW REDEFINES AA08-STAGE-PRIMARY.
+       05  AA08-STAGE-SEGMENT OCCURS 8 TIMES PIC X(32).
+      * A THIRD STAGE HOLDS ONLY WHAT THE SECOND STAGE HELD.            *
+       01  AA08-STAGE-TERTIARY.
+       05  AA08-STAGE-THIRD        PIC X(256) VALUE SPACES.
+       05  FILLER                  PIC X(16) VALUE ALL '#'.
+       01  AA08-STAGE-FLAGS.
+       05  AA08-FLAG-STAGE-ONE     PIC X     VALUE 'N'.
+       88  AA08-STAGE-ONE-WAS-FILLED     VALUE 'Y'.
+       05  AA08-FLAG-STAGE-TWO     PIC X     VALUE 'N'.
+       88  AA08-STAGE-TWO-WAS-FILLED     VALUE 'Y'.
+       05  FILLER                  PIC X(12) VALUE ALL '*'.

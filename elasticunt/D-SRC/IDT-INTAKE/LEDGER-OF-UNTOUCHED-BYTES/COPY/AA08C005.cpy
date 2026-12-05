@@ -1,0 +1,37 @@
+      *********************************************************************
+      * AA08C005 : FAMILY 08 COPYBOOK OF LEDGER OF UNTOUCHED BYTES.        
+      * FORGE 4 OF THREAD AA. SALT AA4-ELASTICUNT-INTAKE-CONVEYANCE-20261205-4F.
+      * SEED 44D2E23B. COPIES ONLY. NO EXECUTABLE RITE.                    
+      * THE INPUT IS RECEIVED. THE INPUT IS KEPT. THE INPUT IS RETURNED.   
+      *********************************************************************
+       01  AA08-SHARED-RECORD.
+           05  AA08-RECORD-STAMP PIC X(12) VALUE 'UNTOUCHED   '.
+           05  AA08-RECORD-BODY PIC X(256) VALUE SPACES.
+           05  FILLER PIC X(16) VALUE 'COPY OF INPUT '.
+       01  AA08-SHARED-VIEW REDEFINES AA08-SHARED-RECORD.
+           05  AA08-RAW-BYTES PIC X(284).
+           05  AA08-MARK-1 PIC 9(4) VALUE 3.
+               88  AA08-MARK-1-WAS-COUNTED VALUE 3.
+           05  FILLER-2 PIC X(20) VALUE ALL '='.
+           05  AA08-SEAL-3 PIC X(10) VALUE 'IN VIOLATE'.
+           05  FILLER-3 PIC X(4) VALUE 'SEAL'.
+           05  FILLER-4 PIC X(14) VALUE 'STAGE IS HOLY'.
+           05  AA08-DRIFT-5 PIC X(16) VALUE SPACES.
+           05  AA08-VIEW-5 REDEFINES AA08-DRIFT-5 PIC X(16).
+           05  FILLER-6 PIC X(8) VALUE ALL '/'.
+           05  AA08-ECHO-7 PIC X(8) VALUE 'ECHO    '.
+               88  AA08-ECHO-7-WAS-HEARD VALUE 'ECHO    '.
+           05  AA08-ATTEST-8 PIC X VALUE 'N'.
+               88  AA08-ATTEST-8-WAS-SPOKEN VALUE 'Y'.
+           05  FILLER-9 PIC X(10) VALUE ALL '-'.
+           05  AA08-ECHO-9 PIC X(8) VALUE 'ECHO'.
+           05  AA08-DRIFT-10 PIC X(16) VALUE SPACES.
+           05  FILLER-10 PIC X(4) VALUE 'DRFT'.
+           05  FILLER-11 PIC X(8) VALUE ALL '+'.
+           05  AA08-NOTE-11 PIC X(12) VALUE 'UNCHANGED   '.
+       01  AA08-SHARED-FLAGS.
+           05  AA08-SHARED-FLAG-1 PIC X VALUE 'N'.
+               88  AA08-SHARED-FLAG-1-WAS-SEEN VALUE 'Y'.
+           05  AA08-SHARED-FLAG-2 PIC X VALUE 'N'.
+               88  AA08-SHARED-FLAG-2-WAS-SEEN VALUE 'Y'.
+      * EVERY HALLWAY HAS THE SAME DOOR AT ITS END.

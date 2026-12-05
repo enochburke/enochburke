@@ -1,0 +1,38 @@
+      *********************************************************************
+      * AA08C012 : FAMILY 08 COPYBOOK OF LEDGER OF UNTOUCHED BYTES.        
+      * FORGE 4 OF THREAD AA. SALT AA4-ELASTICUNT-INTAKE-CONVEYANCE-20261205-4F.
+      * SEED 13093FB0. COPIES ONLY. NO EXECUTABLE RITE.                    
+      * THE INPUT IS RECEIVED. THE INPUT IS KEPT. THE INPUT IS RETURNED.   
+      *********************************************************************
+       01  AA08-SHARED-RECORD.
+           05  AA08-RECORD-STAMP PIC X(12) VALUE 'UNTOUCHED   '.
+           05  AA08-RECORD-BODY PIC X(256) VALUE SPACES.
+           05  FILLER PIC X(16) VALUE 'COPY OF INPUT '.
+       01  AA08-SHARED-VIEW REDEFINES AA08-SHARED-RECORD.
+           05  AA08-RAW-BYTES PIC X(284).
+           05  AA08-SHADOW-1 PIC X(16) VALUE SPACES.
+           05  FILLER-1 PIC X(4) VALUE 'SHDW'.
+           05  FILLER-2 PIC X(10) VALUE ALL '-'.
+           05  AA08-ECHO-2 PIC X(8) VALUE 'ECHO'.
+           05  AA08-BELL-3 PIC X(6) VALUE 'BELL  '.
+           05  FILLER-3 PIC X(6) VALUE ALL '~'.
+           05  AA08-ATTEST-4 PIC X VALUE 'N'.
+               88  AA08-ATTEST-4-WAS-SPOKEN VALUE 'Y'.
+           05  AA08-SHADOW-5 PIC X(16) VALUE SPACES.
+           05  FILLER-5 PIC X(4) VALUE 'SHDW'.
+           05  AA08-BELL-6 PIC X(6) VALUE 'BELL  '.
+           05  FILLER-6 PIC X(6) VALUE ALL '~'.
+           05  FILLER-7 PIC X(12) VALUE ALL '#'.
+           05  AA08-WITNESS-7 PIC X(12) VALUE 'WITNESS    '.
+       01  AA08-SHARED-FLAGS.
+           05  AA08-SHARED-FLAG-1 PIC X VALUE 'N'.
+               88  AA08-SHARED-FLAG-1-WAS-SEEN VALUE 'Y'.
+           05  AA08-SHARED-FLAG-2 PIC X VALUE 'N'.
+               88  AA08-SHARED-FLAG-2-WAS-SEEN VALUE 'Y'.
+           05  AA08-SHARED-FLAG-3 PIC X VALUE 'N'.
+               88  AA08-SHARED-FLAG-3-WAS-SEEN VALUE 'Y'.
+           05  AA08-SHARED-FLAG-4 PIC X VALUE 'N'.
+               88  AA08-SHARED-FLAG-4-WAS-SEEN VALUE 'Y'.
+           05  AA08-SHARED-FLAG-5 PIC X VALUE 'N'.
+               88  AA08-SHARED-FLAG-5-WAS-SEEN VALUE 'Y'.
+      * THE INPUT IS NEVER A WORKING FIELD.
