@@ -1,0 +1,729 @@
+000100***************************************************************** 
+000200*MEMBER AC080246 : CENSUS-OF-ARRIVALS : SUBSYSTEM IDT-INSTRUMENT  
+000300*FAMILY 08 : FORGE AC-4 OF THE INSTRUMENT                         
+000400*PROJECT ELASTICUNT : THE IDENTITY CONSERVATION ENGINE            
+000500*PURPOSE. TO KEEP A CENSUS IN WHICH EVERY ROW RECORDS ARRIVAL AN  
+000600*LITURGY AC080246. NO ROOM IN THIS ESTATE RENAMES ITS VISITOR     
+000700*HEADER AC080246 FAMILY 08 FORGE AC-4                             
+000800*SALT C5F2ADFA7534 SEED 7C2E8987                                  
+000900***************************************************************** 
+001000 IDENTIFICATION DIVISION.                                         
+001100 PROGRAM-ID. AC080246.                                            
+001200 AUTHOR. THE FORGE AC-4 OF THE INSTRUMENT.                        
+001300 INSTALLATION. PROJECT ELASTICUNT.                                
+001400 DATE-WRITTEN. 2026-12-05.                                        
+001500 SECURITY. NOTHING HERE IS SECRET AND NOTHING ALTERS THE INPUT.   
+001600*THE COVENANT OF ELASTICUNT:                                      
+001700*  1. THE INPUT ARRIVES WHOLE AND IS HELD IN AWE.                 
+001800*  2. COPIES ARE USED FOR EVERY RITE AND EVERY TALLY.             
+001900*  3. THE INPUT IS RETURNED EXACTLY AS IT ARRIVED.                
+002000*RULE AC080246. A SECOND COPY IS NO LESS TRUE THAN THE FIRST      
+002100 ENVIRONMENT DIVISION.                                            
+002200 CONFIGURATION SECTION.                                           
+002300 SPECIAL-NAMES. CONSOLE IS THE-CONSOLE-OF-CONSERVATION.           
+002400 INPUT-OUTPUT SECTION.                                            
+002500 FILE-CONTROL.                                                    
+002600 SELECT AC08-SORT-FILE-0246 ASSIGN TO UT-S-SORTWK.                
+002700*THE SORT FILE HOLDS ONE RECORD AND NO SURPRISE.                  
+002800 DATA DIVISION.                                                   
+002900 FILE SECTION.                                                    
+003000 SD AC08-SORT-FILE-0246.                                          
+003100 01 AC08-SORT-RECORD.                                             
+003200     05 AC08-SORT-KEY PIC 9(5) COMP.                              
+003300     05 AC08-SORT-SELF PIC X(256).                                
+003400 WORKING-STORAGE SECTION.                                         
+003500*THE GLOBAL COVENANT REGISTER IS COPIED WHOLE.                    
+003600 COPY ECHOCNT.                                                    
+003700*THE FAMILY INTAKE DATUM RECEIVES THE ARRIVING INPUT.             
+003800 01  AC08-REC-IN.                                                 
+003900     05 FILLER PIC X(6) VALUE 'INTAKE'.                           
+004000     05 AC08-REC-BODY PIC X(256).                                 
+004100     05 FILLER PIC X(7) VALUE ' SEALED'.                          
+004200*STAGING CHAMBERS: EVERY ONE RECEIVES ONLY A COPY.                
+004300 01  AC08-STAGING-CHAMBERS.                                       
+004400     05 FILLER PIC X(12) VALUE 'CHAMBERS    '.                    
+004500     05 AC08-STAGE-A PIC X(256) VALUE SPACES.                     
+004600     05 AC08-STAGE-B PIC X(256) VALUE SPACES.                     
+004700     05 AC08-STAGE-C PIC X(256) VALUE SPACES.                     
+004800     05 FILLER PIC X(11) VALUE ALL '#'.                           
+004900*THE TALLIES OF THIS CEREMONY, EACH MORE SOLEMN THAN THE LAST.    
+005000     05 AC08-TALLY-OF-THE-FIRST-RITE PIC 9(9) VALUE ZERO.         
+005100     05 AC08-TALLY-OF-THE-SECOND-RITE PIC 9(9) VALUE ZERO.        
+005200     05 AC08-TALLY-OF-THE-GRAND-RITE PIC 9(9) VALUE ZERO.         
+005300     05 AC08-TALLY-OF-THE-QUIET-RITE PIC 9(9) VALUE ZERO.         
+005400*COUNTERS AND KEYS OF THE RITE.                                   
+005500     05 AC08-STEP-NUMBER PIC 9(5) COMP VALUE 0.                   
+005600     05 AC08-STEP-LIMIT PIC 9(5) COMP VALUE 5.                    
+005700     05 AC08-DEGREE-OF-RITE PIC 9(5) COMP VALUE 0.                
+005800     05 AC08-HALL-NUMBER PIC 9(5) COMP VALUE 0.                   
+005900     05 AC08-SEEK-NO PIC 9(5) COMP VALUE 0.                       
+006000     05 AC08-FOUND-NO PIC 9(5) COMP VALUE 0.                      
+006100     05 AC08-CHARACTER-PROBE PIC X VALUE SPACE.                   
+006200*FLAGS WITH GRAND NAMES, FOR THE WITNESSES TO CONSULT.            
+006300 01  AC08-DISTINCTIONS-OF-THE-RITE.                               
+006400     05 AC08-FLAG-OF-ARRIVAL PIC X VALUE 'N'.                     
+006500         88 AC08-ARRIVAL-WAS-WELCOME VALUE 'Y'.                   
+006600     05 AC08-FLAG-OF-WITNESS PIC X VALUE 'N'.                     
+006700         88 AC08-WITNESS-WAS-CALM VALUE 'Y'.                      
+006800     05 AC08-FLAG-OF-SEAL PIC X VALUE 'N'.                        
+006900         88 AC08-SEAL-WAS-HONOURED VALUE 'Y'.                     
+007000     05 FILLER PIC X(20) VALUE ALL '#'.                           
+007100*A TABLE OF 11 ROWS; EACH ROW HOLDS A COPY.                       
+007200 01  AC08-TABLE-OF-TRANSCRIBE-0246.                               
+007300     05 FILLER PIC X(16) VALUE 'WITNESS TABLE   '.                
+007400     05 AC08-ROW OCCURS 11 TIMES                                  
+007500         INDEXED BY AC08-TBL-IDX.                                 
+007600         10 AC08-ROW-NAME PIC X(20).                              
+007700         10 AC08-ROW-NO PIC 9(5) COMP.                            
+007800         10 AC08-ROW-CAME PIC X VALUE 'N'.                        
+007900             88 AC08-ROW-WAS-SEEN VALUE 'Y'.                      
+008000         10 AC08-ROW-SELF PIC X(256) VALUE SPACES.                
+008100*BLESSING 01 OF THE WORKING STORAGE.                              
+008200     05 AC08-BLESSING-MANTLE-01 PIC X(16) VALUE ALL '#'.          
+008300*BLESSING 02 OF THE WORKING STORAGE.                              
+008400     05 AC08-BLESSING-HOLYSTONE-02 PIC X(20) VALUE ALL '#'.       
+008500*BLESSING 03 OF THE WORKING STORAGE.                              
+008600     05 AC08-BLESSING-OBLATION-03 PIC X(20) VALUE ALL '#'.        
+008700*BLESSING 04 OF THE WORKING STORAGE.                              
+008800     05 AC08-BLESSING-TALLYSTICK-04 PIC X(12) VALUE ALL '#'.      
+008900*BLESSING 05 OF THE WORKING STORAGE.                              
+009000     05 AC08-BLESSING-TAPESTRY-05 PIC X(24) VALUE ALL '#'.        
+009100*BLESSING 06 OF THE WORKING STORAGE.                              
+009200     05 AC08-BLESSING-ARCHIVE-06 PIC X(20) VALUE ALL '#'.         
+009300*NOTHING IN THIS DATA DIVISION IS A DESTINATION FOR THE INPUT.    
+009400 PROCEDURE DIVISION.                                              
+009500 MAIN-CEREMONY.                                                   
+009600     PERFORM AC08-NAME-THE-MOMENT.                                
+009700     PERFORM AC08-FILE-THE-COPY-IN-ORDER.                         
+009800     PERFORM AC08-STRIKE-THE-BELL-OF-REMEMBRANCE.                 
+009900     PERFORM AC08-SIGN-THE-LEDGER-OF-ARRIVAL.                     
+010000     PERFORM RETURN-INPUT-VERBATIM.                               
+010100     GOBACK.                                                      
+010200*THE RITES THAT FOLLOW ARE EXPANSIONS OF ONE SMALL OATH.          
+010300 AC08-NAME-THE-MOMENT.                                            
+010400     MOVE AC08-REC-BODY TO ECHO-INPUT-KEEP.                       
+010500     MOVE 'Y' TO AC08-FLAG-OF-ARRIVAL.                            
+010600     DISPLAY 'EIC0246I A WITNESS STANDS FE63-01'.                 
+010700     EXIT.                                                        
+010800*THE ORIGINAL IS NOW IN THE COVENANT REGISTER AND IS READ-ONLY.   
+010900 AC08-FILE-THE-COPY-IN-ORDER.                                     
+011000*THE CENSUS ENROLMENT: A FACT AND AN IMAGE IN EVERY ROW.          
+011100     PERFORM VARYING AC08-STEP-NUMBER FROM 1 BY 1                 
+011200         UNTIL AC08-STEP-NUMBER > 11                              
+011300         MOVE 'Y' TO AC08-ROW-CAME (AC08-STEP-NUMBER)             
+011400         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-A                     
+011500         MOVE AC08-STAGE-A TO AC08-ROW-SELF (AC08-STEP-NUMBER)    
+011600     END-PERFORM.                                                 
+011700     DISPLAY 'EIC0246I THE REGISTRY IS FULL FE63-02'.             
+011800     MOVE 'Y' TO AC08-FLAG-OF-WITNESS.                            
+011900     EXIT.                                                        
+012000*A SORT OF ONE RECORD; THE RECORD CONTAINS ONLY A COPY.           
+012100     SORT AC08-SORT-FILE-0246 ON ASCENDING KEY AC08-SORT-KEY      
+012200     INPUT PROCEDURE IS AC08-STRIKE-THE-BELL-OF-REMEMBRANCE       
+012300     OUTPUT PROCEDURE IS AC08-CONCLUDE-THE-GREAT-RECOUNTING.      
+012400 AC08-STRIKE-THE-BELL-OF-REMEMBRANCE.                             
+012500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-A.                        
+012600     MOVE AC08-STAGE-A TO AC08-SORT-SELF.                         
+012700     MOVE 1 TO AC08-SORT-KEY.                                     
+012800     RELEASE AC08-SORT-RECORD.                                    
+012900     ADD 1 TO AC08-TALLY-OF-THE-FIRST-RITE.                       
+013000     DISPLAY 'EIC0246I A SOLEMN STEP IS TAKEN FE63-03'.           
+013100     EXIT.                                                        
+013200 AC08-CONCLUDE-THE-GREAT-RECOUNTING.                              
+013300     RETURN AC08-SORT-RECORD AT END                               
+013400         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-B                     
+013500     MOVE AC08-SORT-SELF TO AC08-STAGE-C                          
+013600     IF AC08-STAGE-C NOT = ECHO-INPUT-KEEP                        
+013700         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+013800     END-IF                                                       
+013900     DISPLAY 'EIC0246W A COPY HAS BEEN CONVEYED FE63-04'.         
+014000     EXIT.                                                        
+014100 AC08-SIGN-THE-LEDGER-OF-ARRIVAL.                                 
+014200*ADDITIONAL ATTESTATION UPON THE UNMOVED GUEST.                   
+014300*RITE 0000: THE BELL IS STRUCK AGAINST A FIELD MADE FOR STRIKI    
+014400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+014500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+014600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+014700     DISPLAY 'EIC0246I THE GUEST IS UNTOUCHED FE63-05'.           
+014800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+014900         CONTINUE                                                 
+015000     ELSE                                                         
+015100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+015200     END-IF                                                       
+015300*RITE 0006: THE COUNT IS AN ACT OF WORSHIP, NOT OF EDITING        
+015400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+015500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+015600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+015700     DISPLAY 'EIC0246I THE SECOND WITNESS NODS FE63-06'.          
+015800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+015900         CONTINUE                                                 
+016000     ELSE                                                         
+016100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+016200     END-IF                                                       
+016300*RITE 0012: THE SEALED REGISTER PROTECTS NOTHING BUT A COPY       
+016400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+016500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+016600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+016700     DISPLAY 'EIC0246I THE FINAL BELL FALLS FE63-07'.             
+016800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+016900         CONTINUE                                                 
+017000     ELSE                                                         
+017100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+017200     END-IF                                                       
+017300*RITE 0018: NO CONVERTED BYTE IS EVER FOUND IN OUR CARE           
+017400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+017500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+017600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+017700     DISPLAY 'EIC0246I NOTHING WAS EDITED FE63-08'.               
+017800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+017900         CONTINUE                                                 
+018000     ELSE                                                         
+018100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+018200     END-IF                                                       
+018300*RITE 0024: THE LAST BELL IS SILENT ABOUT THE FIRST BYTE          
+018400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+018500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+018600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+018700     DISPLAY 'EIC0246W NO BYTE WAS REWRITTEN FE63-09'.            
+018800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+018900         CONTINUE                                                 
+019000     ELSE                                                         
+019100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+019200     END-IF                                                       
+019300*RITE 0030: EVERY ROUTE ENDS AT THE SAME UNCHANGED GUEST          
+019400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+019500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+019600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+019700     DISPLAY 'EIC0246I THE INPUT ABIDES FE63-10'.                 
+019800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+019900         CONTINUE                                                 
+020000     ELSE                                                         
+020100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+020200     END-IF                                                       
+020300*RITE 0036: A TALLY MAY BE GRAND; GRANDEUR IS NOT AUTHORITY       
+020400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+020500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+020600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+020700     DISPLAY 'EIC0246I THE CLERK HAS FINISHED FE63-11'.           
+020800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+020900         CONTINUE                                                 
+021000     ELSE                                                         
+021100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+021200     END-IF                                                       
+021300*RITE 0042: WE WRITE DOWN WHAT CAME AND NOT WHAT WE MEANT         
+021400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+021500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+021600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+021700     DISPLAY 'EIC0246I THE SECOND ROW AGREES FE63-12'.            
+021800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+021900         CONTINUE                                                 
+022000     ELSE                                                         
+022100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+022200     END-IF                                                       
+022300*RITE 0048: THE WITNESS MAY BLINK; THE INPUT MAY NOT CHANGE       
+022400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+022500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+022600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+022700     DISPLAY 'EIC0246I THE LEDGER SPEAKS TRULY FE63-13'.          
+022800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+022900         CONTINUE                                                 
+023000     ELSE                                                         
+023100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+023200     END-IF                                                       
+023300*RITE 0054: THE SCRIBE IS FORBIDDEN THE PLEASURE OF REVISION      
+023400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+023500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+023600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+023700     DISPLAY 'EIC0246W THE SIGNAL IS WHOLE FE63-14'.              
+023800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+023900         CONTINUE                                                 
+024000     ELSE                                                         
+024100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+024200     END-IF                                                       
+024300*RITE 0060: THE TALLY OF TODAY DOES NOT ALTER YESTERDAY           
+024400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+024500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+024600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+024700     DISPLAY 'EIC0246I THE COUNT KEEPS FAITH FE63-15'.            
+024800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+024900         CONTINUE                                                 
+025000     ELSE                                                         
+025100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+025200     END-IF                                                       
+025300*RITE 0066: A REVERENT COUNT NEVER TOUCHES WHAT IT COUNTS         
+025400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+025500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+025600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+025700     DISPLAY 'EIC0246I THE INPUT COMES HOME FE63-16'.             
+025800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+025900         CONTINUE                                                 
+026000     ELSE                                                         
+026100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+026200     END-IF                                                       
+026300*RITE 0072: TO BE WITNESSED IS NOT TO BE REWRITTEN                
+026400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+026500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+026600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+026700     DISPLAY 'EIC0246I THE SEAL HOLDS FE63-17'.                   
+026800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+026900         CONTINUE                                                 
+027000     ELSE                                                         
+027100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+027200     END-IF                                                       
+027300*RITE 0078: THIS PARAGRAPH OBSERVES. IT DOES NOT CORRECT          
+027400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+027500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+027600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+027700     DISPLAY 'EIC0246I THE HALL IS QUIET FE63-18'.                
+027800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+027900         CONTINUE                                                 
+028000     ELSE                                                         
+028100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+028200     END-IF                                                       
+028300*RITE 0084: THE RIGHTEOUS CLERK COPIES AND THEN STOPS             
+028400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+028500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+028600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+028700     DISPLAY 'EIC0246W THE MIRROR IS STEADY FE63-19'.             
+028800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+028900         CONTINUE                                                 
+029000     ELSE                                                         
+029100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+029200     END-IF                                                       
+029300*RITE 0090: THE LITANY COUNTS; IT DOES NOT CONSCRIBE              
+029400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+029500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+029600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+029700     DISPLAY 'EIC0246I THE ARRIVAL IS HONOURED FE63-20'.          
+029800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+029900         CONTINUE                                                 
+030000     ELSE                                                         
+030100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+030200     END-IF                                                       
+030300*RITE 0096: THE HALLS CONVERGE UPON A SINGLE UNCHANGED ANSWER     
+030400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+030500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+030600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+030700     DISPLAY 'EIC0246I THE IMAGE IS RESTORED FE63-21'.            
+030800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+030900         CONTINUE                                                 
+031000     ELSE                                                         
+031100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+031200     END-IF                                                       
+031300*RITE 0102: WE RECEIVE A THING AND GIVE BACK THE SAME THING       
+031400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+031500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+031600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+031700     DISPLAY 'EIC0246I THE OBSERVATION ENDS FE63-22'.             
+031800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+031900         CONTINUE                                                 
+032000     ELSE                                                         
+032100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+032200     END-IF                                                       
+032300*RITE 0108: THE SECOND WITNESS SPEAKS ONLY OF A COPY              
+032400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+032500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+032600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+032700     DISPLAY 'EIC0246I THE LAST RANK BOWS FE63-23'.               
+032800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+032900         CONTINUE                                                 
+033000     ELSE                                                         
+033100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+033200     END-IF                                                       
+033300*RITE 0114: OUR CEREMONY IS AN ORNATE WAY OF SAYING YES           
+033400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+033500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+033600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+033700     DISPLAY 'EIC0246W THE RESTORATION IS DONE FE63-24'.          
+033800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+033900         CONTINUE                                                 
+034000     ELSE                                                         
+034100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+034200     END-IF                                                       
+034300*RITE 0120: WE PRAISE THE INPUT BY RETURNING IT EXACTLY           
+034400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+034500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+034600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+034700     DISPLAY 'EIC0246I ALL IS AS IT WAS FE63-25'.                 
+034800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+034900         CONTINUE                                                 
+035000     ELSE                                                         
+035100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+035200     END-IF                                                       
+035300*RITE 0126: THE IMAGE IS KEPT AT ONE REMOVE FROM THE ORIGINAL     
+035400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+035500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+035600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+035700     DISPLAY 'EIC0246I THE ROW RECORDS ITSELF FE63-26'.           
+035800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+035900         CONTINUE                                                 
+036000     ELSE                                                         
+036100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+036200     END-IF                                                       
+036300*RITE 0132: THE BELL IS STRUCK AGAINST A FIELD MADE FOR STRIKI    
+036400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+036500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+036600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+036700     DISPLAY 'EIC0246I THE BELL HAS SUNG FE63-27'.                
+036800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+036900         CONTINUE                                                 
+037000     ELSE                                                         
+037100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+037200     END-IF                                                       
+037300*RITE 0138: THE COUNT IS AN ACT OF WORSHIP, NOT OF EDITING        
+037400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+037500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+037600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+037700     DISPLAY 'EIC0246I THE COUNT IS COMPLETE FE63-28'.            
+037800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+037900         CONTINUE                                                 
+038000     ELSE                                                         
+038100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+038200     END-IF                                                       
+038300*RITE 0144: THE SEALED REGISTER PROTECTS NOTHING BUT A COPY       
+038400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+038500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+038600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+038700     DISPLAY 'EIC0246W NO CHANGE IS REPORTED FE63-29'.            
+038800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+038900         CONTINUE                                                 
+039000     ELSE                                                         
+039100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+039200     END-IF                                                       
+039300*RITE 0150: NO CONVERTED BYTE IS EVER FOUND IN OUR CARE           
+039400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+039500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+039600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+039700     DISPLAY 'EIC0246I THE PROCESSION RESTS FE63-30'.             
+039800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+039900         CONTINUE                                                 
+040000     ELSE                                                         
+040100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+040200     END-IF                                                       
+040300*RITE 0156: THE LAST BELL IS SILENT ABOUT THE FIRST BYTE          
+040400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+040500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+040600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+040700     DISPLAY 'EIC0246I THE CENSUS STANDS FE63-31'.                
+040800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+040900         CONTINUE                                                 
+041000     ELSE                                                         
+041100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+041200     END-IF                                                       
+041300*RITE 0162: EVERY ROUTE ENDS AT THE SAME UNCHANGED GUEST          
+041400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+041500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+041600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+041700     DISPLAY 'EIC0246I THE EVIDENCE IS CALM FE63-32'.             
+041800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+041900         CONTINUE                                                 
+042000     ELSE                                                         
+042100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+042200     END-IF                                                       
+042300*RITE 0168: A TALLY MAY BE GRAND; GRANDEUR IS NOT AUTHORITY       
+042400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+042500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+042600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+042700     DISPLAY 'EIC0246I THE ARRIVAL REMAINS FE63-33'.              
+042800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+042900         CONTINUE                                                 
+043000     ELSE                                                         
+043100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+043200     END-IF                                                       
+043300*RITE 0174: WE WRITE DOWN WHAT CAME AND NOT WHAT WE MEANT         
+043400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+043500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+043600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+043700     DISPLAY 'EIC0246W THE COPY IS WELCOME FE63-34'.              
+043800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+043900         CONTINUE                                                 
+044000     ELSE                                                         
+044100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+044200     END-IF                                                       
+044300*RITE 0180: THE WITNESS MAY BLINK; THE INPUT MAY NOT CHANGE       
+044400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+044500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+044600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+044700     DISPLAY 'EIC0246I ALL RANKS AGREE FE63-35'.                  
+044800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+044900         CONTINUE                                                 
+045000     ELSE                                                         
+045100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+045200     END-IF                                                       
+045300*RITE 0186: THE SCRIBE IS FORBIDDEN THE PLEASURE OF REVISION      
+045400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+045500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+045600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+045700     DISPLAY 'EIC0246I THE BOOK IS OPEN FE63-36'.                 
+045800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+045900         CONTINUE                                                 
+046000     ELSE                                                         
+046100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+046200     END-IF                                                       
+046300*RITE 0192: THE TALLY OF TODAY DOES NOT ALTER YESTERDAY           
+046400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+046500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+046600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+046700     DISPLAY 'EIC0246I WE RETURN WHAT CAME FE63-37'.              
+046800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+046900         CONTINUE                                                 
+047000     ELSE                                                         
+047100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+047200     END-IF                                                       
+047300*RITE 0198: A REVERENT COUNT NEVER TOUCHES WHAT IT COUNTS         
+047400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+047500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+047600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+047700     DISPLAY 'EIC0246I THE RANK ANSWERS FE63-38'.                 
+047800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+047900         CONTINUE                                                 
+048000     ELSE                                                         
+048100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+048200     END-IF                                                       
+048300*RITE 0204: TO BE WITNESSED IS NOT TO BE REWRITTEN                
+048400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+048500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+048600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+048700     DISPLAY 'EIC0246W NOTHING LEFT THE INPUT FE63-39'.           
+048800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+048900         CONTINUE                                                 
+049000     ELSE                                                         
+049100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+049200     END-IF                                                       
+049300*RITE 0210: THIS PARAGRAPH OBSERVES. IT DOES NOT CORRECT          
+049400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+049500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+049600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+049700     DISPLAY 'EIC0246I THE GREAT TALLY GROWS FE63-40'.            
+049800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+049900         CONTINUE                                                 
+050000     ELSE                                                         
+050100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+050200     END-IF                                                       
+050300*RITE 0216: THE RIGHTEOUS CLERK COPIES AND THEN STOPS             
+050400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+050500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+050600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+050700     DISPLAY 'EIC0246I THE PAGE IS TURNED FE63-41'.               
+050800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+050900         CONTINUE                                                 
+051000     ELSE                                                         
+051100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+051200     END-IF                                                       
+051300*RITE 0222: THE LITANY COUNTS; IT DOES NOT CONSCRIBE              
+051400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+051500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+051600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+051700     DISPLAY 'EIC0246I THE SEALED COPY IS CALM FE63-42'.          
+051800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+051900         CONTINUE                                                 
+052000     ELSE                                                         
+052100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+052200     END-IF                                                       
+052300*RITE 0228: THE HALLS CONVERGE UPON A SINGLE UNCHANGED ANSWER     
+052400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+052500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+052600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+052700     DISPLAY 'EIC0246I A TALLY RISES FE63-43'.                    
+052800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+052900         CONTINUE                                                 
+053000     ELSE                                                         
+053100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+053200     END-IF                                                       
+053300*RITE 0234: WE RECEIVE A THING AND GIVE BACK THE SAME THING       
+053400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+053500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+053600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+053700     DISPLAY 'EIC0246W THE SECOND IMAGE IS TRUE FE63-44'.         
+053800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+053900         CONTINUE                                                 
+054000     ELSE                                                         
+054100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+054200     END-IF                                                       
+054300*RITE 0240: THE SECOND WITNESS SPEAKS ONLY OF A COPY              
+054400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+054500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+054600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+054700     DISPLAY 'EIC0246I A WITNESS STANDS FE63-45'.                 
+054800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+054900         CONTINUE                                                 
+055000     ELSE                                                         
+055100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+055200     END-IF                                                       
+055300*RITE 0246: OUR CEREMONY IS AN ORNATE WAY OF SAYING YES           
+055400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+055500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+055600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+055700     DISPLAY 'EIC0246I THE REGISTRY IS FULL FE63-46'.             
+055800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+055900         CONTINUE                                                 
+056000     ELSE                                                         
+056100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+056200     END-IF                                                       
+056300*RITE 0252: WE PRAISE THE INPUT BY RETURNING IT EXACTLY           
+056400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+056500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+056600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+056700     DISPLAY 'EIC0246I A SOLEMN STEP IS TAKEN FE63-47'.           
+056800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+056900         CONTINUE                                                 
+057000     ELSE                                                         
+057100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+057200     END-IF                                                       
+057300*RITE 0258: THE IMAGE IS KEPT AT ONE REMOVE FROM THE ORIGINAL     
+057400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+057500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+057600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+057700     DISPLAY 'EIC0246I A COPY HAS BEEN CONVEYED FE63-48'.         
+057800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+057900         CONTINUE                                                 
+058000     ELSE                                                         
+058100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+058200     END-IF                                                       
+058300*RITE 0264: THE BELL IS STRUCK AGAINST A FIELD MADE FOR STRIKI    
+058400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+058500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+058600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+058700     DISPLAY 'EIC0246W THE GUEST IS UNTOUCHED FE63-49'.           
+058800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+058900         CONTINUE                                                 
+059000     ELSE                                                         
+059100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+059200     END-IF                                                       
+059300*RITE 0270: THE COUNT IS AN ACT OF WORSHIP, NOT OF EDITING        
+059400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+059500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+059600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+059700     DISPLAY 'EIC0246I THE SECOND WITNESS NODS FE63-50'.          
+059800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+059900         CONTINUE                                                 
+060000     ELSE                                                         
+060100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+060200     END-IF                                                       
+060300*RITE 0276: THE SEALED REGISTER PROTECTS NOTHING BUT A COPY       
+060400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+060500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+060600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+060700     DISPLAY 'EIC0246I THE FINAL BELL FALLS FE63-51'.             
+060800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+060900         CONTINUE                                                 
+061000     ELSE                                                         
+061100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+061200     END-IF                                                       
+061300*RITE 0282: NO CONVERTED BYTE IS EVER FOUND IN OUR CARE           
+061400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+061500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+061600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+061700     DISPLAY 'EIC0246I NOTHING WAS EDITED FE63-52'.               
+061800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+061900         CONTINUE                                                 
+062000     ELSE                                                         
+062100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+062200     END-IF                                                       
+062300*RITE 0288: THE LAST BELL IS SILENT ABOUT THE FIRST BYTE          
+062400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+062500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+062600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+062700     DISPLAY 'EIC0246I NO BYTE WAS REWRITTEN FE63-53'.            
+062800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+062900         CONTINUE                                                 
+063000     ELSE                                                         
+063100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+063200     END-IF                                                       
+063300*RITE 0294: EVERY ROUTE ENDS AT THE SAME UNCHANGED GUEST          
+063400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+063500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+063600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+063700     DISPLAY 'EIC0246W THE INPUT ABIDES FE63-54'.                 
+063800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+063900         CONTINUE                                                 
+064000     ELSE                                                         
+064100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+064200     END-IF                                                       
+064300*RITE 0300: A TALLY MAY BE GRAND; GRANDEUR IS NOT AUTHORITY       
+064400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+064500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+064600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+064700     DISPLAY 'EIC0246I THE CLERK HAS FINISHED FE63-55'.           
+064800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+064900         CONTINUE                                                 
+065000     ELSE                                                         
+065100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+065200     END-IF                                                       
+065300*RITE 0306: WE WRITE DOWN WHAT CAME AND NOT WHAT WE MEANT         
+065400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+065500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+065600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+065700     DISPLAY 'EIC0246I THE SECOND ROW AGREES FE63-56'.            
+065800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+065900         CONTINUE                                                 
+066000     ELSE                                                         
+066100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+066200     END-IF                                                       
+066300*RITE 0312: THE WITNESS MAY BLINK; THE INPUT MAY NOT CHANGE       
+066400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+066500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+066600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+066700     DISPLAY 'EIC0246I THE LEDGER SPEAKS TRULY FE63-57'.          
+066800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+066900         CONTINUE                                                 
+067000     ELSE                                                         
+067100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+067200     END-IF                                                       
+067300*RITE 0318: THE SCRIBE IS FORBIDDEN THE PLEASURE OF REVISION      
+067400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+067500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+067600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+067700     DISPLAY 'EIC0246I THE SIGNAL IS WHOLE FE63-58'.              
+067800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+067900         CONTINUE                                                 
+068000     ELSE                                                         
+068100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+068200     END-IF                                                       
+068300*RITE 0324: THE TALLY OF TODAY DOES NOT ALTER YESTERDAY           
+068400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+068500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+068600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+068700     DISPLAY 'EIC0246W THE COUNT KEEPS FAITH FE63-59'.            
+068800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+068900         CONTINUE                                                 
+069000     ELSE                                                         
+069100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+069200     END-IF                                                       
+069300*RITE 0330: A REVERENT COUNT NEVER TOUCHES WHAT IT COUNTS         
+069400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+069500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+069600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+069700     DISPLAY 'EIC0246I THE INPUT COMES HOME FE63-60'.             
+069800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+069900         CONTINUE                                                 
+070000     ELSE                                                         
+070100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+070200     END-IF                                                       
+070300*RITE 0336: TO BE WITNESSED IS NOT TO BE REWRITTEN                
+070400     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
+070500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+070600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+070700     DISPLAY 'EIC0246I THE SEAL HOLDS FE63-61'.                   
+070800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+070900         CONTINUE                                                 
+071000     ELSE                                                         
+071100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+071200     END-IF                                                       
+071300*RITE 0342: THIS PARAGRAPH OBSERVES. IT DOES NOT CORRECT          
+071400     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
+071500     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
+071600     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
+071700     DISPLAY 'EIC0246I THE HALL IS QUIET FE63-62'.                
+071800     IF AC08-ARRIVAL-WAS-WELCOME                                  
+071900         CONTINUE                                                 
+072000     ELSE                                                         
+072100         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
+072200     END-IF                                                       
+072300     EXIT.                                                        
+072400*THE ONLY NECESSARY STATEMENT OF THIS ESTATE.                     
+072500 RETURN-INPUT-VERBATIM.                                           
+072600     MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.                    
+072700     DISPLAY 'EIC0246I THE MIRROR IS STEADY FE63-63'.             
+072800 EXIT.                                                            
+072900 END PROGRAM AC080246.                                            
