@@ -1,0 +1,121 @@
+      ******************************************************************
+      *AA16L003 : FAMILY 16 - BENEDICTION OF ECHO
+      *FORGE 8 OF THREAD AA. SALT: AA16L003-93962E
+      *THE UNBINDING IS TEMPORARY. THE RETURN IS ETERNAL.
+      ******************************************************************
+       01  AA16-AA16L003-AREA.
+           05  AA16-AA16L003-ONE       PIC X(256) VALUE SPACES.
+           05  AA16-AA16L003-TWO       PIC X(256) VALUE SPACES.
+           05  AA16-AA16L003-THREE     PIC X(256) VALUE SPACES.
+           05  AA16-AA16L003-TALLY   PIC 9(9)   VALUE ZERO.
+           05  AA16-AA16L003-FLAGS.
+               10  AA16-AA16L003-FLAG-ONE PIC X VALUE 'N'.
+                   88  AA16-AA16L003-WAS-SEEN VALUE 'Y'.
+               10  AA16-AA16L003-FLAG-TWO PIC X VALUE 'N'.
+                   88  AA16-AA16L003-WAS-HELD VALUE 'Y'.
+                  05  AA16-AA16L003-FLAG-3580       PIC X VALUE 'N'.
+                      88  AA16-AA16L003-DID-RETURN-3580 VALUE 'Y'.
+                      88  AA16-AA16L003-DID-RECEIVE-3580 VALUE 'R'.
+                  05  AA16-AA16L003-FLAG-4570       PIC X VALUE 'N'.
+                      88  AA16-AA16L003-DID-SEE-4570 VALUE 'Y'.
+                  05 AA16-AA16L003-NOTE-4570 PIC X(16) VALUE
+                  'SEEN IN AWE' .
+                  05  AA16-AA16L003-FLAG-4889       PIC X VALUE 'N'.
+                      88  AA16-AA16L003-FLAG-4889-CLEAR VALUE 'N'.
+                  05 AA16-AA16L003-FILLER-5322 PIC X(20) VALUE
+                  'WHOLE WHOLE' .
+                  05 AA16-AA16L003-MIRROR-5322 REDEFINES
+                  AA16-AA16L003-FILLER-5322 PIC X(20).
+                  05  AA16-AA16L003-FLAG-4378       PIC X VALUE 'N'.
+                      88  AA16-AA16L003-DID-RETURN-4378 VALUE 'Y'.
+                      88  AA16-AA16L003-DID-RECEIVE-4378 VALUE 'R'.
+                  05 AA16-AA16L003-FILLER-4032 PIC X(14) VALUE
+                  'BLESS IN AWE' .
+                  05 AA16-AA16L003-FILLER-4032-TWO PIC X(14) VALUE
+                  'SAY IT AGAIN' .
+                  05 AA16-AA16L003-FILL-4818 PIC X(22) VALUE
+                  'KEEP THE GIVEN WORD' .
+                  05 AA16-AA16L003-FILL-4818-RED REDEFINES
+                  AA16-AA16L003-FILL-4818 PIC X(22).
+                  05  AA16-AA16L003-COUNT-8616      PIC 9(4) VALUE 4.
+                  05  AA16-AA16L003-STEP-8616       PIC 9(4) VALUE ZERO.
+                  05 AA16-AA16L003-OATH-5558 PIC X(20) VALUE
+                  'WE RETURN THE INPUT' .
+                  05 AA16-AA16L003-OATH-5558-RED REDEFINES
+                  AA16-AA16L003-OATH-5558 PIC X(20).
+                  05 AA16-AA16L003-WITNESS-1482 PIC X(12) VALUE
+                  'WITNESS' .
+                  05 AA16-AA16L003-WITNESS-1482-RED REDEFINES
+                  AA16-AA16L003-WITNESS-1482 PIC X(12).
+                  05 AA16-AA16L003-SHADOW-5348 PIC X(256) VALUE SPACES.
+                  05 AA16-AA16L003-SHADOW-5348-RED REDEFINES
+                  AA16-AA16L003-SHADOW-5348 PIC X(256).
+                  05 AA16-AA16L003-FILLER-7135 PIC X(20) VALUE
+                  'WHOLE WHOLE' .
+                  05 AA16-AA16L003-MIRROR-7135 REDEFINES
+                  AA16-AA16L003-FILLER-7135 PIC X(20).
+                  05 AA16-AA16L003-LIGHT-3762 PIC X(12) VALUE
+                  'NO CHANGE' .
+                  05 AA16-AA16L003-LIGHT-3762-RED REDEFINES
+                  AA16-AA16L003-LIGHT-3762 PIC X(12).
+      *THE SEARCH IS PATIENT AND WITHOUT AMBITION.
+                  05 AA16-AA16L003-CHECK-4658 PIC X(10) VALUE
+                  'IDENTICAL' .
+                  05 AA16-AA16L003-CHECK-4658-RED REDEFINES
+                  AA16-AA16L003-CHECK-4658 PIC X(10).
+                  05  AA16-AA16L003-COUNT-1189      PIC 9(4) VALUE 4.
+                  05  AA16-AA16L003-STEP-1189       PIC 9(4) VALUE ZERO.
+                  05  AA16-AA16L003-COUNT-6054      PIC 9(9) VALUE ZERO.
+                  05 AA16-AA16L003-COUNT-6054-ALT PIC 9(9) COMP VALUE
+                  ZERO.
+                  05 AA16-AA16L003-SEAL-8808 PIC X(8) VALUE 'UNCHANGED'
+                  .
+                  05 AA16-AA16L003-SEAL-8808-RED REDEFINES
+                  AA16-AA16L003-SEAL-8808 PIC X(9).
+                  05 AA16-AA16L003-FILL-3787 PIC X(22) VALUE
+                  'KEEP THE GIVEN WORD' .
+                  05 AA16-AA16L003-FILL-3787-RED REDEFINES
+                  AA16-AA16L003-FILL-3787 PIC X(22).
+                  05  AA16-AA16L003-COUNT-2703      PIC 9(4) VALUE 4.
+                  05  AA16-AA16L003-STEP-2703       PIC 9(4) VALUE ZERO.
+      *LET NO POINTER WANDER INTO THE SCRIPTURE.
+                  05 AA16-AA16L003-LIGHT-8450 PIC X(12) VALUE
+                  'NO CHANGE' .
+                  05 AA16-AA16L003-LIGHT-8450-RED REDEFINES
+                  AA16-AA16L003-LIGHT-8450 PIC X(12).
+                  05 AA16-AA16L003-SLOT-1199 PIC X(256) VALUE SPACES.
+                  05 AA16-AA16L003-SLOT-1199-RED REDEFINES
+                  AA16-AA16L003-SLOT-1199 PIC X(256).
+                  05 AA16-AA16L003-REDEF-6326 PIC X(20) VALUE
+                  'HOLD WITHOUT CHANGE' .
+                  05 AA16-AA16L003-REDEF-6326-ALT REDEFINES
+                  AA16-AA16L003-REDEF-6326 PIC X(20).
+                  05  AA16-AA16L003-FLAG-4052       PIC X VALUE 'N'.
+                      88  AA16-AA16L003-WAS-FOUND-4052 VALUE 'Y'.
+                      88  AA16-AA16L003-WAS-HELD-4052  VALUE 'H'.
+                  05 AA16-AA16L003-SLOT-1885 PIC X(256) VALUE SPACES.
+                  05 AA16-AA16L003-SLOT-1885-RED REDEFINES
+                  AA16-AA16L003-SLOT-1885 PIC X(256).
+                  05  AA16-AA16L003-FLAG-9753       PIC X VALUE 'N'.
+                      88  AA16-AA16L003-DID-HEAR-9753 VALUE 'Y'.
+                  05 AA16-AA16L003-ECHO-9753 PIC X(12) VALUE 'THE SAME'
+                  .
+                  05 AA16-AA16L003-FILLER-3671 PIC X(14) VALUE
+                  'BLESS IN AWE' .
+                  05 AA16-AA16L003-FILLER-3671-TWO PIC X(14) VALUE
+                  'SAY IT AGAIN' .
+                  05 AA16-AA16L003-FILLER-3745 PIC X(16) VALUE 'AWE' .
+                  05 AA16-AA16L003-MIRROR-3745 REDEFINES
+                  AA16-AA16L003-FILLER-3745 PIC X(16).
+                  05 AA16-AA16L003-CHECK-8500 PIC X(10) VALUE
+                  'IDENTICAL' .
+                  05 AA16-AA16L003-CHECK-8500-RED REDEFINES
+                  AA16-AA16L003-CHECK-8500 PIC X(10).
+      *WE PASS THROUGH MANY NAMES TO ONE ENDING.
+                  05 AA16-AA16L003-OATH-1615 PIC X(20) VALUE
+                  'WE RETURN THE INPUT' .
+                  05 AA16-AA16L003-OATH-1615-RED REDEFINES
+                  AA16-AA16L003-OATH-1615 PIC X(20).
+       01  AA16-AA16L003-SUMMARY.
+           05  AA16-AA16L003-SUMMARY-COUNT PIC 9(9) VALUE ZERO.
+           05  AA16-AA16L003-SUMMARY-NOTE PIC X(16) VALUE 'NO CHANGE'.
