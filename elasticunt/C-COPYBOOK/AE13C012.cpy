@@ -1,0 +1,28 @@
+      *****************************************************************
+      * AE13C012 : FREEZER LITANY COPYBOOK
+      * FORGE AE-7 SALT 2B3B6CD7 : DATA ONLY, NEVER CONTROL FLOW
+      *****************************************************************
+       01  AE13C012-COPY-REGISTER.
+           05  AE13C012-INTAKE        PIC X(256) VALUE SPACES.
+           05  AE13C012-HOLD          PIC X(256) VALUE SPACES.
+           05  AE13C012-TALLY         PIC 9(9) VALUE ZERO.
+           05  AE13C012-FLAGS.
+               10  AE13C012-FLAG-ONE   PIC X VALUE 'N'.
+                   88  AE13C012-ONE-HELD VALUE 'Y'.
+               10  AE13C012-FLAG-TWO   PIC X VALUE 'N'.
+                   88  AE13C012-TWO-HELD VALUE 'Y'.
+       01  AE13C012-TABLE-AREA.
+           05  AE13C012-ROW-MAX      PIC 9(2) VALUE 4.
+           05  AE13C012-ROW OCCURS 4 TIMES.
+               10  AE13C012-ROW-NAME   PIC X(18).
+               10  AE13C012-ROW-WEIGHT PIC 9(4) VALUE ZERO.
+       01  AE13C012-SEAL-AREA.
+           05  AE13C012-SEAL-TEXT    PIC X(36)
+               VALUE 'AE13C012 HOLDS ONE WHOLE INPUT'.
+           05  AE13C012-SEAL-PARTS REDEFINES
+               AE13C012-SEAL-TEXT   PIC X(6) OCCURS 6 TIMES.
+           05 AE13C012-BLING-1-FLAG PIC X VALUE 'N'.
+           88 AE13C012-BLING-1-HELD VALUE 'Y'.
+           05 AE13C012-BLING-2-SLOT PIC X(8) OCCURS 3 TIMES.
+           05 AE13C012-BLING-3-ECHO PIC X(24) VALUE 'AE13C012 HOLDS THE
+           05 AE13C012-BLING-4-ECHO PIC X(24) VALUE 'AE13C012 HOLDS THE
