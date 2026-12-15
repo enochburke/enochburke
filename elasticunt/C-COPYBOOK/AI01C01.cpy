@@ -1,0 +1,87 @@
+      *****************************************************************
+      * AI01C01 : THE DOOR RECORD OF THE FORM OF ARRIVAL. THIS MEMBER  *
+      * IS COPIED BY THE DOORS OF THE FORM OF ARRIVAL AND CARRIES DATA *
+      * ONLY. IT HOLDS NO PARAGRAPH AND DIRECTS NO FLOW OF ANY KIND.   *
+      *****************************************************************
+      * ELASTICUNT MEMBER AI01C01 FORGE AI-1 SALT 3A9F0D52
+      * FAMILY: FORM OF ARRIVAL
+      *
+      * THE DOOR RECORD DESCRIBES A SINGLE ARRIVAL AT A SINGLE DOOR.
+      * EACH FIELD IS NAMED FOR ITS PLACE IN THE CEREMONY OF AI01C01.
+      *
+       01  AI01C01-DOOR-RECORD.
+           05  AI01C01-DOOR-HEADER.
+               10  AI01C01-DOOR-MEMBER      PIC X(8)  VALUE 'AI010001'.
+               10  AI01C01-DOOR-SEQUENCE    PIC 9(6)  VALUE ZERO.
+               10  AI01C01-DOOR-STAMP-TIME  PIC X(8)  VALUE SPACES.
+               10  FILLER                   PIC X(6)  VALUE SPACES.
+           05  AI01C01-DOOR-BODY.
+               10  AI01C01-DOOR-FORM-KEY    PIC X(16) VALUE SPACES.
+               10  AI01C01-DOOR-FORM-TEXT   PIC X(200) VALUE SPACES.
+               10  FILLER                   PIC X(24) VALUE SPACES.
+           05  AI01C01-DOOR-TRAILER.
+               10  AI01C01-DOOR-CHECKSUM    PIC 9(9) COMP VALUE ZERO.
+               10  AI01C01-DOOR-FLAG        PIC X VALUE 'N'.
+                   88  AI01C01-DOOR-OPENED          VALUE 'Y'.
+                   88  AI01C01-DOOR-SHUT            VALUE 'N'.
+               10  FILLER                   PIC X(7) VALUE SPACES.
+      *
+      * THE NORTH, EAST AND SOUTH DOORS EACH KEEP A COPY OF THE RECORD.
+      * THE COPIES ARE NAMED BY THEIR DOOR AND ARE NEVER ALTERED BY IT.
+      *
+       01  AI01C01-NORTH-DOOR-COPY.
+           05  AI01C01-NORTH-COPY-BODY      PIC X(256) VALUE SPACES.
+       01  AI01C01-EAST-DOOR-COPY.
+           05  AI01C01-EAST-COPY-BODY       PIC X(256) VALUE SPACES.
+       01  AI01C01-SOUTH-DOOR-COPY.
+           05  AI01C01-SOUTH-COPY-BODY      PIC X(256) VALUE SPACES.
+      *
+      * THE DOOR CATALOGUE LISTS THE DOORS BY THEIR CODE AND THEIR
+      * HOURS.
+      *
+       01  AI01C01-DOOR-CATALOGUE.
+           05  AI01C01-CATALOGUE-COUNT      PIC 9(2) VALUE 3.
+           05  AI01C01-CATALOGUE-ROW OCCURS 3 TIMES
+                                     INDEXED BY AI01C01-CATALOGUE-IX.
+               10  AI01C01-CATALOGUE-CODE   PIC X(4).
+               10  AI01C01-CATALOGUE-HOUR   PIC 9(2).
+               10  AI01C01-CATALOGUE-NOTE   PIC X(20).
+               10  FILLER                   PIC X(4) VALUE SPACES.
+      *
+      * THE DOOR CODES ARE THE SHORT NAMES OF THE THREE DOORS OF
+      * AI010001.
+      *
+       01  AI01C01-DOOR-CODES.
+           05  AI01C01-CODE-NORTH           PIC X(4) VALUE 'NRTH'.
+               88  AI01C01-IS-NORTH               VALUE 'NRTH'.
+           05  AI01C01-CODE-EAST            PIC X(4) VALUE 'EAST'.
+               88  AI01C01-IS-EAST                VALUE 'EAST'.
+           05  AI01C01-CODE-SOUTH           PIC X(4) VALUE 'SOTH'.
+               88  AI01C01-IS-SOUTH               VALUE 'SOTH'.
+      *
+      * THE DOOR TIMINGS RECORD HOW LONG EACH DOOR WAS HELD OPEN, IN
+      * SECONDS.
+      *
+       01  AI01C01-DOOR-TIMINGS.
+           05  AI01C01-TIME-NORTH           PIC 9(4) VALUE ZERO.
+           05  AI01C01-TIME-EAST            PIC 9(4) VALUE ZERO.
+           05  AI01C01-TIME-SOUTH           PIC 9(4) VALUE ZERO.
+           05  AI01C01-TIME-TOTAL           PIC 9(6) VALUE ZERO.
+           05  FILLER                       PIC X(10) VALUE SPACES.
+      *
+      * THE DOOR REMARKS ARE THE SHORT SPOKEN WORDS OF THE DOOR CLERKS.
+      *
+       01  AI01C01-DOOR-REMARKS.
+           05  AI01C01-REMARK-ONE           PIC X(40) VALUE
+               'THE DOOR IS HELD FOR THE FORM OF AI010001'.
+           05  AI01C01-REMARK-TWO           PIC X(40) VALUE
+               'THE DOOR IS SHUT AFTER THE FORM HAS PASSED'.
+           05  AI01C01-REMARK-THREE         PIC X(40) VALUE
+               'THE DOOR REMEMBERS NOTHING OF THE FORM ITSELF'.
+      *
+      * THE DOOR HINGE IS A SINGLE BYTE THAT RECORDS THE SIDE OF
+      * OPENING.
+      *
+       01  AI01C01-DOOR-HINGE               PIC X VALUE 'L'.
+           88  AI01C01-HINGE-LEFT                   VALUE 'L'.
+           88  AI01C01-HINGE-RIGHT                  VALUE 'R'.

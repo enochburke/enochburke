@@ -1,0 +1,229 @@
+{
+  "split": "inter-patient AAMI DS1/DS2 (de Chazal 2004), paced 102 104 107 217 left out",
+  "sets": {
+    "DS1": {
+      "records": 22,
+      "N": 45854,
+      "F": 414,
+      "S": 944,
+      "V": 3788,
+      "Q": 8,
+      "total": 51008
+    },
+    "DS2": {
+      "records": 22,
+      "N": 44246,
+      "F": 388,
+      "S": 1837,
+      "V": 3220,
+      "Q": 7,
+      "total": 49698
+    }
+  },
+  "delta_step_V": 0.019,
+  "delta_calibrated_mean_N_spikes": 75.4695,
+  "q_beats_not_scored": {
+    "DS1": 8,
+    "DS2": 7
+  },
+  "flagship_recipe_fit_on_DS1": {
+    "train_beats": 16,
+    "steps": 800,
+    "optimum": {
+      "DS2": {
+        "balanced_accuracy": 0.3016125822792351,
+        "plain_accuracy": 0.8024994465798636,
+        "recall": {
+          "N": 0.8782714821678795,
+          "F": 0.010309278350515464,
+          "S": 0.007621121393576484,
+          "V": 0.31024844720496897
+        },
+        "confusion_rows_true_cols_pred": [
+          [
+            38860,
+            4141,
+            1175,
+            70
+          ],
+          [
+            364,
+            4,
+            15,
+            5
+          ],
+          [
+            443,
+            1375,
+            14,
+            5
+          ],
+          [
+            667,
+            54,
+            1500,
+            999
+          ]
+        ]
+      },
+      "DS1_train_sample": {
+        "balanced_accuracy": 0.5625,
+        "plain_accuracy": 0.5625,
+        "recall": {
+          "N": 0.75,
+          "F": 0.5,
+          "S": 0.25,
+          "V": 0.75
+        },
+        "confusion_rows_true_cols_pred": [
+          [
+            3,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            2,
+            0,
+            1
+          ],
+          [
+            1,
+            2,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            3
+          ]
+        ]
+      },
+      "DS1_all": {
+        "balanced_accuracy": 0.37043617880848834,
+        "plain_accuracy": 0.5836078431372549,
+        "recall": {
+          "N": 0.602782745234876,
+          "F": 0.30193236714975846,
+          "S": 0.06567796610169492,
+          "V": 0.5113516367476241
+        },
+        "confusion_rows_true_cols_pred": [
+          [
+            27640,
+            14297,
+            2103,
+            1814
+          ],
+          [
+            106,
+            125,
+            26,
+            157
+          ],
+          [
+            282,
+            478,
+            62,
+            122
+          ],
+          [
+            388,
+            315,
+            1148,
+            1937
+          ]
+        ]
+      }
+    },
+    "start": {
+      "DS2": {
+        "balanced_accuracy": 0.2510854930775228,
+        "plain_accuracy": 0.8904429373528405,
+        "recall": {
+          "N": 0.9996835872169235,
+          "F": 0.0,
+          "S": 0.0,
+          "V": 0.004658385093167702
+        },
+        "confusion_rows_true_cols_pred": [
+          [
+            44232,
+            0,
+            1,
+            13
+          ],
+          [
+            388,
+            0,
+            0,
+            0
+          ],
+          [
+            1837,
+            0,
+            0,
+            0
+          ],
+          [
+            3199,
+            1,
+            5,
+            15
+          ]
+        ]
+      }
+    },
+    "seconds": 1208.9
+  },
+  "old_intra_patient": {
+    "banked_flagship_accuracy_16_beats": 0.6875,
+    "banked_flagship_start_accuracy": 0.25,
+    "split": "random stratified 1664/336 of 2000 curated beats (intra-patient); 16-beat class-balanced batch from the 1664 train side, also used to fit W0",
+    "old_network_on_old_336_held_out_beats": {
+      "test_beats_per_class": {
+        "N": 168,
+        "F": 42,
+        "S": 42,
+        "V": 84
+      },
+      "balanced_accuracy": 0.48214285714285715,
+      "plain_accuracy": 0.6309523809523809,
+      "recall": {
+        "N": 1.0,
+        "F": 0.4523809523809524,
+        "S": 0.35714285714285715,
+        "V": 0.11904761904761904
+      },
+      "confusion_rows_true_cols_pred": [
+        [
+          168,
+          0,
+          0,
+          0
+        ],
+        [
+          22,
+          19,
+          0,
+          1
+        ],
+        [
+          20,
+          2,
+          15,
+          5
+        ],
+        [
+          4,
+          44,
+          26,
+          10
+        ]
+      ]
+    }
+  }
+}

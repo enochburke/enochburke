@@ -1,0 +1,259 @@
+# howsure
+
+**How sure can you be about a robot test result?**
+
+"My robot succeeded 17 of 20 times" sounds like 85%. With only 20 tries, the real rate could be anywhere from 64% to 95%. howsure tells you that range, how many tries you need before you can make a claim, whether one robot brain (policy) beats another or the gap could just be chance, and why your robot fails. It reads `lerobot-eval` results directly, walks you through a test on a real arm, and gives one verdict on whether the robot is ready: YES, NOT YET or NO.
+
+One Python file. No packages to install.
+
+![Success rates with 95% ranges for 7 robot policies on 255 real SO-101 stacking runs](docs/success_ranges.png)
+
+## Get started
+
+1. Install Python 3.8 or newer from [python.org](https://www.python.org/downloads/) (most Macs and Linux machines already have it).
+2. Click the green **Code** button at the top of this page, then **Download ZIP**, and unzip it. Or: `git clone https://github.com/elanklatif-boop/howsure`
+3. Open a terminal in the folder and run:
+   ```
+   python howsure.py range 17 20
+   ```
+
+On Windows, if `python` isn't found, try `py howsure.py range 17 20` instead.
+
+## Example: 255 real SO-101 runs
+
+This is the report on 255 real block-stacking runs from Adam de Bloois's [ArmnetBench failure atlas](https://huggingface.co/datasets/axiomrobotics/armnetbench-failure-atlas):
+
+```
+1. Success rate per brain
+   pi0.5        13 of 30   =  43.3%   probably 27.4% to 60.8%
+   pi0          10 of 30   =  33.3%   probably 19.2% to 51.2%
+   grootn1.7     8 of 30   =  26.7%   probably 14.2% to 44.4%
+   smolvla       3 of 45   =   6.7%   probably 2.3% to 17.9%
+   molmoact2     3 of 60   =     5%   probably 1.7% to 13.7%
+   diffusion     0 of 30   =     0%   probably 0% to 11.4%
+   act           0 of 30   =     0%   probably 0% to 11.4%
+
+2. Is the top brain really the best?  pi0.5 vs pi0
+   If they were equally good, a gap this big would still show up 59.6% of the time (p = 0.596).
+   Verdict: not sure yet. pi0.5 and pi0 could be equally good. Run more tries.
+
+3. Why it failed  (218 failed tries)
+   missed_grasp          160  =  73.4% of failures   probably 67.2% to 78.8%
+   near_miss              36  =  16.5% of failures   probably 12.2% to 22%
+   ...
+```
+
+pi0.5 tops the table, but with 30 tries each there is no evidence it beats pi0: if the two were equally good, a gap this big or bigger would still turn up about 60% of the time. That is what p = 0.596 means. It is not the chance that the gap is luck. Under 0.05 is when you can call a winner. These two were picked because they came top, so treat the comparison as a first look, not a test planned in advance. And 0 of 30 does not mean "never": the real rate could still be as high as 11.4%.
+
+Success is ArmnetBench's own verdict for each run. The failure reasons come from Adam's AI labeler.
+
+## The nine commands
+
+**range**: what is the real success rate?
+```
+python howsure.py range 17 20
+17 of 20 = 85% measured
+The real success rate is probably between 64% and 94.8% (95% confidence)
+```
+
+**need**: how many tries before I can claim a success rate?
+```
+python howsure.py need 0.95
+To claim at least 95% success (95% confidence),
+you need 59 tries with no failures.
+
+python howsure.py need 0.95 --failures 1
+you need 93 tries with at most 1 failure(s).
+```
+
+**compare**: does brain A beat brain B, or could the gap be chance?
+```
+python howsure.py compare 16 20 8 20
+If A and B were equally good, a gap this big would still show up 2.2% of the time (p = 0.022).
+Verdict: A is better. Equally good brains would show a gap this big less than 5% of the time.
+```
+
+**report**: the whole picture from a file of test runs.
+```
+python howsure.py report runs.csv
+```
+The file has one row per try:
+
+| brain | success | reason |
+|---|---|---|
+| pi0 | 1 | |
+| pi0 | 0 | missed_grasp |
+| act | 0 | dropped |
+
+`success` is 1 or 0. `reason` is why it failed and can be left blank. Column names `policy`/`model`, `result`/`outcome` and `first_failure` also work.
+
+If more than one thing went wrong in a try, list them with `;` between them, like `missed_grasp; dropped`. Each one is counted, so the shares can add up to more than 100%, and the report says so when they do.
+
+With 20 or more tries for a brain, the report also checks for drift: did the success rate change between the first half of the test and the second? It reads the tries in the order of a `run` column if the file has one, otherwise in row order.
+
+To run the report on the failure atlas yourself, use `get_atlas.py`, the helper script in this repo next to `howsure.py`. It downloads the atlas and turns it into a file the report can read:
+```
+python get_atlas.py
+python howsure.py report atlas_runs.csv
+```
+
+**plan**: make a test checklist before you start.
+```
+python howsure.py plan --target 0.9 --out plan.csv
+```
+It works out how many tries you need to back up the target, spreads them evenly across the spots on your test area, and shuffles the order so easy and hard spots don't bunch together. You get a CSV with one row per try and empty `success` and `reason` columns to fill in as you go. The default spots are `T1` to `T9`; use `--spots all`, `--spots outside`, or your own list like `--spots A,B,C`. Use `--brains act,smolvla` to test several in one mixed-up order.
+
+When it's filled in:
+```
+python howsure.py report plan.csv --target 0.9
+```
+The report then also shows success by spot, and a clear YES / NOT YET / NO on whether you can claim the target. YES means the results back it up. NO means the robot is clearly below it. NOT YET means there are too few tries to say either way, and it tells you how many more clean tries would get you there.
+
+**scores**: when each try has a number instead of pass/fail (reward, distance, time).
+```
+python howsure.py scores example_scores.csv
+SCORES: example_scores.csv  (60 tries, 95% confidence, higher is better)
+
+1. Average score per brain
+   A    20 tries  average    11.77   probably 10.18 to 13.43
+   B    20 tries  average      8.5   probably 6.74 to 10.16
+   C    20 tries  average      4.8   probably 3.31 to 6.34
+
+2. Is the top brain really the best?  A vs B
+   Gap in averages: 3.27  (probably 0.92 to 5.68)
+   If they were equally good, a gap in averages this big would still show up 1.1% of the time (p = 0.011).
+   Verdict: A is better than B.
+```
+`example_scores.csv` is made-up data to show the output. The file has columns `brain` and `score` (`reward`, `return`, `value`, `distance` and `time` also work). Add `--lower-is-better` for things like time or error.
+
+**lerobot**: read `lerobot-eval` results directly, with no CSV.
+```
+python howsure.py lerobot outputs/eval/my_run
+```
+Point it at the folder `lerobot-eval` wrote (its `--output_dir`, the one holding `eval_info.json`). You get the overall range, a table of success per task, and with `--target 0.9` the same YES / NOT YET / NO answer as the report.
+
+Give it two folders to check one checkpoint against another:
+```
+python howsure.py lerobot example_lerobot/checkpoint_new example_lerobot/checkpoint_old
+LEROBOT EVAL: checkpoint_new vs checkpoint_old  (2 runs, 180 episodes, 95% confidence)
+
+1. Overall success per run
+   checkpoint_new    68 of 90   =  75.6%   probably 65.8% to 83.3%
+   checkpoint_old    60 of 90   =  66.7%   probably 56.4% to 75.5%
+
+2. Is the top run really the best?  checkpoint_new vs checkpoint_old
+   Both runs used the same 90 seeds, so each episode is compared with its twin.
+   Both succeeded: 58    Both failed: 20
+   Only checkpoint_new succeeded: 10    Only checkpoint_old succeeded: 2
+   If they were equally good, a gap this big would still show up 3.9% of the time (p = 0.039).  (matched episodes)
+   Ignoring the matching, p would be 0.250.
+   Verdict: checkpoint_new is better than checkpoint_old.
+
+3. Where they differ  (3 tasks, biggest gaps first)
+   task        checkpoint_new  checkpoint_old  gap
+   tabletop_2  23 of 30        18 of 30        +17 points   push the cube to the marked square
+   tabletop_1  17 of 30        15 of 30        +7 points   stack the blue cube on the red cube
+   tabletop_0  28 of 30        27 of 30        +3 points   pick up the red cube and put it in the bowl
+```
+The `example_lerobot` runs are made-up data to show the output. When both runs used the same seeds, every episode has a twin that started the same way, so howsure compares them one to one. That is a sharper test: in this example, treating the runs as unrelated gives 0.250 (could be luck), and matching them gives 0.039. `lerobot-eval` starts from seed 1000 unless you change it, so two runs with default settings are already matched. If you set `--seed`, use the same one for both checkpoints.
+
+Matching by seed is for simulated runs, where the same seed really does give the same start. On a real arm no two tries start exactly alike, and conditions drift during a session (lighting, heat, wear). So when you compare A and B on a real arm, mix the order instead of running all of one first. The `plan` command shuffles the order for you.
+
+`lerobot-eval` has saved a seed for every episode since November 2026. Results from older versions still work, with the plain unmatched comparison.
+
+**ship**: is this robot ready? One verdict, on one page.
+```
+python howsure.py ship example_ship.csv --target 0.9 --rare collision=0.05
+SHIP REPORT: example_ship.csv  (act_v3, 60 tries, 95% confidence)
+
+Verdict: NOT YET
+Target:  at least 90% success
+Why:     The true success rate could be anywhere from 89.8% to 99.5%. The 90% target is inside that range, so these tests can't say yes or no yet.
+
+1. Success
+   Measured:  58 of 60 = 96.7%
+   At least:  89.8%   (the unlucky case)
+   At most:   99.5%   (the lucky case)
+   Drift:     No sign the robot changed during the test (first half 29 of 30, second half 29 of 30).
+
+2. What would settle it
+   Success target: Fastest YES: 1 more try with no failures.
+   Success target: If it keeps succeeding at the measured 96.7%: about 1 more try to reach YES.
+   collision limit: 33 more tries with no collision would settle it as YES.
+
+3. Rare failures
+   collision: 1 of 60 tries = 1.7%   could be as high as 7.7%   limit 5%: NOT YET
+   ...
+```
+58 of 60 looks like an easy pass, but the unlucky case is 89.8%, just under the target. `example_ship.csv` is made-up data to show the output.
+
+It also writes `ship_report.html`, one page you can open in a browser, print or hand to someone:
+
+![One-page ship report: verdict NOT YET, measured 96.7%, true rate at least 89.8% and at most 99.5%, against a 90% target](docs/ship_report.png)
+
+- It takes the same file as `report`, or a `lerobot-eval` folder. If the file has several brains, pick one with `--brain NAME`.
+- `--rare collision` puts an upper limit on how often a rare failure could really happen, even if you saw it once or never. `--rare collision=0.05` makes "at most 5% of tries" part of the verdict. For a true count, give the file a `collision` column with 1 or 0 for every try. Without one, howsure counts from the failure reasons, which only catch it when someone wrote it down for a failed try. That can undercount, so a limit counted this way can come out NO or NOT YET but never YES: missing records are not proof it didn't happen.
+- **Drift.** If the success rate was clearly different in the second half of the test than in the first, the report says "Heads up" next to the verdict. The verdict itself does not change, but something about the robot or the setup probably did, so find out what before you trust it.
+- **Audit line.** The bottom of the page names the howsure version, when the page was made, the data file with the start of its SHA-256 fingerprint, and the command to run again. Anyone holding the same file can check that the page really came from it: change one cell and the fingerprint changes.
+- `--conditions "SO-101, red cube, desk lamp"` prints what you tested on the page. The verdict only covers those conditions. It is evidence about reliability, not a safety certification.
+
+**test**: walk through a test on a real arm, one try at a time.
+```
+python howsure.py test --target 0.9
+New test: 36 tries to prove at least 90% success (95% confidence).
+Saved as test.csv. You can quit any time and carry on later with the same command.
+For each try: y = it worked, n = it failed, u = undo the last one, q = quit.
+
+Try 1 of 36: put the object on T1. Did it work? [y/n/u/q] y
+   1 of 1 so far = 100%   (not settled yet)
+Try 2 of 36: put the object on T5. Did it work? [y/n/u/q] n
+   What went wrong? More than one thing: put ; between them, first one first (like 1;3).
+   1 missed_grasp   2 near_miss   3 dropped   4 wrong_place   5 stuck_or_timeout   6 collision   7 other
+   Number, or type your own (Enter to skip): 3
+```
+It makes the same shuffled plan as `plan`, saves after every try, and tells you when you can stop because the answer is already settled. A robot that keeps failing is caught in about ten tries instead of the whole plan. When you finish or stop, run `ship` on the file for the verdict page. The options are the same as `plan` (`--spots`, `--brains`, `--failures`), and `--file` picks where the tries are saved.
+
+Add `--confidence 0.9` (or 0.99) before the command to change the confidence level. The default is 95%. `python howsure.py --version` prints the version (this is 0.5.0).
+
+## Failure reasons
+
+Put the first thing that went wrong first. If something else went wrong in the same try, add it after a `;` (for example `missed_grasp; collision`):
+
+| Reason | Means |
+|---|---|
+| missed_grasp | Closed the claw and nothing came up |
+| near_miss | Grabbing only: closed right at the edge of the object and only just missed |
+| dropped | Lifted the object, then lost it before the target |
+| wrong_place | Let go on purpose, but it landed next to the target or slid off |
+| stuck_or_timeout | Repeats the same small motion or freezes for 10 s or more |
+| collision | Hit something it should not have, including knocking off an object it had placed correctly |
+| other | Anything else |
+
+Check the wrist camera before choosing between missed_grasp and dropped. Thin objects like cables look like an empty claw on the gripper reading.
+
+## How it works
+
+- **range** uses the Wilson score interval, which stays sensible at 0 of n and n of n.
+- **need** finds the smallest number of tries where seeing that few failures would be unlikely if the robot were only at the target rate. With no failures this is the "rule of three": about 3 / (1 − target).
+- **compare** uses Fisher's exact test, which works for the small numbers robot tests produce.
+- **plan** and `report --target` use the same rule as **need**, so a plan's pass rule and the report's YES always agree.
+- **lerobot** uses the same Wilson range that `lerobot-eval` itself now prints for a single run. For two runs with the same seeds it uses the exact McNemar test: only the episodes where the two runs disagree count, and each one is treated as a coin flip. Without shared seeds it falls back to Fisher's exact test.
+- **ship** uses exact one-sided bounds (Clopper-Pearson). YES means the lower bound clears the target, NO means the upper bound is under it, and NOT YET means the target sits in between. This is the same rule as **need**, so 59 clean tries is a YES for 95% and 58 is not. The bounds are a little wider than the Wilson range that **report** prints, because they are built never to promise too much.
+- **test** lets you check after every try, which the ordinary test does not allow: stop at the first YES and you get a lucky YES far too often (about 21% of the time for a robot sitting exactly on a 90% target, in simulation). The early stop uses a likelihood-ratio rule that stays valid however often you look (Ville's inequality), at a stricter 99% bar because the test can also end with the ordinary verdict at the end of the plan. The price is more tries: an early YES for 90% takes 62 clean tries, so in a normal plan the early stop mostly catches robots that are failing. The total chance of a wrong answer is at most 6% on paper and stayed under 5% in every simulated plan.
+- **The drift check** in `report` and `ship` splits a brain's tries into a first and a second half, in the order they were run, and compares the two with Fisher's exact test. In simulation a steady robot set it off under 5% of the time. It only catches a big change: a drop from 95% to 60% halfway through 60 tries was caught 89% of the time, a drop from 95% to 80% only 24% of the time, and a slow slide of 10 points across the whole test almost never (3%).
+- **scores** gives a bootstrap range for each average and a permutation test for the gap, so it works for any shape of scores. Results repeat exactly (fixed seed, change it with `--seed`). With under 10 tries per brain the range comes out too narrow: in testing, a 95% range held the true average about 89% of the time at 10 tries, and 95% at 20.
+
+## Status
+
+- **Solid:** the maths. Every command is checked against scipy and statsmodels, and the example near the top of this page uses 255 real robot runs. The checks are in [`tests/`](tests) and you can run them yourself.
+- **Not proven yet:** howsure has not judged a robot I ran myself, and I don't know of anyone else using it so far. The `example_lerobot` and `example_ship.csv` data are made up, and `test` has only been tried with typed-in answers, not at a real arm.
+- **Known limits:** every try is treated as the same coin flip, but a real arm drifts during a session (heat, wear, lighting). The drift check only catches a big, sudden change, not a slow slide. Failure reasons depend on who labels them, and that is not measured yet.
+- **Next:** a first real test on an SO-101, and a way to measure how much two people's failure labels agree.
+
+If you try it on your own results and something breaks or reads wrong, please open an issue.
+
+## Data and thanks
+
+- [ArmnetBench](https://armnet.dev) for publishing every real SO-101 run.
+- [LeRobot](https://github.com/huggingface/lerobot), whose `lerobot-eval` saves each episode's result and seed, which is what makes the matched comparison possible.
+- Adam de Bloois for the [failure atlas](https://huggingface.co/datasets/axiomrobotics/armnetbench-failure-atlas). The failure reasons in the example come from his AI labeler.

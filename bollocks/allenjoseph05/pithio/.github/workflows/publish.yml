@@ -1,0 +1,251 @@
+name: publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish (for example v0.1.0)"
+        required: true
+
+env:
+  TAG: ${{ inputs.tag }}
+
+jobs:
+  wheels:
+    name: ${{ matrix.package }} wheel ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [pithio, pithio-python]
+        target: [x86_64-pc-windows-msvc, universal2-apple-darwin, x86_64-unknown-linux-gnu, aarch64-unknown-linux-gnu]
+        include:
+          - { target: x86_64-pc-windows-msvc, os: windows-latest }
+          - { target: universal2-apple-darwin, os: macos-latest }
+          - { target: x86_64-unknown-linux-gnu, os: ubuntu-latest }
+          - { target: aarch64-unknown-linux-gnu, os: ubuntu-latest, manylinux: "2_28" }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.target }}
+          args: --release --out dist -m crates/${{ matrix.package }}/Cargo.toml
+          manylinux: ${{ matrix.manylinux || 'auto' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheel-${{ matrix.package == 'pithio' && 'cli' || 'sdk' }}-${{ matrix.target }}
+          path: dist/*.whl
+          if-no-files-found: error
+
+  sdists:
+    name: source packages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: sdist
+          args: --out dist-cli -m crates/pithio/Cargo.toml
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: sdist
+          args: --out dist-sdk -m crates/pithio-python/Cargo.toml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdist-cli
+          path: dist-cli/*.tar.gz
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdist-sdk
+          path: dist-sdk/*.tar.gz
+          if-no-files-found: error
+
+  pypi:
+    name: publish to PyPI (${{ matrix.project }})
+    needs: [wheels, sdists]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: pithio, dist: cli, environment: pypi }
+          - { project: pithio-sdk, dist: sdk, environment: pypi-sdk }
+    environment: ${{ matrix.environment }}
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "*-${{ matrix.dist }}*"
+          path: dist
+          merge-multiple: true
+      - run: ls -la dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist
+          skip-existing: true
+
+  npm:
+    name: publish to npm (pithio and @pithio/<platform>)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: npm with trusted publishing
+        run: npm install -g npm@latest && npm --version
+      - name: Download the release's binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "pithio-*.zip" --pattern "pithio-*.tar.gz" --dir bins
+      - name: Assemble and publish
+        shell: bash
+        run: |
+          set -e
+          version=$(node -p "require('./npm/pithio/package.json').version")
+          for spec in "x86_64-pc-windows-msvc win32 x64 .exe" "aarch64-apple-darwin darwin arm64 ''" \
+                      "x86_64-apple-darwin darwin x64 ''" "x86_64-unknown-linux-gnu linux x64 ''" \
+                      "aarch64-unknown-linux-gnu linux arm64 ''"; do
+            eval set -- $spec
+            target=$1; os=$2; cpu=$3; ext=$4
+            dir="pkg/$os-$cpu"; mkdir -p "$dir" unpack
+            if [ "$ext" = ".exe" ]; then unzip -q "bins/pithio-$target.zip" -d unpack; else tar xzf "bins/pithio-$target.tar.gz" -C unpack; fi
+            cp "unpack/pithio-$target/pithio$ext" "$dir/"
+            cp LICENSE.md "$dir/"
+            printf '{"name":"@pithio/%s-%s","version":"%s","description":"pithio binary for %s %s","license":"Apache-2.0","repository":{"type":"git","url":"git+https://github.com/allenjoseph05/pithio.git"},"os":["%s"],"cpu":["%s"],"files":["pithio%s","LICENSE.md"]}\n' \
+              "$os" "$cpu" "$version" "$os" "$cpu" "$os" "$cpu" "$ext" > "$dir/package.json"
+            npm view "@pithio/$os-$cpu@$version" version > /dev/null 2>&1 || (cd "$dir" && npm publish --access public)
+          done
+          cp -r npm/pithio pkg/pithio
+          cp README.md LICENSE.md pkg/pithio/
+          node -e "const f='pkg/pithio/package.json', p=require('./'+f); p.repository={type:'git',url:'git+https://github.com/allenjoseph05/pithio.git'}; require('fs').writeFileSync(f, JSON.stringify(p, null, 2))"
+          npm view "pithio@$version" version > /dev/null 2>&1 || (cd pkg/pithio && npm publish --access public)
+
+  node-native:
+    name: node SDK native ${{ matrix.key }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, key: win32-x64, lib: pithio_node.dll }
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu, key: linux-x64, lib: libpithio_node.so, cross: true }
+          - { os: ubuntu-latest, target: aarch64-unknown-linux-gnu, key: linux-arm64, lib: libpithio_node.so, cross: true }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Install cross
+        if: matrix.cross
+        run: cargo install cross --locked
+      - name: Build
+        shell: bash
+        run: |
+          if [ "${{ matrix.cross }}" = "true" ]; then tool=cross; else tool=cargo; fi
+          $tool build --release -p pithio-node --target ${{ matrix.target }}
+          mkdir -p out && cp "target/${{ matrix.target }}/release/${{ matrix.lib }}" out/pithio.node
+      - uses: actions/upload-artifact@v4
+        with:
+          name: node-native-${{ matrix.key }}
+          path: out/pithio.node
+          if-no-files-found: error
+
+  node-native-macos:
+    name: node SDK native macOS (Apple Silicon and Intel)
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - name: Build
+        run: |
+          for t in aarch64-apple-darwin x86_64-apple-darwin; do cargo build --release -p pithio-node --target $t; done
+          mkdir -p out/darwin-arm64 out/darwin-x64
+          cp target/aarch64-apple-darwin/release/libpithio_node.dylib out/darwin-arm64/pithio.node
+          cp target/x86_64-apple-darwin/release/libpithio_node.dylib out/darwin-x64/pithio.node
+      - uses: actions/upload-artifact@v4
+        with:
+          name: node-native-darwin-arm64
+          path: out/darwin-arm64/pithio.node
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: node-native-darwin-x64
+          path: out/darwin-x64/pithio.node
+          if-no-files-found: error
+
+  node-sdk:
+    name: node SDK packages (@pithio/node and @pithio/node-<platform>)
+    needs: [node-native, node-native-macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@latest
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: node-native-*
+          path: native
+      - name: Assemble and pack
+        shell: bash
+        run: |
+          set -e
+          version=$(node -p "require('./crates/pithio-node/package.json').version")
+          mkdir -p out
+          for spec in "win32-x64 win32 x64" "darwin-arm64 darwin arm64" "darwin-x64 darwin x64" "linux-x64 linux x64" "linux-arm64 linux arm64"; do
+            set -- $spec
+            key=$1; os=$2; cpu=$3; dir="pkg/node-$key"
+            mkdir -p "$dir"
+            cp "native/node-native-$key/pithio.node" LICENSE.md "$dir/"
+            libc=""; [ "$os" = "linux" ] && libc=',"libc":["glibc"]'
+            printf '{"name":"@pithio/node-%s","version":"%s","description":"pithio native module for %s %s","license":"Apache-2.0","repository":{"type":"git","url":"git+https://github.com/allenjoseph05/pithio.git"},"os":["%s"],"cpu":["%s"]%s,"files":["pithio.node","LICENSE.md"]}\n' \
+              "$key" "$version" "$os" "$cpu" "$os" "$cpu" "$libc" > "$dir/package.json"
+            (cd "$dir" && npm pack --pack-destination ../../out > /dev/null)
+          done
+          mkdir -p pkg/node
+          cp crates/pithio-node/index.js crates/pithio-node/index.d.ts crates/pithio-node/package.json crates/pithio-node/README.md LICENSE.md pkg/node/
+          (cd pkg/node && npm pack --pack-destination ../../out > /dev/null)
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: node-npm-packages
+          path: out/*.tgz
+          if-no-files-found: error
+      - name: Publish (once the packages have a trusted publisher; repository variable NODE_SDK_PUBLISH=true)
+        if: vars.NODE_SDK_PUBLISH == 'true'
+        shell: bash
+        run: |
+          version=$(node -p "require('./crates/pithio-node/package.json').version")
+          for key in win32-x64 darwin-arm64 darwin-x64 linux-x64 linux-arm64; do
+            npm view "@pithio/node-$key@$version" version > /dev/null 2>&1 || npm publish "./out/pithio-node-$key-$version.tgz" --access public
+          done
+          npm view "@pithio/node@$version" version > /dev/null 2>&1 || npm publish "./out/pithio-node-$version.tgz" --access public

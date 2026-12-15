@@ -1,0 +1,14 @@
+config BR2_PACKAGE_DISCUI
+	bool "discui"
+	depends on BR2_TOOLCHAIN_HAS_THREADS
+	select BR2_PACKAGE_LVGL
+	select BR2_PACKAGE_LIBMPDCLIENT
+	select BR2_PACKAGE_LIBDISC
+	select BR2_PACKAGE_JPEG
+	select BR2_PACKAGE_LIBPNG
+	select BR2_PACKAGE_ZLIB
+	select BR2_PACKAGE_LIBICONV if !BR2_ENABLE_LOCALE
+	select BR2_PACKAGE_FONT_DROID_FALLBACK
+	help
+	  Player UI (LVGL, MPD client): folders, playlists, library,
+	  now playing, settings, lock screen.

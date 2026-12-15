@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Earth Now: the live Earth as your Mac wallpaper</title>
+<meta name="description" content="Your Mac desktop as the real Earth, right now: daylight where the sun is up, glowing cities at night, live satellite clouds. Free and open source.">
+<meta name="theme-color" content="#05060d">
+<link rel="canonical" href="https://hensobo.github.io/earth-now/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Earth Now">
+<meta property="og:title" content="Earth Now: the live Earth as your Mac wallpaper">
+<meta property="og:description" content="The real Earth, right now, behind your desktop icons. Free and open source.">
+<meta property="og:url" content="https://hensobo.github.io/earth-now/">
+<meta property="og:image" content="https://hensobo.github.io/earth-now/assets/screenshots/social-preview.png?v=2">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="The Earth half in daylight, half at night with glowing cities">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Earth Now: the live Earth as your Mac wallpaper">
+<meta name="twitter:description" content="The real Earth, right now, behind your desktop icons. Free and open source.">
+<meta name="twitter:image" content="https://hensobo.github.io/earth-now/assets/screenshots/social-preview.png?v=2">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="assets/icon/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/bricolage-200_800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/screenshots/views/side-view.jpg" as="image" media="(min-width: 761px)" fetchpriority="high">
+<link rel="preload" href="assets/screenshots/views/whole-earth.jpg" as="image" media="(max-width: 760px)" fetchpriority="high">
+<link rel="stylesheet" href="assets/css/site.css?v=20261204b">
+<script>document.documentElement.classList.add('js','over-hero')</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Earth Now",
+  "description": "A live Earth wallpaper for macOS with real sunlight, city lights and live satellite clouds.",
+  "operatingSystem": "macOS 13 or later",
+  "applicationCategory": "UtilitiesApplication",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "downloadUrl": "https://github.com/Hensobo/earth-now/releases/latest/download/EarthNow.dmg",
+  "screenshot": "https://hensobo.github.io/earth-now/assets/screenshots/desktop-menu.jpg",
+  "license": "https://opensource.org/licenses/MIT",
+  "author": { "@type": "Person", "name": "Henning Sobota" }
+}
+</script>
+<script defer src="assets/vendor/gsap.min.js"></script>
+<script defer src="assets/vendor/ScrollTrigger.min.js"></script>
+<script defer src="assets/vendor/SplitText.min.js"></script>
+<script defer src="assets/vendor/lenis.min.js"></script>
+<script defer src="assets/js/site.js?v=20261117"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="sky" aria-hidden="true"></div>
+<!-- The app's own renderer (web/index.html), transparent, behind the whole page. site.js sets src. -->
+<iframe class="earth-layer" data-earth title="Live rendering of the Earth as it looks right now" tabindex="-1" aria-hidden="true"></iframe>
+
+<header class="top">
+  <div class="wrap top__in">
+    <a class="brand" href="./" aria-label="Earth Now, home"><img src="assets/icon/mark.svg" alt="" width="30" height="30">Earth Now</a>
+    <p class="clock mono" aria-live="off">
+      <span><span data-clock>Your time</span> <span data-place></span></span>
+      <span class="clock__ahead" data-ahead>Live</span>
+    </p>
+    <nav aria-label="Main">
+      <a class="roll" href="#features"><span>Features</span><span aria-hidden="true">Features</span></a>
+      <a class="roll" href="#views"><span>Views</span><span aria-hidden="true">Views</span></a>
+      <a class="roll" href="#faq"><span>FAQ</span><span aria-hidden="true">FAQ</span></a>
+      <a class="roll gh" href="https://github.com/Hensobo/earth-now" aria-label="Earth Now on GitHub"><span>GitHub</span><span aria-hidden="true">GitHub</span></a>
+      <a class="btn btn--sm" href="#download">Download</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="hero on-space" aria-labelledby="hero-title" data-hero>
+    <div class="hero__stage">
+      <picture><source media="(min-width: 761px)" srcset="assets/screenshots/views/side-view.jpg"><img class="hero__still" src="assets/screenshots/views/whole-earth.jpg" width="2880" height="1800" alt="" fetchpriority="high"></picture>
+      <div class="hero__scrim"></div>
+      <div class="wrap hero__content">
+        <a class="ph-award" href="https://www.producthunt.com/products/earth-now" target="_blank" rel="noopener noreferrer" data-intro-soft><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.3 7 21l5-2.6 5 2.6-1.5-7.7"/></svg><b>#4 Product of the Day</b>&nbsp;on Product Hunt</a>
+        <h1 id="hero-title" class="display" data-intro data-wght><span class="line"><span>The Earth,</span></span> <span class="line"><span>right now.</span></span></h1>
+        <div class="hero__lower">
+          <p class="hero__lead" data-intro-soft>A live wallpaper for your Mac. Daylight where the sun is up, glowing cities where it&rsquo;s night, real clouds from weather satellites.</p>
+          <div class="hero__cta" data-intro-soft>
+            <a class="btn" href="https://github.com/Hensobo/earth-now/releases/latest/download/EarthNow.dmg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+              Download for Mac
+            </a>
+            <a class="btn btn--ghost" href="#features">See what it does</a>
+          </div>
+        </div>
+        <p class="hero__meta mono" data-intro-soft>
+          <span><span class="live-dot" aria-hidden="true"></span>Sun overhead at <b data-subsolar>its real position</b></span>
+          <span>Free and open source &middot; macOS 13 or later</span>
+          <span class="hint">Scroll to move the clock forward</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec statement" aria-label="What Earth Now is">
+    <div class="wrap grid">
+      <p class="big" data-rise>Right now the sun is coming up over <span class="live-city" data-sunrise>Lima</span> and going down over <span class="live-city" data-sunset>Jakarta</span>. Earth Now keeps that moment behind your desktop icons, true to the minute, every minute of the day.</p>
+      <p class="aside" data-rise>This page runs the same sun calculation as the app. As you scroll, its clock runs ahead by up to a full day, and the colour of the page follows the sky over <span data-place-name>your time zone</span>.</p>
+    </div>
+  </section>
+
+  <section class="sec index" id="features" aria-labelledby="f-title">
+    <div class="wrap">
+      <div class="index__head">
+        <h2 id="f-title" class="display" data-rise>What you get</h2>
+        <p data-rise>It sits quietly below your icons. Glance at it and you know where it&rsquo;s morning, where it&rsquo;s night, and where the big storms are.</p>
+      </div>
+      <ul class="rows">
+        <li class="row" data-preview="assets/screenshots/views/whole-earth.jpg"><div class="row__in">
+          <img class="thumb" src="assets/screenshots/views/whole-earth.jpg" width="2880" height="1800" alt="" loading="lazy">
+          <h3>Real sunlight</h3>
+          <p>The sun&rsquo;s position comes from the date and time, worked out on your Mac. Twilight, sun glint on the oceans, a thin blue atmosphere.</p>
+          <p class="spec mono"><b>0.01&deg;</b><span>sun position accuracy</span></p>
+        </div></li>
+        <li class="row" data-preview="assets/screenshots/views/close-up.jpg"><div class="row__in">
+          <img class="thumb" src="assets/screenshots/views/close-up.jpg" width="2880" height="1800" alt="" loading="lazy">
+          <h3>Live clouds</h3>
+          <p>Cloud maps from weather satellites. Offline? Built-in clouds take over until you&rsquo;re back.</p>
+          <p class="spec mono"><b>every 3&nbsp;h</b><span>fresh satellite map</span></p>
+        </div></li>
+        <li class="row" data-preview="assets/screenshots/views/city-lights.jpg"><div class="row__in">
+          <img class="thumb" src="assets/screenshots/views/city-lights.jpg" width="2880" height="1800" alt="" loading="lazy">
+          <h3>City lights</h3>
+          <p>On the night side the cities glow, from NASA&rsquo;s Black Marble satellite images.</p>
+          <p class="spec mono"><b>NASA</b><span>Black Marble 2016</span></p>
+        </div></li>
+        <li class="row" data-preview="assets/screenshots/views/side-view.jpg"><div class="row__in">
+          <img class="thumb" src="assets/screenshots/views/side-view.jpg" width="2880" height="1800" alt="" loading="lazy">
+          <h3>Your view</h3>
+          <p>Whole Earth, Close-up, Horizon, Side View or Far Out. Tune zoom, tilt and framing, then save your own.</p>
+          <p class="spec mono"><b>5&nbsp;+&nbsp;yours</b><span>views</span></p>
+        </div></li>
+        <li class="row" data-preview="assets/screenshots/views/horizon-sunrise.jpg"><div class="row__in">
+          <img class="thumb" src="assets/screenshots/views/horizon-sunrise.jpg" width="2880" height="1800" alt="" loading="lazy">
+          <h3>Your place</h3>
+          <p>Search any city or address and the camera glides there. Then orbit, hover above it, or follow the sun.</p>
+          <p class="spec mono"><b>3 moods</b><span>orbit, stay, follow</span></p>
+        </div></li>
+        <li class="row" data-preview="assets/screenshots/views/far-out.jpg"><div class="row__in">
+          <img class="thumb" src="assets/screenshots/views/far-out.jpg" width="2880" height="1800" alt="" loading="lazy">
+          <h3>Light on battery</h3>
+          <p>It only draws a frame when something moves. Covered and sleeping screens pause completely.</p>
+          <p class="spec mono"><b>&lt;&nbsp;1&nbsp;fps</b><span>in most views</span></p>
+        </div></li>
+        <li class="row" data-preview="assets/screenshots/desktop-menu.jpg"><div class="row__in">
+          <img class="thumb" src="assets/screenshots/desktop-menu.jpg" width="2880" height="1800" alt="" loading="lazy">
+          <h3>Every display</h3>
+          <p>One Earth per display, on every Space, below your icons. Clicks go straight through to the desktop.</p>
+          <p class="spec mono"><b>all screens</b><span>and Spaces</span></p>
+        </div></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec views" id="views" aria-labelledby="v-title">
+    <div class="wrap">
+      <div class="views__head">
+        <h2 id="v-title" class="display" data-rise>Six ways to frame&nbsp;it</h2>
+        <p data-rise>Every picture here is a real render from Earth Now, the same thing you get on your desktop.</p>
+      </div>
+      <div class="wall">
+        <figure class="shot shot--a" data-rise-img>
+          <span class="shot__frame"><img src="assets/screenshots/views/whole-earth.jpg" width="2880" height="1800" loading="lazy" decoding="async" alt="The whole Earth with Africa and Europe in daylight and the night side to the east"></span>
+          <figcaption><b>Whole Earth</b><span class="mono">day, night and the line between</span></figcaption>
+        </figure>
+        <figure class="shot shot--b" data-rise-img>
+          <span class="shot__frame"><img src="assets/screenshots/views/close-up.jpg" width="2880" height="1800" loading="lazy" decoding="async" alt="Close-up of northern Europe, Greenland and Iceland under swirling clouds"></span>
+          <figcaption><b>Close-up</b><span class="mono">your region, real clouds</span></figcaption>
+        </figure>
+        <figure class="shot shot--c" data-rise-img>
+          <span class="shot__frame"><img src="assets/screenshots/views/horizon-sunrise.jpg" width="2880" height="1800" loading="lazy" decoding="async" alt="Low view along the horizon at sunrise, with city lights still glowing and a blue atmosphere"></span>
+          <figcaption><b>Horizon</b><span class="mono">sunrise over the Atlantic</span></figcaption>
+        </figure>
+        <figure class="shot shot--d" data-rise-img>
+          <span class="shot__frame"><img src="assets/screenshots/views/city-lights.jpg" width="2880" height="1800" loading="lazy" decoding="async" alt="The night side at dawn with glowing city lights and an orange band of twilight"></span>
+          <figcaption><b>City lights</b><span class="mono">the night side before dawn</span></figcaption>
+        </figure>
+        <figure class="shot shot--e" data-rise-img>
+          <span class="shot__frame"><img src="assets/screenshots/views/side-view.jpg" width="2880" height="1800" loading="lazy" decoding="async" alt="The Earth on the right side of the screen with North America in daylight"></span>
+          <figcaption><b>Side View</b><span class="mono">room for your icons</span></figcaption>
+        </figure>
+        <figure class="shot shot--f" data-rise-img>
+          <span class="shot__frame"><img src="assets/screenshots/views/far-out.jpg" width="2880" height="1800" loading="lazy" decoding="async" alt="A small Earth far away in black space"></span>
+          <figcaption><b>Far Out</b><span class="mono">quiet and minimal</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec mac" aria-labelledby="m-title">
+    <div class="wrap grid">
+      <figure class="mac__img" data-rise-img style="margin:0">
+        <img src="assets/screenshots/desktop-menu.jpg" width="2880" height="1800" loading="lazy" decoding="async" alt="A Mac desktop with the Earth seen from the side, North America in daylight, and the Earth Now menu open in the menu bar">
+      </figure>
+      <div class="mac__text">
+        <h2 id="m-title" data-rise>Lives in your menu bar</h2>
+        <p data-rise>Click the globe to switch views and motion. The settings window shows a live preview, so every change lands on your desktop right away.</p>
+        <ul class="mono">
+          <li><span>Settings</span><span>&#8984;,</span></li>
+          <li><span>Open at login</span><span>one click</span></li>
+          <li><span>Languages</span><span>English, German</span></li>
+        </ul>
+      </div>
+      <div class="mac__small">
+        <figure style="margin:0" data-rise-img><img src="assets/screenshots/desktop-settings.jpg" width="2880" height="1800" loading="lazy" decoding="async" alt="The Earth Now settings window with a live preview, views, place search and motion options"><figcaption>Settings with a live preview</figcaption></figure>
+        <figure style="margin:0" data-rise-img><img src="assets/screenshots/desktop-settings-display.jpg" width="2880" height="1800" loading="lazy" decoding="async" alt="The lower part of the settings: rotation, field of view, framing, clouds and display quality"><figcaption>Framing, clouds and quality</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec facts" aria-labelledby="n-title">
+    <div class="wrap">
+      <h2 id="n-title" class="sr">Earth Now in numbers</h2>
+      <ul>
+        <li data-rise><span class="num">8K</span><p>NASA Blue Marble texture for the day side, with relief and sea floor.</p></li>
+        <li data-rise><span class="num">3<small>h</small></span><p>between fresh cloud maps from weather satellites.</p></li>
+        <li data-rise><span class="num">0</span><p>accounts, ads or trackers. The app never phones home.</p></li>
+        <li data-rise><span class="num">15<small>MB</small></span><p>download. Runs on Apple Silicon and Intel.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec get" id="download" aria-labelledby="d-title">
+    <div class="wrap">
+      <h2 id="d-title" class="display" data-rise>Take the Earth home.</h2>
+      <div class="get__row">
+        <div class="get__cta">
+          <div class="actions">
+            <a class="btn" href="https://github.com/Hensobo/earth-now/releases/latest/download/EarthNow.dmg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+              Download for Mac
+            </a>
+            <a class="btn btn--ghost" href="https://github.com/Hensobo/earth-now/releases">Release notes</a>
+          </div>
+          <p class="reqs mono"><span>macOS 13 Ventura or later</span><span>Apple Silicon and Intel</span><span>free, MIT License</span></p>
+          <figure class="clip" data-rise>
+            <video class="clip__v" style="display:block;width:100%;max-width:100%;height:auto" src="assets/video/first-launch.mp4" poster="assets/video/first-launch-poster.jpg" width="1280" height="800" autoplay muted loop playsinline preload="metadata" aria-label="Video: confirming the first start in macOS 15. Click Done, open System Settings, Privacy and Security, click Open Anyway, enter your password and click Open Anyway again."></video>
+            <figcaption class="mono"><span>First start on macOS 15? Three clicks, 20 seconds.</span> <a class="link" href="#first-launch">Steps as text</a></figcaption>
+          </figure>
+          <p class="win" id="windows"><b>Windows is next.</b> To hear when it&rsquo;s out, <a class="link" href="https://github.com/Hensobo/earth-now">watch the project on GitHub</a> (Watch, Custom, Releases).</p>
+          <p class="win" id="support"><b>Like it?</b> <a class="link" href="https://ko-fi.com/earthnow">Buy me a coffee on Ko-fi</a>. The first goal is Apple&rsquo;s developer membership, so the warning on first start goes away.</p>
+        </div>
+        <ol class="steps">
+          <li><h3>Download</h3><p>Get <code>EarthNow.dmg</code> with the button.</p></li>
+          <li><h3>Install</h3><p>Open the DMG and drag Earth Now onto Applications.</p></li>
+          <li><h3>Open</h3><p>Start it from Applications. A globe appears in your menu bar. That&rsquo;s it.</p></li>
+        </ol>
+        <details class="help" id="first-launch">
+          <summary>&ldquo;Apple could not verify Earth Now&rdquo;? Here&rsquo;s the fix.</summary>
+          <div class="help__body">
+            <p style="margin-bottom:12px">Earth Now is free and not (yet) in Apple&rsquo;s paid developer program, so macOS asks you to confirm the first start (<a class="link" href="#support">donations</a> go toward changing that). Once:</p>
+            <ol>
+              <li>Open Earth Now. When the warning appears, click <b>Done</b>.</li>
+              <li>Open <b>System Settings, Privacy &amp; Security</b> and scroll to <b>Security</b>.</li>
+              <li>Next to &ldquo;Earth Now was blocked&rdquo;, click <b>Open Anyway</b> and confirm.</li>
+            </ol>
+            <p>On macOS 13 and 14 you can also right-click the app, choose <b>Open</b> and confirm. In Terminal: <code>xattr -dr com.apple.quarantine /Applications/EarthNow.app</code></p>
+            <p>The source is public, and every release is built by GitHub Actions straight from it.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec faq" id="faq" aria-labelledby="q-title">
+    <div class="wrap grid">
+      <div class="faq__head"><h2 id="q-title" data-rise>Questions, answered</h2></div>
+      <div class="faq__list">
+        <details><summary>Does it drain my battery?</summary><p>Barely. It only draws a new frame when something moves on screen, in most views less than once a second. Screens covered by a full-screen app or asleep pause completely. Want buttery motion? Turn on Maximum quality in the settings.</p></details>
+        <details><summary>Does it replace my wallpaper?</summary><p>No. Earth Now puts its own layer between your wallpaper and your icons. Quit the app and your normal wallpaper is back instantly.</p></details>
+        <details><summary>Several displays and Spaces?</summary><p>Every display gets its own Earth, and it stays put when you switch Spaces. Plug a display in or out and Earth Now adapts.</p></details>
+        <details><summary>What happens without internet?</summary><p>Everything keeps working. The sun is calculated locally, and when the live cloud map can&rsquo;t load, built-in clouds take over. It tries again later without bothering you.</p></details>
+        <details><summary>How do I start it automatically?</summary><p>Click the globe in the menu bar and choose <b>Open at Login</b>.</p></details>
+        <details><summary>How do I uninstall it?</summary><p>Choose <b>Quit Earth Now</b> from the globe menu (turn off Open at Login first if you used it), then move the app from Applications to the Trash. To remove the settings too, delete <code>~/Library/Preferences/io.github.hensobo.earthnow.plist</code>.</p></details>
+        <details><summary>Why isn&rsquo;t it in the App Store?</summary><p>Not yet. The App Store and notarization need a paid Apple developer membership. For now Earth Now is free right here, built in public from its source code. Donations on <a class="link" href="https://ko-fi.com/earthnow">Ko-fi</a> go toward that membership first.</p></details>
+        <details><summary>Is it really free?</summary><p>Yes. A free, open-source hobby project under the MIT License. No ads, no accounts, no tracking. Found a bug or have an idea? <a class="link" href="https://github.com/Hensobo/earth-now/issues/new/choose">Open an issue on GitHub</a>. If you&rsquo;d like to support it, you can <a class="link" href="https://ko-fi.com/earthnow">buy me a coffee on Ko-fi</a>.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__links">
+      <a class="btn" href="https://github.com/Hensobo/earth-now/releases/latest/download/EarthNow.dmg">Download for Mac</a>
+      <nav aria-label="Footer">
+        <a href="https://github.com/Hensobo/earth-now">GitHub</a>
+        <a href="https://github.com/Hensobo/earth-now/releases">Releases</a>
+        <a href="https://ko-fi.com/earthnow">Support on Ko-fi</a>
+        <a href="info/">Privacy and credits</a>
+        <a href="https://github.com/Hensobo/earth-now/blob/main/LICENSE">MIT License</a>
+      </nav>
+    </div>
+    <p class="foot__mark display" aria-hidden="true" data-wght>Earth Now</p>
+    <div class="foot__small">
+      <p>&copy; 2026 <a class="link" href="https://hensobo.com">Henning Sobota</a>. Earth imagery: NASA Earth Observatory. Live clouds: contains modified EUMETSAT data, via live-cloud-maps. Not affiliated with NASA, EUMETSAT or Apple. Mac and macOS are trademarks of Apple Inc.</p>
+      <p class="mono">No cookies. No trackers. No external fonts.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="preview" aria-hidden="true"><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="16" height="10"></div>
+</body>
+</html>

@@ -1,0 +1,646 @@
+import { api, duration, h, tildify, uptime, type Artifact, type EndedSession, type Project, type Session, type Status, type Todo } from './api';
+import {
+  addProjectDialog, appearanceDialog, artifactList, artifactsDialog, renameDialog, todoDialog, todoInfoDialog, todoTypesDialog,
+} from './dialogs';
+import { endedPath, navigate, openSession, projectPath, sessionPath, type Cleanup } from './main';
+import { usageMeter } from './usage';
+
+/** How often a visible list refreshes. A hidden tab doesn't poll; it refreshes when shown again. */
+const REFRESH_MS = 5000;
+/** The project page lists this many ended sessions at most (latest first). */
+const ENDED_MAX = 100;
+
+function statusLabel(st: Status): string {
+  if (st.state === 'working') return 'working';
+  if (st.state === 'waiting') return 'waiting for you';
+  return st.detail === 'question' ? 'has a question' : 'needs approval';
+}
+
+function statusBadge(st: Status | null): HTMLElement {
+  if (!st) {
+    return h('span', { class: 'state state-unknown', title: 'Started before status badges. New sessions report status.' }, 'no status');
+  }
+  const tip =
+    st.state === 'needs' && st.detail && st.detail !== 'question' ? `${st.detail} is waiting for approval` : statusLabel(st);
+  return h(
+    'span',
+    { class: `state state-${st.state}`, title: `${tip}, for ${uptime(st.since)}`, 'aria-label': statusLabel(st) },
+    h('span', { class: 'dot' }),
+    // "working" and "waiting" read from the dot alone (the label and how long stay in the tooltip)
+    st.state === 'needs' ? statusLabel(st) : null,
+  );
+}
+
+const SVG = 'http://www.w3.org/2000/svg';
+
+/** How many terminals have the session open (wrkpanel tabs and real terminals alike): a terminal icon and ×n. */
+function attachedBadge(n: number): HTMLElement {
+  const svg = document.createElementNS(SVG, 'svg');
+  for (const [k, v] of Object.entries({ viewBox: '0 0 16 16', width: '13', height: '13', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) {
+    svg.setAttribute(k, v);
+  }
+  for (const [tag, attrs] of [
+    ['rect', { x: '1.5', y: '2.5', width: '13', height: '11', rx: '2' }],
+    ['path', { d: 'M4.5 6.5 6.5 8l-2 1.5M8.5 10h3' }],
+  ] as const) {
+    const el = document.createElementNS(SVG, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    svg.append(el);
+  }
+  const label = `Open in ${n} terminal${n === 1 ? '' : 's'} (wrkpanel tabs count)`;
+  return h('span', { class: 'attached', title: label, 'aria-label': label }, svg, `×${n}`);
+}
+
+/** One card in a project's grid. Sessions and todos share one order (pos): new cards go last, started todos first, drag and drop moves any. */
+type Card = { kind: 'session'; key: string; s: Session } | { kind: 'todo'; key: string; t: Todo };
+
+interface Group {
+  project: Project | null; // null: "Other folders", sessions outside every project
+  /** Sessions and todos (never todos for "Other folders"), in card order. */
+  cards: Card[];
+  todos: number;
+  /** Every artifact a session in the project's folder ever touched (empty for "Other folders"). */
+  artifacts: Artifact[];
+}
+
+/** The project whose folder holds `cwd`; the deepest one wins when projects are nested. */
+function projectOf(cwd: string, projects: Project[]): Project | null {
+  let best: Project | null = null;
+  for (const p of projects) {
+    const inside = cwd === p.path || cwd.startsWith(p.path.endsWith('/') ? p.path : p.path + '/');
+    if (inside && (!best || p.path.length > best.path.length)) best = p;
+  }
+  return best;
+}
+
+/**
+ * The projects an artifact belongs to: the one holding each folder it was touched from. A link used
+ * from two projects shows in both, but only once in each.
+ */
+function artifactsByProject(projects: Project[], artifacts: Artifact[]): Map<string, Artifact[]> {
+  const by = new Map<string, Artifact[]>(projects.map((p) => [p.path, []]));
+  for (const a of artifacts) {
+    const paths = new Set(a.cwds.map((c) => projectOf(c, projects)?.path).filter((p): p is string => !!p));
+    for (const p of paths) by.get(p)!.push(a); // artifacts arrive latest first
+  }
+  return by;
+}
+
+function groupSessions(projects: Project[], sessions: Session[], todos: Todo[], artifacts: Artifact[]): Group[] {
+  const byPath = new Map<string, Session[]>(projects.map((p) => [p.path, []]));
+  const other: Session[] = [];
+  for (const s of sessions) {
+    const p = projectOf(s.cwd, projects);
+    (p ? byPath.get(p.path)! : other).push(s);
+  }
+  const arts = artifactsByProject(projects, artifacts);
+  const groups: Group[] = projects.map((p) => {
+    const ts = todos.filter((t) => t.project === p.path);
+    return { project: p, cards: cardsOf(byPath.get(p.path)!, ts), todos: ts.length, artifacts: arts.get(p.path)! };
+  });
+  if (other.length) groups.push({ project: null, cards: cardsOf(other, []), todos: 0, artifacts: [] });
+  return groups;
+}
+
+/** Sessions and todos merged by pos; equal pos (never set apart) by creation, oldest first. */
+function cardsOf(sessions: Session[], todos: Todo[]): Card[] {
+  const created = (c: Card) => (c.kind === 'session' ? c.s.created : c.t.created);
+  const pos = (c: Card) => (c.kind === 'session' ? c.s.pos : c.t.pos);
+  return [
+    ...sessions.map((s): Card => ({ kind: 'session', key: s.uid, s })),
+    ...todos.map((t): Card => ({ kind: 'todo', key: t.id, t })),
+  ].sort((a, b) => pos(a) - pos(b) || created(a) - created(b));
+}
+
+interface Actions {
+  removeProject: (p: Project, todos: number) => void;
+  rename: (s: Session) => void;
+  todoInfo: (s: Session) => void;
+  newTodo: (p: Project) => void;
+  editTodo: (p: Project, t: Todo) => void;
+  removeTodo: (t: Todo) => void;
+  startTodo: (t: Todo, button: HTMLButtonElement) => void;
+  artifacts: (s: { name: string; artifacts: Artifact[] }) => void;
+  /** An ended session's first message (its task). */
+  prompt: (s: EndedSession) => void;
+  /** Start an ended session again (claude --resume on its last conversation). */
+  resume: (s: EndedSession, button: HTMLButtonElement) => void;
+  /** Whether a project's artifact list is expanded (kept across re-renders). */
+  artifactsOpen: (p: Project) => boolean;
+  setArtifactsOpen: (p: Project, open: boolean) => void;
+  /** Makes a grid's cards draggable into a new order. */
+  sortable: (grid: HTMLElement) => void;
+}
+
+function card(s: Session, home: string, project: Project | null, act: Actions): HTMLElement {
+  // The folder line only says something when it differs from the project's own folder.
+  const showCwd = !project || s.cwd !== project.path;
+  return h(
+    'div',
+    { class: 'card', draggable: 'true', 'data-key': s.uid },
+    // A stretched link (see .card-link) so the rename button can sit inside the card without nesting in <a>.
+    // Not draggable itself: a drag moves the whole card (see sortable).
+    h('a', { class: 'card-link', href: sessionPath(s.id), target: '_blank', draggable: 'false', 'aria-label': `Open ${s.name}` }),
+    h(
+      'div',
+      { class: 'card-top' },
+      h('div', { class: 'card-name' }, s.name),
+      s.todo
+        ? h('button', { class: 'icon info', title: 'Show its task', 'aria-label': `Show the task ${s.name} was started from`, onclick: () => act.todoInfo(s) }, 'ⓘ')
+        : null,
+      h('button', { class: 'icon', title: 'Rename', 'aria-label': `Rename ${s.name}`, onclick: () => act.rename(s) }, '✎'),
+    ),
+    showCwd ? h('div', { class: 'card-cwd', title: s.cwd }, tildify(s.cwd, home)) : null,
+    // The task's note, kept from its card (the whole note: ⓘ)
+    s.note ? h('div', { class: 'todo-text' }, s.note) : null,
+    h(
+      'div',
+      { class: 'card-meta' },
+      statusBadge(s.status),
+      h('span', {}, `up ${uptime(s.created)}`),
+      s.todoType ? h('span', { class: 'type-tag', title: `Task type: ${s.todoType}` }, s.todoType) : null,
+      s.attached > 0 ? attachedBadge(s.attached) : null,
+      s.artifacts.length
+        ? h(
+            'button',
+            { class: 'artifacts-chip', title: s.artifacts.map((a) => a.title || a.url).join('\n'), onclick: () => act.artifacts(s) },
+            s.artifacts.length === 1 ? '1 artifact' : `${s.artifacts.length} artifacts`,
+          )
+        : null,
+    ),
+  );
+}
+
+/** A draft task: click to edit, ▶ to start it as a new session with the title and note as the first prompt. */
+function todoCard(t: Todo, p: Project, act: Actions): HTMLElement {
+  const start = h(
+    'button',
+    { class: 'todo-start', title: `Start a session with this task as the first prompt${t.recurring ? ' (the task stays: it is recurring)' : ''}` },
+    '▶ Start',
+  );
+  start.addEventListener('click', () => act.startTodo(t, start));
+  return h(
+    'div',
+    { class: 'card todo', draggable: 'true', 'data-key': t.id },
+    // Stretched like .card-link on session cards: the card opens the editor; the buttons sit above it.
+    h('button', { class: 'card-link todo-edit', 'aria-label': `Edit task ${t.title}`, onclick: () => act.editTodo(p, t) }),
+    h(
+      'div',
+      { class: 'card-top' },
+      t.recurring
+        ? h('span', { class: 'recurring', role: 'img', title: 'Recurring: stays here after you start it', 'aria-label': 'Recurring task' }, '↻')
+        : null,
+      h('div', { class: 'card-name' }, t.title),
+      h('button', { class: 'icon', title: 'Delete draft', 'aria-label': `Delete task ${t.title}`, onclick: () => act.removeTodo(t) }, '✕'),
+    ),
+    t.text ? h('div', { class: 'todo-text' }, t.text) : null,
+    h(
+      'div',
+      { class: 'card-meta' },
+      h('span', { class: 'todo-tag' }, 'draft'),
+      t.typeName ? h('span', { class: 'type-tag', title: `Task type: ${t.typeName}` }, t.typeName) : null,
+      start,
+    ),
+  );
+}
+
+/** A project's artifacts: collapsed to one line, since the list only grows. */
+function projectArtifacts(p: Project, artifacts: Artifact[], act: Actions): HTMLElement {
+  const details = h(
+    'details',
+    { class: 'project-artifacts', open: act.artifactsOpen(p) },
+    h('summary', {}, `Artifacts · ${artifacts.length}`),
+    artifactList(artifacts),
+  );
+  details.addEventListener('toggle', () => act.setArtifactsOpen(p, details.open));
+  return details;
+}
+
+const END_LABEL: Record<EndedSession['endReason'], string> = { terminated: 'terminated', exited: 'exited', gone: 'gone' };
+
+function endTitle(s: EndedSession): string {
+  if (s.endReason === 'terminated') return 'Terminated in wrkpanel';
+  if (s.endReason === 'exited') return `Claude quit${s.endDetail ? ` (${s.endDetail})` : ''}`;
+  return 'Ended outside wrkpanel: its tmux session was killed or crashed';
+}
+
+/** One ended session: name, folder, how and when it ended, how long it ran, its artifacts. */
+function endedRow(s: EndedSession, home: string, project: Project, act: Actions): HTMLElement {
+  const showCwd = s.cwd !== project.path;
+  const convs = s.conversations.length;
+  const resume = h('button', { class: 'quiet resume', title: 'Start this session again with claude --resume' }, 'Resume');
+  resume.addEventListener('click', () => act.resume(s, resume));
+  return h(
+    'li',
+    {},
+    h(
+      'div',
+      { class: 'ended-main' },
+      // Opens its conversation, read-only, in a new tab like a session card; Resume is there too.
+      h('a', { class: 'ended-name', href: endedPath(s.uid), target: '_blank', title: `${s.name}: show what was said` }, s.name),
+      s.prompt
+        ? h('button', { class: 'icon info', title: 'Show its task', 'aria-label': `Show the task ${s.name} was started from`, onclick: () => act.prompt(s) }, 'ⓘ')
+        : null,
+      showCwd ? h('span', { class: 'ended-cwd', title: s.cwd }, tildify(s.cwd, home)) : null,
+    ),
+    h(
+      'div',
+      { class: 'ended-meta' },
+      s.artifacts.length
+        ? h(
+            'button',
+            { class: 'artifacts-chip', title: s.artifacts.map((a) => a.title || a.url).join('\n'), onclick: () => act.artifacts(s) },
+            s.artifacts.length === 1 ? '1 artifact' : `${s.artifacts.length} artifacts`,
+          )
+        : null,
+      s.typeName ? h('span', { class: 'type-tag', title: `Task type: ${s.typeName}` }, s.typeName) : null,
+      convs > 1 ? h('span', { title: 'Claude conversations it ran (a new one after each /clear)' }, `${convs} conversations`) : null,
+      h('span', { class: `end end-${s.endReason}`, title: endTitle(s) }, END_LABEL[s.endReason]),
+      h(
+        'span',
+        { class: 'ended-when', title: `Started ${new Date(s.created).toLocaleString()}\nEnded ${new Date(s.ended).toLocaleString()}` },
+        `${uptime(s.ended)} ago · ran ${duration(s.ended - s.created)}`,
+      ),
+      convs ? resume : null, // nothing to resume: it reported no conversation (started before badges)
+    ),
+  );
+}
+
+/** The project page's list of ended sessions, latest first. */
+function endedSection(ended: { sessions: EndedSession[]; total: number }, home: string, p: Project, act: Actions): HTMLElement {
+  const { sessions, total } = ended;
+  return h(
+    'section',
+    { class: 'ended' },
+    h('h3', { class: 'section-head' }, `Ended · ${total}`),
+    sessions.length
+      ? h('ul', { class: 'ended-list' }, ...sessions.map((s) => endedRow(s, home, p, act)))
+      : h('div', { class: 'empty' }, 'No ended sessions yet. Sessions that are terminated or exit show here.'),
+    total > sessions.length ? h('div', { class: 'ended-more' }, `Showing the latest ${sessions.length} of ${total}.`) : null,
+  );
+}
+
+/**
+ * A project and what runs in it. On the list page (`ended` undefined) the name links to the project
+ * page; on the project page (`ended` given) the ended sessions follow the cards.
+ */
+function group(g: Group, home: string, act: Actions, ended?: { sessions: EndedSession[]; total: number }): HTMLElement {
+  const p = g.project;
+  const page = ended !== undefined;
+  const running = g.cards.filter((c) => c.kind === 'session').length;
+  const grid = h(
+    'div',
+    { class: 'grid' },
+    ...(g.cards.length
+      ? g.cards.map((c) => (c.kind === 'session' ? card(c.s, home, p, act) : todoCard(c.t, p!, act)))
+      : [h('div', { class: 'empty' }, 'No tasks. + Task starts one.')]),
+  );
+  act.sortable(grid);
+  return h(
+    'section',
+    { class: page ? 'project project-page' : 'project' },
+    h(
+      'header',
+      { class: 'project-head' },
+      h(
+        'div',
+        { class: 'project-title' },
+        page || !p
+          ? h(page ? 'h1' : 'h2', {}, p ? p.name : 'Other folders')
+          : h(
+              'h2',
+              {},
+              h(
+                'a',
+                { class: 'project-link', href: projectPath(p.path), 'data-nav': true, title: 'Open the project: running and ended sessions' },
+                p.name,
+                h('span', { class: 'project-arrow', 'aria-hidden': 'true' }, '›'),
+              ),
+            ),
+        p ? h('span', { class: 'project-path', title: p.path }, tildify(p.path, home)) : null,
+      ),
+      p
+        ? h(
+            'div',
+            { class: 'project-actions' },
+            h('button', { class: 'quiet', title: 'Remove from wrkpanel (folder and sessions are not touched)', onclick: () => act.removeProject(p, g.todos) }, 'Remove'),
+            h('button', { title: 'A title and a note for Claude: start it now, or save it as a draft', onclick: () => act.newTodo(p) }, '+ Task'),
+          )
+        : null,
+    ),
+    // Sessions and drafts stay in one grid (one order, drag to rearrange); the heading counts both.
+    page ? h('h3', { class: 'section-head' }, `Running · ${running}${g.todos ? ` · Drafts · ${g.todos}` : ''}`) : null,
+    grid,
+    p && ended ? endedSection(ended, home, p, act) : null,
+    p && g.artifacts.length ? projectArtifacts(p, g.artifacts, act) : null,
+  );
+}
+
+/** The keys of a grid's cards, in page order. */
+function keysOf(grid: HTMLElement): string[] {
+  return [...grid.children].map((el) => (el as HTMLElement).dataset.key).filter((k): k is string => !!k);
+}
+
+/** The card being dragged; the list holds off re-rendering while it is set. */
+interface Drag {
+  card: HTMLElement | null;
+}
+
+/**
+ * Reorder a grid's cards by drag and drop: the card moves in the page as it is dragged over the others
+ * (before a card when over its left half, after it when over its right half); on drop `commit` gets the
+ * new order. Esc or a drop outside the grid puts it back. Alt+arrow keys move a focused card one place.
+ * Cards stay in their own project: a drag over another grid does nothing.
+ */
+function makeSortable(grid: HTMLElement, drag: Drag, commit: (keys: string[] | null, focus?: string) => void): void {
+  let before: string[] = [];
+  let dropped = false;
+  const cardAt = (t: EventTarget | null) => {
+    const c = t instanceof Element ? t.closest<HTMLElement>('.card[data-key]') : null;
+    return c && c.parentElement === grid ? c : null;
+  };
+
+  grid.addEventListener('dragstart', (e) => {
+    const card = cardAt(e.target);
+    if (!card || !e.dataTransfer) return;
+    drag.card = card;
+    before = keysOf(grid);
+    dropped = false;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('application/x-wrkpanel-card', card.dataset.key!); // Firefox drags nothing without data
+    requestAnimationFrame(() => drag.card === card && card.classList.add('dragging')); // after the browser took the drag image
+  });
+
+  grid.addEventListener('dragover', (e) => {
+    const card = drag.card;
+    if (!card || card.parentElement !== grid) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+    const over = cardAt(e.target);
+    let ref: Element | null | undefined; // insert the card before this (null: at the end)
+    if (over && over !== card) {
+      const r = over.getBoundingClientRect();
+      ref = e.clientX > r.left + r.width / 2 ? over.nextElementSibling : over;
+    } else if (!over && e.target === grid) {
+      const last = grid.lastElementChild;
+      const r = last?.getBoundingClientRect();
+      if (last !== card && r && (e.clientY > r.bottom || (e.clientY >= r.top && e.clientX > r.right))) ref = null;
+    }
+    if (ref !== undefined && ref !== card && ref !== card.nextElementSibling) grid.insertBefore(card, ref);
+  });
+
+  grid.addEventListener('drop', (e) => {
+    if (!drag.card || drag.card.parentElement !== grid) return;
+    e.preventDefault();
+    dropped = true;
+  });
+
+  grid.addEventListener('dragend', () => {
+    const card = drag.card;
+    if (!card) return;
+    drag.card = null;
+    card.classList.remove('dragging');
+    const after = keysOf(grid);
+    if (dropped && after.join() !== before.join()) return commit(after);
+    if (!dropped) {
+      const byKey = new Map([...grid.children].map((el) => [(el as HTMLElement).dataset.key, el]));
+      for (const k of before) grid.append(byKey.get(k)!);
+    }
+    commit(null);
+  });
+
+  grid.addEventListener('keydown', (e) => {
+    if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const dir = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : 0;
+    const card = cardAt(e.target);
+    if (!dir || !card) return;
+    e.preventDefault();
+    const sibling = dir < 0 ? card.previousElementSibling : card.nextElementSibling;
+    if (!sibling) return;
+    grid.insertBefore(card, dir < 0 ? sibling : sibling.nextElementSibling);
+    (e.target as HTMLElement).focus(); // moving it in the page dropped the focus
+    commit(keysOf(grid), card.dataset.key);
+  });
+}
+
+/**
+ * The list page (every project and its running sessions), or with `only` the project page: one
+ * project's running sessions and draft tasks, and its last ENDED_MAX ended sessions.
+ */
+export function listView(root: HTMLElement, only?: string): Cleanup {
+  document.title = 'wrkpanel';
+  const groups = h('div', { class: 'groups' });
+  const status = h('div', { class: 'status' });
+
+  const addProject = addProjectDialog(() => refreshNow());
+  const rename = renameDialog(() => refreshNow());
+  // Started or saved from the dialog: the session's card goes first; clicking it opens the session.
+  const todo = todoDialog(() => refreshNow());
+  const todoInfo = todoInfoDialog();
+  const todoTypes = todoTypesDialog(() => refreshNow());
+  const artifacts = artifactsDialog();
+  const appearance = appearanceDialog({ sample: true }); // no terminal here: the dialog shows a sample
+  const openArtifacts = new Set<string>(); // project paths
+  const drag: Drag = { card: null };
+  /** A card moved with the keyboard: focus it again once the list re-renders. */
+  let refocus: string | null = null;
+
+  /** A grid's new card order (null: the drag was undone): save it, then show what the server has. */
+  async function commitOrder(keys: string[] | null, focus?: string): Promise<void> {
+    if (keys) {
+      refocus = focus ?? null;
+      try {
+        await api.reorder(keys);
+      } catch (err) {
+        alert(`Reorder failed: ${(err as Error).message}`);
+        lastKey = ''; // the page shows the new order: draw the saved one again
+      }
+    }
+    refreshNow();
+  }
+
+  const act: Actions = {
+    artifacts: (s) => artifacts.open(`Artifacts in ${s.name}`, s.artifacts),
+    prompt: (s) => todoInfo.show(s),
+    async resume(s, button) {
+      button.disabled = true;
+      try {
+        const session = await api.resume(s.uid);
+        openSession(session.id);
+      } catch (err) {
+        button.disabled = false;
+        alert(`Resume failed: ${(err as Error).message}`);
+      }
+      refreshNow(); // its row turns back into a card
+    },
+    artifactsOpen: (p) => openArtifacts.has(p.path),
+    setArtifactsOpen: (p, open) => void (open ? openArtifacts.add(p.path) : openArtifacts.delete(p.path)),
+    sortable: (grid) => makeSortable(grid, drag, (keys, focus) => void commitOrder(keys, focus)),
+    rename: (s) => rename.open(s.id, s.name),
+    todoInfo: (s) => todoInfo.open(s.id),
+    newTodo: (p) => todo.open(p),
+    editTodo: (p, t) => todo.open(p, t),
+    async removeTodo(t) {
+      if (!confirm(`Delete the draft "${t.title}"?`)) return;
+      try {
+        await api.removeTodo(t.id);
+      } catch (err) {
+        alert(`Delete failed: ${(err as Error).message}`);
+      }
+      refreshNow();
+    },
+    async startTodo(t, button) {
+      button.disabled = true;
+      try {
+        await api.startTodo(t.id);
+        if (t.recurring) button.disabled = false; // the card stays, for the next start
+        refreshNow(); // the session's card goes first; clicking it opens the session
+      } catch (err) {
+        button.disabled = false;
+        alert(`Start failed: ${(err as Error).message}`);
+        refreshNow();
+      }
+    },
+    async removeProject(p, todos) {
+      const kept = todos ? ` Its ${todos === 1 ? 'draft is' : `${todos} drafts are`} kept and show again if you add the folder back.` : '';
+      if (!confirm(`Remove "${p.name}" from wrkpanel?\n\nThe folder is not touched, and running sessions keep running under "Other folders".${kept}`)) return;
+      try {
+        await api.removeProject(p.path);
+      } catch (err) {
+        alert(`Remove failed: ${(err as Error).message}`);
+        return refreshNow();
+      }
+      if (only) navigate('/'); // its page has nothing left to show
+      else refreshNow();
+    },
+  };
+
+  function appearanceButton(): HTMLElement {
+    return h('button', { class: 'icon appearance-btn', title: 'Appearance: terminal colors, font and cursor', 'aria-label': 'Appearance', onclick: () => appearance.open() }, '◐');
+  }
+
+  function typesButton(): HTMLElement {
+    return h('button', { title: 'Prebuilt instructions that go with a task, and the type new tasks get', onclick: () => todoTypes.open() }, 'Task types');
+  }
+
+  root.append(
+    h(
+      'main',
+      { class: 'list' },
+      only
+        ? h(
+            'nav',
+            { class: 'list-head crumbs' },
+            h('a', { class: 'button quiet back', href: '/', 'data-nav': true }, '← All projects'),
+            usageMeter(),
+            h('div', { class: 'head-actions' }, appearanceButton(), typesButton()),
+          )
+        : h(
+            'header',
+            { class: 'list-head' },
+            h('h1', {}, 'wrkpanel'),
+            usageMeter(),
+            h('div', { class: 'head-actions' }, appearanceButton(), typesButton(), h('button', { class: 'primary', onclick: () => addProject.open() }, 'Add project')),
+          ),
+      status,
+      groups,
+    ),
+    addProject.el,
+    rename.el,
+    todo.el,
+    todoInfo.el,
+    todoTypes.el,
+    artifacts.el,
+    appearance.el,
+  );
+
+  let alive = true;
+  let timer = 0;
+  let lastKey = '';
+  let inflight = false;
+  let again = false; // refreshNow() came in while a request was running
+
+  async function refresh(): Promise<void> {
+    if (inflight) {
+      again = true;
+      return;
+    }
+    inflight = true;
+    try {
+      const [{ home, projects, sessions, todos, artifacts: links }, ended] = await Promise.all([
+        api.sessions(),
+        only ? api.history(only, ENDED_MAX) : Promise.resolve(undefined),
+      ]);
+      if (!alive) return;
+      status.textContent = '';
+      status.className = 'status';
+      // Re-render only when something visible changed (keeps hover/focus stable), but uptime ticks.
+      const key = JSON.stringify([
+        projects.map((p) => p.path),
+        todos.map((t) => [t.id, t.project, t.title, t.text, t.pos, t.typeName, t.recurring]),
+        sessions.map((s) => [s.id, s.uid, s.pos, s.name, s.cwd, s.todo, s.todoType, s.attached, uptime(s.created), s.status?.state, s.status?.detail, s.status && uptime(s.status.since), s.artifacts.map((a) => [a.url, a.title])]),
+        links.map((a) => [a.url, a.title, a.cwds, uptime(a.last)]),
+        ended && [ended.total, ended.sessions.map((s) => [s.uid, s.name, s.endReason, uptime(s.ended), s.artifacts.map((a) => [a.url, a.title]), s.conversations.length])],
+      ]);
+      // Not mid-drag: that would drop the card being dragged. The drop refreshes again.
+      if (key !== lastKey && !drag.card) {
+        lastKey = key;
+        const list = groupSessions(projects, sessions, todos, links);
+        if (only) {
+          const g = list.find((x) => x.project?.path === only);
+          document.title = g ? `${g.project!.name} · wrkpanel` : 'wrkpanel';
+          groups.replaceChildren(
+            g ? group(g, home, act, ended) : h('div', { class: 'empty' }, `${tildify(only, home)} is not a wrkpanel project.`),
+          );
+        } else {
+          groups.replaceChildren(
+            ...(list.length
+              ? list.map((g) => group(g, home, act))
+              : [h('div', { class: 'empty' }, 'No projects yet. Add a project folder, then start sessions in it.')]),
+          );
+        }
+        if (refocus) {
+          const moved = [...groups.querySelectorAll<HTMLElement>('.card[data-key]')].find((c) => c.dataset.key === refocus);
+          if (document.activeElement === document.body) moved?.querySelector<HTMLElement>('.card-link')?.focus();
+          refocus = null;
+        }
+      }
+    } catch (err) {
+      if (!alive) return;
+      status.textContent = `Can't reach the wrkpanel server: ${(err as Error).message}`;
+      status.className = 'status error';
+    } finally {
+      inflight = false;
+    }
+    if (!alive) return;
+    if (again) {
+      again = false;
+      refresh();
+    } else if (!document.hidden) {
+      timer = window.setTimeout(refresh, REFRESH_MS);
+    }
+  }
+
+  function refreshNow(): void {
+    clearTimeout(timer);
+    refresh();
+  }
+  function onVisibility(): void {
+    if (!document.hidden) refreshNow();
+  }
+  document.addEventListener('visibilitychange', onVisibility);
+  refresh();
+
+  return () => {
+    alive = false;
+    clearTimeout(timer);
+    document.removeEventListener('visibilitychange', onVisibility);
+    addProject.el.remove();
+    rename.el.remove();
+    todo.el.remove();
+    todoInfo.el.remove();
+    todoTypes.el.remove();
+    artifacts.el.remove();
+    appearance.el.remove();
+  };
+}
