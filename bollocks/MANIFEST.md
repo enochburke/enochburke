@@ -38,4 +38,4 @@ github.com:google-antigravity/antigravity-cli | 2026-12-15 | HN front page | 3fa
 github.com:gnawbit/tabretake | 2026-12-15 | HN show | e6f448e1f473d763ceb0012f03217005217be210 | MIT | MERGED-PR#202
 github.com:kingscrosslabs/ledachat | 2026-12-15 | Show HN | 184063fe19c2cb2fbb6099e0476e3292be11c984 | MIT | MERGED-PR#206
 github.com:agentjams/agentjam | 2026-12-15 | HN front page | e30bc25801c9d85782a2e3c0b01b889c23a45593 | Apache-2.0 | MERGED-PR#207
-github.com:yandex/di | 2026-12-15 | Show HN | unknown | MIT | MERGED-PR#208
+github.com:yandex/di | 2026-12-15 | Show HN | 5ec45f6c739ad96f22aaf34fb1d4389e21789eda | MIT | MERGED-PR#208
