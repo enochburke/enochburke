@@ -1,0 +1,176 @@
+/* Design tokens of both windows, the only place these values are written (APP.md, "Werte an einer
+   Stelle"). Each value and its reason is in DESIGN.md ("Tokens"). Contrast of every text and control
+   boundary against its real background is tabled in DESIGN.md ("Contrast"). */
+
+/* Route colours cross-fade when the route changes: registered, so the gradients built from them
+   are interpolated frame by frame (settings.css sets the transition). */
+@property --tint { syntax: "<color>"; inherits: true; initial-value: #6e453b; }
+@property --tint-rim { syntax: "<color>"; inherits: true; initial-value: #7f4c3e; }
+@property --tint-glow { syntax: "<color>"; inherits: true; initial-value: #8a5040; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #d97757; }
+@property --focus { syntax: "<color>"; inherits: true; initial-value: #f2a383; }
+@property --mark { syntax: "<color>"; inherits: true; initial-value: #d97757; }
+
+:root {
+  color-scheme: dark;
+
+  /* Graphite card (the whole settings window). From the riff's samples: a lighter top edge
+     (#4b484e at the rim), the card body (#272329), the page behind (#131215). */
+  --card-top: #2c2a30;
+  --card: #1c1b1f;
+  --card-edge-top: rgba(255, 255, 255, 0.14);
+  --hairline: rgba(255, 255, 255, 0.1);
+
+  /* Route themes (spec D3). --tint, --tint-rim: the riff's lower card and rim samples;
+     --tint-glow: the glow at the bottom edge, a lighter step of the rim; --accent: switch on,
+     brand bars, row hover; --focus: the focus ring (lighter, for 3:1 on the tinted lower card);
+     --mark: the provider's mark on the white segment. */
+  --claude-tint: #6e453b;
+  --claude-rim: #7f4c3e;
+  --claude-glow: #8a5040;
+  --claude-accent: #d97757;
+  --claude-focus: #f2a383;
+  --claude-mark: #d97757;
+  --codex-tint: #3c655e;
+  --codex-rim: #446f68;
+  --codex-glow: #4b7d72;
+  --codex-accent: #3fae8c;
+  --codex-focus: #86dcbd;
+  --codex-mark: #10a37f;
+
+  /* Surfaces on the card */
+  --row-hover: color-mix(in srgb, var(--accent) 13%, transparent);
+  --control: rgba(255, 255, 255, 0.06);
+  --control-hover: rgba(255, 255, 255, 0.1);
+  --control-line: rgba(255, 255, 255, 0.5);
+  --track-off: #2f2e33;
+  --track-line: rgba(255, 255, 255, 0.53);
+  --thumb: #f4f3f6;
+  --thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --key-face: linear-gradient(180deg, #3b3a40, #2b2a2f);
+  --key-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 2px 0 #0d0c0f, 0 6px 14px -6px rgba(0, 0, 0, 0.6);
+  --chip-line: rgba(255, 255, 255, 0.5);
+
+  /* Segmented route switcher: a dark track, a white sliding pill with a soft shadow. */
+  --segments: rgba(0, 0, 0, 0.22);
+  --segment-hover: rgba(255, 255, 255, 0.08);
+  --segment-pill: #fbfafc;
+  --segment-pill-shadow: 0 1px 1px rgba(0, 0, 0, 0.2), 0 6px 16px -4px rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(0, 0, 0, 0.08);
+  --on-pill: #18171a;
+
+  /* Window buttons */
+  --window-button-hover: rgba(255, 255, 255, 0.1);
+  --close: #c42b1c;
+  --close-press: #a52618;
+
+  --scrollbar: rgba(255, 255, 255, 0.28);
+  --scrollbar-hover: rgba(255, 255, 255, 0.45);
+  --menu-surface: #232227;
+  /* The select arrow is an SVG, so its colour (--text-2) is written into it here. */
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23d4d0d8' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+  /* Text and signal colours */
+  --text: #f6f5f8;
+  --text-2: #d4d0d8;
+  --text-3: #b6b2bb;
+  --dock-text: #ebe8ee;
+  --menu-text: #f3f3f5;
+  --error: #ffd5cc;
+  --ok: #b8ecd2;
+
+  /* Shape */
+  --radius-row: 12px;
+  --radius-key: 10px;
+  --radius-pill: 999px;
+  --control-height: 32px;
+  --segments-height: 44px;
+  --segments-inset: 4px;
+
+  /* Space, on a 4 px base; the 2 px half step only separates a label from its hint */
+  --space-half: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --titlebar-height: 44px;
+  --scrollbar-size: 10px;
+  --edge-fade: 20px;
+
+  /* Time. Route colours cross-fade over --route-fade (spec AC-03: 300 to 600 ms); the white pill
+     moves its leading edge first and its trailing edge --pill-lag later, so it stretches across
+     both segments and contracts; route text blurs out over --swap-out and sharpens in row by row
+     (--swap-in, --swap-step apart). Sections enter --enter-step apart, each over --enter
+     (spec AC-06: all within 400 ms). */
+  --fast: 120ms;
+  --hover: 160ms;
+  --route-fade: 480ms;
+  --pill-move: 280ms;
+  --pill-lag: 120ms;
+  --swap-out: 140ms;
+  --swap-in: 260ms;
+  --swap-step: 60ms;
+  --enter: 220ms;
+  --enter-step: 40ms;
+  --spring: 420ms;
+  --ease-out: cubic-bezier(0.22, 0.8, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.55, 0, 0.3, 1);
+  /* Overshoot: a switch thumb and a new keycap travel past their rest and settle back. */
+  --ease-spring: cubic-bezier(0.34, 1.7, 0.5, 1);
+
+  /* Dictation pill (Wispr Flow look, spec D4): near-black capsule, light cream rim, white bars.
+     overlay.rs tests that it is at most 44 px tall, darker than #222222 and fits its window with
+     its shadow at the widest (live text) and tallest (an error). */
+  --pill-height: 40px;
+  --pill-fill: #111113;
+  --pill-rim: rgba(244, 238, 226, 0.92);
+  --pill-rim-width: 1.5px;
+  --pill-shadow: 0 8px 18px -4px rgba(0, 0, 0, 0.45), 0 1px 4px rgba(0, 0, 0, 0.35);
+  --pill-shadow-room: 24px;
+  --pill-max-width: 480px;
+  --pill-error-max-height: 128px;
+  --pill-radius-error: 20px;
+  --pill-pad: 14px;
+  --pill-bar: #f7f7f8;
+  --pill-bar-width: 3px;
+  --pill-bar-gap: 3px;
+  --pill-bar-max: 20px;
+  --pill-bar-min: 4px;
+  --pill-text: #f7f7f8;
+  --pill-text-2: #a9a9b1;
+  --pill-error: #ffb4a8;
+  --pill-widen: 300ms;
+  --pill-rim-turn: 1600ms;
+  --claude-rim-bright: #f0916b;
+  --codex-rim-bright: #5fd0aa;
+
+  /* Type */
+  --font-text: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+}
+
+/* The route theme of the settings window (settings.js sets data-route on the root element). */
+:root[data-route="claude"] {
+  --tint: var(--claude-tint);
+  --tint-rim: var(--claude-rim);
+  --tint-glow: var(--claude-glow);
+  --accent: var(--claude-accent);
+  --focus: var(--claude-focus);
+  --mark: var(--claude-mark);
+}
+:root[data-route="codex"] {
+  --tint: var(--codex-tint);
+  --tint-rim: var(--codex-rim);
+  --tint-glow: var(--codex-glow);
+  --accent: var(--codex-accent);
+  --focus: var(--codex-focus);
+  --mark: var(--codex-mark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
