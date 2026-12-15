@@ -1,0 +1,600 @@
+{
+  "label": "EXPLORATORY (prereg section 8; D4, D5). NeuralBench split, not comparable with H2/H3; enters no test.",
+  "args": {
+    "device": "eeg",
+    "task": "motor_imagery",
+    "model": "universal_brain_eeg",
+    "dataset": "_liu2024imagery",
+    "checkpoint": "hf://facebook/universal-brain-base@v0.1",
+    "downstream_wrapper": "frozen_no-agg_attentive"
+  },
+  "seed": 33,
+  "test_acc": 0.5350000262260437,
+  "test_bal_acc": 0.5349999666213989,
+  "metrics_all": {
+    "test/loss": 1.0219193696975708,
+    "test/acc": 0.5350000262260437,
+    "test/f1_score_micro": 0.5350000262260437,
+    "test/f1_score_macro": 0.5340564250946045,
+    "test/bal_acc": 0.5349999666213989,
+    "test/auroc": 0.564287543296814,
+    "test/auprc": 0.5622491240501404,
+    "n_total_params": 87736194,
+    "n_trainable_params": 2364674,
+    "training_time_s": 2207.427959843,
+    "budget_limited": false,
+    "peak_gpu_memory_mb": 676.89892578125,
+    "peak_cpu_memory_mb": 3916.33984375
+  },
+  "wall_clock_s": 2609.968200663,
+  "training_time_s": 2207.427959843,
+  "resolved_config": {
+    "infra": {
+      "folder": "/content/nb/results",
+      "cluster": null,
+      "logs": "{folder}/logs/{user}/%j",
+      "job_name": "neuralbench",
+      "timeout_min": 4320,
+      "nodes": 1,
+      "tasks_per_node": 1,
+      "cpus_per_task": 2,
+      "gpus_per_node": 1,
+      "mem_gb": 64.0,
+      "max_pickle_size_gb": null,
+      "slurm_constraint": "",
+      "slurm_partition": "",
+      "slurm_account": null,
+      "slurm_qos": null,
+      "slurm_use_srun": false,
+      "slurm_additional_parameters": null,
+      "slurm_setup": null,
+      "conda_env": null,
+      "workdir": null,
+      "version": "1",
+      "mode": "cached",
+      "keep_in_ram": false
+    },
+    "task_name": "motor_imagery",
+    "data": {
+      "study": {
+        "name": "Chain",
+        "infra": null,
+        "steps": {
+          "source": {
+            "name": "Liu2024Eeg",
+            "infra": {
+              "backend": "Cached",
+              "folder": "/content/nb/cache",
+              "mode": "cached",
+              "keep_in_ram": false,
+              "capture_logs": false
+            },
+            "path": "/content/nb/data/moabb/Liu2024Eeg",
+            "timelines": {
+              "name": "TimelineLoader",
+              "infra": {
+                "backend": "ProcessPool",
+                "folder": "/content/nb/cache",
+                "mode": "cached",
+                "keep_in_ram": true,
+                "max_jobs": 128
+              }
+            },
+            "version": "onsets",
+            "query": null,
+            "exclude_events": null
+          },
+          "remove_rerecorded_subjects": {
+            "name": "QueryEvents",
+            "infra": null,
+            "query": "~subject.isin(['Dreyer2023Large/82', 'Dreyer2023Large/83', 'Dreyer2023Large/84', 'Dreyer2023Large/85', 'Dreyer2023Large/86', 'Dreyer2023Large/87'])"
+          },
+          "split": {
+            "name": "SklearnSplit",
+            "infra": null,
+            "split_by": "subject",
+            "valid_split_ratio": 0.2,
+            "test_split_ratio": 0.2,
+            "valid_random_state": 33,
+            "test_random_state": 33,
+            "stratify_by": null
+          }
+        }
+      },
+      "neuro": {
+        "name": "EegExtractor",
+        "event_types": "Eeg",
+        "aggregation": "single",
+        "allow_missing": false,
+        "frequency": 200.0,
+        "batch_transform": null,
+        "channel_order": "unique",
+        "offset": 0.0,
+        "baseline": null,
+        "baseline_mode": "mean",
+        "picks": [
+          "eeg"
+        ],
+        "apply_proj": false,
+        "filter": [
+          0.1,
+          75.0
+        ],
+        "on_filter_too_long": "raise",
+        "filter_method": "fir",
+        "iir_params": null,
+        "apply_hilbert": false,
+        "notch_filter": [
+          50.0,
+          60.0
+        ],
+        "drop_bads": false,
+        "mne_cpus": -1,
+        "infra": {
+          "folder": "/content/nb/cache",
+          "cluster": null,
+          "logs": "{folder}/logs/{user}/%j",
+          "job_name": null,
+          "timeout_min": 180,
+          "nodes": 1,
+          "tasks_per_node": 1,
+          "cpus_per_task": 10,
+          "gpus_per_node": 0,
+          "mem_gb": null,
+          "max_pickle_size_gb": null,
+          "slurm_constraint": null,
+          "slurm_partition": "",
+          "slurm_account": null,
+          "slurm_qos": null,
+          "slurm_use_srun": false,
+          "slurm_additional_parameters": null,
+          "slurm_setup": null,
+          "conda_env": null,
+          "workdir": null,
+          "version": "1",
+          "keep_in_ram": true,
+          "max_jobs": 128,
+          "min_samples_per_job": 8,
+          "forbid_single_item_computation": false,
+          "mode": "cached"
+        },
+        "scaler": "RobustScaler",
+        "store_dtype": "float16",
+        "scale_factor": null,
+        "clamp": 20.0,
+        "fill_non_finite": null,
+        "reference": null,
+        "allow_maxshield": false
+      },
+      "neuro_variants": {},
+      "target": {
+        "name": "LabelEncoder",
+        "event_types": "Stimulus",
+        "aggregation": "trigger",
+        "allow_missing": false,
+        "frequency": 0.0,
+        "batch_transform": null,
+        "event_field": "code",
+        "treat_missing_as_separate_class": false,
+        "return_one_hot": true,
+        "predefined_mapping": null
+      },
+      "channel_positions": {
+        "name": "ChannelPositions",
+        "n_spatial_dims": 3,
+        "layout_or_montage_name": null,
+        "include_ref_eeg": false,
+        "include_optodes": false,
+        "normalize": null,
+        "factor": 1.0,
+        "coord_frame": "mni",
+        "zero_unknown": false,
+        "unknown_recordings": true,
+        "event_types": "Eeg",
+        "aggregation": "single",
+        "allow_missing": false,
+        "frequency": 0.0,
+        "batch_transform": null,
+        "neuro": null,
+        "infra": {
+          "folder": null,
+          "cluster": null,
+          "logs": "{folder}/logs/{user}/%j",
+          "job_name": null,
+          "timeout_min": null,
+          "nodes": 1,
+          "tasks_per_node": 1,
+          "cpus_per_task": null,
+          "gpus_per_node": null,
+          "mem_gb": null,
+          "max_pickle_size_gb": null,
+          "slurm_constraint": null,
+          "slurm_partition": null,
+          "slurm_account": null,
+          "slurm_qos": null,
+          "slurm_use_srun": false,
+          "slurm_additional_parameters": null,
+          "slurm_setup": null,
+          "conda_env": null,
+          "workdir": null,
+          "version": "2",
+          "keep_in_ram": true,
+          "max_jobs": 128,
+          "min_samples_per_job": 1,
+          "forbid_single_item_computation": false,
+          "mode": "cached"
+        },
+        "center_on_montage": false
+      },
+      "channel_types": null,
+      "channel_regions": null,
+      "channel_spectra": null,
+      "sample_times": null,
+      "dont_include": [],
+      "trigger_event_type": "Stimulus",
+      "start": 0.5,
+      "duration": 3.0,
+      "stride": null,
+      "stride_drop_incomplete": true,
+      "drop_incomplete": false,
+      "min_finite_target_fraction": null,
+      "sampler": null,
+      "batch_size": 64,
+      "val_batch_size": null,
+      "test_batch_size": null,
+      "train_shuffle": true,
+      "val_shuffle": false,
+      "test_shuffle": false,
+      "num_workers": 2,
+      "drop_last": false,
+      "pin_memory": true,
+      "persistent_workers": true,
+      "prefetch_factor": null,
+      "seed": 33,
+      "group_ids": {},
+      "summary_columns": [
+        "code"
+      ]
+    },
+    "target_scaler": null,
+    "compute_class_weights": true,
+    "brain_model_config": {
+      "name": "UniversalBrain",
+      "checkpoint": "hf://facebook/universal-brain-base@v0.1",
+      "device": "eeg",
+      "load_weights": true,
+      "activation_checkpointing": false,
+      "max_batch_patches": null,
+      "neuro_variants": []
+    },
+    "brain_model_output_size": 2,
+    "pretrained_weights_fname": null,
+    "downstream_model_wrapper": {
+      "on_the_fly_preprocessor": null,
+      "channel_adapter_config": null,
+      "preprocess_after_adapter": false,
+      "model_output_key": null,
+      "layers_to_freeze": null,
+      "layers_to_unfreeze": [
+        ""
+      ],
+      "aggregation": null,
+      "probe_config": "attention",
+      "probe_layer": null,
+      "probe_layer_input": false,
+      "lora_config": null,
+      "lora_target_modules": [
+        "wq",
+        "wk",
+        "wv",
+        "wo"
+      ],
+      "unfreeze_at_epoch": null
+    },
+    "trainer_config": {
+      "n_epochs": 40,
+      "max_time": "02:20:00:00",
+      "enable_progress_bar": true,
+      "log_every_n_steps": 20,
+      "fast_dev_run": false,
+      "gradient_clip_val": 1.0,
+      "limit_train_batches": null,
+      "limit_val_batches": null,
+      "num_sanity_val_steps": 0,
+      "accumulate_grad_batches": 1,
+      "strategy": "auto",
+      "precision": "bf16-mixed",
+      "float32_matmul_precision": null,
+      "accelerator": "auto",
+      "devices": 1,
+      "num_nodes": 1,
+      "patience": 10,
+      "monitor": "val/bal_acc",
+      "mode": "max"
+    },
+    "max_neuro_hours_per_epoch": null,
+    "loss": {
+      "name": "CrossEntropyLoss",
+      "kwargs": {
+        "label_smoothing": 0.1
+      }
+    },
+    "lightning_optimizer_config": {
+      "name": "LightningOptimizer",
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0005,
+        "kwargs": {
+          "weight_decay": 0.0
+        }
+      },
+      "scheduler": {
+        "name": "OneCycleLR",
+        "kwargs": {
+          "max_lr": 0.0005,
+          "pct_start": 0.1,
+          "anneal_strategy": "cos"
+        }
+      },
+      "interval": "step"
+    },
+    "eval_only": false,
+    "metrics": [
+      {
+        "name": "Accuracy",
+        "log_name": "acc",
+        "splits": [
+          "val",
+          "test"
+        ],
+        "kwargs": {
+          "task": "multiclass",
+          "num_classes": 2
+        }
+      },
+      {
+        "name": "F1Score",
+        "log_name": "f1_score_micro",
+        "splits": [
+          "val",
+          "test"
+        ],
+        "kwargs": {
+          "task": "multiclass",
+          "average": "micro",
+          "num_classes": 2
+        }
+      },
+      {
+        "name": "F1Score",
+        "log_name": "f1_score_macro",
+        "splits": [
+          "val",
+          "test"
+        ],
+        "kwargs": {
+          "task": "multiclass",
+          "average": "macro",
+          "num_classes": 2
+        }
+      },
+      {
+        "name": "Accuracy",
+        "log_name": "bal_acc",
+        "splits": [
+          "val",
+          "test"
+        ],
+        "kwargs": {
+          "task": "multiclass",
+          "num_classes": 2,
+          "average": "macro"
+        }
+      },
+      {
+        "name": "AUROC",
+        "log_name": "auroc",
+        "splits": [
+          "val",
+          "test"
+        ],
+        "kwargs": {
+          "task": "multiclass",
+          "num_classes": 2
+        }
+      },
+      {
+        "name": "AveragePrecision",
+        "log_name": "auprc",
+        "splits": [
+          "val",
+          "test"
+        ],
+        "kwargs": {
+          "task": "multiclass",
+          "num_classes": 2,
+          "average": "macro"
+        }
+      },
+      {
+        "name": "ConfusionMatrix",
+        "log_name": "confusion_matrix",
+        "splits": [
+          "val",
+          "test"
+        ],
+        "kwargs": {
+          "task": "multiclass",
+          "num_classes": 2
+        }
+      }
+    ],
+    "validate_before_training": true,
+    "stream_by": null,
+    "save_test_predictions": false,
+    "csv_config": null,
+    "wandb_config": null,
+    "seed": 33,
+    "delete_checkpoints_on_exit": true,
+    "dummy": {},
+    "brain_model_name": "UniversalBrainEeg-universal-brain-base-v0.1",
+    "space_name": null,
+    "dataset_name": "_liu2024imagery",
+    "sweep_axis": null,
+    "sweep_level": null
+  },
+  "cache_uid_folder": "/content/nb/results/neuralbench.main.Experiment.run,1/seed=33,task_name=motor_imagery,brain_model_output_size=2,compute_class_weights=True,loss={name=CrossEntropyLoss,kwargs.label_sm...787-06b9ca03",
+  "split_subject_ids": {
+    "test": [
+      "Liu2024Eeg/1",
+      "Liu2024Eeg/13",
+      "Liu2024Eeg/14",
+      "Liu2024Eeg/23",
+      "Liu2024Eeg/32",
+      "Liu2024Eeg/34",
+      "Liu2024Eeg/35",
+      "Liu2024Eeg/43",
+      "Liu2024Eeg/46",
+      "Liu2024Eeg/50"
+    ],
+    "train": [
+      "Liu2024Eeg/2",
+      "Liu2024Eeg/3",
+      "Liu2024Eeg/4",
+      "Liu2024Eeg/5",
+      "Liu2024Eeg/8",
+      "Liu2024Eeg/9",
+      "Liu2024Eeg/10",
+      "Liu2024Eeg/12",
+      "Liu2024Eeg/15",
+      "Liu2024Eeg/16",
+      "Liu2024Eeg/17",
+      "Liu2024Eeg/18",
+      "Liu2024Eeg/19",
+      "Liu2024Eeg/21",
+      "Liu2024Eeg/22",
+      "Liu2024Eeg/25",
+      "Liu2024Eeg/27",
+      "Liu2024Eeg/28",
+      "Liu2024Eeg/29",
+      "Liu2024Eeg/30",
+      "Liu2024Eeg/31",
+      "Liu2024Eeg/33",
+      "Liu2024Eeg/37",
+      "Liu2024Eeg/40",
+      "Liu2024Eeg/41",
+      "Liu2024Eeg/44",
+      "Liu2024Eeg/45",
+      "Liu2024Eeg/47",
+      "Liu2024Eeg/48",
+      "Liu2024Eeg/49"
+    ],
+    "val": [
+      "Liu2024Eeg/6",
+      "Liu2024Eeg/7",
+      "Liu2024Eeg/11",
+      "Liu2024Eeg/20",
+      "Liu2024Eeg/24",
+      "Liu2024Eeg/26",
+      "Liu2024Eeg/36",
+      "Liu2024Eeg/38",
+      "Liu2024Eeg/39",
+      "Liu2024Eeg/42"
+    ]
+  },
+  "trials_per_subject_per_split": {
+    "test": {
+      "Liu2024Eeg/1": 40,
+      "Liu2024Eeg/13": 40,
+      "Liu2024Eeg/14": 40,
+      "Liu2024Eeg/23": 40,
+      "Liu2024Eeg/32": 40,
+      "Liu2024Eeg/34": 40,
+      "Liu2024Eeg/35": 40,
+      "Liu2024Eeg/43": 40,
+      "Liu2024Eeg/46": 40,
+      "Liu2024Eeg/50": 40
+    },
+    "train": {
+      "Liu2024Eeg/10": 40,
+      "Liu2024Eeg/12": 40,
+      "Liu2024Eeg/15": 40,
+      "Liu2024Eeg/16": 40,
+      "Liu2024Eeg/17": 40,
+      "Liu2024Eeg/18": 40,
+      "Liu2024Eeg/19": 40,
+      "Liu2024Eeg/2": 40,
+      "Liu2024Eeg/21": 40,
+      "Liu2024Eeg/22": 40,
+      "Liu2024Eeg/25": 40,
+      "Liu2024Eeg/27": 40,
+      "Liu2024Eeg/28": 40,
+      "Liu2024Eeg/29": 40,
+      "Liu2024Eeg/3": 40,
+      "Liu2024Eeg/30": 40,
+      "Liu2024Eeg/31": 40,
+      "Liu2024Eeg/33": 40,
+      "Liu2024Eeg/37": 40,
+      "Liu2024Eeg/4": 40,
+      "Liu2024Eeg/40": 40,
+      "Liu2024Eeg/41": 40,
+      "Liu2024Eeg/44": 40,
+      "Liu2024Eeg/45": 40,
+      "Liu2024Eeg/47": 40,
+      "Liu2024Eeg/48": 40,
+      "Liu2024Eeg/49": 40,
+      "Liu2024Eeg/5": 40,
+      "Liu2024Eeg/8": 40,
+      "Liu2024Eeg/9": 40
+    },
+    "val": {
+      "Liu2024Eeg/11": 40,
+      "Liu2024Eeg/20": 40,
+      "Liu2024Eeg/24": 40,
+      "Liu2024Eeg/26": 40,
+      "Liu2024Eeg/36": 40,
+      "Liu2024Eeg/38": 40,
+      "Liu2024Eeg/39": 40,
+      "Liu2024Eeg/42": 40,
+      "Liu2024Eeg/6": 40,
+      "Liu2024Eeg/7": 40
+    }
+  },
+  "n_subjects_total": 50,
+  "sub05_15_49_present_in": {
+    "5": [
+      "train"
+    ],
+    "15": [
+      "train"
+    ],
+    "49": [
+      "train"
+    ]
+  },
+  "sub04_split": [
+    "train"
+  ],
+  "sub05_split": [
+    "train"
+  ],
+  "sub04_sub05_cross_split": false,
+  "hf_universal_brain_base_v0.1_sha": "c1037dab736c085c169bac5eccf19ce5b40ca60e",
+  "gpu": "Tesla T4",
+  "python": "3.13.18",
+  "versions": {
+    "universal-brain": "0.1.1",
+    "neuralbench": "0.5.0",
+    "neuraltrain": "0.5.0",
+    "neuralset": "0.5.0",
+    "neuralfetch": "0.5.0",
+    "moabb": "1.7.2",
+    "torch": "2.14.1+cu130",
+    "lightning": "2.6.1",
+    "mne": "1.13.2",
+    "exca": "0.6.2",
+    "huggingface_hub": "1.33.0",
+    "pandas": "2.2.3",
+    "pyarrow": "23.0.1"
+  }
+}

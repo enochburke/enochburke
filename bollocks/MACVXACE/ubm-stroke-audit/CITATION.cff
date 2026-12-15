@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+message: "If you use this audit, its code or its results, please cite it as below, together with the dataset and the model it audits."
+title: "Is the Signal There? A Pre-Registered, Positive-Controlled Audit of Meta's Universal Brain Model on Acute-Stroke Motor Imagery"
+type: software
+version: "v1.0"
+doi: "10.5281/zenodo.25125074"
+date-released: 2026-12-12
+repository-code: "https://github.com/MACVXACE/ubm-stroke-audit"
+authors:
+  - family-names: Bajpai
+    given-names: Varun
+    affiliation: "Independent Researcher, Kanpur, India"
+    orcid: "https://orcid.org/0009-0008-3604-7579"
+license: MIT
+keywords:
+  - EEG
+  - motor imagery
+  - stroke
+  - foundation models
+  - pre-registration
+  - equivalence testing
+references:
+  - type: article
+    title: "An EEG motor imagery dataset for brain computer interface in acute stroke patients"
+    authors:
+      - family-names: Liu
+        given-names: Haijie
+      - name: "et al."
+    journal: "Scientific Data"
+    volume: 11
+    issue: 1
+    start: 131
+    year: 2024
+    doi: "10.1038/s41597-023-02787-8"
+    license: CC-BY-4.0
+  - type: software
+    title: "Universal Brain Model: A unified architecture to scale with human brain activity"
+    authors:
+      - family-names: Banville
+        given-names: Hubert
+      - name: "et al."
+    year: 2026
+    version: "v0.1"
+    url: "https://aidemos.atmeta.com/universal-brain/"
+    notes: "Meta FAIR. Code MIT; weights CC BY-NC 4.0 (not redistributed in this repository)."

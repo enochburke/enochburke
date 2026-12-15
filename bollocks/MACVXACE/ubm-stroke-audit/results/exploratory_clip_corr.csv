@@ -1,0 +1,12 @@
+analysis,comparison,condition,n_patients,spearman_rho,spearman_p
+exploratory,per-patient mean clip fraction vs LOSO balanced accuracy,xtiny_mean_tokens,47,0.1090583704091112,0.4655647583093871
+exploratory,per-patient mean clip fraction vs LOSO balanced accuracy,xtiny_registers,47,-0.1194458942293063,0.42388559095106615
+exploratory,per-patient mean clip fraction vs LOSO balanced accuracy,tiny_mean_tokens,47,-0.012193572808439941,0.935166098934637
+exploratory,per-patient mean clip fraction vs LOSO balanced accuracy,tiny_registers,47,0.08285252506161277,0.5798070546055635
+exploratory,per-patient mean clip fraction vs LOSO balanced accuracy,small_mean_tokens,47,-0.1871205476437094,0.20786808439288335
+exploratory,per-patient mean clip fraction vs LOSO balanced accuracy,small_registers,47,-0.11498259056694801,0.4415299856582302
+exploratory,per-patient mean clip fraction vs LOSO balanced accuracy,base_mean_tokens,47,-0.10484729156492431,0.4830670671968232
+exploratory,per-patient mean clip fraction vs LOSO balanced accuracy,base_registers,47,-0.1755802521996853,0.23780064213192562
+exploratory,per-patient mean clip fraction vs LOSO balanced accuracy,raw_signal_control,47,-0.01224506121012513,0.9348929189342913
+exploratory,per-patient mean clip fraction vs LOSO balanced accuracy,csp_lda,47,-0.15654725691588156,0.293336512487337
+exploratory,per-patient mean clip fraction vs LOSO balanced accuracy,riemann_mdm,47,0.009017754907973177,0.9520289586233812
