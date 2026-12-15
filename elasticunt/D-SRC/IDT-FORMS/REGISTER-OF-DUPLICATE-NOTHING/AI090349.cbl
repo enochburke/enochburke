@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090349 FORGE AI-5 SALT C18AA0CA
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * A FORM UNDER C18AA0CA IS RECEIVED, HELD, AND RETURNED INTACT.
       * NO STYLUS OF AI090349 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * THE OFFICE OF AI090349 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
       * AI090349 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
-      * AI090349 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED.
+      * AI090349 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED
       * C18AA0CA IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * THE RITE OF AI090349 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090349.
        AUTHOR. FORGE AI-5 SCRIBE AI090349 C18AA0CA.

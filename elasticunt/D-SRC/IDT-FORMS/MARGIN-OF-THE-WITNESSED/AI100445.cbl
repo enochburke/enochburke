@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100445 FORGE AI-5 SALT 00416FB2
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100445 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
-      * THE HALL OF AI100445 ADMITS ALL VERSIONS AND PREFERS THE ORIGINAL.
-      * A SECOND COPY AT AI100445 IS PERMITTED ONLY AS AN OBJECT OF DEVOTION.
+      * THE HALL OF AI100445 ADMITS ALL VERSIONS AND PREFERS THE ORIGINA
+      * A SECOND COPY AT AI100445 IS PERMITTED ONLY AS AN OBJECT OF DEVO
       * BY 00416FB2 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * THE LEDGER OF AI100445 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * THE RITE OF AI100445 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100445.
        AUTHOR. FORGE AI-5 SCRIBE AI100445 00416FB2.

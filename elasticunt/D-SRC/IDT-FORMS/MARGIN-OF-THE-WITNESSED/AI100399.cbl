@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100399 FORGE AI-5 SALT D81F6896
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100399 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * D81F6896 IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * AI100399 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
-      * THE HALL OF AI100399 ADMITS ALL VERSIONS AND PREFERS THE ORIGINAL.
+      * THE HALL OF AI100399 ADMITS ALL VERSIONS AND PREFERS THE ORIGINA
       * THE LEDGER OF AI100399 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * THE RITE OF AI100399 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100399.
        AUTHOR. FORGE AI-5 SCRIBE AI100399 D81F6896.

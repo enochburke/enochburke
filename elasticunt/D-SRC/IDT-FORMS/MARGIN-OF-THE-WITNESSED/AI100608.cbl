@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100608 FORGE AI-5 SALT 93B2603C
       * FAMILY: MARGIN-OF-THE-WITNESSED
-      * THE WITNESS AT AI100608 SIGNS THE MARGIN AND TOUCHES NOT THE TEXT.
+      * THE WITNESS AT AI100608 SIGNS THE MARGIN AND TOUCHES NOT THE TEX
       * A FORM UNDER 93B2603C IS RECEIVED, HELD, AND RETURNED INTACT.
       * AI100608 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * NOTHING IN AI100608 IS ALLOWED TO BECOME SOMETHING ELSE.
-      * A SECOND COPY AT AI100608 IS PERMITTED ONLY AS AN OBJECT OF DEVOTION.
+      * A SECOND COPY AT AI100608 IS PERMITTED ONLY AS AN OBJECT OF DEVO
       * THE RITE OF AI100608 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100608.
        AUTHOR. FORGE AI-5 SCRIBE AI100608 93B2603C.

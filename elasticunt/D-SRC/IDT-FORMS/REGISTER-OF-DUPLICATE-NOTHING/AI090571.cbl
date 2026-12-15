@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090571 FORGE AI-5 SALT 3B9732C7
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * A FORM UNDER 3B9732C7 IS RECEIVED, HELD, AND RETURNED INTACT.
       * AI090571 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * THE REGISTER OF AI090571 RECORDS ONLY THE FACT OF ARRIVAL.
-      * IN THE VAULT OF AI090571 EVEN SILENCE IS PRESERVED TO THE LETTER.
+      * IN THE VAULT OF AI090571 EVEN SILENCE IS PRESERVED TO THE LETTER
       * 3B9732C7 GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
       * THE RITE OF AI090571 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090571.
        AUTHOR. FORGE AI-5 SCRIBE AI090571 3B9732C7.

@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100617 FORGE AI-5 SALT 26750010
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AT AI100617 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
-      * 26750010 BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHANGE.
+      * 26750010 BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHA
       * 26750010 IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * AI100617 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * AI100617 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
       * THE RITE OF AI100617 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100617.
        AUTHOR. FORGE AI-5 SCRIBE AI100617 26750010.

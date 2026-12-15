@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090209 FORGE AI-5 SALT 86E00ABC
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * NOTHING IN AI090209 IS ALLOWED TO BECOME SOMETHING ELSE.
       * AI090209 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * AI090209 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * 86E00ABC GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
-      * BY 86E00ABC THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE.
+      * BY 86E00ABC THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE
       * THE RITE OF AI090209 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090209.
        AUTHOR. FORGE AI-5 SCRIBE AI090209 86E00ABC.

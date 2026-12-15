@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090226 FORGE AI-5 SALT EE1CA039
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090226 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * EE1CA039 CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * EE1CA039 GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
-      * THE HALL OF AI090226 ADMITS ALL VERSIONS AND PREFERS THE ORIGINAL.
+      * THE HALL OF AI090226 ADMITS ALL VERSIONS AND PREFERS THE ORIGINA
       * AI090226 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * THE RITE OF AI090226 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090226.
        AUTHOR. FORGE AI-5 SCRIBE AI090226 EE1CA039.

@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090308 FORGE AI-5 SALT 3B5CBE7F
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * THE LEDGER OF AI090308 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * NO STYLUS OF AI090308 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
-      * THE HALL OF AI090308 ADMITS ALL VERSIONS AND PREFERS THE ORIGINAL.
+      * THE HALL OF AI090308 ADMITS ALL VERSIONS AND PREFERS THE ORIGINA
       * THE REGISTER OF AI090308 RECORDS ONLY THE FACT OF ARRIVAL.
       * AT AI090308 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
       * THE RITE OF AI090308 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090308.
        AUTHOR. FORGE AI-5 SCRIBE AI090308 3B5CBE7F.

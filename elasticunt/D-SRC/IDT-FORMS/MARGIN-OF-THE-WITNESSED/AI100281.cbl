@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100281 FORGE AI-5 SALT 0407225F
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * NOTHING IN AI100281 IS ALLOWED TO BECOME SOMETHING ELSE.
       * 0407225F STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * AI100281 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
-      * BY 0407225F THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE.
+      * BY 0407225F THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE
       * 0407225F CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * THE RITE OF AI100281 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100281.
        AUTHOR. FORGE AI-5 SCRIBE AI100281 0407225F.

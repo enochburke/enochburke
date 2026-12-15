@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100299 FORGE AI-5 SALT E363A034
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100299 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * AI100299 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * BY E363A034 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
-      * THE SALT E363A034 MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME.
+      * THE SALT E363A034 MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME
       * E363A034 CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * THE REGISTER OF AI100299 RECORDS ONLY THE FACT OF ARRIVAL.
       * THE RITE OF AI100299 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100299.
        AUTHOR. FORGE AI-5 SCRIBE AI100299 E363A034.

@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100339 FORGE AI-5 SALT AFD7F4B9
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AFD7F4B9 CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * AI100339 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * NO STYLUS OF AI100339 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
-      * THE RETURN OF AI100339 IS THE ONLY DESTINATION PERMITTED BY RITE.
-      * A SECOND COPY AT AI100339 IS PERMITTED ONLY AS AN OBJECT OF DEVOTION.
+      * THE RETURN OF AI100339 IS THE ONLY DESTINATION PERMITTED BY RITE
+      * A SECOND COPY AT AI100339 IS PERMITTED ONLY AS AN OBJECT OF DEVO
       * THE RITE OF AI100339 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100339.
        AUTHOR. FORGE AI-5 SCRIBE AI100339 AFD7F4B9.

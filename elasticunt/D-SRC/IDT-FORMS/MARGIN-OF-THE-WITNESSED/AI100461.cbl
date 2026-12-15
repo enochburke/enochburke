@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100461 FORGE AI-5 SALT 24068586
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * A FORM UNDER 24068586 IS RECEIVED, HELD, AND RETURNED INTACT.
       * AI100461 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
-      * AI100461 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY.
+      * AI100461 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY
       * AI100461 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
-      * THE RETURN OF AI100461 IS THE ONLY DESTINATION PERMITTED BY RITE.
+      * THE RETURN OF AI100461 IS THE ONLY DESTINATION PERMITTED BY RITE
       * THE RITE OF AI100461 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100461.
        AUTHOR. FORGE AI-5 SCRIBE AI100461 24068586.

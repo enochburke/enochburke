@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090105 FORGE AI-5 SALT C6F402AF
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * THE DUPLICATE NOTHING OF AI090105 IS FILED WITH SOLEMN CARE.
@@ -7,7 +7,7 @@
       * LET C6F402AF WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
       * AI090105 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * THE RITE OF AI090105 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090105.
        AUTHOR. FORGE AI-5 SCRIBE AI090105 C6F402AF.

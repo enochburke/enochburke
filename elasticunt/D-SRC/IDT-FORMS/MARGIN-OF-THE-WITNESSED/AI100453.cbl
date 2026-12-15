@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100453 FORGE AI-5 SALT A6C71AB5
       * FAMILY: MARGIN-OF-THE-WITNESSED
-      * AI100453 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE AS
+      * AI100453 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE A
       * SACRED.
-      * THE OATH OF AI100453 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES.
+      * THE OATH OF AI100453 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES
       * LET A6C71AB5 WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
       * NO STYLUS OF AI100453 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * AI100453 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
       * THE RITE OF AI100453 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100453.
        AUTHOR. FORGE AI-5 SCRIBE AI100453 A6C71AB5.

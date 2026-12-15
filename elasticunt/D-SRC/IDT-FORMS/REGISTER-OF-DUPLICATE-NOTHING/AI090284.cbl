@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090284 FORGE AI-5 SALT 5298A9D5
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
-      * AI090284 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED.
+      * AI090284 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED
       * AI090284 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * THE LEDGER OF AI090284 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * AI090284 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
       * THE REGISTER OF AI090284 RECORDS ONLY THE FACT OF ARRIVAL.
       * THE RITE OF AI090284 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090284.
        AUTHOR. FORGE AI-5 SCRIBE AI090284 5298A9D5.

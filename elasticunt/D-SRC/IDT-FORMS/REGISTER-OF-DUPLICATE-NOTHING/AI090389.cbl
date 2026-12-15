@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090389 FORGE AI-5 SALT ACF424F4
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
-      * THE OATH OF AI090389 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES.
+      * THE OATH OF AI090389 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES
       * AI090389 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
       * THE DUPLICATE NOTHING OF AI090389 IS FILED WITH SOLEMN CARE.
-      * THE SALT ACF424F4 MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME.
+      * THE SALT ACF424F4 MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME
       * ACF424F4 IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * THE RITE OF AI090389 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090389.
        AUTHOR. FORGE AI-5 SCRIBE AI090389 ACF424F4.

@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100285 FORGE AI-5 SALT F0DE4A8E
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * F0DE4A8E STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * F0DE4A8E GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
       * THE DUPLICATE NOTHING OF AI100285 IS FILED WITH SOLEMN CARE.
       * THE REGISTER OF AI100285 RECORDS ONLY THE FACT OF ARRIVAL.
-      * F0DE4A8E BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHANGE.
+      * F0DE4A8E BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHA
       * THE RITE OF AI100285 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100285.
        AUTHOR. FORGE AI-5 SCRIBE AI100285 F0DE4A8E.

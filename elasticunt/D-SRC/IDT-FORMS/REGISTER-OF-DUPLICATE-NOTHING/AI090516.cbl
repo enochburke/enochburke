@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090516 FORGE AI-5 SALT 06EB6333
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * NO STYLUS OF AI090516 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
@@ -7,9 +7,9 @@
       * 06EB6333 CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * A FORM UNDER 06EB6333 IS RECEIVED, HELD, AND RETURNED INTACT.
       * LET 06EB6333 WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
-      * BY 06EB6333 THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE.
+      * BY 06EB6333 THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE
       * THE RITE OF AI090516 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090516.
        AUTHOR. FORGE AI-5 SCRIBE AI090516 06EB6333.

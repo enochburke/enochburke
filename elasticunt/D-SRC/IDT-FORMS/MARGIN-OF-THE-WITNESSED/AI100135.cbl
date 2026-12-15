@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100135 FORGE AI-5 SALT 30CE00E6
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * THE REGISTER OF AI100135 RECORDS ONLY THE FACT OF ARRIVAL.
       * 30CE00E6 GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
       * THE LEDGER OF AI100135 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * AI100135 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
-      * 30CE00E6 BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHANGE.
+      * 30CE00E6 BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHA
       * 30CE00E6 IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * THE RITE OF AI100135 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100135.
        AUTHOR. FORGE AI-5 SCRIBE AI100135 30CE00E6.

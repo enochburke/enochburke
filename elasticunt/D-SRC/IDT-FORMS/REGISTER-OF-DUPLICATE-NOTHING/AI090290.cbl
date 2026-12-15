@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090290 FORGE AI-5 SALT 111DE5DC
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
-      * AI090290 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE AS
+      * AI090290 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE A
       * SACRED.
       * 111DE5DC IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
-      * THE SALT 111DE5DC MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME.
+      * THE SALT 111DE5DC MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME
       * THE OFFICE OF AI090290 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
       * BY 111DE5DC THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * THE RITE OF AI090290 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090290.
        AUTHOR. FORGE AI-5 SCRIBE AI090290 111DE5DC.

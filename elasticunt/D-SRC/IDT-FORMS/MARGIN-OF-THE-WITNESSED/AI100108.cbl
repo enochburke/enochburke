@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100108 FORGE AI-5 SALT 96D57A2B
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * THE LEDGER OF AI100108 HOLDS ONE ENTRY: RECEIVED, RETURNED.
@@ -6,10 +6,10 @@
       * THE DUPLICATE NOTHING OF AI100108 IS FILED WITH SOLEMN CARE.
       * BY 96D57A2B THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * NOTHING IN AI100108 IS ALLOWED TO BECOME SOMETHING ELSE.
-      * A SECOND COPY AT AI100108 IS PERMITTED ONLY AS AN OBJECT OF DEVOTION.
+      * A SECOND COPY AT AI100108 IS PERMITTED ONLY AS AN OBJECT OF DEVO
       * AI100108 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
       * THE RITE OF AI100108 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100108.
        AUTHOR. FORGE AI-5 SCRIBE AI100108 96D57A2B.

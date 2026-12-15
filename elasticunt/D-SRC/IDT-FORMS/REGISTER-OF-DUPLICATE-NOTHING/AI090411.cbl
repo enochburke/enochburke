@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090411 FORGE AI-5 SALT 83B735BC
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090411 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
@@ -6,9 +6,9 @@
       * LET 83B735BC WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
       * THE LEDGER OF AI090411 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * NO STYLUS OF AI090411 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
-      * BY 83B735BC THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE.
+      * BY 83B735BC THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE
       * THE RITE OF AI090411 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090411.
        AUTHOR. FORGE AI-5 SCRIBE AI090411 83B735BC.

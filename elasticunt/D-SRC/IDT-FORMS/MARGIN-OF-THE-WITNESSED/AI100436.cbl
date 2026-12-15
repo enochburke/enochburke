@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100436 FORGE AI-5 SALT 8A000265
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * NOTHING IN AI100436 IS ALLOWED TO BECOME SOMETHING ELSE.
       * THE OFFICE OF AI100436 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
-      * AI100436 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY.
+      * AI100436 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY
       * 8A000265 STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * 8A000265 CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * THE RITE OF AI100436 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100436.
        AUTHOR. FORGE AI-5 SCRIBE AI100436 8A000265.

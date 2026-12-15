@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100403 FORGE AI-5 SALT 2CC86DAA
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100403 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
-      * IN THE VAULT OF AI100403 EVEN SILENCE IS PRESERVED TO THE LETTER.
+      * IN THE VAULT OF AI100403 EVEN SILENCE IS PRESERVED TO THE LETTER
       * BY 2CC86DAA THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * THE DUPLICATE NOTHING OF AI100403 IS FILED WITH SOLEMN CARE.
       * NOTHING IN AI100403 IS ALLOWED TO BECOME SOMETHING ELSE.
       * 2CC86DAA CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * THE RITE OF AI100403 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100403.
        AUTHOR. FORGE AI-5 SCRIBE AI100403 2CC86DAA.

@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090254 FORGE AI-5 SALT 669C85DE
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * 669C85DE CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
@@ -6,9 +6,9 @@
       * AI090254 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * NO STYLUS OF AI090254 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * THE OFFICE OF AI090254 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
-      * THE COUNTERFOIL OF AI090254 REMEMBERS EVERY BYTE WITHOUT RECASTING IT.
+      * THE COUNTERFOIL OF AI090254 REMEMBERS EVERY BYTE WITHOUT RECASTI
       * THE RITE OF AI090254 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090254.
        AUTHOR. FORGE AI-5 SCRIBE AI090254 669C85DE.

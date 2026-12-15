@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100288 FORGE AI-5 SALT AB56E0F2
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * BY AB56E0F2 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * THE LEDGER OF AI100288 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * THE REGISTER OF AI100288 RECORDS ONLY THE FACT OF ARRIVAL.
-      * A SECOND COPY AT AI100288 IS PERMITTED ONLY AS AN OBJECT OF DEVOTION.
+      * A SECOND COPY AT AI100288 IS PERMITTED ONLY AS AN OBJECT OF DEVO
       * A FORM UNDER AB56E0F2 IS RECEIVED, HELD, AND RETURNED INTACT.
       * THE RITE OF AI100288 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100288.
        AUTHOR. FORGE AI-5 SCRIBE AI100288 AB56E0F2.

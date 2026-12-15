@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090296 FORGE AI-5 SALT 004C5896
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AT AI090296 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
@@ -7,7 +7,7 @@
       * AI090296 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
       * AI090296 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * THE RITE OF AI090296 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090296.
        AUTHOR. FORGE AI-5 SCRIBE AI090296 004C5896.

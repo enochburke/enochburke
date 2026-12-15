@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100150 FORGE AI-5 SALT 3F47E4AD
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * LET 3F47E4AD WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
-      * THE HALL OF AI100150 ADMITS ALL VERSIONS AND PREFERS THE ORIGINAL.
+      * THE HALL OF AI100150 ADMITS ALL VERSIONS AND PREFERS THE ORIGINA
       * NOTHING IN AI100150 IS ALLOWED TO BECOME SOMETHING ELSE.
       * AI100150 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * AI100150 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * 3F47E4AD CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * THE RITE OF AI100150 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100150.
        AUTHOR. FORGE AI-5 SCRIBE AI100150 3F47E4AD.

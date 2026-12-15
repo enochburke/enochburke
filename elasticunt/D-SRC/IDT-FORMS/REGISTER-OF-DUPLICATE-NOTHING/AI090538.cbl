@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090538 FORGE AI-5 SALT F5E6550F
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * NOTHING IN AI090538 IS ALLOWED TO BECOME SOMETHING ELSE.
       * F5E6550F CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
-      * THE COUNTERFOIL OF AI090538 REMEMBERS EVERY BYTE WITHOUT RECASTING IT.
+      * THE COUNTERFOIL OF AI090538 REMEMBERS EVERY BYTE WITHOUT RECASTI
       * AI090538 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * NO STYLUS OF AI090538 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * THE RITE OF AI090538 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090538.
        AUTHOR. FORGE AI-5 SCRIBE AI090538 F5E6550F.

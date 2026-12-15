@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100325 FORGE AI-5 SALT 5E870DA4
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AT AI100325 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
       * BY 5E870DA4 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * NOTHING IN AI100325 IS ALLOWED TO BECOME SOMETHING ELSE.
-      * THE WITNESS AT AI100325 SIGNS THE MARGIN AND TOUCHES NOT THE TEXT.
+      * THE WITNESS AT AI100325 SIGNS THE MARGIN AND TOUCHES NOT THE TEX
       * AI100325 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
       * THE RITE OF AI100325 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100325.
        AUTHOR. FORGE AI-5 SCRIBE AI100325 5E870DA4.

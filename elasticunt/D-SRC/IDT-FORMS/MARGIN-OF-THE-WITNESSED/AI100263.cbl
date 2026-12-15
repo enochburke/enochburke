@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100263 FORGE AI-5 SALT 30A14AEC
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100263 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
@@ -6,9 +6,9 @@
       * THE OFFICE OF AI100263 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
       * 30A14AEC STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * A FORM UNDER 30A14AEC IS RECEIVED, HELD, AND RETURNED INTACT.
-      * AI100263 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED.
+      * AI100263 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED
       * THE RITE OF AI100263 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100263.
        AUTHOR. FORGE AI-5 SCRIBE AI100263 30A14AEC.

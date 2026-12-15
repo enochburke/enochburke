@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090220 FORGE AI-5 SALT F1B7AA0D
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * THE REGISTER OF AI090220 RECORDS ONLY THE FACT OF ARRIVAL.
       * AI090220 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
       * THE LEDGER OF AI090220 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * AI090220 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
-      * A SECOND COPY AT AI090220 IS PERMITTED ONLY AS AN OBJECT OF DEVOTION.
+      * A SECOND COPY AT AI090220 IS PERMITTED ONLY AS AN OBJECT OF DEVO
       * THE RITE OF AI090220 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090220.
        AUTHOR. FORGE AI-5 SCRIBE AI090220 F1B7AA0D.

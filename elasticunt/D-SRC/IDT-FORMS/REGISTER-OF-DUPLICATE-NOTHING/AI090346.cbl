@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090346 FORGE AI-5 SALT 7090A5DE
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090346 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * THE DUPLICATE NOTHING OF AI090346 IS FILED WITH SOLEMN CARE.
       * NO STYLUS OF AI090346 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * AI090346 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
-      * THE WITNESS AT AI090346 SIGNS THE MARGIN AND TOUCHES NOT THE TEXT.
+      * THE WITNESS AT AI090346 SIGNS THE MARGIN AND TOUCHES NOT THE TEX
       * THE RITE OF AI090346 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090346.
        AUTHOR. FORGE AI-5 SCRIBE AI090346 7090A5DE.

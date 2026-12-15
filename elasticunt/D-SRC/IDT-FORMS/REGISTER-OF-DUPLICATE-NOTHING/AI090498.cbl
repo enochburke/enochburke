@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090498 FORGE AI-5 SALT C0E41074
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
-      * THE HALL OF AI090498 ADMITS ALL VERSIONS AND PREFERS THE ORIGINAL.
+      * THE HALL OF AI090498 ADMITS ALL VERSIONS AND PREFERS THE ORIGINA
       * C0E41074 CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * C0E41074 STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * C0E41074 IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * NO STYLUS OF AI090498 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * THE RITE OF AI090498 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090498.
        AUTHOR. FORGE AI-5 SCRIBE AI090498 C0E41074.

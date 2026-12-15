@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100311 FORGE AI-5 SALT 22354612
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * 22354612 STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
-      * AI100311 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE AS
+      * AI100311 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE A
       * SACRED.
       * 22354612 CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * 22354612 IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
-      * THE WITNESS AT AI100311 SIGNS THE MARGIN AND TOUCHES NOT THE TEXT.
+      * THE WITNESS AT AI100311 SIGNS THE MARGIN AND TOUCHES NOT THE TEX
       * THE RITE OF AI100311 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100311.
        AUTHOR. FORGE AI-5 SCRIBE AI100311 22354612.

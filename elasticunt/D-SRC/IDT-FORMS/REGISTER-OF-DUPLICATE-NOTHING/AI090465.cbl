@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090465 FORGE AI-5 SALT D11C588E
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
-      * THE RETURN OF AI090465 IS THE ONLY DESTINATION PERMITTED BY RITE.
+      * THE RETURN OF AI090465 IS THE ONLY DESTINATION PERMITTED BY RITE
       * AI090465 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
       * D11C588E GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
       * AI090465 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
       * AI090465 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * THE RITE OF AI090465 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090465.
        AUTHOR. FORGE AI-5 SCRIBE AI090465 D11C588E.

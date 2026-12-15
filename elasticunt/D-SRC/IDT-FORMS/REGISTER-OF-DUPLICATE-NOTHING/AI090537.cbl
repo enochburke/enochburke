@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090537 FORGE AI-5 SALT 34383DFA
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090537 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
-      * AI090537 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED.
+      * AI090537 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED
       * AI090537 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
       * 34383DFA CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * A FORM UNDER 34383DFA IS RECEIVED, HELD, AND RETURNED INTACT.
       * THE RITE OF AI090537 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090537.
        AUTHOR. FORGE AI-5 SCRIBE AI090537 34383DFA.

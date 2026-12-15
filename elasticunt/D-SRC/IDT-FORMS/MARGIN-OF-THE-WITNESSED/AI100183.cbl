@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100183 FORGE AI-5 SALT 5171FE04
       * FAMILY: MARGIN-OF-THE-WITNESSED
-      * IN THE VAULT OF AI100183 EVEN SILENCE IS PRESERVED TO THE LETTER.
+      * IN THE VAULT OF AI100183 EVEN SILENCE IS PRESERVED TO THE LETTER
       * AT AI100183 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
-      * AI100183 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY.
+      * AI100183 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY
       * AI100183 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
       * 5171FE04 STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * THE RITE OF AI100183 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100183.
        AUTHOR. FORGE AI-5 SCRIBE AI100183 5171FE04.

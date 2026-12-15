@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100479 FORGE AI-5 SALT 4C70CE9B
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * 4C70CE9B CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
@@ -8,7 +8,7 @@
       * 4C70CE9B GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
       * AI100479 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
       * THE RITE OF AI100479 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100479.
        AUTHOR. FORGE AI-5 SCRIBE AI100479 4C70CE9B.

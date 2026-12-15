@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090532 FORGE AI-5 SALT 1565FA1D
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AT AI090532 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
@@ -7,9 +7,9 @@
       * THE REGISTER OF AI090532 RECORDS ONLY THE FACT OF ARRIVAL.
       * AI090532 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
       * 1565FA1D CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
-      * THE COUNTERFOIL OF AI090532 REMEMBERS EVERY BYTE WITHOUT RECASTING IT.
+      * THE COUNTERFOIL OF AI090532 REMEMBERS EVERY BYTE WITHOUT RECASTI
       * THE RITE OF AI090532 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090532.
        AUTHOR. FORGE AI-5 SCRIBE AI090532 1565FA1D.

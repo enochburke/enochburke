@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100232 FORGE AI-5 SALT 1DD5D365
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * A FORM UNDER 1DD5D365 IS RECEIVED, HELD, AND RETURNED INTACT.
@@ -7,10 +7,10 @@
       * AI100232 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
       * NO STYLUS OF AI100232 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * BY 1DD5D365 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
-      * AI100232 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE AS
+      * AI100232 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE A
       * SACRED.
       * THE RITE OF AI100232 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100232.
        AUTHOR. FORGE AI-5 SCRIBE AI100232 1DD5D365.

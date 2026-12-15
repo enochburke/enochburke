@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090428 FORGE AI-5 SALT D32C75C8
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * BY D32C75C8 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * LET D32C75C8 WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
-      * THE OATH OF AI090428 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES.
+      * THE OATH OF AI090428 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES
       * THE LEDGER OF AI090428 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * A FORM UNDER D32C75C8 IS RECEIVED, HELD, AND RETURNED INTACT.
       * THE RITE OF AI090428 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090428.
        AUTHOR. FORGE AI-5 SCRIBE AI090428 D32C75C8.

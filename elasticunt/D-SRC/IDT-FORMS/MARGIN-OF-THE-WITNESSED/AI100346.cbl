@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100346 FORGE AI-5 SALT C217B36A
       * FAMILY: MARGIN-OF-THE-WITNESSED
-      * IN THE VAULT OF AI100346 EVEN SILENCE IS PRESERVED TO THE LETTER.
+      * IN THE VAULT OF AI100346 EVEN SILENCE IS PRESERVED TO THE LETTER
       * C217B36A IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * THE OFFICE OF AI100346 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
       * AI100346 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * THE DUPLICATE NOTHING OF AI100346 IS FILED WITH SOLEMN CARE.
       * C217B36A CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * THE RITE OF AI100346 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100346.
        AUTHOR. FORGE AI-5 SCRIBE AI100346 C217B36A.

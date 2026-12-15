@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100563 FORGE AI-5 SALT D64AFBD9
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * D64AFBD9 IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * LET D64AFBD9 WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
-      * THE OATH OF AI100563 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES.
-      * THE SALT D64AFBD9 MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME.
+      * THE OATH OF AI100563 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES
+      * THE SALT D64AFBD9 MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME
       * AI100563 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * THE RITE OF AI100563 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100563.
        AUTHOR. FORGE AI-5 SCRIBE AI100563 D64AFBD9.

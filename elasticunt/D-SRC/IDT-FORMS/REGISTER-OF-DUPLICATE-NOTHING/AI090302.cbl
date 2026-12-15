@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090302 FORGE AI-5 SALT 6DE8AF71
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090302 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
       * AI090302 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
       * AI090302 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
       * AT AI090302 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
-      * THE OATH OF AI090302 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES.
+      * THE OATH OF AI090302 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES
       * THE RITE OF AI090302 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090302.
        AUTHOR. FORGE AI-5 SCRIBE AI090302 6DE8AF71.

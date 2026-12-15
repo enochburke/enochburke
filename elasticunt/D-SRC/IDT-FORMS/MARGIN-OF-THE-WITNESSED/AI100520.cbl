@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100520 FORGE AI-5 SALT 98092794
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * 98092794 CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * AI100520 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
       * AI100520 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * AI100520 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
-      * 98092794 BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHANGE.
+      * 98092794 BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHA
       * NOTHING IN AI100520 IS ALLOWED TO BECOME SOMETHING ELSE.
       * THE RITE OF AI100520 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100520.
        AUTHOR. FORGE AI-5 SCRIBE AI100520 98092794.

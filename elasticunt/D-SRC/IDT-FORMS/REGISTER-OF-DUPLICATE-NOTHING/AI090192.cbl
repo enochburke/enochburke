@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090192 FORGE AI-5 SALT 7D4E162C
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * 7D4E162C IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * 7D4E162C GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
       * THE REGISTER OF AI090192 RECORDS ONLY THE FACT OF ARRIVAL.
       * AI090192 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
-      * THE HALL OF AI090192 ADMITS ALL VERSIONS AND PREFERS THE ORIGINAL.
+      * THE HALL OF AI090192 ADMITS ALL VERSIONS AND PREFERS THE ORIGINA
       * THE RITE OF AI090192 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090192.
        AUTHOR. FORGE AI-5 SCRIBE AI090192 7D4E162C.

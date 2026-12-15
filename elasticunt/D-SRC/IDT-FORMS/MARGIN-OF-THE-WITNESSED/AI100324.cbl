@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100324 FORGE AI-5 SALT 1495622F
       * FAMILY: MARGIN-OF-THE-WITNESSED
-      * AI100324 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY.
+      * AI100324 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY
       * 1495622F CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * NO STYLUS OF AI100324 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * AI100324 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
       * AI100324 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
       * THE RITE OF AI100324 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100324.
        AUTHOR. FORGE AI-5 SCRIBE AI100324 1495622F.

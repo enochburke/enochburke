@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100370 FORGE AI-5 SALT DB57B249
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100370 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
       * THE DUPLICATE NOTHING OF AI100370 IS FILED WITH SOLEMN CARE.
-      * AI100370 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY.
+      * AI100370 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY
       * DB57B249 IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
-      * THE SALT DB57B249 MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME.
+      * THE SALT DB57B249 MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME
       * THE RITE OF AI100370 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100370.
        AUTHOR. FORGE AI-5 SCRIBE AI100370 DB57B249.

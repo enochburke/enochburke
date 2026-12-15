@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100109 FORGE AI-5 SALT B9CB867B
       * FAMILY: MARGIN-OF-THE-WITNESSED
-      * AI100109 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY.
+      * AI100109 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY
       * THE LEDGER OF AI100109 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * AI100109 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * THE DUPLICATE NOTHING OF AI100109 IS FILED WITH SOLEMN CARE.
       * AI100109 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * THE RITE OF AI100109 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100109.
        AUTHOR. FORGE AI-5 SCRIBE AI100109 B9CB867B.

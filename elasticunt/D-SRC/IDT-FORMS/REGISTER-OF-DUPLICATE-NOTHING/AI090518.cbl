@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090518 FORGE AI-5 SALT ED03C294
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * BY ED03C294 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
@@ -6,9 +6,9 @@
       * AI090518 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * AI090518 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
       * ED03C294 CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
-      * THE WITNESS AT AI090518 SIGNS THE MARGIN AND TOUCHES NOT THE TEXT.
+      * THE WITNESS AT AI090518 SIGNS THE MARGIN AND TOUCHES NOT THE TEX
       * THE RITE OF AI090518 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090518.
        AUTHOR. FORGE AI-5 SCRIBE AI090518 ED03C294.

@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100335 FORGE AI-5 SALT 14E3B91A
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100335 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
-      * AI100335 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED.
+      * AI100335 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED
       * 14E3B91A IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * AT AI100335 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
       * AI100335 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * THE RITE OF AI100335 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100335.
        AUTHOR. FORGE AI-5 SCRIBE AI100335 14E3B91A.

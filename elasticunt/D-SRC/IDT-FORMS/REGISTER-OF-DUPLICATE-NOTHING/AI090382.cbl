@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090382 FORGE AI-5 SALT 46138BD8
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090382 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
-      * 46138BD8 BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHANGE.
+      * 46138BD8 BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHA
       * NO STYLUS OF AI090382 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * 46138BD8 CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * BY 46138BD8 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * THE RITE OF AI090382 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090382.
        AUTHOR. FORGE AI-5 SCRIBE AI090382 46138BD8.

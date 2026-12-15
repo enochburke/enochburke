@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100543 FORGE AI-5 SALT 2FC27488
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100543 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
-      * AI100543 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY.
+      * AI100543 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY
       * BY 2FC27488 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * AI100543 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
-      * THE OATH OF AI100543 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES.
+      * THE OATH OF AI100543 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES
       * THE RITE OF AI100543 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100543.
        AUTHOR. FORGE AI-5 SCRIBE AI100543 2FC27488.

@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090162 FORGE AI-5 SALT F10A9CBF
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * NOTHING IN AI090162 IS ALLOWED TO BECOME SOMETHING ELSE.
@@ -6,9 +6,9 @@
       * NO STYLUS OF AI090162 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * AI090162 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
       * AI090162 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
-      * UNDER F10A9CBF EVEN THE SMALLEST CHARACTER IS ENTITLED TO CONTINUE.
+      * UNDER F10A9CBF EVEN THE SMALLEST CHARACTER IS ENTITLED TO CONTIN
       * THE RITE OF AI090162 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090162.
        AUTHOR. FORGE AI-5 SCRIBE AI090162 F10A9CBF.

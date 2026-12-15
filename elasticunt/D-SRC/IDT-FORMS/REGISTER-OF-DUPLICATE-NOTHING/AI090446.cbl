@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090446 FORGE AI-5 SALT 6AA3F562
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * 6AA3F562 IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * NOTHING IN AI090446 IS ALLOWED TO BECOME SOMETHING ELSE.
       * AI090446 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
       * AI090446 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
-      * THE OATH OF AI090446 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES.
+      * THE OATH OF AI090446 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES
       * AT AI090446 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
       * THE RITE OF AI090446 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090446.
        AUTHOR. FORGE AI-5 SCRIBE AI090446 6AA3F562.

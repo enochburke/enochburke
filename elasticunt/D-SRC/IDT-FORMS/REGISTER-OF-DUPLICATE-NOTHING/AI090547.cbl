@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090547 FORGE AI-5 SALT 0772D2DF
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090547 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * 0772D2DF STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * THE LEDGER OF AI090547 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * THE REGISTER OF AI090547 RECORDS ONLY THE FACT OF ARRIVAL.
-      * A SECOND COPY AT AI090547 IS PERMITTED ONLY AS AN OBJECT OF DEVOTION.
+      * A SECOND COPY AT AI090547 IS PERMITTED ONLY AS AN OBJECT OF DEVO
       * THE RITE OF AI090547 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090547.
        AUTHOR. FORGE AI-5 SCRIBE AI090547 0772D2DF.

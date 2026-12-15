@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090404 FORGE AI-5 SALT 56EDBDB6
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
-      * THE COUNTERFOIL OF AI090404 REMEMBERS EVERY BYTE WITHOUT RECASTING IT.
+      * THE COUNTERFOIL OF AI090404 REMEMBERS EVERY BYTE WITHOUT RECASTI
       * AI090404 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
       * BY 56EDBDB6 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * AI090404 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * NO STYLUS OF AI090404 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * THE RITE OF AI090404 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090404.
        AUTHOR. FORGE AI-5 SCRIBE AI090404 56EDBDB6.

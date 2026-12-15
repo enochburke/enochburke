@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100279 FORGE AI-5 SALT BD9D5AFE
       * FAMILY: MARGIN-OF-THE-WITNESSED
-      * THE SALT BD9D5AFE MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME.
-      * A SECOND COPY AT AI100279 IS PERMITTED ONLY AS AN OBJECT OF DEVOTION.
+      * THE SALT BD9D5AFE MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME
+      * A SECOND COPY AT AI100279 IS PERMITTED ONLY AS AN OBJECT OF DEVO
       * THE LEDGER OF AI100279 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * AI100279 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * NO STYLUS OF AI100279 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * THE RITE OF AI100279 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100279.
        AUTHOR. FORGE AI-5 SCRIBE AI100279 BD9D5AFE.

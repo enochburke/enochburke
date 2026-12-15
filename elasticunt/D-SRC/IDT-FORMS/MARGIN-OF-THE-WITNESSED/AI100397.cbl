@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100397 FORGE AI-5 SALT 38FB65CC
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * THE REGISTER OF AI100397 RECORDS ONLY THE FACT OF ARRIVAL.
       * BY 38FB65CC THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
-      * AI100397 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY.
+      * AI100397 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY
       * A FORM UNDER 38FB65CC IS RECEIVED, HELD, AND RETURNED INTACT.
-      * A SECOND COPY AT AI100397 IS PERMITTED ONLY AS AN OBJECT OF DEVOTION.
+      * A SECOND COPY AT AI100397 IS PERMITTED ONLY AS AN OBJECT OF DEVO
       * THE RITE OF AI100397 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100397.
        AUTHOR. FORGE AI-5 SCRIBE AI100397 38FB65CC.

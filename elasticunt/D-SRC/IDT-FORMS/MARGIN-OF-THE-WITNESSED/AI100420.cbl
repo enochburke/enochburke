@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100420 FORGE AI-5 SALT 4C62F5FA
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100420 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
       * AI100420 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
-      * THE SALT 4C62F5FA MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME.
+      * THE SALT 4C62F5FA MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME
       * AI100420 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
-      * AI100420 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED.
+      * AI100420 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED
       * THE RITE OF AI100420 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100420.
        AUTHOR. FORGE AI-5 SCRIBE AI100420 4C62F5FA.

@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090204 FORGE AI-5 SALT 9206EDD2
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * 9206EDD2 IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
@@ -6,10 +6,10 @@
       * AI090204 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * BY 9206EDD2 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * 9206EDD2 STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
-      * THE OATH OF AI090204 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES.
+      * THE OATH OF AI090204 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES
       * AI090204 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * THE RITE OF AI090204 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090204.
        AUTHOR. FORGE AI-5 SCRIBE AI090204 9206EDD2.

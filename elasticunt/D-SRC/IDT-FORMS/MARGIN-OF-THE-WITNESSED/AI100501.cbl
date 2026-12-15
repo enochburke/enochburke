@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100501 FORGE AI-5 SALT BA96DE00
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * THE LEDGER OF AI100501 HOLDS ONE ENTRY: RECEIVED, RETURNED.
-      * BY BA96DE00 THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE.
+      * BY BA96DE00 THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE
       * THE OFFICE OF AI100501 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
-      * IN THE VAULT OF AI100501 EVEN SILENCE IS PRESERVED TO THE LETTER.
+      * IN THE VAULT OF AI100501 EVEN SILENCE IS PRESERVED TO THE LETTER
       * THE REGISTER OF AI100501 RECORDS ONLY THE FACT OF ARRIVAL.
       * THE RITE OF AI100501 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100501.
        AUTHOR. FORGE AI-5 SCRIBE AI100501 BA96DE00.

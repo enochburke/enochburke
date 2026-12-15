@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090205 FORGE AI-5 SALT AE36363B
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
-      * AE36363B BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHANGE.
+      * AE36363B BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHA
       * A FORM UNDER AE36363B IS RECEIVED, HELD, AND RETURNED INTACT.
       * BY AE36363B THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
-      * THE SALT AE36363B MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME.
+      * THE SALT AE36363B MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME
       * NOTHING IN AI090205 IS ALLOWED TO BECOME SOMETHING ELSE.
       * THE RITE OF AI090205 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090205.
        AUTHOR. FORGE AI-5 SCRIBE AI090205 AE36363B.

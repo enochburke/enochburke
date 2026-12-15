@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090345 FORGE AI-5 SALT B8AF2C44
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * B8AF2C44 STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * THE REGISTER OF AI090345 RECORDS ONLY THE FACT OF ARRIVAL.
-      * AI090345 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED.
+      * AI090345 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED
       * AI090345 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
       * B8AF2C44 CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * THE RITE OF AI090345 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090345.
        AUTHOR. FORGE AI-5 SCRIBE AI090345 B8AF2C44.

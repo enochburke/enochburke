@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100553 FORGE AI-5 SALT 1D87C6B1
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100553 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
@@ -7,7 +7,7 @@
       * 1D87C6B1 GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
       * THE LEDGER OF AI100553 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * THE RITE OF AI100553 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100553.
        AUTHOR. FORGE AI-5 SCRIBE AI100553 1D87C6B1.

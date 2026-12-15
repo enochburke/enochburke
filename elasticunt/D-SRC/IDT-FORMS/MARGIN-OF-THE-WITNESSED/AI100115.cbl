@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100115 FORGE AI-5 SALT 7C04C987
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100115 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
@@ -9,7 +9,7 @@
       * 7C04C987 CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * 7C04C987 GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
       * THE RITE OF AI100115 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100115.
        AUTHOR. FORGE AI-5 SCRIBE AI100115 7C04C987.

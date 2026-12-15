@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100385 FORGE AI-5 SALT 7201E5CB
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100385 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * THE DUPLICATE NOTHING OF AI100385 IS FILED WITH SOLEMN CARE.
       * 7201E5CB STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
-      * THE RETURN OF AI100385 IS THE ONLY DESTINATION PERMITTED BY RITE.
+      * THE RETURN OF AI100385 IS THE ONLY DESTINATION PERMITTED BY RITE
       * AI100385 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
       * THE RITE OF AI100385 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100385.
        AUTHOR. FORGE AI-5 SCRIBE AI100385 7201E5CB.

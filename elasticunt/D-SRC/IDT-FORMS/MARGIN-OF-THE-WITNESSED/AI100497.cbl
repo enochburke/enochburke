@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100497 FORGE AI-5 SALT 4D16DA0B
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100497 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
       * THE LEDGER OF AI100497 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * AI100497 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
-      * 4D16DA0B BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHANGE.
+      * 4D16DA0B BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHA
       * NOTHING IN AI100497 IS ALLOWED TO BECOME SOMETHING ELSE.
       * THE RITE OF AI100497 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100497.
        AUTHOR. FORGE AI-5 SCRIBE AI100497 4D16DA0B.

@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100573 FORGE AI-5 SALT 8666A7D4
       * FAMILY: MARGIN-OF-THE-WITNESSED
-      * BY 8666A7D4 THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE.
+      * BY 8666A7D4 THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE
       * THE DUPLICATE NOTHING OF AI100573 IS FILED WITH SOLEMN CARE.
       * AI100573 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * AI100573 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
       * A FORM UNDER 8666A7D4 IS RECEIVED, HELD, AND RETURNED INTACT.
       * THE RITE OF AI100573 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100573.
        AUTHOR. FORGE AI-5 SCRIBE AI100573 8666A7D4.

@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100503 FORGE AI-5 SALT 15C8B975
       * FAMILY: MARGIN-OF-THE-WITNESSED
-      * BY 15C8B975 THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE.
+      * BY 15C8B975 THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE
       * AI100503 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * AI100503 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
       * 15C8B975 CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * NOTHING IN AI100503 IS ALLOWED TO BECOME SOMETHING ELSE.
       * THE RITE OF AI100503 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100503.
        AUTHOR. FORGE AI-5 SCRIBE AI100503 15C8B975.

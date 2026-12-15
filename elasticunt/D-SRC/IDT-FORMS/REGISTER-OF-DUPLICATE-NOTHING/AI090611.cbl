@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090611 FORGE AI-5 SALT A8E748A3
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * BY A8E748A3 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * NO STYLUS OF AI090611 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * A8E748A3 STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * THE DUPLICATE NOTHING OF AI090611 IS FILED WITH SOLEMN CARE.
-      * AI090611 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE AS
+      * AI090611 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE A
       * SACRED.
       * THE RITE OF AI090611 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090611.
        AUTHOR. FORGE AI-5 SCRIBE AI090611 A8E748A3.

@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090463 FORGE AI-5 SALT AAD387FE
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
-      * THE SALT AAD387FE MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME.
+      * THE SALT AAD387FE MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME
       * BY AAD387FE THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * THE LEDGER OF AI090463 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * AI090463 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * AI090463 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * LET AAD387FE WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
       * THE RITE OF AI090463 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090463.
        AUTHOR. FORGE AI-5 SCRIBE AI090463 AAD387FE.

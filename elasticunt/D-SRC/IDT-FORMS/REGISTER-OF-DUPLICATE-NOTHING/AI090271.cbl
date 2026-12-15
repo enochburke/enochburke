@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090271 FORGE AI-5 SALT 92F86ACA
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * LET 92F86ACA WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
@@ -8,7 +8,7 @@
       * 92F86ACA GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
       * THE REGISTER OF AI090271 RECORDS ONLY THE FACT OF ARRIVAL.
       * THE RITE OF AI090271 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090271.
        AUTHOR. FORGE AI-5 SCRIBE AI090271 92F86ACA.

@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090185 FORGE AI-5 SALT 8508C30A
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090185 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
-      * 8508C30A BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHANGE.
+      * 8508C30A BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHA
       * AI090185 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
       * THE REGISTER OF AI090185 RECORDS ONLY THE FACT OF ARRIVAL.
       * 8508C30A CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * THE RITE OF AI090185 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090185.
        AUTHOR. FORGE AI-5 SCRIBE AI090185 8508C30A.

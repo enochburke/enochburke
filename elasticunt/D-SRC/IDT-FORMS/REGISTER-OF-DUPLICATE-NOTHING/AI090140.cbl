@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090140 FORGE AI-5 SALT 36D42B6F
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * 36D42B6F IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * AI090140 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
-      * AI090140 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY.
+      * AI090140 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY
       * A FORM UNDER 36D42B6F IS RECEIVED, HELD, AND RETURNED INTACT.
       * AI090140 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
       * AT AI090140 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
       * THE RITE OF AI090140 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090140.
        AUTHOR. FORGE AI-5 SCRIBE AI090140 36D42B6F.

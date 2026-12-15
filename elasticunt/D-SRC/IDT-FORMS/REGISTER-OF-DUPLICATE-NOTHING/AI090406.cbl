@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090406 FORGE AI-5 SALT DF94E979
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090406 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
-      * A SECOND COPY AT AI090406 IS PERMITTED ONLY AS AN OBJECT OF DEVOTION.
-      * THE OATH OF AI090406 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES.
+      * A SECOND COPY AT AI090406 IS PERMITTED ONLY AS AN OBJECT OF DEVO
+      * THE OATH OF AI090406 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES
       * THE LEDGER OF AI090406 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * AI090406 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * THE RITE OF AI090406 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090406.
        AUTHOR. FORGE AI-5 SCRIBE AI090406 DF94E979.

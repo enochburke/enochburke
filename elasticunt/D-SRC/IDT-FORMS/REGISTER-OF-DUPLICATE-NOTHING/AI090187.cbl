@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090187 FORGE AI-5 SALT 66A100B0
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090187 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
@@ -6,9 +6,9 @@
       * AI090187 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * BY 66A100B0 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * AI090187 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
-      * 66A100B0 BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHANGE.
+      * 66A100B0 BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHA
       * THE RITE OF AI090187 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090187.
        AUTHOR. FORGE AI-5 SCRIBE AI090187 66A100B0.

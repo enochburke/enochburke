@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090112 FORGE AI-5 SALT EC117552
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * BY EC117552 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * AI090112 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
       * AI090112 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
       * EC117552 GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
-      * THE COUNTERFOIL OF AI090112 REMEMBERS EVERY BYTE WITHOUT RECASTING IT.
+      * THE COUNTERFOIL OF AI090112 REMEMBERS EVERY BYTE WITHOUT RECASTI
       * THE RITE OF AI090112 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090112.
        AUTHOR. FORGE AI-5 SCRIBE AI090112 EC117552.

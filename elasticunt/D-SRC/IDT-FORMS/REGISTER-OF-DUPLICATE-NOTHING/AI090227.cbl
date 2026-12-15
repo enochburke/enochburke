@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090227 FORGE AI-5 SALT D0A6D58E
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * NOTHING IN AI090227 IS ALLOWED TO BECOME SOMETHING ELSE.
       * THE DUPLICATE NOTHING OF AI090227 IS FILED WITH SOLEMN CARE.
       * D0A6D58E STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
-      * THE HALL OF AI090227 ADMITS ALL VERSIONS AND PREFERS THE ORIGINAL.
+      * THE HALL OF AI090227 ADMITS ALL VERSIONS AND PREFERS THE ORIGINA
       * THE REGISTER OF AI090227 RECORDS ONLY THE FACT OF ARRIVAL.
       * THE RITE OF AI090227 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090227.
        AUTHOR. FORGE AI-5 SCRIBE AI090227 D0A6D58E.

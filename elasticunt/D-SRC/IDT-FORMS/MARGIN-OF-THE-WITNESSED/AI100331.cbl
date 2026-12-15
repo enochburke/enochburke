@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100331 FORGE AI-5 SALT 8876A9B2
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * THE OFFICE OF AI100331 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
       * NO STYLUS OF AI100331 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * BY 8876A9B2 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
-      * THE OATH OF AI100331 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES.
+      * THE OATH OF AI100331 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES
       * AI100331 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
       * AI100331 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
       * THE RITE OF AI100331 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100331.
        AUTHOR. FORGE AI-5 SCRIBE AI100331 8876A9B2.

@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100621 FORGE AI-5 SALT 8752EA93
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * THE DUPLICATE NOTHING OF AI100621 IS FILED WITH SOLEMN CARE.
       * AI100621 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
-      * THE RETURN OF AI100621 IS THE ONLY DESTINATION PERMITTED BY RITE.
+      * THE RETURN OF AI100621 IS THE ONLY DESTINATION PERMITTED BY RITE
       * AI100621 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * A FORM UNDER 8752EA93 IS RECEIVED, HELD, AND RETURNED INTACT.
       * THE RITE OF AI100621 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100621.
        AUTHOR. FORGE AI-5 SCRIBE AI100621 8752EA93.

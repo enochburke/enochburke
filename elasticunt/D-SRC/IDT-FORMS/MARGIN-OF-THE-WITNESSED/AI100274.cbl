@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100274 FORGE AI-5 SALT 625D7311
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * 625D7311 STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * AI100274 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * THE DUPLICATE NOTHING OF AI100274 IS FILED WITH SOLEMN CARE.
       * 625D7311 CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
-      * IN THE VAULT OF AI100274 EVEN SILENCE IS PRESERVED TO THE LETTER.
+      * IN THE VAULT OF AI100274 EVEN SILENCE IS PRESERVED TO THE LETTER
       * AI100274 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * THE RITE OF AI100274 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100274.
        AUTHOR. FORGE AI-5 SCRIBE AI100274 625D7311.

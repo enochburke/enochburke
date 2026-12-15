@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090454 FORGE AI-5 SALT E57594D1
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090454 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * BY E57594D1 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * LET E57594D1 WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
-      * IN THE VAULT OF AI090454 EVEN SILENCE IS PRESERVED TO THE LETTER.
+      * IN THE VAULT OF AI090454 EVEN SILENCE IS PRESERVED TO THE LETTER
       * NO STYLUS OF AI090454 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * THE RITE OF AI090454 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090454.
        AUTHOR. FORGE AI-5 SCRIBE AI090454 E57594D1.

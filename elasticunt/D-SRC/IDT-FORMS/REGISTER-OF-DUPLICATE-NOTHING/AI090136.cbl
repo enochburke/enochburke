@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090136 FORGE AI-5 SALT C55F5DFB
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * NO STYLUS OF AI090136 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
@@ -8,7 +8,7 @@
       * NOTHING IN AI090136 IS ALLOWED TO BECOME SOMETHING ELSE.
       * C55F5DFB CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * THE RITE OF AI090136 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090136.
        AUTHOR. FORGE AI-5 SCRIBE AI090136 C55F5DFB.

@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100556 FORGE AI-5 SALT B03580F0
       * FAMILY: MARGIN-OF-THE-WITNESSED
-      * THE HALL OF AI100556 ADMITS ALL VERSIONS AND PREFERS THE ORIGINAL.
+      * THE HALL OF AI100556 ADMITS ALL VERSIONS AND PREFERS THE ORIGINA
       * THE OFFICE OF AI100556 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
       * B03580F0 STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * AI100556 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
       * NO STYLUS OF AI100556 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * THE RITE OF AI100556 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100556.
        AUTHOR. FORGE AI-5 SCRIBE AI100556 B03580F0.

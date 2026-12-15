@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090117 FORGE AI-5 SALT 6EBE4612
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * 6EBE4612 CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * THE DUPLICATE NOTHING OF AI090117 IS FILED WITH SOLEMN CARE.
       * AT AI090117 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
       * NOTHING IN AI090117 IS ALLOWED TO BECOME SOMETHING ELSE.
-      * AI090117 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE AS
+      * AI090117 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE A
       * SACRED.
       * THE RITE OF AI090117 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090117.
        AUTHOR. FORGE AI-5 SCRIBE AI090117 6EBE4612.

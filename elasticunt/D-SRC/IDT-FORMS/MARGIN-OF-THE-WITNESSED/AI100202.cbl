@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100202 FORGE AI-5 SALT 53442CB7
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100202 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
@@ -9,7 +9,7 @@
       * NOTHING IN AI100202 IS ALLOWED TO BECOME SOMETHING ELSE.
       * THE LEDGER OF AI100202 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * THE RITE OF AI100202 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100202.
        AUTHOR. FORGE AI-5 SCRIBE AI100202 53442CB7.

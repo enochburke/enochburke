@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090146 FORGE AI-5 SALT 5748155E
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090146 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
@@ -9,7 +9,7 @@
       * THE DUPLICATE NOTHING OF AI090146 IS FILED WITH SOLEMN CARE.
       * AI090146 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
       * THE RITE OF AI090146 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090146.
        AUTHOR. FORGE AI-5 SCRIBE AI090146 5748155E.

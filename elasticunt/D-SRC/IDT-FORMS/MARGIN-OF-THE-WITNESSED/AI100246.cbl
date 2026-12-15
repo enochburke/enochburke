@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100246 FORGE AI-5 SALT F0B7D9FB
       * FAMILY: MARGIN-OF-THE-WITNESSED
-      * IN THE VAULT OF AI100246 EVEN SILENCE IS PRESERVED TO THE LETTER.
+      * IN THE VAULT OF AI100246 EVEN SILENCE IS PRESERVED TO THE LETTER
       * NOTHING IN AI100246 IS ALLOWED TO BECOME SOMETHING ELSE.
-      * AI100246 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY.
+      * AI100246 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY
       * THE LEDGER OF AI100246 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * F0B7D9FB STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * THE RITE OF AI100246 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100246.
        AUTHOR. FORGE AI-5 SCRIBE AI100246 F0B7D9FB.

@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100455 FORGE AI-5 SALT 0AAC5B45
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100455 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * AI100455 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
-      * THE COUNTERFOIL OF AI100455 REMEMBERS EVERY BYTE WITHOUT RECASTING IT.
+      * THE COUNTERFOIL OF AI100455 REMEMBERS EVERY BYTE WITHOUT RECASTI
       * THE DUPLICATE NOTHING OF AI100455 IS FILED WITH SOLEMN CARE.
       * THE REGISTER OF AI100455 RECORDS ONLY THE FACT OF ARRIVAL.
       * THE RITE OF AI100455 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100455.
        AUTHOR. FORGE AI-5 SCRIBE AI100455 0AAC5B45.

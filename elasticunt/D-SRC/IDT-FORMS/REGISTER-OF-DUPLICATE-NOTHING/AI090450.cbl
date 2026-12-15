@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090450 FORGE AI-5 SALT 49B2B1F6
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * A FORM UNDER 49B2B1F6 IS RECEIVED, HELD, AND RETURNED INTACT.
@@ -7,9 +7,9 @@
       * BY 49B2B1F6 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * THE OFFICE OF AI090450 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
       * 49B2B1F6 CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
-      * THE OATH OF AI090450 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES.
+      * THE OATH OF AI090450 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES
       * THE RITE OF AI090450 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090450.
        AUTHOR. FORGE AI-5 SCRIBE AI090450 49B2B1F6.

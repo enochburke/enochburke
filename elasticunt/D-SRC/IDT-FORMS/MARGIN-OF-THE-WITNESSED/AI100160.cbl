@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100160 FORGE AI-5 SALT 273B68E7
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100160 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
@@ -7,7 +7,7 @@
       * NO STYLUS OF AI100160 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * THE LEDGER OF AI100160 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * THE RITE OF AI100160 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100160.
        AUTHOR. FORGE AI-5 SCRIBE AI100160 273B68E7.

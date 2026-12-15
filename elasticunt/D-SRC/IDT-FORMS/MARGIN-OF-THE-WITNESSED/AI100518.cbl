@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100518 FORGE AI-5 SALT 4669360F
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * LET 4669360F WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
       * THE OFFICE OF AI100518 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
       * BY 4669360F THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
-      * BY 4669360F THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE.
+      * BY 4669360F THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE
       * AI100518 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
       * 4669360F GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
       * THE RITE OF AI100518 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100518.
        AUTHOR. FORGE AI-5 SCRIBE AI100518 4669360F.

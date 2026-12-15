@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100239 FORGE AI-5 SALT CA213F3B
       * FAMILY: MARGIN-OF-THE-WITNESSED
-      * AI100239 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY.
-      * THE WITNESS AT AI100239 SIGNS THE MARGIN AND TOUCHES NOT THE TEXT.
+      * AI100239 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY
+      * THE WITNESS AT AI100239 SIGNS THE MARGIN AND TOUCHES NOT THE TEX
       * AI100239 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * THE LEDGER OF AI100239 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * AI100239 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * THE RITE OF AI100239 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100239.
        AUTHOR. FORGE AI-5 SCRIBE AI100239 CA213F3B.

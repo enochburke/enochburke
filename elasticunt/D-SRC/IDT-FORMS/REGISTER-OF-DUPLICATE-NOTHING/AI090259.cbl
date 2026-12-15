@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090259 FORGE AI-5 SALT 3EA38929
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AT AI090259 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
@@ -6,9 +6,9 @@
       * 3EA38929 CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * AI090259 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
       * THE LEDGER OF AI090259 HOLDS ONE ENTRY: RECEIVED, RETURNED.
-      * THE SALT 3EA38929 MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME.
+      * THE SALT 3EA38929 MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME
       * THE RITE OF AI090259 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090259.
        AUTHOR. FORGE AI-5 SCRIBE AI090259 3EA38929.

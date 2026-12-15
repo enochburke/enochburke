@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090186 FORGE AI-5 SALT 32187E8A
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090186 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
-      * THE OATH OF AI090186 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES.
+      * THE OATH OF AI090186 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES
       * THE REGISTER OF AI090186 RECORDS ONLY THE FACT OF ARRIVAL.
       * 32187E8A STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * 32187E8A GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
       * THE RITE OF AI090186 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090186.
        AUTHOR. FORGE AI-5 SCRIBE AI090186 32187E8A.

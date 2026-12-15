@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100579 FORGE AI-5 SALT 72721653
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AT AI100579 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
-      * AI100579 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY.
+      * AI100579 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY
       * AI100579 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
       * THE DUPLICATE NOTHING OF AI100579 IS FILED WITH SOLEMN CARE.
       * A FORM UNDER 72721653 IS RECEIVED, HELD, AND RETURNED INTACT.
       * BY 72721653 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * THE RITE OF AI100579 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100579.
        AUTHOR. FORGE AI-5 SCRIBE AI100579 72721653.

@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100488 FORGE AI-5 SALT 9ADED340
       * FAMILY: MARGIN-OF-THE-WITNESSED
-      * AI100488 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED.
+      * AI100488 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED
       * AI100488 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * BY 9ADED340 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * 9ADED340 IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
-      * IN THE VAULT OF AI100488 EVEN SILENCE IS PRESERVED TO THE LETTER.
+      * IN THE VAULT OF AI100488 EVEN SILENCE IS PRESERVED TO THE LETTER
       * THE RITE OF AI100488 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100488.
        AUTHOR. FORGE AI-5 SCRIBE AI100488 9ADED340.

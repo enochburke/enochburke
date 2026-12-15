@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100396 FORGE AI-5 SALT 4B958735
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * 4B958735 GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
-      * THE SALT 4B958735 MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME.
+      * THE SALT 4B958735 MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME
       * AI100396 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * THE REGISTER OF AI100396 RECORDS ONLY THE FACT OF ARRIVAL.
       * LET 4B958735 WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
       * AI100396 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * THE RITE OF AI100396 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100396.
        AUTHOR. FORGE AI-5 SCRIBE AI100396 4B958735.

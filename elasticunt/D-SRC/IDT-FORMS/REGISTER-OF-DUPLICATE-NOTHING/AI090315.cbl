@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090315 FORGE AI-5 SALT 0225AB24
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090315 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
@@ -6,9 +6,9 @@
       * AI090315 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * LET 0225AB24 WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
       * AI090315 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
-      * AI090315 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED.
+      * AI090315 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED
       * THE RITE OF AI090315 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090315.
        AUTHOR. FORGE AI-5 SCRIBE AI090315 0225AB24.

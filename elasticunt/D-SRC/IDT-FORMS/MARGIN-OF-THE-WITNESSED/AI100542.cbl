@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100542 FORGE AI-5 SALT 58BF2D70
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100542 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
-      * AI100542 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED.
+      * AI100542 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED
       * THE REGISTER OF AI100542 RECORDS ONLY THE FACT OF ARRIVAL.
-      * AI100542 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY.
+      * AI100542 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY
       * THE LEDGER OF AI100542 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * THE RITE OF AI100542 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100542.
        AUTHOR. FORGE AI-5 SCRIBE AI100542 58BF2D70.

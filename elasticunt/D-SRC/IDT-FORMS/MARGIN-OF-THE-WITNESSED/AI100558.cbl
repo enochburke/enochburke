@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100558 FORGE AI-5 SALT A969ADD0
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * THE OFFICE OF AI100558 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
@@ -7,9 +7,9 @@
       * BY A969ADD0 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * AI100558 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
       * AI100558 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
-      * BY A969ADD0 THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE.
+      * BY A969ADD0 THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE
       * THE RITE OF AI100558 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100558.
        AUTHOR. FORGE AI-5 SCRIBE AI100558 A969ADD0.

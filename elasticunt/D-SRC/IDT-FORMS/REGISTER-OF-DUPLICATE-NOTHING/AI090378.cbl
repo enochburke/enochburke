@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090378 FORGE AI-5 SALT 9DA2FDAD
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * LET 9DA2FDAD WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
       * 9DA2FDAD IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * BY 9DA2FDAD THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * THE OFFICE OF AI090378 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
-      * 9DA2FDAD BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHANGE.
+      * 9DA2FDAD BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHA
       * THE RITE OF AI090378 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090378.
        AUTHOR. FORGE AI-5 SCRIBE AI090378 9DA2FDAD.

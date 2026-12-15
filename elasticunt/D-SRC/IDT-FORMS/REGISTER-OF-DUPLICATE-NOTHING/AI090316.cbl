@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090316 FORGE AI-5 SALT D769D88B
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
-      * IN THE VAULT OF AI090316 EVEN SILENCE IS PRESERVED TO THE LETTER.
+      * IN THE VAULT OF AI090316 EVEN SILENCE IS PRESERVED TO THE LETTER
       * AI090316 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * AI090316 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * NO STYLUS OF AI090316 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * D769D88B CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * THE RITE OF AI090316 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090316.
        AUTHOR. FORGE AI-5 SCRIBE AI090316 D769D88B.

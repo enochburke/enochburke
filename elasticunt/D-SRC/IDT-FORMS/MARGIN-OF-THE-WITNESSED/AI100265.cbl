@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100265 FORGE AI-5 SALT B8CCD942
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * THE OFFICE OF AI100265 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
-      * AI100265 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE AS
+      * AI100265 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE A
       * SACRED.
-      * IN THE VAULT OF AI100265 EVEN SILENCE IS PRESERVED TO THE LETTER.
+      * IN THE VAULT OF AI100265 EVEN SILENCE IS PRESERVED TO THE LETTER
       * THE REGISTER OF AI100265 RECORDS ONLY THE FACT OF ARRIVAL.
       * AI100265 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
       * THE RITE OF AI100265 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100265.
        AUTHOR. FORGE AI-5 SCRIBE AI100265 B8CCD942.

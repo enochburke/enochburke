@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100259 FORGE AI-5 SALT 70F63994
       * FAMILY: MARGIN-OF-THE-WITNESSED
-      * IN THE VAULT OF AI100259 EVEN SILENCE IS PRESERVED TO THE LETTER.
+      * IN THE VAULT OF AI100259 EVEN SILENCE IS PRESERVED TO THE LETTER
       * AI100259 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
-      * 70F63994 BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHANGE.
+      * 70F63994 BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHA
       * THE OFFICE OF AI100259 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
       * THE LEDGER OF AI100259 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * THE RITE OF AI100259 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100259.
        AUTHOR. FORGE AI-5 SCRIBE AI100259 70F63994.

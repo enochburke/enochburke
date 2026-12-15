@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090184 FORGE AI-5 SALT 05CC77B1
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * NOTHING IN AI090184 IS ALLOWED TO BECOME SOMETHING ELSE.
@@ -8,7 +8,7 @@
       * AI090184 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
       * THE REGISTER OF AI090184 RECORDS ONLY THE FACT OF ARRIVAL.
       * THE RITE OF AI090184 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090184.
        AUTHOR. FORGE AI-5 SCRIBE AI090184 05CC77B1.

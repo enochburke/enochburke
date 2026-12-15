@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100549 FORGE AI-5 SALT 6E9CC585
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100549 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * NO STYLUS OF AI100549 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * LET 6E9CC585 WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
-      * AI100549 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY.
+      * AI100549 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY
       * 6E9CC585 IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * THE OFFICE OF AI100549 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
       * THE RITE OF AI100549 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100549.
        AUTHOR. FORGE AI-5 SCRIBE AI100549 6E9CC585.

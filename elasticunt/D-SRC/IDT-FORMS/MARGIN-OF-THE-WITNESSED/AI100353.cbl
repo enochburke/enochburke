@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100353 FORGE AI-5 SALT AF1AE919
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AF1AE919 IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * AF1AE919 STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * THE OFFICE OF AI100353 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
       * THE LEDGER OF AI100353 HOLDS ONE ENTRY: RECEIVED, RETURNED.
-      * UNDER AF1AE919 EVEN THE SMALLEST CHARACTER IS ENTITLED TO CONTINUE.
+      * UNDER AF1AE919 EVEN THE SMALLEST CHARACTER IS ENTITLED TO CONTIN
       * THE RITE OF AI100353 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100353.
        AUTHOR. FORGE AI-5 SCRIBE AI100353 AF1AE919.

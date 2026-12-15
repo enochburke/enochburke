@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090405 FORGE AI-5 SALT DDC5760A
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * THE REGISTER OF AI090405 RECORDS ONLY THE FACT OF ARRIVAL.
       * LET DDC5760A WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
-      * A SECOND COPY AT AI090405 IS PERMITTED ONLY AS AN OBJECT OF DEVOTION.
+      * A SECOND COPY AT AI090405 IS PERMITTED ONLY AS AN OBJECT OF DEVO
       * AI090405 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
       * THE LEDGER OF AI090405 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * THE RITE OF AI090405 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090405.
        AUTHOR. FORGE AI-5 SCRIBE AI090405 DDC5760A.

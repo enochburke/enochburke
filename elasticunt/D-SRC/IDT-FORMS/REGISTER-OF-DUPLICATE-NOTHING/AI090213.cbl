@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090213 FORGE AI-5 SALT C18B5326
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * THE DUPLICATE NOTHING OF AI090213 IS FILED WITH SOLEMN CARE.
       * C18B5326 IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
-      * THE OATH OF AI090213 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES.
+      * THE OATH OF AI090213 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES
       * C18B5326 CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * NO STYLUS OF AI090213 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * THE RITE OF AI090213 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090213.
        AUTHOR. FORGE AI-5 SCRIBE AI090213 C18B5326.

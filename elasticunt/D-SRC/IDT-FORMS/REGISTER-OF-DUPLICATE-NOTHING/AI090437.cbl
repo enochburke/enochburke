@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090437 FORGE AI-5 SALT BF1B63FA
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * BF1B63FA STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
@@ -8,7 +8,7 @@
       * AI090437 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * AI090437 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
       * THE RITE OF AI090437 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090437.
        AUTHOR. FORGE AI-5 SCRIBE AI090437 BF1B63FA.

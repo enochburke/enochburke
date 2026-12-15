@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100180 FORGE AI-5 SALT 8618B6DF
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AT AI100180 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
@@ -7,7 +7,7 @@
       * AI100180 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
       * 8618B6DF IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * THE RITE OF AI100180 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100180.
        AUTHOR. FORGE AI-5 SCRIBE AI100180 8618B6DF.

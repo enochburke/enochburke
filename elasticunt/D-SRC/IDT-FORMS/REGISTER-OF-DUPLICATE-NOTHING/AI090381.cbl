@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090381 FORGE AI-5 SALT 193B2256
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090381 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
       * A FORM UNDER 193B2256 IS RECEIVED, HELD, AND RETURNED INTACT.
       * THE LEDGER OF AI090381 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * AI090381 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
-      * THE WITNESS AT AI090381 SIGNS THE MARGIN AND TOUCHES NOT THE TEXT.
+      * THE WITNESS AT AI090381 SIGNS THE MARGIN AND TOUCHES NOT THE TEX
       * THE RITE OF AI090381 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090381.
        AUTHOR. FORGE AI-5 SCRIBE AI090381 193B2256.

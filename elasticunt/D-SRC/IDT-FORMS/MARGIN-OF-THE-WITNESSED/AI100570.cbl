@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100570 FORGE AI-5 SALT D859BF65
       * FAMILY: MARGIN-OF-THE-WITNESSED
-      * AI100570 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED.
+      * AI100570 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED
       * BY D859BF65 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * AT AI100570 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
       * D859BF65 STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * D859BF65 GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
       * THE RITE OF AI100570 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100570.
        AUTHOR. FORGE AI-5 SCRIBE AI100570 D859BF65.

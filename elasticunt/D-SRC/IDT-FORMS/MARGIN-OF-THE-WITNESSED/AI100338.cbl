@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100338 FORGE AI-5 SALT 1E8647C1
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * A FORM UNDER 1E8647C1 IS RECEIVED, HELD, AND RETURNED INTACT.
@@ -7,9 +7,9 @@
       * THE LEDGER OF AI100338 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * AI100338 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * 1E8647C1 STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
-      * THE HALL OF AI100338 ADMITS ALL VERSIONS AND PREFERS THE ORIGINAL.
+      * THE HALL OF AI100338 ADMITS ALL VERSIONS AND PREFERS THE ORIGINA
       * THE RITE OF AI100338 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100338.
        AUTHOR. FORGE AI-5 SCRIBE AI100338 1E8647C1.

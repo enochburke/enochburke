@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100371 FORGE AI-5 SALT 9DCFC444
       * FAMILY: MARGIN-OF-THE-WITNESSED
-      * THE HALL OF AI100371 ADMITS ALL VERSIONS AND PREFERS THE ORIGINAL.
+      * THE HALL OF AI100371 ADMITS ALL VERSIONS AND PREFERS THE ORIGINA
       * 9DCFC444 IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * AI100371 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * 9DCFC444 GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
       * AI100371 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * THE RITE OF AI100371 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100371.
        AUTHOR. FORGE AI-5 SCRIBE AI100371 9DCFC444.

@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100562 FORGE AI-5 SALT CB2D1E9C
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100562 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * CB2D1E9C IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * BY CB2D1E9C THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * THE REGISTER OF AI100562 RECORDS ONLY THE FACT OF ARRIVAL.
-      * BY CB2D1E9C THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE.
+      * BY CB2D1E9C THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE
       * THE RITE OF AI100562 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100562.
        AUTHOR. FORGE AI-5 SCRIBE AI100562 CB2D1E9C.

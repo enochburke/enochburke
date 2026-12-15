@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090542 FORGE AI-5 SALT 67707A42
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
-      * AI090542 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY.
+      * AI090542 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY
       * A FORM UNDER 67707A42 IS RECEIVED, HELD, AND RETURNED INTACT.
       * THE LEDGER OF AI090542 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * AI090542 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
       * AI090542 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * LET 67707A42 WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
       * THE RITE OF AI090542 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090542.
        AUTHOR. FORGE AI-5 SCRIBE AI090542 67707A42.

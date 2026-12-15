@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090216 FORGE AI-5 SALT BE2113FA
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
-      * THE OATH OF AI090216 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES.
+      * THE OATH OF AI090216 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES
       * BE2113FA IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * AI090216 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * AI090216 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * BE2113FA CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * THE RITE OF AI090216 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090216.
        AUTHOR. FORGE AI-5 SCRIBE AI090216 BE2113FA.

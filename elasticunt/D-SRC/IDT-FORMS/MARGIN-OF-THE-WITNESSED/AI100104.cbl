@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100104 FORGE AI-5 SALT B8D4229F
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * BY B8D4229F THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
-      * A SECOND COPY AT AI100104 IS PERMITTED ONLY AS AN OBJECT OF DEVOTION.
+      * A SECOND COPY AT AI100104 IS PERMITTED ONLY AS AN OBJECT OF DEVO
       * LET B8D4229F WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
       * B8D4229F GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
       * B8D4229F IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * THE LEDGER OF AI100104 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * THE RITE OF AI100104 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100104.
        AUTHOR. FORGE AI-5 SCRIBE AI100104 B8D4229F.

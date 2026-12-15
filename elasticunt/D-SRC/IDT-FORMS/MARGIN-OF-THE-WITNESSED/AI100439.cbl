@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100439 FORGE AI-5 SALT 2C6AFCF8
       * FAMILY: MARGIN-OF-THE-WITNESSED
-      * AI100439 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY.
+      * AI100439 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY
       * BY 2C6AFCF8 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * AI100439 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * AT AI100439 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
       * AI100439 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * THE REGISTER OF AI100439 RECORDS ONLY THE FACT OF ARRIVAL.
       * THE RITE OF AI100439 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100439.
        AUTHOR. FORGE AI-5 SCRIBE AI100439 2C6AFCF8.

@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090606 FORGE AI-5 SALT 3D425515
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
-      * BY 3D425515 THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE.
+      * BY 3D425515 THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE
       * 3D425515 GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
       * AI090606 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * THE OFFICE OF AI090606 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
       * NO STYLUS OF AI090606 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * THE RITE OF AI090606 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090606.
        AUTHOR. FORGE AI-5 SCRIBE AI090606 3D425515.

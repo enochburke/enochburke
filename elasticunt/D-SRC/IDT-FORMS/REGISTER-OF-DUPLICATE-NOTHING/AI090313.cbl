@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090313 FORGE AI-5 SALT E4028E5F
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * NO STYLUS OF AI090313 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
@@ -9,7 +9,7 @@
       * E4028E5F STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * E4028E5F CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * THE RITE OF AI090313 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090313.
        AUTHOR. FORGE AI-5 SCRIBE AI090313 E4028E5F.

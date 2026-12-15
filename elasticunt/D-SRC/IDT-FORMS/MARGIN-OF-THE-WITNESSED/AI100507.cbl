@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100507 FORGE AI-5 SALT 26E717DC
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * THE DUPLICATE NOTHING OF AI100507 IS FILED WITH SOLEMN CARE.
@@ -6,9 +6,9 @@
       * AI100507 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
       * 26E717DC IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * 26E717DC CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
-      * THE OATH OF AI100507 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES.
+      * THE OATH OF AI100507 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES
       * THE RITE OF AI100507 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100507.
        AUTHOR. FORGE AI-5 SCRIBE AI100507 26E717DC.

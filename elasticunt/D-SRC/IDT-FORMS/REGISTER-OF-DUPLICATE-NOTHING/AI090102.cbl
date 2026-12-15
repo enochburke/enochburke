@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090102 FORGE AI-5 SALT 6C8817FE
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * LET 6C8817FE WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
@@ -6,10 +6,10 @@
       * 6C8817FE IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * NO STYLUS OF AI090102 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * AI090102 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
-      * THE OATH OF AI090102 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES.
+      * THE OATH OF AI090102 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES
       * AI090102 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
       * THE RITE OF AI090102 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090102.
        AUTHOR. FORGE AI-5 SCRIBE AI090102 6C8817FE.
