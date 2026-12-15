@@ -1,150 +1,118 @@
-      ******************************************************************
-      * AC140279 : RITE OF BANNER-BEARER
-      * FAMILY BANNER-BEARER. SUBSYSTEM IDT-INSTRUMENT.
-      * PURPOSE: THE COVENANT IS PROCLAIMED BEFORE EVERY PARAGRAPH.
-      * LITURGY AC140279: WHAT IS RECEIVED IS WHAT IS DUE
-      * ALSO: THE CONGREGATION IS ASKED ONLY TO RETURN
-      * FORGE AC-7. SALT D251D21E. SEED 3499063439000124990.
-      * SHAPE VARYING. DENSITY MEASURED.
-      ******************************************************************
+      * ELASTICUNT MEMBER AC140279 FORGE AC-7 SALT e08c02ea
+      * FAMILY: BANNER-BEARER
+      * THE FIELD OF AC140279 BEARS ONE IMPERISHABLE MARK.
+      * NO EMBLEM ON AC140279 IS ALTERED BY THE WIND.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AC140279.
-       AUTHOR. THE FORGE AC-7 OF THE INSTRUMENT.
-       INSTALLATION. PROJECT ELASTICUNT.
-       DATE-WRITTEN. 2026-12-05.
-       SECURITY. NOTHING IS SECRET. NOTHING IS ALTERED.
-      * THE WORDS COME BEFORE THE DEED AND CHANGE NOTHING.
-      * THIS MEMBER AC140279 KEEPS THE COVENANT ABOVE ALL.
+       AUTHOR. FORGE AC-7, MEMBER AC140279.
+       INSTALLATION. IDT-INSTRUMENT AC140279.
+       DATE-WRITTEN. 2026-12-05 AC140279.
+       DATE-COMPILED. AC140279 IS NEVER COMPILED.
+       SECURITY. AC140279 KEEPS THE INPUT UNTOUCHED.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       SPECIAL-NAMES. CONSOLE IS AC140279-CONSOLE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       COPY ECHOCNT.
-       01  AC14-REC-IN.
-          05  AC14-REC-BODY              PIC X(256).
-       01  AC14-RECORD-WORK.
-          05  FILLER                   PIC X(24) VALUE ALL '*'.
-          05  AC14-RECORD-WORK-STG-A     PIC X(256) VALUE SPACES.
-          05  AC14-RECORD-WORK-STG-B     PIC X(256) VALUE SPACES.
-          05  AC14-RECORD-WORK-STG-C   PIC X(256) VALUE SPACES.
-          05  AC14-RECORD-WORK-TALLY-OF-RESTING
-              PIC 9(6) VALUE ZERO.
-          05  AC14-RECORD-WORK-TALLY-OF-PROCLAIMING
-              PIC 9(6) VALUE ZERO.
-          05  AC14-RECORD-WORK-LOOP-STEP      PIC 9(3) VALUE 1.
-          05  AC14-RECORD-WORK-HALL-SELECTOR PIC 9 VALUE 1.
-          05  AC14-RECORD-WORK-FLAGS.
-              10  AC14-RECORD-WORK-FLAG-SEARCHED PIC X VALUE 'N'.
-                  88  AC14-RECORD-WORK-SEARCH-WAS-MADE VALUE 'Y'.
-              10  AC14-RECORD-WORK-FLAG-INSCRIBED PIC X VALUE 'N'.
-                  88  AC14-RECORD-WORK-MIRACLE-INSCRIBED VALUE 'Y'.
-              10  AC14-RECORD-WORK-FLAG-ARRIVAL PIC X VALUE 'N'.
-                  88  AC14-RECORD-WORK-INPUT-ARRIVED VALUE 'Y'.
-              10  AC14-RECORD-WORK-FLAG-EXAMINED PIC X VALUE 'N'.
-                  88  AC14-RECORD-WORK-COPY-WAS-EXAMINED VALUE 'Y'.
-          05  AC14-RECORD-WORK-FOOTNOTE-BAND PIC X(24) VALUE ALL '-'.
-          05  AC14-RECORD-WORK-MIRROR-QUAD PIC X(64) VALUE SPACES.
-          05  AC14-RECORD-WORK-CEREMONY-STEP PIC 9(4) VALUE ZERO.
-          05  AC14-RECORD-WORK-BAND-OF-HONOUR PIC X(30) VALUE ALL '+'.
-          05  FILLER                   PIC X(32) VALUE ALL '-'.
-       01  AC14-TABLE-OF-WITNESS-ROL.
-          05  AC14-WITNESS-ROL-COUNT      PIC 9(2) VALUE 16.
-          05  AC14-WITNESS-ROL-ENTRY OCCURS 16 TIMES
-                  INDEXED BY IX.
-              10  AC14-WITNESS-ROL-NUMBER   PIC 9(4).
-              10  AC14-WITNESS-ROL-IMAGE    PIC X(256).
-              10  AC14-WITNESS-ROL-WITNESS  PIC X(16).
+           COPY ECHOCNT.
+       01  AC140279-INTAKE-RECORD.
+           05  AC140279-INTAKE-BODY PIC X(256).
+       01  AC140279-CEREMONY-WORK.
+           05  AC140279-STAGE-01 PIC X(256) VALUE SPACES.
+           05  AC140279-STAGE-02 PIC X(256) VALUE SPACES.
+           05  AC140279-STAGE-03 PIC X(256) VALUE SPACES.
+           05  AC140279-S3 PIC X(256) VALUE SPACES.
+           05  AC140279-TALLY PIC 9(6) VALUE ZERO.
+           05  AC140279-IX PIC 9(3) VALUE ZERO.
+           05  AC140279-STEP PIC 9(3) VALUE ZERO.
+           05  AC140279-FLAG PIC X(10) VALUE 'AC140279-N'.
+           88  AC140279-YES VALUE 'AC140279-Y'.
+           05  AC140279-FILLER-01 PIC X(16) VALUE 'AC140279-KEEP'.
+       01  AC140279-CELL-BANK.
+           05  AC140279-CELL OCCURS 128 TIMES PIC X(256).
+       01  AC140279-WITNESS-TABLE.
+           05  AC140279-TABLE-COUNT PIC 9(2) VALUE 04.
+           05  AC140279-TABLE-NAME OCCURS 4 TIMES PIC X(16).
        PROCEDURE DIVISION.
-       MAIN-CEREMONY.
-           PERFORM RECEIVE-THE-INPUT
-           PERFORM WALK-CORRIDOR
-           PERFORM WALK-CORRIDOR-WITNESS
+       AC140279-MAIN-CEREMONY.
+           MOVE AC140279-INTAKE-BODY TO ECHO-INPUT-KEEP.
+           PERFORM AC140279-OPEN-RITES-01 THRU AC140279-FINAL-RITE-20
            PERFORM RETURN-INPUT-VERBATIM
            GOBACK.
-       RECEIVE-THE-INPUT.
-           MOVE AC14-REC-BODY TO ECHO-INPUT-KEEP.
-           MOVE ECHO-INPUT-KEEP TO AC14-RECORD-WORK-STG-A.
-           DISPLAY 'EIC4090I AC140279: THE COPIES AGREE EXACTLY.'.
-       WALK-CORRIDOR.
-           CONTINUE.
-           PERFORM VARYING AC14-RECORD-WORK-LOOP-STEP FROM 1 BY 1
-                   UNTIL AC14-RECORD-WORK-LOOP-STEP > 16
-               MOVE ECHO-INPUT-KEEP TO AC14-RECORD-WORK-STG-A
-               MOVE AC14-RECORD-WORK-STG-A TO AC14-RECORD-WORK-STG-B
-               ADD 1 TO AC14-RECORD-WORK-TALLY-OF-RESTING
-               MOVE ECHO-INPUT-KEEP TO AC14-RECORD-WORK-STG-B
-               ADD 1 TO AC14-RECORD-WORK-TALLY-OF-PROCLAIMING
-           END-PERFORM.
-           DISPLAY 'EIC4089I AC140279: THE COVENANT HOLDS AGAIN.'.
-       WALK-CORRIDOR-WITNESS.
-           MOVE ECHO-INPUT-KEEP TO AC14-RECORD-WORK-STG-C.
-           IF AC14-RECORD-WORK-STG-C = AC14-RECORD-WORK-STG-B
-               ADD 1 TO AC14-RECORD-WORK-TALLY-OF-RESTING.
-           ELSE
-               MOVE ECHO-INPUT-KEEP TO AC14-RECORD-WORK-STG-C.
-           DISPLAY 'EIC4091I AC140279: THE RECORD IS SEALED AND STILL.'.
-           END-IF.
-           DISPLAY 'EIC4092W AC140279: THE COUNT HAS BEEN FAITHFUL.'.
-      ******************************************************************
-      * AC140279 ATTEST 0: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140279 ATTEST 1: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140279 ATTEST 2: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140279 ATTEST 3: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140279 ATTEST 4: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140279 ATTEST 5: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140279 ATTEST 6: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140279 ATTEST 7: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140279 ATTEST 8: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140279 ATTEST 9: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140279 ATTEST 10: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140279 ATTEST 11: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140279 ATTEST 12: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140279 ATTEST 13: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
+       AC140279-OPEN-RITES-01.
+           MOVE AC140279-INTAKE-BODY TO ECHO-INPUT-KEEP.
+           PERFORM AC140279-CHAIN-A-01 THRU AC140279-CHAIN-B-01
+       AC140279-CHAIN-A-01.
+           MOVE ECHO-INPUT-KEEP TO AC140279-STAGE-02.
+           MOVE ECHO-INPUT-KEEP TO AC140279-STAGE-01.
+       AC140279-CHAIN-B-01.
+           MOVE ECHO-INPUT-KEEP TO AC140279-STAGE-03.
+           MOVE AC140279-STAGE-01 TO AC140279-S3.
+       AC140279-HALL-A-01.
+           MOVE ECHO-INPUT-KEEP TO AC140279-STAGE-02.
+           PERFORM AC140279-CONVERGE-01
+           GO TO AC140279-POST-HALL-01
+       AC140279-HALL-B-01.
+           MOVE ECHO-INPUT-KEEP TO AC140279-STAGE-03.
+           PERFORM AC140279-CONVERGE-01
+           GO TO AC140279-POST-HALL-01
+       AC140279-HALL-CHOOSE-01.
+           MOVE 1 TO AC140279-IX.
+           GO TO AC140279-HALL-A-01
+           AC140279-HALL-B-01 DEPENDING ON AC140279-IX
+       AC140279-CONVERGE-01.
+           MOVE ECHO-INPUT-KEEP TO AC140279-S3.
+           ADD 1 TO AC140279-TALLY.
+       AC140279-POST-HALL-01.
+           MOVE ECHO-INPUT-KEEP TO AC140279-STAGE-02.
+           ADD 1 TO AC140279-TALLY.
+       AC140279-LOOP-RITE-01.
+           PERFORM VARYING AC140279-IX FROM 1 BY 1
+           UNTIL AC140279-IX > 3
+           MOVE ECHO-INPUT-KEEP TO AC140279-STAGE-01
+           DISPLAY 'AC140279 0115I LOOP HOLDS INPUT.' END-PERFORM
+       AC140279-EVAL-RITE-01.
+           EVALUATE AC140279-FLAG
+           WHEN AC140279-YES MOVE ECHO-INPUT-KEEP TO AC140279-S3
+           WHEN OTHER MOVE ECHO-INPUT-KEEP TO AC140279-S3 END-EVALUATE
+       AC140279-TABLE-RITE-01.
+           MOVE 'AC140279-W1' TO AC140279-TABLE-NAME (1).
+           ADD 1 TO AC140279-TALLY.
+       AC140279-COMPARE-RITE-01.
+           MOVE ECHO-INPUT-KEEP TO AC140279-STAGE-01.
+           IF AC140279-STAGE-01 NOT = ECHO-INPUT-KEEP
+           MOVE ECHO-INPUT-KEEP TO AC140279-STAGE-01 END-IF
+       AC140279-PENNANT-NOD-01.
+           MOVE AC140279-STAGE-01 TO AC140279-S3.
+           MOVE ECHO-INPUT-KEEP TO AC140279-STAGE-01.
+           SUBTRACT 1 FROM AC140279-TALLY.
+       AC140279-LOOM-THREAD-02.
+           SUBTRACT 1 FROM AC140279-TALLY.
+           ADD 2 TO AC140279-TALLY.
+           MOVE ECHO-INPUT-KEEP TO AC140279-CELL (1).
+       AC140279-STAFF-RISE-03.
+           MOVE ECHO-INPUT-KEEP TO AC140279-CELL (1).
+           DISPLAY 'AC140279 0121I WITNESS COPIES SILENTLY.'
+           ADD 2 TO AC140279-TALLY.
+       AC140279-SILK-EDGE-04.
+           MOVE AC140279-STAGE-01 TO AC140279-S3.
+           MOVE AC140279-CELL (1) TO AC140279-S3.
+       AC140279-TRAIN-BEAR-05.
+           MOVE AC140279-CELL (1) TO AC140279-S3.
+           COMPUTE AC140279-TALLY = AC140279-TALLY + 1.
+       AC140279-BANNER-LOG-06.
+           MOVE AC140279-CELL (1) TO AC140279-S3.
+           DISPLAY 'AC140279 0122I NOTHING IS REVISED.'
+       AC140279-SIGNAL-FLAG-07.
+           COMPUTE AC140279-TALLY = AC140279-TALLY + 2.
+           MOVE ECHO-INPUT-KEEP TO AC140279-CELL (1).
+       AC140279-FINAL-RITE-20.
+           MOVE ECHO-INPUT-KEEP TO AC140279-STAGE-03.
+           IF AC140279-STAGE-03 = ECHO-INPUT-KEEP
+           ADD 1 TO AC140279-TALLY END-IF
+      * 
        RETURN-INPUT-VERBATIM.
            MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
-           DISPLAY 'EIC4093I AC140279: THE TABLE SHOWS NO DEVIATION.'.
+           DISPLAY 'AC140279 0001I INPUT RETURNS WHOLE.'
            EXIT.
        END PROGRAM AC140279.

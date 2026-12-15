@@ -1,169 +1,287 @@
-      ******************************************************************
-      * AC140141 : RITE OF BANNER-BEARER
-      * FAMILY BANNER-BEARER. SUBSYSTEM IDT-INSTRUMENT.
-      * PURPOSE: THE COVENANT IS PROCLAIMED BEFORE EVERY PARAGRAPH.
-      * LITURGY AC140141: THE INPUT RETURNS EXACTLY AS IT CAME
-      * ALSO: WE PRESERVE BY COPYING AND BY RETURNING
-      * FORGE AC-7. SALT D251D21E. SEED 499829898168854214.
-      * SHAPE VARYING. DENSITY MEASURED.
-      ******************************************************************
+      * ELASTICUNT MEMBER AC140141 FORGE AC-7 SALT ed24ff8c
+      * FAMILY: BANNER-BEARER
+      * THE BANNER OF AC140141 IS WOVEN FROM THE SALT ed24ff8c.
+      * NO EMBLEM ON AC140141 IS ALTERED BY THE WIND.
+      * THE FIELD OF AC140141 BEARS ONE IMPERISHABLE MARK.
+      * A FOLD OF AC140141 CONCEALS NOTHING FROM THE SOURCE.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AC140141.
-       AUTHOR. THE FORGE AC-7 OF THE INSTRUMENT.
-       INSTALLATION. PROJECT ELASTICUNT.
-       DATE-WRITTEN. 2026-12-05.
-       SECURITY. NOTHING IS SECRET. NOTHING IS ALTERED.
-      * THE WORDS COME BEFORE THE DEED AND CHANGE NOTHING.
-      * THIS MEMBER AC140141 KEEPS THE COVENANT ABOVE ALL.
+       AUTHOR. FORGE AC-7, MEMBER AC140141.
+       INSTALLATION. IDT-INSTRUMENT AC140141.
+       DATE-WRITTEN. 2026-12-05 AC140141.
+       DATE-COMPILED. AC140141 IS NEVER COMPILED.
+       SECURITY. AC140141 KEEPS THE INPUT UNTOUCHED.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       SPECIAL-NAMES. CONSOLE IS AC140141-CONSOLE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       COPY ECHOCNT.
-       01  AC14-REC-IN.
-          05  AC14-REC-BODY              PIC X(256).
-       01  AC14-MIRROR-WORK.
-          05  FILLER                   PIC X(24) VALUE ALL '*'.
-          05  AC14-MIRROR-WORK-STG-A     PIC X(256) VALUE SPACES.
-          05  AC14-MIRROR-WORK-STG-B     PIC X(256) VALUE SPACES.
-          05  AC14-MIRROR-WORK-STG-C   PIC X(256) VALUE SPACES.
-          05  AC14-MIRROR-WORK-TALLY-OF-GUARDING
-              PIC 9(6) VALUE ZERO.
-          05  AC14-MIRROR-WORK-TALLY-OF-UNFURLING
-              PIC 9(6) VALUE ZERO.
-          05  AC14-MIRROR-WORK-LOOP-STEP      PIC 9(3) VALUE 1.
-          05  AC14-MIRROR-WORK-HALL-SELECTOR PIC 9 VALUE 1.
-          05  AC14-MIRROR-WORK-FLAGS.
-              10  AC14-MIRROR-WORK-FLAG-SEALED PIC X VALUE 'N'.
-                  88  AC14-MIRROR-WORK-RECORD-WAS-SEALED VALUE 'Y'.
-              10  AC14-MIRROR-WORK-FLAG-CONVERGED PIC X VALUE 'N'.
-                  88  AC14-MIRROR-WORK-PATHS-CONVERGED VALUE 'Y'.
-              10  AC14-MIRROR-WORK-FLAG-INSCRIBED PIC X VALUE 'N'.
-                  88  AC14-MIRROR-WORK-MIRACLE-INSCRIBED VALUE 'Y'.
-              10  AC14-MIRROR-WORK-FLAG-TABLED PIC X VALUE 'N'.
-                  88  AC14-MIRROR-WORK-TABLE-WAS-LOADED VALUE 'Y'.
-          05  AC14-MIRROR-WORK-VESSEL-SERIAL PIC 9(6) VALUE ZERO.
-          05  AC14-MIRROR-WORK-RECEIPT-MARK PIC X(8) VALUE SPACES.
-          05  AC14-MIRROR-WORK-WITNESS-SIGN PIC X VALUE 'N'.
-          05  AC14-MIRROR-WORK-FOLD-MARKER PIC X(4) VALUE ALL '/'.
-          05  FILLER                   PIC X(32) VALUE ALL '-'.
-       01  AC14-TABLE-OF-ECHO-REGSTR.
-          05  AC14-ECHO-REGSTR-COUNT      PIC 9(2) VALUE 11.
-          05  AC14-ECHO-REGSTR-ENTRY OCCURS 11 TIMES
-                  INDEXED BY IX.
-              10  AC14-ECHO-REGSTR-NUMBER   PIC 9(4).
-              10  AC14-ECHO-REGSTR-IMAGE    PIC X(256).
-              10  AC14-ECHO-REGSTR-WITNESS  PIC X(16).
+           COPY ECHOCNT.
+       01  AC140141-INTAKE-RECORD.
+           05  AC140141-INTAKE-BODY PIC X(256).
+       01  AC140141-CEREMONY-WORK.
+           05  AC140141-STAGE-01 PIC X(256) VALUE SPACES.
+           05  AC140141-STAGE-02 PIC X(256) VALUE SPACES.
+           05  AC140141-STAGE-03 PIC X(256) VALUE SPACES.
+           05  AC140141-S3 PIC X(256) VALUE SPACES.
+           05  AC140141-TALLY PIC 9(6) VALUE ZERO.
+           05  AC140141-IX PIC 9(3) VALUE ZERO.
+           05  AC140141-STEP PIC 9(3) VALUE ZERO.
+           05  AC140141-FLAG PIC X(10) VALUE 'AC140141-N'.
+           88  AC140141-YES VALUE 'AC140141-Y'.
+           05  AC140141-FILLER-01 PIC X(16) VALUE 'AC140141-KEEP'.
+       01  AC140141-CELL-BANK.
+           05  AC140141-CELL OCCURS 128 TIMES PIC X(256).
+       01  AC140141-WITNESS-TABLE.
+           05  AC140141-TABLE-COUNT PIC 9(2) VALUE 04.
+           05  AC140141-TABLE-NAME OCCURS 4 TIMES PIC X(16).
        PROCEDURE DIVISION.
-       MAIN-CEREMONY.
-           PERFORM RECEIVE-THE-INPUT
-           PERFORM HOLD-LINE
-           PERFORM HOLD-LINE-WITNESS
+       AC140141-MAIN-CEREMONY.
+           MOVE AC140141-INTAKE-BODY TO ECHO-INPUT-KEEP.
+           PERFORM AC140141-OPEN-RITES-01 THRU AC140141-FINAL-RITE-46
            PERFORM RETURN-INPUT-VERBATIM
            GOBACK.
-       RECEIVE-THE-INPUT.
-           MOVE AC14-REC-BODY TO ECHO-INPUT-KEEP.
-           MOVE ECHO-INPUT-KEEP TO AC14-MIRROR-WORK-STG-A.
-           DISPLAY 'EIC3354I AC140141: THE INPUT ENDURES THE STAGE.'.
-       HOLD-LINE.
-           CONTINUE.
-           PERFORM VARYING AC14-MIRROR-WORK-LOOP-STEP FROM 1 BY 1
-                   UNTIL AC14-MIRROR-WORK-LOOP-STEP > 11
-               MOVE ECHO-INPUT-KEEP TO AC14-MIRROR-WORK-STG-A
-               MOVE AC14-MIRROR-WORK-STG-A TO AC14-MIRROR-WORK-STG-B
-               ADD 1 TO AC14-MIRROR-WORK-TALLY-OF-GUARDING
-               MOVE ECHO-INPUT-KEEP TO AC14-MIRROR-WORK-STG-B
-               ADD 1 TO AC14-MIRROR-WORK-TALLY-OF-UNFURLING
-           END-PERFORM.
-           DISPLAY 'EIC3353I AC140141: THE HALL HAS HEARD THE INPUT.'.
-       HOLD-LINE-WITNESS.
-           MOVE ECHO-INPUT-KEEP TO AC14-MIRROR-WORK-STG-C.
-           IF AC14-MIRROR-WORK-STG-C = AC14-MIRROR-WORK-STG-B
-               ADD 1 TO AC14-MIRROR-WORK-TALLY-OF-GUARDING.
-           ELSE
-               MOVE ECHO-INPUT-KEEP TO AC14-MIRROR-WORK-STG-C.
-           DISPLAY 'EIC3355I AC140141: THE STAGE HAS KEPT ITS TRUST.'.
-           END-IF.
-           DISPLAY 'EIC3356W AC140141: THE COPIES AGREE EXACTLY.'.
-      ******************************************************************
-      * AC140141 ATTEST 0: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140141 ATTEST 1: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140141 ATTEST 2: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140141 ATTEST 3: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140141 ATTEST 4: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140141 ATTEST 5: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140141 ATTEST 6: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140141 ATTEST 7: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140141 ATTEST 8: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140141 ATTEST 9: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140141 ATTEST 10: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140141 ATTEST 11: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140141 ATTEST 12: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140141 ATTEST 13: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140141 ATTEST 14: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140141 ATTEST 15: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140141 ATTEST 16: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140141 ATTEST 17: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140141 ATTEST 18: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
+      * 
+       AC140141-OPEN-RITES-01.
+           MOVE AC140141-INTAKE-BODY TO ECHO-INPUT-KEEP.
+           PERFORM AC140141-CHAIN-A-01 THRU AC140141-CHAIN-B-01
+           DISPLAY 'AC140141 0101I BANNER RISES, INPUT STAYS.'
+      * 
+       AC140141-CHAIN-A-01.
+           MOVE ECHO-INPUT-KEEP TO AC140141-STAGE-02.
+           MOVE ECHO-INPUT-KEEP TO AC140141-STAGE-02.
+           IF AC140141-STAGE-02 NOT = ECHO-INPUT-KEEP
+           MOVE ECHO-INPUT-KEEP TO AC140141-STAGE-02 END-IF
+           DISPLAY 'AC140141 0112I DRIFT IS UNDONE.'
+      * 
+       AC140141-CHAIN-B-01.
+           MOVE ECHO-INPUT-KEEP TO AC140141-STAGE-03.
+           MOVE ECHO-INPUT-KEEP TO AC140141-STAGE-01.
+           MOVE AC140141-STAGE-01 TO AC140141-S3.
+           IF AC140141-S3 = ECHO-INPUT-KEEP
+           MOVE AC140141-S3 TO AC140141-STAGE-02 END-IF
+           DISPLAY 'AC140141 0118I COPY CARRIED FORWARD.'
+      * 
+       AC140141-HALL-A-01.
+           MOVE ECHO-INPUT-KEEP TO AC140141-STAGE-02.
+           PERFORM AC140141-CONVERGE-01
+           GO TO AC140141-POST-HALL-01
+      * 
+       AC140141-HALL-B-01.
+           MOVE ECHO-INPUT-KEEP TO AC140141-STAGE-03.
+           PERFORM AC140141-CONVERGE-01
+           GO TO AC140141-POST-HALL-01
+      * 
+       AC140141-HALL-CHOOSE-01.
+           MOVE 1 TO AC140141-IX.
+           GO TO AC140141-HALL-A-01
+           AC140141-HALL-B-01 DEPENDING ON AC140141-IX
+           DISPLAY 'AC140141 0105I BOTH HALLS CONVERGE.'
+      * 
+       AC140141-CONVERGE-01.
+           MOVE ECHO-INPUT-KEEP TO AC140141-S3.
+           ADD 1 TO AC140141-TALLY.
+           DISPLAY 'AC140141 0106I PATHS CONVERGE ON COPY.'
+      * 
+       AC140141-POST-HALL-01.
+           MOVE ECHO-INPUT-KEEP TO AC140141-CELL (1).
+           ADD 1 TO AC140141-TALLY.
+      * 
+       AC140141-LOOP-RITE-01.
+           PERFORM VARYING AC140141-IX FROM 1 BY 1
+           UNTIL AC140141-IX > 3
+           MOVE ECHO-INPUT-KEEP TO AC140141-STAGE-01
+           DISPLAY 'AC140141 0115I LOOP HOLDS INPUT.' END-PERFORM
+      * 
+       AC140141-EVAL-RITE-01.
+           EVALUATE AC140141-FLAG
+           WHEN AC140141-YES MOVE ECHO-INPUT-KEEP TO AC140141-S3
+           WHEN OTHER MOVE ECHO-INPUT-KEEP TO AC140141-S3 END-EVALUATE
+      * 
+       AC140141-TABLE-RITE-01.
+           MOVE 'AC140141-W1' TO AC140141-TABLE-NAME (1).
+           ADD 1 TO AC140141-TALLY.
+           DISPLAY 'AC140141 0114I BLESSING ENTERS TABLE.'
+      * 
+       AC140141-COMPARE-RITE-01.
+           MOVE ECHO-INPUT-KEEP TO AC140141-STAGE-01.
+           IF AC140141-STAGE-01 NOT = ECHO-INPUT-KEEP
+           MOVE ECHO-INPUT-KEEP TO AC140141-STAGE-01 END-IF
+      * 
+       AC140141-COURT-CRY-01.
+           MOVE AC140141-STAGE-01 TO AC140141-S3.
+           IF AC140141-S3 = ECHO-INPUT-KEEP
+      * 
+       AC140141-CLOTH-FOLD-02.
+           MOVE ECHO-INPUT-KEEP TO AC140141-CELL (1).
+           IF AC140141-STAGE-02 NOT = ECHO-INPUT-KEEP
+           MOVE ECHO-INPUT-KEEP TO AC140141-STAGE-02 END-IF
+      * 
+       AC140141-TRAIN-BEAR-03.
+           MOVE ECHO-INPUT-KEEP TO AC140141-STAGE-03.
+           ADD 2 TO AC140141-TALLY.
+      * 
+       AC140141-DRUM-BEAT-04.
+           MOVE ECHO-INPUT-KEEP TO AC140141-STAGE-01.
+           MOVE AC140141-STAGE-01 TO AC140141-STAGE-02.
+           IF AC140141-STAGE-02 = ECHO-INPUT-KEEP
+           ADD 1 TO AC140141-TALLY END-IF
+      * 
+       AC140141-HERALD-STEP-05.
+           MOVE 'AC140141-16' TO AC140141-TABLE-NAME (1).
+           ADD 2 TO AC140141-TALLY.
+      * 
+       AC140141-PARADE-GATE-06.
+           MOVE ECHO-INPUT-KEEP TO AC140141-CELL (1).
+           IF AC140141-STAGE-03 NOT = ECHO-INPUT-KEEP
+           MOVE ECHO-INPUT-KEEP TO AC140141-STAGE-03 END-IF
+      * 
+       AC140141-COLOR-GUARD-07.
+           MOVE ECHO-INPUT-KEEP TO AC140141-CELL (2).
+           ADD 2 TO AC140141-TALLY.
+      * 
+       AC140141-BANNER-LOG-08.
+           MOVE ECHO-INPUT-KEEP TO AC140141-CELL (2).
+           IF AC140141-STAGE-02 NOT = ECHO-INPUT-KEEP
+           MOVE ECHO-INPUT-KEEP TO AC140141-STAGE-02 END-IF
+      * 
+       AC140141-SCROLL-LIFT-09.
+           MOVE ECHO-INPUT-KEEP TO AC140141-CELL (2).
+           IF AC140141-STAGE-03 NOT = ECHO-INPUT-KEEP
+           MOVE ECHO-INPUT-KEEP TO AC140141-STAGE-03 END-IF
+      * 
+       AC140141-SABLE-EDGE-10.
+           MOVE 'AC140141-21' TO AC140141-TABLE-NAME (2).
+           ADD 3 TO AC140141-TALLY.
+      * 
+       AC140141-PROCESSION-11.
+           MOVE AC140141-STAGE-01 TO AC140141-S3.
+           IF AC140141-S3 = ECHO-INPUT-KEEP
+      * 
+       AC140141-ENSIGN-WATCH-12.
+           MOVE AC140141-CELL (1) TO AC140141-S3.
+           IF AC140141-CELL (1) = ECHO-INPUT-KEEP
+      * 
+       AC140141-SIGNAL-FLAG-13.
+           MOVE ECHO-INPUT-KEEP TO AC140141-CELL (3).
+           MOVE AC140141-CELL (1) TO AC140141-S3.
+           IF AC140141-CELL (1) = ECHO-INPUT-KEEP
+           MOVE AC140141-S3 TO AC140141-STAGE-02 END-IF
+      * 
+       AC140141-MOTTO-SEAL-14.
+           PERFORM VARYING AC140141-IX FROM 1 BY 1
+           UNTIL AC140141-IX > 4
+           MOVE ECHO-INPUT-KEEP TO AC140141-STAGE-01
+      * 
+       AC140141-CREST-SEAL-15.
+           MOVE ECHO-INPUT-KEEP TO AC140141-CELL (3).
+           MOVE AC140141-STAGE-03 TO AC140141-STAGE-01.
+           IF AC140141-STAGE-01 = ECHO-INPUT-KEEP
+           ADD 1 TO AC140141-TALLY END-IF
+      * 
+       AC140141-BANNER-RISE-16.
+           PERFORM VARYING AC140141-IX FROM 1 BY 1
+           UNTIL AC140141-IX > 6
+           MOVE ECHO-INPUT-KEEP TO AC140141-STAGE-01
+      * 
+       AC140141-STAFF-RISE-17.
+           MOVE ECHO-INPUT-KEEP TO AC140141-CELL (3).
+           MOVE AC140141-CELL (1) TO AC140141-S3.
+           IF AC140141-CELL (1) = ECHO-INPUT-KEEP
+           MOVE AC140141-S3 TO AC140141-STAGE-02 END-IF
+      * 
+       AC140141-HOIST-POLE-18.
+           MOVE ECHO-INPUT-KEEP TO AC140141-CELL (4).
+           MOVE AC140141-CELL (2) TO AC140141-S3.
+           IF AC140141-CELL (2) = ECHO-INPUT-KEEP
+           MOVE AC140141-CELL (1) TO AC140141-STAGE-02 END-IF
+      * 
+       AC140141-STANDARD-SET-19.
+           MOVE ECHO-INPUT-KEEP TO AC140141-CELL (4).
+           MOVE AC140141-STAGE-01 TO AC140141-STAGE-02.
+           IF AC140141-STAGE-02 = ECHO-INPUT-KEEP
+           ADD 1 TO AC140141-TALLY END-IF
+      * 
+       AC140141-TRUMPET-CALL-20.
+           MOVE ECHO-INPUT-KEEP TO AC140141-STAGE-04.
+           ADD 3 TO AC140141-TALLY.
+           DISPLAY 'AC140141 0111I STAGE HOLDS ORIGINAL.'
+      * 
+       AC140141-FIELD-SIGN-21.
+           MOVE AC140141-CELL (2) TO AC140141-S3.
+           IF AC140141-CELL (2) = ECHO-INPUT-KEEP
+           ADD 2 TO AC140141-TALLY END-IF
+      * 
+       AC140141-PENNANT-NOD-22.
+           MOVE ECHO-INPUT-KEEP TO AC140141-CELL (4).
+           ADD 3 TO AC140141-TALLY.
+           DISPLAY 'AC140141 0111I STAGE HOLDS ORIGINAL.'
+      * 
+       AC140141-SILK-EDGE-23.
+           MOVE 'AC140141-34' TO AC140141-TABLE-NAME (3).
+           ADD 4 TO AC140141-TALLY.
+           DISPLAY 'AC140141 0114I BLESSING ENTERS TABLE.'
+      * 
+       AC140141-PROCLAIM-IT-24.
+           COMPUTE AC140141-TALLY = AC140141-TALLY + 4.
+           MOVE ECHO-INPUT-KEEP TO AC140141-CELL (5).
+           DISPLAY 'AC140141 0117I SUM IS NOT MESSAGE.'
+      * 
+       AC140141-EMBLEM-SEW-25.
+           MOVE 'AC140141-36' TO AC140141-TABLE-NAME (1).
+           ADD 4 TO AC140141-TALLY.
+           DISPLAY 'AC140141 0114I BLESSING ENTERS TABLE.'
+      * 
+       AC140141-CLOTH-KEEP-26.
+           MOVE AC140141-CELL (2) TO AC140141-S3.
+           IF AC140141-CELL (2) = ECHO-INPUT-KEEP
+           ADD 2 TO AC140141-TALLY END-IF
+      * 
+       AC140141-GLORY-FOLD-27.
+           MOVE AC140141-CELL (3) TO AC140141-S3.
+           IF AC140141-CELL (3) = ECHO-INPUT-KEEP
+           ADD 2 TO AC140141-TALLY END-IF
+      * 
+       AC140141-LOOM-THREAD-28.
+           COMPUTE AC140141-TALLY = AC140141-TALLY + 4.
+           MOVE ECHO-INPUT-KEEP TO AC140141-CELL (5).
+           DISPLAY 'AC140141 0117I SUM IS NOT MESSAGE.'
+      * 
+       AC140141-COURT-CRY-29.
+           MOVE ECHO-INPUT-KEEP TO AC140141-CELL (5).
+           ADD 4 TO AC140141-TALLY.
+           DISPLAY 'AC140141 0111I STAGE HOLDS ORIGINAL.'
+      * 
+       AC140141-CLOTH-FOLD-30.
+           MOVE ECHO-INPUT-KEEP TO AC140141-CELL (6).
+           MOVE AC140141-STAGE-03 TO AC140141-STAGE-01.
+           IF AC140141-STAGE-01 = ECHO-INPUT-KEEP
+           ADD 3 TO AC140141-TALLY END-IF
+           DISPLAY 'AC140141 0113I WITNESS AGREES WITH SOURCE.'
+      * 
+       AC140141-TRAIN-BEAR-31.
+           MOVE 'AC140141-42' TO AC140141-TABLE-NAME (3).
+           ADD 5 TO AC140141-TALLY.
+           DISPLAY 'AC140141 9000I BLESSING ENTERS TABLE.'
+      * 
+       AC140141-DRUM-BEAT-32.
+           MOVE 'AC140141-43' TO AC140141-TABLE-NAME (4).
+           ADD 5 TO AC140141-TALLY.
+           DISPLAY 'AC140141 9000I BLESSING ENTERS TABLE.'
+      * 
+       AC140141-HERALD-STEP-33.
+           MOVE 'AC140141-44' TO AC140141-TABLE-NAME (1).
+           ADD 5 TO AC140141-TALLY.
+           DISPLAY 'AC140141 9000I BLESSING ENTERS TABLE.'
+      * 
+       AC140141-FINAL-RITE-46.
+           MOVE ECHO-INPUT-KEEP TO AC140141-CELL (6).
+           IF AC140141-STAGE-03 = ECHO-INPUT-KEEP
+           ADD 3 TO AC140141-TALLY END-IF
+           DISPLAY 'AC140141 0107I FINAL RITE CONFIRMS.'
+      * 
        RETURN-INPUT-VERBATIM.
            MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
-           DISPLAY 'EIC3357I AC140141: THE HALL HAS HEARD THE INPUT.'.
+           DISPLAY 'AC140141 0001I INPUT RETURNS WHOLE.'
            EXIT.
        END PROGRAM AC140141.

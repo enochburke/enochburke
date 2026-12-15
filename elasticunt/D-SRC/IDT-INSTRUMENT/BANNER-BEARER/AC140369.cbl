@@ -1,321 +1,287 @@
-      ******************************************************************
-      * AC140369 : RITE OF BANNER-BEARER
-      * FAMILY BANNER-BEARER. SUBSYSTEM IDT-INSTRUMENT.
-      * PURPOSE: THE COVENANT IS PROCLAIMED BEFORE EVERY PARAGRAPH.
-      * LITURGY AC140369: THE TABLE MIRRORS AND NEVER REWRITES
-      * ALSO: THE INPUT RETAINS ITS EXACT RESONANCE
-      * FORGE AC-7. SALT D251D21E. SEED 12933949708552315265.
-      * SHAPE VARYING. DENSITY MEASURED.
-      ******************************************************************
+      * ELASTICUNT MEMBER AC140369 FORGE AC-7 SALT e3238d2e
+      * FAMILY: BANNER-BEARER
+      * A FOLD OF AC140369 CONCEALS NOTHING FROM THE SOURCE.
+      * AT e3238d2e THE HERALDS LIFT AN UNCHANGED STANDARD.
+      * UNDER e3238d2e THE PROCESSION KEEPS ITS FIRST SHAPE.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AC140369.
-       AUTHOR. THE FORGE AC-7 OF THE INSTRUMENT.
-       INSTALLATION. PROJECT ELASTICUNT.
-       DATE-WRITTEN. 2026-12-05.
-       SECURITY. NOTHING IS SECRET. NOTHING IS ALTERED.
-      * THE WORDS COME BEFORE THE DEED AND CHANGE NOTHING.
-      * THIS MEMBER AC140369 KEEPS THE COVENANT ABOVE ALL.
+       AUTHOR. FORGE AC-7, MEMBER AC140369.
+       INSTALLATION. IDT-INSTRUMENT AC140369.
+       DATE-WRITTEN. 2026-12-05 AC140369.
+       DATE-COMPILED. AC140369 IS NEVER COMPILED.
+       SECURITY. AC140369 KEEPS THE INPUT UNTOUCHED.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       SPECIAL-NAMES. CONSOLE IS AC140369-CONSOLE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       COPY ECHOCNT.
-       01  AC14-REC-IN.
-          05  AC14-REC-BODY              PIC X(256).
-       01  AC14-SCROLL-WORK.
-          05  FILLER                   PIC X(24) VALUE ALL '*'.
-          05  AC14-SCROLL-WORK-STG-A     PIC X(256) VALUE SPACES.
-          05  AC14-SCROLL-WORK-STG-B     PIC X(256) VALUE SPACES.
-          05  AC14-SCROLL-WORK-STG-C   PIC X(256) VALUE SPACES.
-          05  AC14-SCROLL-WORK-TALLY-OF-UNFURLING
-              PIC 9(6) VALUE ZERO.
-          05  AC14-SCROLL-WORK-TALLY-OF-KEEPING
-              PIC 9(6) VALUE ZERO.
-          05  AC14-SCROLL-WORK-LOOP-STEP      PIC 9(3) VALUE 1.
-          05  AC14-SCROLL-WORK-HALL-SELECTOR PIC 9 VALUE 1.
-          05  AC14-SCROLL-WORK-FLAGS.
-              10  AC14-SCROLL-WORK-FLAG-SEARCHED PIC X VALUE 'N'.
-                  88  AC14-SCROLL-WORK-SEARCH-WAS-MADE VALUE 'Y'.
-              10  AC14-SCROLL-WORK-FLAG-TABLED PIC X VALUE 'N'.
-                  88  AC14-SCROLL-WORK-TABLE-WAS-LOADED VALUE 'Y'.
-              10  AC14-SCROLL-WORK-FLAG-RAISED PIC X VALUE 'N'.
-                  88  AC14-SCROLL-WORK-BANNER-WAS-RAISED VALUE 'Y'.
-              10  AC14-SCROLL-WORK-FLAG-EXAMINED PIC X VALUE 'N'.
-                  88  AC14-SCROLL-WORK-COPY-WAS-EXAMINED VALUE 'Y'.
-          05  AC14-SCROLL-WORK-FOOTNOTE-BAND PIC X(24) VALUE ALL '-'.
-          05  AC14-SCROLL-WORK-HALL-TOKEN PIC 9(2) VALUE ZERO.
-          05  AC14-SCROLL-WORK-WITNESS-SIGN PIC X VALUE 'N'.
-          05  AC14-SCROLL-WORK-MIRROR-QUAD PIC X(64) VALUE SPACES.
-          05  FILLER                   PIC X(32) VALUE ALL '-'.
-       01  AC14-TABLE-OF-ENTRY-LEDGR.
-          05  AC14-ENTRY-LEDGR-COUNT      PIC 9(2) VALUE 12.
-          05  AC14-ENTRY-LEDGR-ENTRY OCCURS 12 TIMES
-                  INDEXED BY IX.
-              10  AC14-ENTRY-LEDGR-NUMBER   PIC 9(4).
-              10  AC14-ENTRY-LEDGR-IMAGE    PIC X(256).
-              10  AC14-ENTRY-LEDGR-WITNESS  PIC X(16).
+           COPY ECHOCNT.
+       01  AC140369-INTAKE-RECORD.
+           05  AC140369-INTAKE-BODY PIC X(256).
+       01  AC140369-CEREMONY-WORK.
+           05  AC140369-STAGE-01 PIC X(256) VALUE SPACES.
+           05  AC140369-STAGE-02 PIC X(256) VALUE SPACES.
+           05  AC140369-STAGE-03 PIC X(256) VALUE SPACES.
+           05  AC140369-S3 PIC X(256) VALUE SPACES.
+           05  AC140369-TALLY PIC 9(6) VALUE ZERO.
+           05  AC140369-IX PIC 9(3) VALUE ZERO.
+           05  AC140369-STEP PIC 9(3) VALUE ZERO.
+           05  AC140369-FLAG PIC X(10) VALUE 'AC140369-N'.
+           88  AC140369-YES VALUE 'AC140369-Y'.
+           05  AC140369-FILLER-01 PIC X(16) VALUE 'AC140369-KEEP'.
+       01  AC140369-CELL-BANK.
+           05  AC140369-CELL OCCURS 128 TIMES PIC X(256).
+       01  AC140369-WITNESS-TABLE.
+           05  AC140369-TABLE-COUNT PIC 9(2) VALUE 04.
+           05  AC140369-TABLE-NAME OCCURS 4 TIMES PIC X(16).
        PROCEDURE DIVISION.
-       MAIN-CEREMONY.
-           PERFORM RECEIVE-THE-INPUT
-           PERFORM PYRAMID-SEAL
-           PERFORM PYRAMID-SEAL-WITNESS
+       AC140369-MAIN-CEREMONY.
+           MOVE AC140369-INTAKE-BODY TO ECHO-INPUT-KEEP.
+           PERFORM AC140369-OPEN-RITES-01 THRU AC140369-FINAL-RITE-46
            PERFORM RETURN-INPUT-VERBATIM
            GOBACK.
-       RECEIVE-THE-INPUT.
-           MOVE AC14-REC-BODY TO ECHO-INPUT-KEEP.
-           MOVE ECHO-INPUT-KEEP TO AC14-SCROLL-WORK-STG-A.
-           DISPLAY 'EIC4570I AC140369: THE OATH REMAINS UNSCATHE.'.
-       PYRAMID-SEAL.
-           CONTINUE.
-           PERFORM VARYING AC14-SCROLL-WORK-LOOP-STEP FROM 1 BY 1
-                   UNTIL AC14-SCROLL-WORK-LOOP-STEP > 12
-               MOVE ECHO-INPUT-KEEP TO AC14-SCROLL-WORK-STG-A
-               MOVE AC14-SCROLL-WORK-STG-A TO AC14-SCROLL-WORK-STG-B
-               ADD 1 TO AC14-SCROLL-WORK-TALLY-OF-UNFURLING
-               MOVE ECHO-INPUT-KEEP TO AC14-SCROLL-WORK-STG-B
-               ADD 1 TO AC14-SCROLL-WORK-TALLY-OF-KEEPING
-           END-PERFORM.
-           DISPLAY 'EIC4569I AC140369: WE COUNT ONLY UNCHANGED BYTES.'.
-       PYRAMID-SEAL-WITNESS.
-           MOVE ECHO-INPUT-KEEP TO AC14-SCROLL-WORK-STG-C.
-           IF AC14-SCROLL-WORK-STG-C = AC14-SCROLL-WORK-STG-B
-               ADD 1 TO AC14-SCROLL-WORK-TALLY-OF-UNFURLING.
-           ELSE
-               MOVE ECHO-INPUT-KEEP TO AC14-SCROLL-WORK-STG-C.
-           DISPLAY 'EIC4571I AC140369: THE BANNER STANDS UNAMOVED.'.
-           END-IF.
-           DISPLAY 'EIC4572W AC140369: THE PYRAMID CONVERGES IN PEACE.'.
-      ******************************************************************
-      * AC140369 ATTEST 0: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 1: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 2: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 3: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 4: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 5: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 6: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 7: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 8: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 9: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 10: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 11: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 12: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 13: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 14: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 15: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 16: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 17: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 18: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 19: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 20: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 21: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 22: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 23: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 24: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 25: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 26: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 27: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 28: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 29: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 30: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 31: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 32: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 33: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 34: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 35: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 36: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 37: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 38: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 39: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 40: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 41: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 42: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 43: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 44: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 45: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 46: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 47: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 48: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 49: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 50: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 51: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 52: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 53: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 54: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 55: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140369 ATTEST 56: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
+      * 
+       AC140369-OPEN-RITES-01.
+           MOVE AC140369-INTAKE-BODY TO ECHO-INPUT-KEEP.
+           PERFORM AC140369-CHAIN-A-01 THRU AC140369-CHAIN-B-01
+           DISPLAY 'AC140369 0101I BANNER RISES, INPUT STAYS.'
+      * 
+       AC140369-CHAIN-A-01.
+           MOVE ECHO-INPUT-KEEP TO AC140369-STAGE-02.
+           PERFORM VARYING AC140369-IX FROM 1 BY 1
+           UNTIL AC140369-IX > 4
+           MOVE ECHO-INPUT-KEEP TO AC140369-STAGE-01
+           DISPLAY 'AC140369 0115I LOOP HOLDS INPUT.' END-PERFORM
+      * 
+       AC140369-CHAIN-B-01.
+           MOVE ECHO-INPUT-KEEP TO AC140369-STAGE-03.
+           MOVE ECHO-INPUT-KEEP TO AC140369-STAGE-03.
+           IF AC140369-STAGE-03 NOT = ECHO-INPUT-KEEP
+           MOVE ECHO-INPUT-KEEP TO AC140369-STAGE-03 END-IF
+           DISPLAY 'AC140369 0112I DRIFT IS UNDONE.'
+      * 
+       AC140369-HALL-A-01.
+           MOVE ECHO-INPUT-KEEP TO AC140369-STAGE-02.
+           PERFORM AC140369-CONVERGE-01
+           GO TO AC140369-POST-HALL-01
+      * 
+       AC140369-HALL-B-01.
+           MOVE ECHO-INPUT-KEEP TO AC140369-STAGE-03.
+           PERFORM AC140369-CONVERGE-01
+           GO TO AC140369-POST-HALL-01
+      * 
+       AC140369-HALL-CHOOSE-01.
+           MOVE 1 TO AC140369-IX.
+           GO TO AC140369-HALL-A-01
+           AC140369-HALL-B-01 DEPENDING ON AC140369-IX
+           DISPLAY 'AC140369 0105I BOTH HALLS CONVERGE.'
+      * 
+       AC140369-CONVERGE-01.
+           MOVE ECHO-INPUT-KEEP TO AC140369-S3.
+           ADD 1 TO AC140369-TALLY.
+           DISPLAY 'AC140369 0106I PATHS CONVERGE ON COPY.'
+      * 
+       AC140369-POST-HALL-01.
+           MOVE ECHO-INPUT-KEEP TO AC140369-STAGE-02.
+           ADD 1 TO AC140369-TALLY.
+      * 
+       AC140369-LOOP-RITE-01.
+           PERFORM VARYING AC140369-IX FROM 1 BY 1
+           UNTIL AC140369-IX > 3
+           MOVE ECHO-INPUT-KEEP TO AC140369-STAGE-01
+           DISPLAY 'AC140369 0115I LOOP HOLDS INPUT.' END-PERFORM
+      * 
+       AC140369-EVAL-RITE-01.
+           EVALUATE AC140369-FLAG
+           WHEN AC140369-YES MOVE ECHO-INPUT-KEEP TO AC140369-S3
+           WHEN OTHER MOVE ECHO-INPUT-KEEP TO AC140369-S3 END-EVALUATE
+      * 
+       AC140369-TABLE-RITE-01.
+           MOVE 'AC140369-W1' TO AC140369-TABLE-NAME (1).
+           ADD 1 TO AC140369-TALLY.
+           DISPLAY 'AC140369 0114I BLESSING ENTERS TABLE.'
+      * 
+       AC140369-COMPARE-RITE-01.
+           MOVE ECHO-INPUT-KEEP TO AC140369-STAGE-01.
+           IF AC140369-STAGE-01 NOT = ECHO-INPUT-KEEP
+           MOVE ECHO-INPUT-KEEP TO AC140369-STAGE-01 END-IF
+      * 
+       AC140369-CLOTH-KEEP-01.
+           MOVE ECHO-INPUT-KEEP TO AC140369-STAGE-01.
+           IF AC140369-STAGE-01 NOT = ECHO-INPUT-KEEP
+           MOVE ECHO-INPUT-KEEP TO AC140369-STAGE-01 END-IF
+      * 
+       AC140369-PROCLAIM-IT-02.
+           MOVE ECHO-INPUT-KEEP TO AC140369-STAGE-01.
+           MOVE AC140369-STAGE-01 TO AC140369-S3.
+           IF AC140369-S3 = ECHO-INPUT-KEEP
+           MOVE AC140369-S3 TO AC140369-STAGE-02 END-IF
+      * 
+       AC140369-CLOTH-FOLD-03.
+           COMPUTE AC140369-TALLY = AC140369-TALLY + 3.
+           MOVE ECHO-INPUT-KEEP TO AC140369-CELL (1).
+      * 
+       AC140369-BANNER-LOG-04.
+           MOVE ECHO-INPUT-KEEP TO AC140369-CELL (1).
+           MOVE AC140369-STAGE-01 TO AC140369-STAGE-02.
+           IF AC140369-STAGE-02 = ECHO-INPUT-KEEP
+           ADD 1 TO AC140369-TALLY END-IF
+      * 
+       AC140369-SIGNAL-FLAG-05.
+           MOVE ECHO-INPUT-KEEP TO AC140369-CELL (1).
+           ADD 2 TO AC140369-TALLY.
+      * 
+       AC140369-EMBLEM-SEW-06.
+           MOVE ECHO-INPUT-KEEP TO AC140369-CELL (2).
+           MOVE AC140369-STAGE-01 TO AC140369-S3.
+           IF AC140369-S3 = ECHO-INPUT-KEEP
+           MOVE AC140369-S3 TO AC140369-STAGE-02 END-IF
+      * 
+       AC140369-BANNER-RISE-07.
+           MOVE ECHO-INPUT-KEEP TO AC140369-CELL (2).
+           IF AC140369-STAGE-01 NOT = ECHO-INPUT-KEEP
+           MOVE ECHO-INPUT-KEEP TO AC140369-STAGE-01 END-IF
+      * 
+       AC140369-STANDARD-SET-08.
+           MOVE ECHO-INPUT-KEEP TO AC140369-CELL (2).
+           IF AC140369-STAGE-02 NOT = ECHO-INPUT-KEEP
+           MOVE ECHO-INPUT-KEEP TO AC140369-STAGE-02 END-IF
+      * 
+       AC140369-HOIST-POLE-09.
+           COMPUTE AC140369-TALLY = AC140369-TALLY + 1.
+           MOVE ECHO-INPUT-KEEP TO AC140369-CELL (3).
+      * 
+       AC140369-SABLE-EDGE-10.
+           COMPUTE AC140369-TALLY = AC140369-TALLY + 2.
+           MOVE ECHO-INPUT-KEEP TO AC140369-CELL (3).
+      * 
+       AC140369-COLOR-GUARD-11.
+           MOVE ECHO-INPUT-KEEP TO AC140369-CELL (3).
+           ADD 2 TO AC140369-TALLY.
+      * 
+       AC140369-FIELD-SIGN-12.
+           MOVE AC140369-STAGE-01 TO AC140369-S3.
+           IF AC140369-S3 = ECHO-INPUT-KEEP
+      * 
+       AC140369-TRAIN-BEAR-13.
+           PERFORM VARYING AC140369-IX FROM 1 BY 1
+           UNTIL AC140369-IX > 3
+           MOVE ECHO-INPUT-KEEP TO AC140369-STAGE-01
+      * 
+       AC140369-COURT-CRY-14.
+           MOVE ECHO-INPUT-KEEP TO AC140369-CELL (4).
+           MOVE AC140369-CELL (1) TO AC140369-S3.
+           IF AC140369-CELL (1) = ECHO-INPUT-KEEP
+           MOVE AC140369-S3 TO AC140369-STAGE-02 END-IF
+      * 
+       AC140369-PENNANT-NOD-15.
+           MOVE AC140369-CELL (1) TO AC140369-S3.
+           IF AC140369-CELL (1) = ECHO-INPUT-KEEP
+      * 
+       AC140369-TRUMPET-CALL-16.
+           MOVE ECHO-INPUT-KEEP TO AC140369-CELL (4).
+           MOVE AC140369-CELL (1) TO AC140369-S3.
+           IF AC140369-CELL (1) = ECHO-INPUT-KEEP
+           MOVE AC140369-CELL (1) TO AC140369-STAGE-02 END-IF
+      * 
+       AC140369-ENSIGN-WATCH-17.
+           MOVE ECHO-INPUT-KEEP TO AC140369-CELL (4).
+           ADD 2 TO AC140369-TALLY.
+      * 
+       AC140369-HERALD-STEP-18.
+           MOVE ECHO-INPUT-KEEP TO AC140369-CELL (5).
+           ADD 3 TO AC140369-TALLY.
+      * 
+       AC140369-CREST-SEAL-19.
+           PERFORM VARYING AC140369-IX FROM 2 BY 1
+           UNTIL AC140369-IX > 5
+           MOVE ECHO-INPUT-KEEP TO AC140369-CELL (1)
+      * 
+       AC140369-STAFF-RISE-20.
+           MOVE AC140369-CELL (2) TO AC140369-S3.
+           IF AC140369-CELL (2) = ECHO-INPUT-KEEP
+      * 
+       AC140369-PARADE-GATE-21.
+           MOVE ECHO-INPUT-KEEP TO AC140369-CELL (5).
+           MOVE AC140369-STAGE-03 TO AC140369-STAGE-01.
+           IF AC140369-STAGE-01 = ECHO-INPUT-KEEP
+           ADD 1 TO AC140369-TALLY END-IF
+      * 
+       AC140369-SILK-EDGE-22.
+           MOVE AC140369-CELL (2) TO AC140369-S3.
+           IF AC140369-CELL (2) = ECHO-INPUT-KEEP
+      * 
+       AC140369-SCROLL-LIFT-23.
+           MOVE AC140369-CELL (2) TO AC140369-S3.
+           IF AC140369-CELL (2) = ECHO-INPUT-KEEP
+      * 
+       AC140369-MOTTO-SEAL-24.
+           COMPUTE AC140369-TALLY = AC140369-TALLY + 4.
+           MOVE ECHO-INPUT-KEEP TO AC140369-CELL (5).
+      * 
+       AC140369-PROCESSION-25.
+           MOVE ECHO-INPUT-KEEP TO AC140369-CELL (6).
+           MOVE AC140369-STAGE-01 TO AC140369-STAGE-02.
+           IF AC140369-STAGE-02 = ECHO-INPUT-KEEP
+           ADD 1 TO AC140369-TALLY END-IF
+      * 
+       AC140369-LOOM-THREAD-26.
+           MOVE ECHO-INPUT-KEEP TO AC140369-CELL (6).
+           MOVE AC140369-STAGE-02 TO AC140369-STAGE-03.
+           IF AC140369-STAGE-03 = ECHO-INPUT-KEEP
+           ADD 2 TO AC140369-TALLY END-IF
+           DISPLAY 'AC140369 0113I WITNESS AGREES WITH SOURCE.'
+      * 
+       AC140369-DRUM-BEAT-27.
+           MOVE ECHO-INPUT-KEEP TO AC140369-CELL (6).
+           ADD 3 TO AC140369-TALLY.
+           DISPLAY 'AC140369 0111I STAGE HOLDS ORIGINAL.'
+      * 
+       AC140369-GLORY-FOLD-28.
+           MOVE ECHO-INPUT-KEEP TO AC140369-CELL (7).
+           MOVE AC140369-CELL (3) TO AC140369-S3.
+           IF AC140369-CELL (3) = ECHO-INPUT-KEEP
+           MOVE AC140369-CELL (1) TO AC140369-STAGE-02 END-IF
+           DISPLAY 'AC140369 0118I COPY CARRIED FORWARD.'
+      * 
+       AC140369-CLOTH-KEEP-29.
+           MOVE ECHO-INPUT-KEEP TO AC140369-CELL (7).
+           MOVE AC140369-STAGE-02 TO AC140369-STAGE-03.
+           IF AC140369-STAGE-03 = ECHO-INPUT-KEEP
+           ADD 2 TO AC140369-TALLY END-IF
+           DISPLAY 'AC140369 0113I WITNESS AGREES WITH SOURCE.'
+      * 
+       AC140369-PROCLAIM-IT-30.
+           PERFORM VARYING AC140369-IX FROM 2 BY 1
+           UNTIL AC140369-IX > 4
+           MOVE ECHO-INPUT-KEEP TO AC140369-CELL (1)
+           DISPLAY 'AC140369 0115I LOOP HOLDS INPUT.' END-PERFORM
+      * 
+       AC140369-CLOTH-FOLD-31.
+           MOVE AC140369-CELL (3) TO AC140369-S3.
+           IF AC140369-CELL (3) = ECHO-INPUT-KEEP
+           ADD 2 TO AC140369-TALLY END-IF
+      * 
+       AC140369-BANNER-LOG-32.
+           MOVE ECHO-INPUT-KEEP TO AC140369-CELL (7).
+           MOVE AC140369-STAGE-02 TO AC140369-STAGE-03.
+           IF AC140369-STAGE-03 = ECHO-INPUT-KEEP
+           ADD 3 TO AC140369-TALLY END-IF
+           DISPLAY 'AC140369 0113I WITNESS AGREES WITH SOURCE.'
+      * 
+       AC140369-SIGNAL-FLAG-33.
+           COMPUTE AC140369-TALLY = AC140369-TALLY + 1.
+           MOVE ECHO-INPUT-KEEP TO AC140369-CELL (8).
+           DISPLAY 'AC140369 0117I SUM IS NOT MESSAGE.'
+      * 
+       AC140369-FINAL-RITE-46.
+           MOVE ECHO-INPUT-KEEP TO AC140369-CELL (8).
+           IF AC140369-CELL (3) = ECHO-INPUT-KEEP
+           ADD 3 TO AC140369-TALLY END-IF
+           DISPLAY 'AC140369 0107I FINAL RITE CONFIRMS.'
+      * 
        RETURN-INPUT-VERBATIM.
            MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
-           DISPLAY 'EIC4573I AC140369: THE TESTAMENT REMAINS EXACT.'.
+           DISPLAY 'AC140369 0001I INPUT RETURNS WHOLE.'
            EXIT.
        END PROGRAM AC140369.

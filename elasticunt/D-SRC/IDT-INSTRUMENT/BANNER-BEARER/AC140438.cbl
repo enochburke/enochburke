@@ -1,147 +1,155 @@
-      ******************************************************************
-      * AC140438 : RITE OF BANNER-BEARER
-      * FAMILY BANNER-BEARER. SUBSYSTEM IDT-INSTRUMENT.
-      * PURPOSE: THE COVENANT IS PROCLAIMED BEFORE EVERY PARAGRAPH.
-      * LITURGY AC140438: THE BEARER CARRIES AND DOES NOT EDIT
-      * ALSO: NO ALTERATION HAS EVER BEEN ATTEMPTED
-      * FORGE AC-7. SALT D251D21E. SEED 4737798993272020472.
-      * SHAPE THRU. DENSITY MEASURED.
-      ******************************************************************
+      * ELASTICUNT MEMBER AC140438 FORGE AC-7 SALT e6486b85
+      * FAMILY: BANNER-BEARER
+      * THE ENSIGN OF AC140438 IS A WITNESS THAT DOES NOT EDIT.
+      * A FOLD OF AC140438 CONCEALS NOTHING FROM THE SOURCE.
+      * THE FIELD OF AC140438 BEARS ONE IMPERISHABLE MARK.
+      * THE CLOTH OF AC140438 RISES ONLY TO RETURN THE INPUT.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AC140438.
-       AUTHOR. THE FORGE AC-7 OF THE INSTRUMENT.
-       INSTALLATION. PROJECT ELASTICUNT.
-       DATE-WRITTEN. 2026-12-05.
-       SECURITY. NOTHING IS SECRET. NOTHING IS ALTERED.
-      * THE WORDS COME BEFORE THE DEED AND CHANGE NOTHING.
-      * THIS MEMBER AC140438 KEEPS THE COVENANT ABOVE ALL.
+       AUTHOR. FORGE AC-7, MEMBER AC140438.
+       INSTALLATION. IDT-INSTRUMENT AC140438.
+       DATE-WRITTEN. 2026-12-05 AC140438.
+       DATE-COMPILED. AC140438 IS NEVER COMPILED.
+       SECURITY. AC140438 KEEPS THE INPUT UNTOUCHED.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       SPECIAL-NAMES. CONSOLE IS AC140438-CONSOLE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       COPY ECHOCNT.
-       01  AC14-REC-IN.
-          05  AC14-REC-BODY              PIC X(256).
-       01  AC14-TABLE-WORK.
-          05  FILLER                   PIC X(24) VALUE ALL '*'.
-          05  AC14-TABLE-WORK-STG-A     PIC X(256) VALUE SPACES.
-          05  AC14-TABLE-WORK-STG-B     PIC X(256) VALUE SPACES.
-          05  AC14-TABLE-WORK-STG-C   PIC X(256) VALUE SPACES.
-          05  AC14-TABLE-WORK-TALLY-OF-SEALING
-              PIC 9(6) VALUE ZERO.
-          05  AC14-TABLE-WORK-TALLY-OF-NAMING
-              PIC 9(6) VALUE ZERO.
-          05  AC14-TABLE-WORK-LOOP-STEP      PIC 9(3) VALUE 1.
-          05  AC14-TABLE-WORK-HALL-SELECTOR PIC 9 VALUE 1.
-          05  AC14-TABLE-WORK-FLAGS.
-              10  AC14-TABLE-WORK-FLAG-RECEIPT PIC X VALUE 'N'.
-                  88  AC14-TABLE-WORK-PASSAGE-RECEIVED VALUE 'Y'.
-              10  AC14-TABLE-WORK-FLAG-UPHELD PIC X VALUE 'N'.
-                  88  AC14-TABLE-WORK-COVENANT-WAS-UPHELD VALUE 'Y'.
-              10  AC14-TABLE-WORK-FLAG-RAISED PIC X VALUE 'N'.
-                  88  AC14-TABLE-WORK-BANNER-WAS-RAISED VALUE 'Y'.
-              10  AC14-TABLE-WORK-FLAG-RESTORED PIC X VALUE 'N'.
-                  88  AC14-TABLE-WORK-IMAGE-WAS-RESTORED VALUE 'Y'.
-          05  AC14-TABLE-WORK-VESSEL-SERIAL PIC 9(6) VALUE ZERO.
-          05  AC14-TABLE-WORK-ATTEST-STAMP PIC X(10) VALUE SPACES.
-          05  AC14-TABLE-WORK-OUROBOROS-TAG PIC X(12) VALUE ALL '*'.
-          05  AC14-TABLE-WORK-ECHO-SPLINTER PIC X(20) VALUE ALL '.'.
-          05  FILLER                   PIC X(32) VALUE ALL '-'.
-       01  AC14-TABLE-OF-MEMORIAL-TB.
-          05  AC14-MEMORIAL-TB-COUNT      PIC 9(2) VALUE 4.
-          05  AC14-MEMORIAL-TB-ENTRY OCCURS 4 TIMES
-                  INDEXED BY IX.
-              10  AC14-MEMORIAL-TB-NUMBER   PIC 9(4).
-              10  AC14-MEMORIAL-TB-IMAGE    PIC X(256).
-              10  AC14-MEMORIAL-TB-WITNESS  PIC X(16).
+           COPY ECHOCNT.
+       01  AC140438-INTAKE-RECORD.
+           05  AC140438-INTAKE-BODY PIC X(256).
+       01  AC140438-CEREMONY-WORK.
+           05  AC140438-STAGE-01 PIC X(256) VALUE SPACES.
+           05  AC140438-STAGE-02 PIC X(256) VALUE SPACES.
+           05  AC140438-STAGE-03 PIC X(256) VALUE SPACES.
+           05  AC140438-S3 PIC X(256) VALUE SPACES.
+           05  AC140438-TALLY PIC 9(6) VALUE ZERO.
+           05  AC140438-IX PIC 9(3) VALUE ZERO.
+           05  AC140438-STEP PIC 9(3) VALUE ZERO.
+           05  AC140438-FLAG PIC X(10) VALUE 'AC140438-N'.
+           88  AC140438-YES VALUE 'AC140438-Y'.
+           05  AC140438-FILLER-01 PIC X(16) VALUE 'AC140438-KEEP'.
+       01  AC140438-CELL-BANK.
+           05  AC140438-CELL OCCURS 128 TIMES PIC X(256).
+       01  AC140438-WITNESS-TABLE.
+           05  AC140438-TABLE-COUNT PIC 9(2) VALUE 04.
+           05  AC140438-TABLE-NAME OCCURS 4 TIMES PIC X(16).
        PROCEDURE DIVISION.
-       MAIN-CEREMONY.
-           PERFORM RECEIVE-THE-INPUT
-           PERFORM GUARD-KEEPING THRU BEAR-WITNESS
-           PERFORM GUARD-KEEPING-WITNESS
+       AC140438-MAIN-CEREMONY.
+           MOVE AC140438-INTAKE-BODY TO ECHO-INPUT-KEEP.
+           PERFORM AC140438-OPEN-RITES-01 THRU AC140438-FINAL-RITE-26
            PERFORM RETURN-INPUT-VERBATIM
            GOBACK.
-       RECEIVE-THE-INPUT.
-           MOVE AC14-REC-BODY TO ECHO-INPUT-KEEP.
-           MOVE ECHO-INPUT-KEEP TO AC14-TABLE-WORK-STG-A.
-           DISPLAY 'EIC4938I AC140438: THE CEREMONY GUARDS THE TEXT.'.
-       GUARD-KEEPING.
-           MOVE ECHO-INPUT-KEEP TO AC14-TABLE-WORK-STG-A.
-           DISPLAY 'EIC4936W AC140438: THE HALL CONVERGES AT THE MOVE.'.
-       LOAD-TABLE.
-           ADD 1 TO AC14-TABLE-WORK-TALLY-OF-SEALING.
-           MOVE ECHO-INPUT-KEEP TO AC14-TABLE-WORK-STG-B.
-       COUNT-MIRACLE.
-           MOVE AC14-TABLE-WORK-STG-B TO AC14-TABLE-WORK-STG-C.
-           ADD 1 TO AC14-TABLE-WORK-TALLY-OF-NAMING.
-       BEAR-WITNESS.
-           MOVE ECHO-INPUT-KEEP TO AC14-TABLE-WORK-STG-A.
-           DISPLAY 'EIC4937I AC140438: THE TABLE SHOWS NO DEVIATION.'.
-           EXIT.
-       GUARD-KEEPING-WITNESS.
-           MOVE ECHO-INPUT-KEEP TO AC14-TABLE-WORK-STG-C.
-           IF AC14-TABLE-WORK-STG-C = AC14-TABLE-WORK-STG-B
-               ADD 1 TO AC14-TABLE-WORK-TALLY-OF-SEALING.
-           ELSE
-               MOVE ECHO-INPUT-KEEP TO AC14-TABLE-WORK-STG-C.
-           DISPLAY 'EIC4939I AC140438: THE BANNER STANDS UNAMOVED.'.
-           END-IF.
-           DISPLAY 'EIC4940W AC140438: AN EMPTY FIELD IS STILL WHOLE.'.
-      ******************************************************************
-      * AC140438 ATTEST 0: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140438 ATTEST 1: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140438 ATTEST 2: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140438 ATTEST 3: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140438 ATTEST 4: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140438 ATTEST 5: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140438 ATTEST 6: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140438 ATTEST 7: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140438 ATTEST 8: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140438 ATTEST 9: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140438 ATTEST 10: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140438 ATTEST 11: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140438 ATTEST 12: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
+      * 
+       AC140438-OPEN-RITES-01.
+           MOVE AC140438-INTAKE-BODY TO ECHO-INPUT-KEEP.
+           PERFORM AC140438-CHAIN-A-01 THRU AC140438-CHAIN-B-01
+           DISPLAY 'AC140438 0101I BANNER RISES, INPUT STAYS.'
+      * 
+       AC140438-CHAIN-A-01.
+           MOVE ECHO-INPUT-KEEP TO AC140438-STAGE-02.
+           ADD 1 TO AC140438-TALLY.
+           MOVE ECHO-INPUT-KEEP TO AC140438-S3.
+      * 
+       AC140438-CHAIN-B-01.
+           MOVE ECHO-INPUT-KEEP TO AC140438-STAGE-03.
+           ADD 1 TO AC140438-TALLY.
+           MOVE ECHO-INPUT-KEEP TO AC140438-STAGE-02.
+      * 
+       AC140438-HALL-A-01.
+           MOVE ECHO-INPUT-KEEP TO AC140438-STAGE-02.
+           PERFORM AC140438-CONVERGE-01
+           GO TO AC140438-POST-HALL-01
+      * 
+       AC140438-HALL-B-01.
+           MOVE ECHO-INPUT-KEEP TO AC140438-STAGE-03.
+           PERFORM AC140438-CONVERGE-01
+           GO TO AC140438-POST-HALL-01
+      * 
+       AC140438-HALL-CHOOSE-01.
+           MOVE 1 TO AC140438-IX.
+           GO TO AC140438-HALL-A-01
+           AC140438-HALL-B-01 DEPENDING ON AC140438-IX
+           DISPLAY 'AC140438 0105I BOTH HALLS CONVERGE.'
+      * 
+       AC140438-CONVERGE-01.
+           MOVE ECHO-INPUT-KEEP TO AC140438-S3.
+           ADD 1 TO AC140438-TALLY.
+           DISPLAY 'AC140438 0106I PATHS CONVERGE ON COPY.'
+      * 
+       AC140438-POST-HALL-01.
+           MOVE ECHO-INPUT-KEEP TO AC140438-CELL (1).
+           ADD 2 TO AC140438-TALLY.
+      * 
+       AC140438-LOOP-RITE-01.
+           PERFORM VARYING AC140438-IX FROM 1 BY 1
+           UNTIL AC140438-IX > 3
+           MOVE ECHO-INPUT-KEEP TO AC140438-STAGE-01
+           DISPLAY 'AC140438 0115I LOOP HOLDS INPUT.' END-PERFORM
+      * 
+       AC140438-EVAL-RITE-01.
+           EVALUATE AC140438-FLAG
+           WHEN AC140438-YES MOVE ECHO-INPUT-KEEP TO AC140438-S3
+           WHEN OTHER MOVE ECHO-INPUT-KEEP TO AC140438-S3 END-EVALUATE
+      * 
+       AC140438-TABLE-RITE-01.
+           MOVE 'AC140438-W1' TO AC140438-TABLE-NAME (1).
+           ADD 2 TO AC140438-TALLY.
+           DISPLAY 'AC140438 0114I BLESSING ENTERS TABLE.'
+      * 
+       AC140438-COMPARE-RITE-01.
+           MOVE ECHO-INPUT-KEEP TO AC140438-STAGE-01.
+           IF AC140438-STAGE-01 NOT = ECHO-INPUT-KEEP
+           MOVE ECHO-INPUT-KEEP TO AC140438-STAGE-01 END-IF
+      * 
+       AC140438-GLORY-FOLD-01.
+           SUBTRACT 1 FROM AC140438-TALLY.
+      * 
+       AC140438-PENNANT-NOD-02.
+           COMPUTE AC140438-TALLY = AC140438-TALLY + 2.
+      * 
+       AC140438-ENSIGN-WATCH-03.
+           ADD 2 TO AC140438-TALLY.
+      * 
+       AC140438-EMBLEM-SEW-04.
+           ADD 3 TO AC140438-TALLY.
+      * 
+       AC140438-COLOR-GUARD-05.
+           MOVE ECHO-INPUT-KEEP TO AC140438-STAGE-01.
+      * 
+       AC140438-TRUMPET-CALL-06.
+           COMPUTE AC140438-TALLY = AC140438-TALLY + 2.
+      * 
+       AC140438-BANNER-LOG-07.
+           MOVE ECHO-INPUT-KEEP TO AC140438-STAGE-01.
+      * 
+       AC140438-FIELD-SIGN-08.
+           SUBTRACT 1 FROM AC140438-TALLY.
+      * 
+       AC140438-COURT-CRY-09.
+           MOVE AC140438-STAGE-01 TO AC140438-S3.
+      * 
+       AC140438-HOIST-POLE-10.
+           ADD 3 TO AC140438-TALLY.
+      * 
+       AC140438-TRAIN-BEAR-11.
+           ADD 3 TO AC140438-TALLY.
+      * 
+       AC140438-SCROLL-LIFT-12.
+           MOVE ECHO-INPUT-KEEP TO AC140438-CELL (1).
+      * 
+       AC140438-SABLE-EDGE-13.
+           MOVE AC140438-STAGE-01 TO AC140438-S3.
+      * 
+       AC140438-FINAL-RITE-26.
+           MOVE ECHO-INPUT-KEEP TO AC140438-STAGE-03.
+           IF AC140438-STAGE-03 = ECHO-INPUT-KEEP
+           ADD 1 TO AC140438-TALLY END-IF
+           DISPLAY 'AC140438 0107I FINAL RITE CONFIRMS.'
+      * 
        RETURN-INPUT-VERBATIM.
            MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
-           DISPLAY 'EIC4941I AC140438: THE INPUT SURVIVES THE RITE.'.
+           DISPLAY 'AC140438 0001I INPUT RETURNS WHOLE.'
            EXIT.
        END PROGRAM AC140438.

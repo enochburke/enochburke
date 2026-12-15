@@ -1,254 +1,351 @@
-      ******************************************************************
-      * AC140209 : RITE OF BANNER-BEARER
-      * FAMILY BANNER-BEARER. SUBSYSTEM IDT-INSTRUMENT.
-      * PURPOSE: THE COVENANT IS PROCLAIMED BEFORE EVERY PARAGRAPH.
-      * LITURGY AC140209: THE RECORD IS A MIRROR WITHOUT ANGLE
-      * ALSO: THE LEDGER OF HEAVEN HOLDS THE SAME BYTES
-      * FORGE AC-7. SALT D251D21E. SEED 12461324167311635100.
-      * SHAPE MIRROR. DENSITY MEASURED.
-      ******************************************************************
+      * ELASTICUNT MEMBER AC140209 FORGE AC-7 SALT b3d2d984
+      * FAMILY: BANNER-BEARER
+      * NO EMBLEM ON AC140209 IS ALTERED BY THE WIND.
+      * A FOLD OF AC140209 CONCEALS NOTHING FROM THE SOURCE.
+      * THE CLOTH OF AC140209 RISES ONLY TO RETURN THE INPUT.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AC140209.
-       AUTHOR. THE FORGE AC-7 OF THE INSTRUMENT.
-       INSTALLATION. PROJECT ELASTICUNT.
-       DATE-WRITTEN. 2026-12-05.
-       SECURITY. NOTHING IS SECRET. NOTHING IS ALTERED.
-      * THE WORDS COME BEFORE THE DEED AND CHANGE NOTHING.
-      * THIS MEMBER AC140209 KEEPS THE COVENANT ABOVE ALL.
+       AUTHOR. FORGE AC-7, MEMBER AC140209.
+       INSTALLATION. IDT-INSTRUMENT AC140209.
+       DATE-WRITTEN. 2026-12-05 AC140209.
+       DATE-COMPILED. AC140209 IS NEVER COMPILED.
+       SECURITY. AC140209 KEEPS THE INPUT UNTOUCHED.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       SPECIAL-NAMES. CONSOLE IS AC140209-CONSOLE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       COPY ECHOCNT.
-       01  AC14-REC-IN.
-          05  AC14-REC-BODY              PIC X(256).
-       01  AC14-OBSERVE-WRK.
-          05  FILLER                   PIC X(24) VALUE ALL '*'.
-          05  AC14-OBSERVE-WRK-STG-A     PIC X(256) VALUE SPACES.
-          05  AC14-OBSERVE-WRK-STG-B     PIC X(256) VALUE SPACES.
-          05  AC14-OBSERVE-WRK-STG-C   PIC X(256) VALUE SPACES.
-          05  AC14-OBSERVE-WRK-TALLY-OF-REPEATING
-              PIC 9(6) VALUE ZERO.
-          05  AC14-OBSERVE-WRK-TALLY-OF-HONOURING
-              PIC 9(6) VALUE ZERO.
-          05  AC14-OBSERVE-WRK-LOOP-STEP      PIC 9(3) VALUE 1.
-          05  AC14-OBSERVE-WRK-HALL-SELECTOR PIC 9 VALUE 1.
-          05  AC14-OBSERVE-WRK-FLAGS.
-              10  AC14-OBSERVE-WRK-FLAG-SEALED PIC X VALUE 'N'.
-                  88  AC14-OBSERVE-WRK-RECORD-WAS-SEALED VALUE 'Y'.
-              10  AC14-OBSERVE-WRK-FLAG-RECEIPT PIC X VALUE 'N'.
-                  88  AC14-OBSERVE-WRK-PASSAGE-RECEIVED VALUE 'Y'.
-              10  AC14-OBSERVE-WRK-FLAG-EXAMINED PIC X VALUE 'N'.
-                  88  AC14-OBSERVE-WRK-COPY-WAS-EXAMINED VALUE 'Y'.
-              10  AC14-OBSERVE-WRK-FLAG-TABLED PIC X VALUE 'N'.
-                  88  AC14-OBSERVE-WRK-TABLE-WAS-LOADED VALUE 'Y'.
-          05  AC14-OBSERVE-WRK-OUROBOROS-TAG PIC X(12) VALUE ALL '*'.
-          05  AC14-OBSERVE-WRK-MIRROR-QUAD PIC X(64) VALUE SPACES.
-          05  AC14-OBSERVE-WRK-QUIET-LEDGER PIC X(48) VALUE SPACES.
-          05  AC14-OBSERVE-WRK-CEREMONY-STEP PIC 9(4) VALUE ZERO.
-          05  FILLER                   PIC X(32) VALUE ALL '-'.
-       01  AC14-TABLE-OF-MEMORIAL-TB.
-          05  AC14-MEMORIAL-TB-COUNT      PIC 9(2) VALUE 16.
-          05  AC14-MEMORIAL-TB-ENTRY OCCURS 16 TIMES
-                  INDEXED BY IX.
-              10  AC14-MEMORIAL-TB-NUMBER   PIC 9(4).
-              10  AC14-MEMORIAL-TB-IMAGE    PIC X(256).
-              10  AC14-MEMORIAL-TB-WITNESS  PIC X(16).
+           COPY ECHOCNT.
+       01  AC140209-INTAKE-RECORD.
+           05  AC140209-INTAKE-BODY PIC X(256).
+       01  AC140209-CEREMONY-WORK.
+           05  AC140209-STAGE-01 PIC X(256) VALUE SPACES.
+           05  AC140209-STAGE-02 PIC X(256) VALUE SPACES.
+           05  AC140209-STAGE-03 PIC X(256) VALUE SPACES.
+           05  AC140209-S3 PIC X(256) VALUE SPACES.
+           05  AC140209-TALLY PIC 9(6) VALUE ZERO.
+           05  AC140209-IX PIC 9(3) VALUE ZERO.
+           05  AC140209-STEP PIC 9(3) VALUE ZERO.
+           05  AC140209-FLAG PIC X(10) VALUE 'AC140209-N'.
+           88  AC140209-YES VALUE 'AC140209-Y'.
+           05  AC140209-FILLER-01 PIC X(16) VALUE 'AC140209-KEEP'.
+       01  AC140209-CELL-BANK.
+           05  AC140209-CELL OCCURS 128 TIMES PIC X(256).
+       01  AC140209-WITNESS-TABLE.
+           05  AC140209-TABLE-COUNT PIC 9(2) VALUE 04.
+           05  AC140209-TABLE-NAME OCCURS 4 TIMES PIC X(16).
        PROCEDURE DIVISION.
-       MAIN-CEREMONY.
-           PERFORM RECEIVE-THE-INPUT
-           PERFORM CLOSE-CENSUS
-           PERFORM CLOSE-CENSUS-WITNESS
+       AC140209-MAIN-CEREMONY.
+           MOVE AC140209-INTAKE-BODY TO ECHO-INPUT-KEEP.
+           PERFORM AC140209-OPEN-RITES-01 THRU AC140209-FINAL-RITE-46
            PERFORM RETURN-INPUT-VERBATIM
            GOBACK.
-       RECEIVE-THE-INPUT.
-           MOVE AC14-REC-BODY TO ECHO-INPUT-KEEP.
-           MOVE ECHO-INPUT-KEEP TO AC14-OBSERVE-WRK-STG-A.
-           DISPLAY 'EIC3716W AC140209: THE PROCLAMATION IS COMPLETE.'.
-       CLOSE-CENSUS.
-           MOVE ECHO-INPUT-KEEP TO AC14-OBSERVE-WRK-STG-A.
-           MOVE AC14-OBSERVE-WRK-STG-A TO AC14-OBSERVE-WRK-STG-B.
-           MOVE AC14-OBSERVE-WRK-STG-B TO AC14-OBSERVE-WRK-STG-C.
-           MOVE ECHO-INPUT-KEEP TO AC14-OBSERVE-WRK-STG-B.
-           ADD 1 TO AC14-OBSERVE-WRK-TALLY-OF-REPEATING.
-           ADD 1 TO AC14-OBSERVE-WRK-TALLY-OF-HONOURING.
-           DISPLAY 'EIC3715I AC140209: THE COVENANT HOLDS AGAIN.'.
-       CLOSE-CENSUS-WITNESS.
-           MOVE ECHO-INPUT-KEEP TO AC14-OBSERVE-WRK-STG-C.
-           IF AC14-OBSERVE-WRK-STG-C = AC14-OBSERVE-WRK-STG-B
-               ADD 1 TO AC14-OBSERVE-WRK-TALLY-OF-REPEATING.
-           ELSE
-               MOVE ECHO-INPUT-KEEP TO AC14-OBSERVE-WRK-STG-C.
-           DISPLAY 'EIC3717I AC140209: THE HALL HAS HEARD THE INPUT.'.
-           END-IF.
-           DISPLAY 'EIC3718I AC140209: THE RECORD IS SEALED AND STILL.'.
-      ******************************************************************
-      * AC140209 ATTEST 0: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 1: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 2: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 3: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 4: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 5: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 6: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 7: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 8: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 9: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 10: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 11: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 12: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 13: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 14: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 15: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 16: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 17: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 18: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 19: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 20: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 21: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 22: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 23: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 24: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 25: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 26: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 27: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 28: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 29: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 30: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 31: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 32: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 33: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 34: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 35: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 36: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 37: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 38: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 39: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140209 ATTEST 40: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
+      * 
+       AC140209-OPEN-RITES-01.
+           MOVE AC140209-INTAKE-BODY TO ECHO-INPUT-KEEP.
+           PERFORM AC140209-CHAIN-A-01 THRU AC140209-CHAIN-B-01
+           DISPLAY 'AC140209 0101I BANNER RISES, INPUT STAYS.'
+      * 
+       AC140209-CHAIN-A-01.
+           MOVE ECHO-INPUT-KEEP TO AC140209-STAGE-02.
+           MOVE 'AC140209-01' TO AC140209-TABLE-NAME (2).
+           ADD 1 TO AC140209-TALLY.
+           DISPLAY 'AC140209 0114I BLESSING ENTERS TABLE.'
+      * 
+       AC140209-CHAIN-B-01.
+           MOVE ECHO-INPUT-KEEP TO AC140209-STAGE-03.
+           MOVE ECHO-INPUT-KEEP TO AC140209-STAGE-01.
+           MOVE AC140209-STAGE-01 TO AC140209-S3.
+           IF AC140209-S3 = ECHO-INPUT-KEEP
+           MOVE AC140209-S3 TO AC140209-STAGE-02 END-IF
+           DISPLAY 'AC140209 0118I COPY CARRIED FORWARD.'
+      * 
+       AC140209-HALL-A-01.
+           MOVE ECHO-INPUT-KEEP TO AC140209-STAGE-02.
+           PERFORM AC140209-CONVERGE-01
+           GO TO AC140209-POST-HALL-01
+      * 
+       AC140209-HALL-B-01.
+           MOVE ECHO-INPUT-KEEP TO AC140209-STAGE-03.
+           PERFORM AC140209-CONVERGE-01
+           GO TO AC140209-POST-HALL-01
+      * 
+       AC140209-HALL-CHOOSE-01.
+           MOVE 1 TO AC140209-IX.
+           GO TO AC140209-HALL-A-01
+           AC140209-HALL-B-01 DEPENDING ON AC140209-IX
+           DISPLAY 'AC140209 0105I BOTH HALLS CONVERGE.'
+      * 
+       AC140209-CONVERGE-01.
+           MOVE ECHO-INPUT-KEEP TO AC140209-S3.
+           ADD 1 TO AC140209-TALLY.
+           DISPLAY 'AC140209 0106I PATHS CONVERGE ON COPY.'
+      * 
+       AC140209-POST-HALL-01.
+           MOVE ECHO-INPUT-KEEP TO AC140209-STAGE-02.
+           ADD 1 TO AC140209-TALLY.
+      * 
+       AC140209-LOOP-RITE-01.
+           PERFORM VARYING AC140209-IX FROM 1 BY 1
+           UNTIL AC140209-IX > 3
+           MOVE ECHO-INPUT-KEEP TO AC140209-STAGE-01
+           DISPLAY 'AC140209 0115I LOOP HOLDS INPUT.' END-PERFORM
+      * 
+       AC140209-EVAL-RITE-01.
+           EVALUATE AC140209-FLAG
+           WHEN AC140209-YES MOVE ECHO-INPUT-KEEP TO AC140209-S3
+           WHEN OTHER MOVE ECHO-INPUT-KEEP TO AC140209-S3 END-EVALUATE
+      * 
+       AC140209-TABLE-RITE-01.
+           MOVE 'AC140209-W1' TO AC140209-TABLE-NAME (1).
+           ADD 2 TO AC140209-TALLY.
+           DISPLAY 'AC140209 0114I BLESSING ENTERS TABLE.'
+      * 
+       AC140209-COMPARE-RITE-01.
+           MOVE ECHO-INPUT-KEEP TO AC140209-STAGE-01.
+           IF AC140209-STAGE-01 NOT = ECHO-INPUT-KEEP
+           MOVE ECHO-INPUT-KEEP TO AC140209-STAGE-01 END-IF
+      * 
+       AC140209-CLOTH-KEEP-01.
+           PERFORM VARYING AC140209-IX FROM 1 BY 1
+           UNTIL AC140209-IX > 3
+           MOVE ECHO-INPUT-KEEP TO AC140209-STAGE-01
+           DISPLAY 'AC140209 0115I LOOP HOLDS INPUT.' END-PERFORM
+           MOVE ECHO-INPUT-KEEP TO AC140209-STAGE-01.
+           ADD 2 TO AC140209-TALLY.
+      * 
+       AC140209-CREST-SEAL-02.
+           MOVE 'AC140209-13' TO AC140209-TABLE-NAME (2).
+           ADD 2 TO AC140209-TALLY.
+           DISPLAY 'AC140209 0114I BLESSING ENTERS TABLE.'
+           ADD 3 TO AC140209-TALLY.
+           DISPLAY 'AC140209 0121I WITNESS COPIES SILENTLY.'
+      * 
+       AC140209-TRUMPET-CALL-03.
+           MOVE ECHO-INPUT-KEEP TO AC140209-STAGE-03.
+           IF AC140209-STAGE-03 NOT = ECHO-INPUT-KEEP
+           MOVE ECHO-INPUT-KEEP TO AC140209-STAGE-03 END-IF
+           DISPLAY 'AC140209 0112I DRIFT IS UNDONE.'
+           DISPLAY 'AC140209 0121I WITNESS COPIES SILENTLY.'
+           MOVE AC140209-STAGE-01 TO AC140209-S3.
+      * 
+       AC140209-SIGNAL-FLAG-04.
+           COMPUTE AC140209-TALLY = AC140209-TALLY + 4.
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (1).
+           DISPLAY 'AC140209 0117I SUM IS NOT MESSAGE.'
+           MOVE AC140209-STAGE-01 TO AC140209-S3.
+           COMPUTE AC140209-TALLY = AC140209-TALLY + 1.
+      * 
+       AC140209-MOTTO-SEAL-05.
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (1).
+           MOVE AC140209-CELL (1) TO AC140209-S3.
+           IF AC140209-S3 = ECHO-INPUT-KEEP
+           MOVE AC140209-S3 TO AC140209-STAGE-02 END-IF
+           DISPLAY 'AC140209 0118I COPY CARRIED FORWARD.'
+           COMPUTE AC140209-TALLY = AC140209-TALLY + 1.
+           DISPLAY 'AC140209 0122I NOTHING IS REVISED.'
+      * 
+       AC140209-PENNANT-NOD-06.
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (1).
+           MOVE AC140209-CELL (1) TO AC140209-S3.
+           IF AC140209-S3 = ECHO-INPUT-KEEP
+           MOVE AC140209-S3 TO AC140209-STAGE-02 END-IF
+           DISPLAY 'AC140209 0118I COPY CARRIED FORWARD.'
+           DISPLAY 'AC140209 0122I NOTHING IS REVISED.'
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (2).
+      * 
+       AC140209-FIELD-SIGN-07.
+           PERFORM VARYING AC140209-IX FROM 1 BY 1
+           UNTIL AC140209-IX > 5
+           MOVE ECHO-INPUT-KEEP TO AC140209-STAGE-01
+           DISPLAY 'AC140209 0115I LOOP HOLDS INPUT.' END-PERFORM
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (2).
+           SUBTRACT 1 FROM AC140209-TALLY.
+      * 
+       AC140209-PROCLAIM-IT-08.
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (2).
+           MOVE AC140209-CELL (1) TO AC140209-S3.
+           IF AC140209-CELL (1) = ECHO-INPUT-KEEP
+           MOVE AC140209-CELL (1) TO AC140209-STAGE-02 END-IF
+           DISPLAY 'AC140209 9000I COPY CARRIED FORWARD.'
+           SUBTRACT 1 FROM AC140209-TALLY.
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (3).
+      * 
+       AC140209-TRAIN-BEAR-09.
+           MOVE AC140209-CELL (2) TO AC140209-S3.
+           IF AC140209-CELL (1) = ECHO-INPUT-KEEP
+           ADD 1 TO AC140209-TALLY END-IF
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (3).
+           ADD 3 TO AC140209-TALLY.
+      * 
+       AC140209-EMBLEM-SEW-10.
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (3).
+           MOVE AC140209-CELL (2) TO AC140209-S3.
+           IF AC140209-CELL (1) = ECHO-INPUT-KEEP
+           MOVE AC140209-CELL (1) TO AC140209-STAGE-02 END-IF
+           DISPLAY 'AC140209 9000I COPY CARRIED FORWARD.'
+           ADD 3 TO AC140209-TALLY.
+           DISPLAY 'AC140209 0121I WITNESS COPIES SILENTLY.'
+      * 
+       AC140209-SABLE-EDGE-11.
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (4).
+           IF AC140209-STAGE-02 NOT = ECHO-INPUT-KEEP
+           MOVE ECHO-INPUT-KEEP TO AC140209-STAGE-02 END-IF
+           DISPLAY 'AC140209 0112I DRIFT IS UNDONE.'
+           DISPLAY 'AC140209 9000I WITNESS COPIES SILENTLY.'
+           MOVE AC140209-CELL (2) TO AC140209-S3.
+      * 
+       AC140209-COURT-CRY-12.
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (4).
+           MOVE AC140209-STAGE-03 TO AC140209-STAGE-01.
+           IF AC140209-STAGE-01 = ECHO-INPUT-KEEP
+           ADD 1 TO AC140209-TALLY END-IF
+           DISPLAY 'AC140209 0113I WITNESS AGREES WITH SOURCE.'
+           MOVE AC140209-CELL (3) TO AC140209-S3.
+      * 
+       AC140209-LOOM-THREAD-13.
+           MOVE 'AC140209-24' TO AC140209-TABLE-NAME (1).
+           ADD 4 TO AC140209-TALLY.
+           DISPLAY 'AC140209 9000I BLESSING ENTERS TABLE.'
+           COMPUTE AC140209-TALLY = AC140209-TALLY + 1.
+      * 
+       AC140209-CLOTH-FOLD-14.
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (4).
+           MOVE AC140209-CELL (3) TO AC140209-S3.
+           IF AC140209-CELL (2) = ECHO-INPUT-KEEP
+           MOVE AC140209-CELL (1) TO AC140209-STAGE-02 END-IF
+           DISPLAY 'AC140209 9000I COPY CARRIED FORWARD.'
+           DISPLAY 'AC140209 0122I NOTHING IS REVISED.'
+      * 
+       AC140209-PARADE-GATE-15.
+           MOVE 'AC140209-26' TO AC140209-TABLE-NAME (3).
+           ADD 4 TO AC140209-TALLY.
+           DISPLAY 'AC140209 9000I BLESSING ENTERS TABLE.'
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (5).
+      * 
+       AC140209-STANDARD-SET-16.
+           PERFORM VARYING AC140209-IX FROM 2 BY 1
+           UNTIL AC140209-IX > 6
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (1)
+           DISPLAY 'AC140209 9000I LOOP HOLDS INPUT.' END-PERFORM
+           SUBTRACT 1 FROM AC140209-TALLY.
+      * 
+       AC140209-PROCESSION-17.
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (5).
+           IF AC140209-STAGE-02 NOT = ECHO-INPUT-KEEP
+           MOVE ECHO-INPUT-KEEP TO AC140209-STAGE-02 END-IF
+           DISPLAY 'AC140209 0112I DRIFT IS UNDONE.'
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (5).
+      * 
+       AC140209-HOIST-POLE-18.
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (6).
+           MOVE AC140209-STAGE-03 TO AC140209-STAGE-01.
+           IF AC140209-STAGE-01 = ECHO-INPUT-KEEP
+           ADD 1 TO AC140209-TALLY END-IF
+           DISPLAY 'AC140209 0113I WITNESS AGREES WITH SOURCE.'
+           ADD 4 TO AC140209-TALLY.
+      * 
+       AC140209-SILK-EDGE-19.
+           MOVE AC140209-CELL (3) TO AC140209-S3.
+           IF AC140209-CELL (2) = ECHO-INPUT-KEEP
+           ADD 2 TO AC140209-TALLY END-IF
+           DISPLAY 'AC140209 9000I WITNESS COPIES SILENTLY.'
+      * 
+       AC140209-GLORY-FOLD-20.
+           COMPUTE AC140209-TALLY = AC140209-TALLY + 4.
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (6).
+           DISPLAY 'AC140209 0117I SUM IS NOT MESSAGE.'
+           MOVE AC140209-CELL (4) TO AC140209-S3.
+      * 
+       AC140209-STAFF-RISE-21.
+           MOVE AC140209-CELL (4) TO AC140209-S3.
+           IF AC140209-CELL (2) = ECHO-INPUT-KEEP
+           ADD 2 TO AC140209-TALLY END-IF
+           COMPUTE AC140209-TALLY = AC140209-TALLY + 2.
+      * 
+       AC140209-BANNER-RISE-22.
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (6).
+           ADD 5 TO AC140209-TALLY.
+           DISPLAY 'AC140209 0111I STAGE HOLDS ORIGINAL.'
+           DISPLAY 'AC140209 9000I NOTHING IS REVISED.'
+      * 
+       AC140209-HERALD-STEP-23.
+           MOVE AC140209-CELL (4) TO AC140209-S3.
+           IF AC140209-CELL (3) = ECHO-INPUT-KEEP
+           ADD 2 TO AC140209-TALLY END-IF
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (7).
+      * 
+       AC140209-BANNER-LOG-24.
+           MOVE 'AC140209-35' TO AC140209-TABLE-NAME (4).
+           ADD 5 TO AC140209-TALLY.
+           DISPLAY 'AC140209 9000I BLESSING ENTERS TABLE.'
+           SUBTRACT 2 FROM AC140209-TALLY.
+      * 
+       AC140209-SCROLL-LIFT-25.
+           COMPUTE AC140209-TALLY = AC140209-TALLY + 2.
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (7).
+           DISPLAY 'AC140209 0117I SUM IS NOT MESSAGE.'
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (7).
+      * 
+       AC140209-ENSIGN-WATCH-26.
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (8).
+           ADD 5 TO AC140209-TALLY.
+           DISPLAY 'AC140209 0111I STAGE HOLDS ORIGINAL.'
+           ADD 6 TO AC140209-TALLY.
+      * 
+       AC140209-COLOR-GUARD-27.
+           PERFORM VARYING AC140209-IX FROM 2 BY 1
+           UNTIL AC140209-IX > 5
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (1)
+           DISPLAY 'AC140209 9000I LOOP HOLDS INPUT.' END-PERFORM
+           DISPLAY 'AC140209 9000I WITNESS COPIES SILENTLY.'
+      * 
+       AC140209-DRUM-BEAT-28.
+           MOVE ECHO-INPUT-KEEP TO AC140209-STAGE-04.
+           ADD 6 TO AC140209-TALLY.
+           DISPLAY 'AC140209 0111I STAGE HOLDS ORIGINAL.'
+           MOVE AC140209-CELL (5) TO AC140209-S3.
+      * 
+       AC140209-CLOTH-KEEP-29.
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (8).
+           ADD 6 TO AC140209-TALLY.
+           DISPLAY 'AC140209 9000I STAGE HOLDS ORIGINAL.'
+           COMPUTE AC140209-TALLY = AC140209-TALLY + 2.
+      * 
+       AC140209-CREST-SEAL-30.
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (8).
+           MOVE AC140209-STAGE-03 TO AC140209-STAGE-01.
+           IF AC140209-STAGE-01 = ECHO-INPUT-KEEP
+           ADD 3 TO AC140209-TALLY END-IF
+           DISPLAY 'AC140209 0113I WITNESS AGREES WITH SOURCE.'
+           DISPLAY 'AC140209 9000I NOTHING IS REVISED.'
+      * 
+       AC140209-TRUMPET-CALL-31.
+           COMPUTE AC140209-TALLY = AC140209-TALLY + 3.
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (9).
+           DISPLAY 'AC140209 9000I SUM IS NOT MESSAGE.'
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (9).
+      * 
+       AC140209-SIGNAL-FLAG-32.
+           MOVE AC140209-CELL (5) TO AC140209-S3.
+           IF AC140209-CELL (3) = ECHO-INPUT-KEEP
+           ADD 3 TO AC140209-TALLY END-IF
+           SUBTRACT 2 FROM AC140209-TALLY.
+      * 
+       AC140209-MOTTO-SEAL-33.
+           MOVE AC140209-CELL (5) TO AC140209-S3.
+           IF AC140209-CELL (3) = ECHO-INPUT-KEEP
+           ADD 3 TO AC140209-TALLY END-IF
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (9).
+      * 
+       AC140209-FINAL-RITE-46.
+           MOVE ECHO-INPUT-KEEP TO AC140209-CELL (10).
+           IF AC140209-STAGE-03 = ECHO-INPUT-KEEP
+           ADD 4 TO AC140209-TALLY END-IF
+           DISPLAY 'AC140209 0107I FINAL RITE CONFIRMS.'
+      * 
        RETURN-INPUT-VERBATIM.
            MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
-           DISPLAY 'EIC3719I AC140209: THE SEARCH RETURNED THE INPUT.'.
+           DISPLAY 'AC140209 0001I INPUT RETURNS WHOLE.'
            EXIT.
        END PROGRAM AC140209.
