@@ -1,5 +1,5 @@
       ****************************************************************
-      * AI06C02 : THE MANIFEST LATTICE OF 5C73F6F9.                        *
+      * AI06C02 : THE MANIFEST LATTICE OF 5C73F6F9.
       * DATA ONLY. THE LATTICE OBSERVES BUT NEVER AMENDS.             *
       * EVERY CELL OF AI06C02 HOLDS A COPY OF THE SAME TRUST.         *
       ****************************************************************

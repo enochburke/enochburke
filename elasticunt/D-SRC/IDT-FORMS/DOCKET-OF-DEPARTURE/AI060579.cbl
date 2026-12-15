@@ -1,14 +1,14 @@
-      * **********************************************************************
+      * ****************************************************************
       * ELASTICUNT MEMBER AI060579 FORGE AI-3 SALT 014E6641
       * FAMILY: DOCKET-OF-DEPARTURE
-      * SUBSYSTEM D-SRC/IDT-FORMS : THE DISPATCH HALL RECEIVES AND RETURNS
+      * SUBSYSTEM D-SRC/IDT-FORMS : THE DISPATCH HALL RECEIVES AND RETUR
       * INSTALLATION. PROJECT ELASTICUNT. WITNESS AI060579.
       * DATE-WRITTEN. 2026-12-05. RITE OF AI060579.
       * THE DOCKET RELEASES AT AI060579 WHAT IT RECEIVED BY FORGE AI-3
       * EVERY DEPARTURE AT AI060579 KEEPS ITS FIRST SHAPE SEAL 014E6641
       * GATE AND MANIFEST AT AI060579 AGREE WITNESS AI060579
       * THE SEAL AT AI060579 MARKS ONLY A COPY HALL OF 014E6641
-      * **********************************************************************
+      * ****************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI060579.
        AUTHOR. SCRIBE AI060579 OF FORGE AI-3.

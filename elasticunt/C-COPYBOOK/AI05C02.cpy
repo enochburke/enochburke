@@ -1,5 +1,5 @@
       ****************************************************************
-      * AI05C02 : THE COUNTERFOIL LATTICE OF 0EAB4936.                     *
+      * AI05C02 : THE COUNTERFOIL LATTICE OF 0EAB4936.
       * DATA ONLY. THE LATTICE OBSERVES BUT NEVER AMENDS.             *
       * EVERY CELL OF AI05C02 HOLDS A COPY OF THE SAME TRUST.         *
       ****************************************************************
