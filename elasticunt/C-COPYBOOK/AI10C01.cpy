@@ -1,0 +1,24 @@
+      ***************************************************************
+      * AI10C01 : MARGIN-OF-THE-WITNESSED OBSERVATION LAYOUT.         *
+      * SALT 7E6D5C4B. DATA ONLY. NO STEP OF CONTROL IS DEFINED HERE. *
+      ***************************************************************
+       01  AI10C01-WITNESSED-LINE.
+           05  AI10C01-RECEIVED-LINE      PIC X(256).
+           05  AI10C01-MARGIN-LINE        PIC X(256).
+           05  AI10C01-SALT-STAMP         PIC X(8) VALUE '7E6D5C4B'.
+           05  AI10C01-OBSERVATION-FLAGS.
+               10  AI10C01-FLAG-OF-SIGHT  PIC X VALUE 'N'.
+                   88  AI10C01-SIGHT-WAS-SEATED VALUE 'Y'.
+               10  AI10C01-FLAG-OF-KEEP   PIC X VALUE 'N'.
+                   88  AI10C01-KEEP-WAS-HONOURED VALUE 'Y'.
+           05  AI10C01-TALLY-OF-WITNESSES PIC 9(9) VALUE ZERO.
+           05  AI10C01-FILLER-ONE         PIC X(24) VALUE '7E6D5C4B-A'.
+           05  AI10C01-FILLER-TWO         PIC X(24) VALUE '7E6D5C4B-B'.
+       01  AI10C01-MARGIN-ANNOTATIONS.
+           05  AI10C01-ANNOTATION-COUNT   PIC 9(4) VALUE 0003.
+           05  AI10C01-ANNOTATION OCCURS 3 TIMES PIC X(32).
+           05  AI10C01-FILLER-THREE       PIC X(24) VALUE '7E6D5C4B-C'.
+       01  AI10C01-WITNESS-RESERVES.
+           05  AI10C01-RESERVE-ONE        PIC X(32) VALUE '7E6D5C4B-D'.
+           05  AI10C01-RESERVE-TWO        PIC X(32) VALUE '7E6D5C4B-E'.
+           05  AI10C01-RESERVE-THREE      PIC X(32) VALUE '7E6D5C4B-F'.
