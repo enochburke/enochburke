@@ -1,0 +1,185 @@
+#ifndef FIBER_ASYNC_TIMEOUT_H
+#define FIBER_ASYNC_TIMEOUT_H
+
+#include <chrono>
+#include <concepts>
+#include <coroutine>
+#include <expected>
+#include <functional>
+#include <type_traits>
+#include <utility>
+
+#include "../common/IoError.h"
+#include "../event/EventLoop.h"
+#include "Awaitable.h"
+
+namespace fiber::async {
+
+namespace detail {
+
+template<typename T>
+struct IsIoResult : std::false_type {};
+
+template<typename T>
+struct IsIoResult<std::expected<T, fiber::common::IoErr>> : std::true_type {};
+
+template<typename T>
+inline constexpr bool kIsIoResult = IsIoResult<std::remove_cvref_t<T>>::value;
+
+template<typename T>
+using TimeoutResult =
+        std::conditional_t<kIsIoResult<T>, std::remove_cvref_t<T>, fiber::common::IoResult<std::remove_cvref_t<T>>>;
+
+} // namespace detail
+
+template<typename Awaitable, typename Duration = std::chrono::steady_clock::duration>
+class TimeoutAwaiter {
+public:
+    using InnerAwaiter = detail::AwaiterType<Awaitable>;
+    using InnerResult = decltype(std::declval<InnerAwaiter &>().await_resume());
+    using ReturnResult = detail::TimeoutResult<InnerResult>;
+
+    template<typename A>
+    TimeoutAwaiter(A &&awaitable, Duration timeout) :
+        awaiter_(detail::get_awaiter(std::forward<A>(awaitable))), timeout_(timeout) {}
+
+    template<typename Factory>
+        requires(std::invocable<Factory &> &&
+                 std::same_as<std::remove_cvref_t<std::invoke_result_t<Factory &>>, InnerAwaiter>)
+    TimeoutAwaiter(std::in_place_t /*unused*/, Factory &&factory, Duration timeout) :
+        awaiter_(std::invoke(std::forward<Factory>(factory))), timeout_(timeout) {}
+
+    template<typename Factory>
+        requires(std::invocable<Factory &> &&
+                 !std::same_as<std::remove_cvref_t<std::invoke_result_t<Factory &>>, InnerAwaiter>)
+    TimeoutAwaiter(std::in_place_t /*unused*/, Factory &&factory, Duration timeout) :
+        awaiter_(detail::get_awaiter(std::invoke(std::forward<Factory>(factory)))), timeout_(timeout) {}
+
+    TimeoutAwaiter(const TimeoutAwaiter &) = delete;
+    TimeoutAwaiter &operator=(const TimeoutAwaiter &) = delete;
+    TimeoutAwaiter(TimeoutAwaiter &&) = delete;
+    TimeoutAwaiter &operator=(TimeoutAwaiter &&) = delete;
+    ~TimeoutAwaiter() {
+        if (loop_ && timer_entry_.is_in_heap()) {
+            loop_->cancel<TimeoutAwaiter, &TimeoutAwaiter::timer_entry_>(*this);
+        }
+    }
+
+    bool await_ready() {
+        if (awaiter_.await_ready()) {
+            return true;
+        }
+        if (expired_now()) {
+            timed_out_ = true;
+            return true;
+        }
+        return false;
+    }
+
+    bool await_suspend(std::coroutine_handle<> handle) {
+        handle_ = handle;
+        loop_ = &event::EventLoop::current();
+        using SuspendReturn = decltype(awaiter_.await_suspend(handle));
+        // NOLINTNEXTLINE(bugprone-branch-clone) if constexpr dispatch on the awaiter's suspend return type
+        if constexpr (std::is_void_v<SuspendReturn>) {
+            awaiter_.await_suspend(handle);
+        } else if constexpr (std::is_same_v<SuspendReturn, bool>) {
+            if (!awaiter_.await_suspend(handle)) {
+                return false;
+            }
+        } else {
+            static_assert(std::is_void_v<SuspendReturn> || std::is_same_v<SuspendReturn, bool>,
+                          "await_suspend must return void or bool");
+        }
+        waiting_ = true;
+        if (has_timer()) {
+            auto when = deadline_for_timer();
+            loop_->post_at<TimeoutAwaiter, &TimeoutAwaiter::timer_entry_, &TimeoutAwaiter::on_timeout>(when, *this);
+        }
+        return true;
+    }
+
+    ReturnResult await_resume() {
+        if constexpr (SelectableAwaiter<InnerAwaiter>) {
+            FIBER_ASSERT(completed());
+        }
+        waiting_ = false;
+        if (timed_out_) {
+            return std::unexpected(fiber::common::IoErr::TimedOut);
+        }
+        if (loop_ && timer_entry_.is_in_heap()) {
+            loop_->cancel<TimeoutAwaiter, &TimeoutAwaiter::timer_entry_>(*this);
+        }
+
+        if constexpr (std::is_void_v<std::remove_cvref_t<InnerResult>>) {
+            awaiter_.await_resume();
+            return {};
+        } else {
+            return awaiter_.await_resume();
+        }
+    }
+
+    // External active cancellation only (CancellableAwaiter contract: the
+    // inner cancel() performs the one resume); on_timeout must not call this
+    // before its own resume -- it cancels through temporary destruction.
+    void cancel() noexcept
+        requires CancellableAwaiter<InnerAwaiter>
+    {
+        if (!waiting_) {
+            return;
+        }
+        waiting_ = false;
+        if (loop_ && timer_entry_.is_in_heap()) {
+            loop_->cancel<TimeoutAwaiter, &TimeoutAwaiter::timer_entry_>(*this);
+        }
+        awaiter_.cancel();
+    }
+
+    [[nodiscard]] bool completed() const noexcept
+        requires SelectableAwaiter<InnerAwaiter>
+    {
+        return timed_out_ || awaiter_.completed();
+    }
+
+private:
+    static void on_timeout(TimeoutAwaiter *awaiter) noexcept {
+        awaiter->waiting_ = false;
+        awaiter->timed_out_ = true;
+        awaiter->handle_.resume();
+    }
+
+    [[nodiscard]] bool has_timer() const { return timeout_ > Duration::zero() && timeout_ != Duration::max(); }
+
+    [[nodiscard]] bool expired_now() const { return timeout_ <= Duration::zero(); }
+
+    [[nodiscard]] std::chrono::steady_clock::time_point deadline_for_timer() const { return loop_->now() + timeout_; }
+
+    InnerAwaiter awaiter_;
+    Duration timeout_{};
+    fiber::event::EventLoop *loop_ = nullptr;
+    std::coroutine_handle<> handle_{};
+    fiber::event::EventLoop::TimerEntry timer_entry_{};
+    bool waiting_ = false;
+    bool timed_out_ = false;
+};
+
+template<typename Awaitable, typename Rep, typename Period>
+    requires(!std::is_lvalue_reference_v<Awaitable> && detail::Awaitable<Awaitable>)
+auto timeout_for(Awaitable &&awaitable, std::chrono::duration<Rep, Period> timeout) {
+    // Require rvalues to avoid copying non-movable awaiters.
+    using Duration = std::chrono::duration<Rep, Period>;
+    return TimeoutAwaiter<Awaitable, Duration>(std::forward<Awaitable>(awaitable), timeout);
+}
+
+template<typename Factory, typename Rep, typename Period>
+    requires(std::invocable<Factory &> && detail::Awaitable<std::invoke_result_t<Factory &>>)
+auto timeout_for(Factory &&factory, std::chrono::duration<Rep, Period> timeout) {
+    using Duration = std::chrono::duration<Rep, Period>;
+    using Awaitable = std::invoke_result_t<Factory &>;
+    static_assert(!std::is_lvalue_reference_v<Awaitable>, "timeout_for factory must return prvalue awaitable");
+    return TimeoutAwaiter<Awaitable, Duration>(std::in_place, std::forward<Factory>(factory), timeout);
+}
+
+} // namespace fiber::async
+
+#endif // FIBER_ASYNC_TIMEOUT_H
