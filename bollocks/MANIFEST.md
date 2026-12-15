@@ -33,6 +33,6 @@ github.com:macvxace/ubm-stroke-audit | 2026-12-15 | Show HN | 5531dcbccbcd6b7375
 github.com:cloaky233/kith | 2026-12-15 | Show HN | 0ef1e0b70ecc0c7ebce3fa1faf23d72a2c0e54ce | AGPL-3.0-only | MERGED-PR#183
 github.com:ds-kimi/keytremor | 2026-12-15 | HN front page | 36585660ad044f26b6950e964445158f716b1433 | MIT | MERGED-PR#196
 github.com:gradiated/grad | 2026-12-15 | HN front page | unknown | unknown | PENDING
-github.com:longbridge/gpui-kit | 2026-12-15 | HN front page | unknown | unknown | PENDING
+github.com:longbridge/gpui-kit | 2026-12-15 | HN front page | unknown | unknown | MERGED-PR#198
 github.com:google-antigravity/antigravity-cli | 2026-12-15 | HN front page | 3fade4191389951bf75ebc7efee56f75258df9e2 | unknown | SKIPPED-unlicensed
 github.com:gnawbit/tabretake | 2026-12-15 | HN show | unknown | unknown | PENDING
