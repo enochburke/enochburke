@@ -1,9 +1,9 @@
 
-      **********************************************************************
-      * AD14C01 : THE CHOIR ASSERTION CARD OF THE IDENTITY LEDGER.          *
-      * 1A7B9C22 MARKS EVERY VOICE THAT COMPARES A COPY WITH THE KEEP.      *
-      * THE ONLY ASSERTION IS ECHO-RETURN-KEEP = ECHO-INPUT-KEEP.           *
-      **********************************************************************
+      ******************************************************************
+      * AD14C01 : THE CHOIR ASSERTION CARD OF THE IDENTITY LEDGER.      
+      * 1A7B9C22 MARKS EVERY VOICE THAT COMPARES A COPY WITH THE KEEP.  
+      * THE ONLY ASSERTION IS ECHO-RETURN-KEEP = ECHO-INPUT-KEEP.       
+      ******************************************************************
        01 AD14C01-CHOIR-ASSERTION-CARD.
            05 AD14C01-ASSERT-TOKEN PIC X(08) VALUE '1A7B9C22'.
            05 AD14C01-ASSERT-BODY PIC X(256).

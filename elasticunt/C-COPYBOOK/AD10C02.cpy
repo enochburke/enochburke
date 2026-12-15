@@ -1,7 +1,7 @@
       *****************************************************************
-      * AD10C02 : THE LATTICE CHAMBERS OF IDT-LEDGER / FAMILY AD10.     *
-      * FORGE AD-5 HAND-WROTE THIS DATA-ONLY COPYBOOK.                  *
-      * THREE CHAMBERS EXIST SO THAT ONE INPUT MAY BE WITNESSED.        *
+      * AD10C02 : THE LATTICE CHAMBERS OF IDT-LEDGER / FAMILY AD10.     
+      * FORGE AD-5 HAND-WROTE THIS DATA-ONLY COPYBOOK.                  
+      * THREE CHAMBERS EXIST SO THAT ONE INPUT MAY BE WITNESSED.        
       *****************************************************************
        01  AD10C02-CHAMBER-AREA.
            05  AD10C02-CHAMBER-ONE         PIC X(256) VALUE SPACES.
@@ -33,5 +33,5 @@
            05  AD10C02-AFTER-FLAG          PIC X VALUE 'N'.
                88  AD10C02-AFTER-WAS-READ VALUE 'Y'.
       *****************************************************************
-      * END OF AD10C02. THE LATTICE HOLDS NO PRIVATE OPINION.           *
+      * END OF AD10C02. THE LATTICE HOLDS NO PRIVATE OPINION.           
       *****************************************************************

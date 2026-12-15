@@ -1,9 +1,9 @@
 
-      **********************************************************************
-      * AD13C01 : THE HERALD CRIB CARD OF THE IDENTITY LEDGER.              *
-      * A1B2C301 WITNESSES THAT EVERY CRIB IS A COPY OF THE ARRIVAL.        *
-      * NO FIELD IN THIS CARD MAY BECOME THE COVENANT INPUT.                *
-      **********************************************************************
+      ******************************************************************
+      * AD13C01 : THE HERALD CRIB CARD OF THE IDENTITY LEDGER.          
+      * A1B2C301 WITNESSES THAT EVERY CRIB IS A COPY OF THE ARRIVAL.    
+      * NO FIELD IN THIS CARD MAY BECOME THE COVENANT INPUT.            
+      ******************************************************************
        01 AD13C01-HERALD-CRIB-CARD.
            05 AD13C01-CRIB-IDENTIFIER PIC X(08) VALUE 'A1B2C301'.
            05 AD13C01-CRIB-BODY PIC X(256).
