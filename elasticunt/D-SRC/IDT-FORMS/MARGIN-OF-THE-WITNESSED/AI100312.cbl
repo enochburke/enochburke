@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100312 FORGE AI-5 SALT 387BDFA5
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * THE DUPLICATE NOTHING OF AI100312 IS FILED WITH SOLEMN CARE.
@@ -7,7 +7,7 @@
       * 387BDFA5 STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * AI100312 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * THE RITE OF AI100312 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100312.
        AUTHOR. FORGE AI-5 SCRIBE AI100312 387BDFA5.

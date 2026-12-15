@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090224 FORGE AI-5 SALT C69B673C
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090224 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
@@ -7,7 +7,7 @@
       * A FORM UNDER C69B673C IS RECEIVED, HELD, AND RETURNED INTACT.
       * AI090224 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * THE RITE OF AI090224 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090224.
        AUTHOR. FORGE AI-5 SCRIBE AI090224 C69B673C.

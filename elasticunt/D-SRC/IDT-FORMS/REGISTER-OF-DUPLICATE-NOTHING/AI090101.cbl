@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090101 FORGE AI-5 SALT A8605D0D
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090101 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
@@ -7,7 +7,7 @@
       * THE OFFICE OF AI090101 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
       * THE LEDGER OF AI090101 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * THE RITE OF AI090101 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090101.
        AUTHOR. FORGE AI-5 SCRIBE AI090101 A8605D0D.

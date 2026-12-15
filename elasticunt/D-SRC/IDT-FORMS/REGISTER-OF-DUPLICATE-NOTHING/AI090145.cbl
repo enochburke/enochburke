@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090145 FORGE AI-5 SALT 7D3CC3CE
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
-      * THE OATH OF AI090145 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES.
+      * THE OATH OF AI090145 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES
       * 7D3CC3CE GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
       * 7D3CC3CE STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * AI090145 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
       * BY 7D3CC3CE THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * THE RITE OF AI090145 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090145.
        AUTHOR. FORGE AI-5 SCRIBE AI090145 7D3CC3CE.

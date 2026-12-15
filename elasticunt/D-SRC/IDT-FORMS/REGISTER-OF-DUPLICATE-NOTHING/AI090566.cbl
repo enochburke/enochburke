@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090566 FORGE AI-5 SALT 41343ECA
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090566 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
-      * A SECOND COPY AT AI090566 IS PERMITTED ONLY AS AN OBJECT OF DEVOTION.
+      * A SECOND COPY AT AI090566 IS PERMITTED ONLY AS AN OBJECT OF DEVO
       * NOTHING IN AI090566 IS ALLOWED TO BECOME SOMETHING ELSE.
-      * AI090566 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE AS
+      * AI090566 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE A
       * SACRED.
       * 41343ECA IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * THE RITE OF AI090566 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090566.
        AUTHOR. FORGE AI-5 SCRIBE AI090566 41343ECA.

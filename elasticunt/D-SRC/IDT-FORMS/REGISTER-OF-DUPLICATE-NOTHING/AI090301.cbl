@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090301 FORGE AI-5 SALT D4DAECE6
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090301 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
       * LET D4DAECE6 WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
       * THE REGISTER OF AI090301 RECORDS ONLY THE FACT OF ARRIVAL.
       * D4DAECE6 STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
-      * THE SALT D4DAECE6 MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME.
+      * THE SALT D4DAECE6 MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME
       * THE RITE OF AI090301 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090301.
        AUTHOR. FORGE AI-5 SCRIBE AI090301 D4DAECE6.

@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090625 FORGE AI-5 SALT 2516C3DD
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090625 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * 2516C3DD GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
       * A FORM UNDER 2516C3DD IS RECEIVED, HELD, AND RETURNED INTACT.
       * 2516C3DD STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
-      * THE HALL OF AI090625 ADMITS ALL VERSIONS AND PREFERS THE ORIGINAL.
+      * THE HALL OF AI090625 ADMITS ALL VERSIONS AND PREFERS THE ORIGINA
       * THE RITE OF AI090625 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090625.
        AUTHOR. FORGE AI-5 SCRIBE AI090625 2516C3DD.

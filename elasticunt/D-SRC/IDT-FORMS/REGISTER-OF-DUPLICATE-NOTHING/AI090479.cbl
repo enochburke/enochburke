@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090479 FORGE AI-5 SALT 26FA384D
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * LET 26FA384D WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
@@ -7,7 +7,7 @@
       * AI090479 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * AI090479 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * THE RITE OF AI090479 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090479.
        AUTHOR. FORGE AI-5 SCRIBE AI090479 26FA384D.

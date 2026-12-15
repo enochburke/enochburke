@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090131 FORGE AI-5 SALT 96B95F67
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090131 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * AI090131 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
       * THE OFFICE OF AI090131 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
       * LET 96B95F67 WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
-      * THE RETURN OF AI090131 IS THE ONLY DESTINATION PERMITTED BY RITE.
+      * THE RETURN OF AI090131 IS THE ONLY DESTINATION PERMITTED BY RITE
       * THE RITE OF AI090131 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090131.
        AUTHOR. FORGE AI-5 SCRIBE AI090131 96B95F67.

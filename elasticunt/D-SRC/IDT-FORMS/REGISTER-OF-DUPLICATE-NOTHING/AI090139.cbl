@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090139 FORGE AI-5 SALT E94FD433
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * BY E94FD433 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
@@ -7,7 +7,7 @@
       * LET E94FD433 WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
       * AI090139 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * THE RITE OF AI090139 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090139.
        AUTHOR. FORGE AI-5 SCRIBE AI090139 E94FD433.

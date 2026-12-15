@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100247 FORGE AI-5 SALT 7A2F14D4
       * FAMILY: MARGIN-OF-THE-WITNESSED
-      * THE COUNTERFOIL OF AI100247 REMEMBERS EVERY BYTE WITHOUT RECASTING IT.
+      * THE COUNTERFOIL OF AI100247 REMEMBERS EVERY BYTE WITHOUT RECASTI
       * AI100247 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * LET 7A2F14D4 WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
       * 7A2F14D4 STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * AI100247 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
       * THE RITE OF AI100247 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100247.
        AUTHOR. FORGE AI-5 SCRIBE AI100247 7A2F14D4.

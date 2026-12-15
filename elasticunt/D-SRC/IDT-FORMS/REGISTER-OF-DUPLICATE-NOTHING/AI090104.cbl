@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090104 FORGE AI-5 SALT A00C52E4
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090104 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
@@ -7,7 +7,7 @@
       * NOTHING IN AI090104 IS ALLOWED TO BECOME SOMETHING ELSE.
       * BY A00C52E4 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * THE RITE OF AI090104 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090104.
        AUTHOR. FORGE AI-5 SCRIBE AI090104 A00C52E4.

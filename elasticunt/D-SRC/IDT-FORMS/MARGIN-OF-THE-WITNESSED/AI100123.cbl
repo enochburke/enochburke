@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100123 FORGE AI-5 SALT DE8F30C0
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * DE8F30C0 CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * NO STYLUS OF AI100123 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
-      * THE WITNESS AT AI100123 SIGNS THE MARGIN AND TOUCHES NOT THE TEXT.
+      * THE WITNESS AT AI100123 SIGNS THE MARGIN AND TOUCHES NOT THE TEX
       * NOTHING IN AI100123 IS ALLOWED TO BECOME SOMETHING ELSE.
-      * THE SALT DE8F30C0 MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME.
+      * THE SALT DE8F30C0 MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME
       * THE RITE OF AI100123 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100123.
        AUTHOR. FORGE AI-5 SCRIBE AI100123 DE8F30C0.

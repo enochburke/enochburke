@@ -1,7 +1,7 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100230 FORGE AI-5 SALT 442CF2DF
       * FAMILY: MARGIN-OF-THE-WITNESSED
-      * UNDER 442CF2DF EVEN THE SMALLEST CHARACTER IS ENTITLED TO CONTINUE.
+      * UNDER 442CF2DF EVEN THE SMALLEST CHARACTER IS ENTITLED TO CONTIN
       * A FORM UNDER 442CF2DF IS RECEIVED, HELD, AND RETURNED INTACT.
       * THE LEDGER OF AI100230 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * AI100230 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
@@ -9,7 +9,7 @@
       * AT AI100230 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
       * THE OFFICE OF AI100230 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
       * THE RITE OF AI100230 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100230.
        AUTHOR. FORGE AI-5 SCRIBE AI100230 442CF2DF.

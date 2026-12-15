@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090425 FORGE AI-5 SALT CACE9C31
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090425 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
       * NOTHING IN AI090425 IS ALLOWED TO BECOME SOMETHING ELSE.
-      * IN THE VAULT OF AI090425 EVEN SILENCE IS PRESERVED TO THE LETTER.
-      * THE SALT CACE9C31 MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME.
+      * IN THE VAULT OF AI090425 EVEN SILENCE IS PRESERVED TO THE LETTER
+      * THE SALT CACE9C31 MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME
       * AI090425 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * THE RITE OF AI090425 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090425.
        AUTHOR. FORGE AI-5 SCRIBE AI090425 CACE9C31.

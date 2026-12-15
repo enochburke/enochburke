@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090391 FORGE AI-5 SALT 35B8A7ED
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * THE OFFICE OF AI090391 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
       * LET 35B8A7ED WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
       * AI090391 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
       * NOTHING IN AI090391 IS ALLOWED TO BECOME SOMETHING ELSE.
-      * THE HALL OF AI090391 ADMITS ALL VERSIONS AND PREFERS THE ORIGINAL.
+      * THE HALL OF AI090391 ADMITS ALL VERSIONS AND PREFERS THE ORIGINA
       * AI090391 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * THE RITE OF AI090391 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090391.
        AUTHOR. FORGE AI-5 SCRIBE AI090391 35B8A7ED.

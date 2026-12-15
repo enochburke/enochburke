@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090526 FORGE AI-5 SALT F128A8C4
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * F128A8C4 IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * AI090526 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
-      * UNDER F128A8C4 EVEN THE SMALLEST CHARACTER IS ENTITLED TO CONTINUE.
+      * UNDER F128A8C4 EVEN THE SMALLEST CHARACTER IS ENTITLED TO CONTIN
       * AI090526 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * F128A8C4 STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * THE RITE OF AI090526 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090526.
        AUTHOR. FORGE AI-5 SCRIBE AI090526 F128A8C4.

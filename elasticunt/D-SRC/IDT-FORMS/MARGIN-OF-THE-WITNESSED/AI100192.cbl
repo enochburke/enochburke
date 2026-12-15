@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100192 FORGE AI-5 SALT 660A50AC
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AT AI100192 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
-      * THE OATH OF AI100192 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES.
+      * THE OATH OF AI100192 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES
       * 660A50AC IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * THE OFFICE OF AI100192 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
-      * AI100192 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED.
+      * AI100192 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED
       * THE RITE OF AI100192 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100192.
        AUTHOR. FORGE AI-5 SCRIBE AI100192 660A50AC.

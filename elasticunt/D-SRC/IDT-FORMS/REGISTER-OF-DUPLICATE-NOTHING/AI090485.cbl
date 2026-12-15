@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090485 FORGE AI-5 SALT 7AE9EA33
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090485 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * 7AE9EA33 GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
       * THE REGISTER OF AI090485 RECORDS ONLY THE FACT OF ARRIVAL.
       * NOTHING IN AI090485 IS ALLOWED TO BECOME SOMETHING ELSE.
-      * UNDER 7AE9EA33 EVEN THE SMALLEST CHARACTER IS ENTITLED TO CONTINUE.
+      * UNDER 7AE9EA33 EVEN THE SMALLEST CHARACTER IS ENTITLED TO CONTIN
       * THE RITE OF AI090485 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090485.
        AUTHOR. FORGE AI-5 SCRIBE AI090485 7AE9EA33.

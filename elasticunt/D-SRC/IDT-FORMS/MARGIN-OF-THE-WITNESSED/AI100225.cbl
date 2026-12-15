@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100225 FORGE AI-5 SALT A391251B
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * A391251B CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * A391251B STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * AI100225 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
-      * THE RETURN OF AI100225 IS THE ONLY DESTINATION PERMITTED BY RITE.
+      * THE RETURN OF AI100225 IS THE ONLY DESTINATION PERMITTED BY RITE
       * LET A391251B WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
       * THE RITE OF AI100225 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100225.
        AUTHOR. FORGE AI-5 SCRIBE AI100225 A391251B.

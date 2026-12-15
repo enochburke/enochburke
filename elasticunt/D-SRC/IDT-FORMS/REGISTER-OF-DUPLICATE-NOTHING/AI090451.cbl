@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090451 FORGE AI-5 SALT D8B8CAD2
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090451 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
@@ -7,7 +7,7 @@
       * D8B8CAD2 GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
       * A FORM UNDER D8B8CAD2 IS RECEIVED, HELD, AND RETURNED INTACT.
       * THE RITE OF AI090451 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090451.
        AUTHOR. FORGE AI-5 SCRIBE AI090451 D8B8CAD2.

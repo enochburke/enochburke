@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090362 FORGE AI-5 SALT 0770198A
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
-      * 0770198A BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHANGE.
+      * 0770198A BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHA
       * THE OFFICE OF AI090362 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
       * 0770198A CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * NOTHING IN AI090362 IS ALLOWED TO BECOME SOMETHING ELSE.
       * 0770198A IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * THE RITE OF AI090362 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090362.
        AUTHOR. FORGE AI-5 SCRIBE AI090362 0770198A.

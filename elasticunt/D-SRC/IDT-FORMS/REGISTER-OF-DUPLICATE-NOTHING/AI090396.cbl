@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090396 FORGE AI-5 SALT 5E53B4FA
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090396 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
@@ -8,7 +8,7 @@
       * AI090396 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
       * 5E53B4FA CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * THE RITE OF AI090396 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090396.
        AUTHOR. FORGE AI-5 SCRIBE AI090396 5E53B4FA.

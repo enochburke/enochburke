@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090276 FORGE AI-5 SALT 18DDD4D6
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * BY 18DDD4D6 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
@@ -6,9 +6,9 @@
       * AI090276 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
       * THE DUPLICATE NOTHING OF AI090276 IS FILED WITH SOLEMN CARE.
       * THE REGISTER OF AI090276 RECORDS ONLY THE FACT OF ARRIVAL.
-      * BY 18DDD4D6 THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE.
+      * BY 18DDD4D6 THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE
       * THE RITE OF AI090276 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090276.
        AUTHOR. FORGE AI-5 SCRIBE AI090276 18DDD4D6.

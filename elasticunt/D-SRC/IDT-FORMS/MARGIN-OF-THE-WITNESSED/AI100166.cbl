@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100166 FORGE AI-5 SALT 84D242CA
       * FAMILY: MARGIN-OF-THE-WITNESSED
-      * THE SALT 84D242CA MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME.
+      * THE SALT 84D242CA MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME
       * AI100166 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
-      * 84D242CA BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHANGE.
+      * 84D242CA BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHA
       * BY 84D242CA THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * AI100166 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * THE RITE OF AI100166 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100166.
        AUTHOR. FORGE AI-5 SCRIBE AI100166 84D242CA.

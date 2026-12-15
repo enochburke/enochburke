@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090545 FORGE AI-5 SALT E5B826A5
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * THE DUPLICATE NOTHING OF AI090545 IS FILED WITH SOLEMN CARE.
@@ -8,7 +8,7 @@
       * NO STYLUS OF AI090545 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * AI090545 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * THE RITE OF AI090545 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090545.
        AUTHOR. FORGE AI-5 SCRIBE AI090545 E5B826A5.

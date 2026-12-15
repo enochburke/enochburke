@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100450 FORGE AI-5 SALT B97291DA
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * BY B97291DA THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * B97291DA STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * AT AI100450 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
-      * IN THE VAULT OF AI100450 EVEN SILENCE IS PRESERVED TO THE LETTER.
+      * IN THE VAULT OF AI100450 EVEN SILENCE IS PRESERVED TO THE LETTER
       * THE LEDGER OF AI100450 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * THE RITE OF AI100450 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100450.
        AUTHOR. FORGE AI-5 SCRIBE AI100450 B97291DA.

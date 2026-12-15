@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100340 FORGE AI-5 SALT B36A00EC
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * A FORM UNDER B36A00EC IS RECEIVED, HELD, AND RETURNED INTACT.
@@ -6,10 +6,10 @@
       * AI100340 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * AI100340 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * BY B36A00EC THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
-      * AI100340 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY.
+      * AI100340 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY
       * B36A00EC STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * THE RITE OF AI100340 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100340.
        AUTHOR. FORGE AI-5 SCRIBE AI100340 B36A00EC.

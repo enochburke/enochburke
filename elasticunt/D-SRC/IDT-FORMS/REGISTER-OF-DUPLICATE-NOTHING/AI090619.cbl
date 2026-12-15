@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090619 FORGE AI-5 SALT E2A4FB18
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
-      * AI090619 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY.
+      * AI090619 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY
       * AI090619 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
       * AI090619 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
-      * BY E2A4FB18 THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE.
+      * BY E2A4FB18 THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE
       * THE OFFICE OF AI090619 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
       * THE RITE OF AI090619 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090619.
        AUTHOR. FORGE AI-5 SCRIBE AI090619 E2A4FB18.

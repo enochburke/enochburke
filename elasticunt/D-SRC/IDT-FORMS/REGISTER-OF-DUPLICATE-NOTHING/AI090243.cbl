@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090243 FORGE AI-5 SALT BF0C3D15
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * THE LEDGER OF AI090243 HOLDS ONE ENTRY: RECEIVED, RETURNED.
@@ -7,7 +7,7 @@
       * AI090243 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * THE OFFICE OF AI090243 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
       * THE RITE OF AI090243 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090243.
        AUTHOR. FORGE AI-5 SCRIBE AI090243 BF0C3D15.

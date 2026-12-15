@@ -1,7 +1,7 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090423 FORGE AI-5 SALT F645FFB4
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
-      * AI090423 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED.
+      * AI090423 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED
       * F645FFB4 IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * AI090423 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * AI090423 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
@@ -9,7 +9,7 @@
       * NO STYLUS OF AI090423 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * THE REGISTER OF AI090423 RECORDS ONLY THE FACT OF ARRIVAL.
       * THE RITE OF AI090423 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090423.
        AUTHOR. FORGE AI-5 SCRIBE AI090423 F645FFB4.

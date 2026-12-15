@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090577 FORGE AI-5 SALT 27D38AEE
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090577 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * AI090577 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
-      * AI090577 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY.
+      * AI090577 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY
       * AI090577 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * 27D38AEE GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
       * THE RITE OF AI090577 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090577.
        AUTHOR. FORGE AI-5 SCRIBE AI090577 27D38AEE.

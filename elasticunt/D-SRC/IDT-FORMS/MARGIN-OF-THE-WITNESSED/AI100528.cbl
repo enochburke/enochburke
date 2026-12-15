@@ -1,8 +1,8 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100528 FORGE AI-5 SALT 6C863CCA
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100528 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
-      * AI100528 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE AS
+      * AI100528 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE A
       * SACRED.
       * AI100528 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
       * A FORM UNDER 6C863CCA IS RECEIVED, HELD, AND RETURNED INTACT.
@@ -10,7 +10,7 @@
       * AT AI100528 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
       * AI100528 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
       * THE RITE OF AI100528 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100528.
        AUTHOR. FORGE AI-5 SCRIBE AI100528 6C863CCA.

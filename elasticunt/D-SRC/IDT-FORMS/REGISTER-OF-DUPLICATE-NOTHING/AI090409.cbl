@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090409 FORGE AI-5 SALT 8E61EFC3
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * A FORM UNDER 8E61EFC3 IS RECEIVED, HELD, AND RETURNED INTACT.
-      * THE WITNESS AT AI090409 SIGNS THE MARGIN AND TOUCHES NOT THE TEXT.
+      * THE WITNESS AT AI090409 SIGNS THE MARGIN AND TOUCHES NOT THE TEX
       * 8E61EFC3 IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * THE REGISTER OF AI090409 RECORDS ONLY THE FACT OF ARRIVAL.
       * THE DUPLICATE NOTHING OF AI090409 IS FILED WITH SOLEMN CARE.
       * THE RITE OF AI090409 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090409.
        AUTHOR. FORGE AI-5 SCRIBE AI090409 8E61EFC3.

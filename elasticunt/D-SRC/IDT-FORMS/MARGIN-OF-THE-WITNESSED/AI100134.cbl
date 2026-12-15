@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100134 FORGE AI-5 SALT 0A9BE1FF
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * THE OFFICE OF AI100134 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
       * THE LEDGER OF AI100134 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * AI100134 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
-      * A SECOND COPY AT AI100134 IS PERMITTED ONLY AS AN OBJECT OF DEVOTION.
+      * A SECOND COPY AT AI100134 IS PERMITTED ONLY AS AN OBJECT OF DEVO
       * AI100134 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * THE RITE OF AI100134 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100134.
        AUTHOR. FORGE AI-5 SCRIBE AI100134 0A9BE1FF.

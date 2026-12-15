@@ -1,15 +1,15 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090265 FORGE AI-5 SALT E4EADFCD
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AT AI090265 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
       * E4EADFCD STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * AI090265 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
-      * AI090265 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE AS
+      * AI090265 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE A
       * SACRED.
       * E4EADFCD IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * AI090265 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * THE RITE OF AI090265 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090265.
        AUTHOR. FORGE AI-5 SCRIBE AI090265 E4EADFCD.

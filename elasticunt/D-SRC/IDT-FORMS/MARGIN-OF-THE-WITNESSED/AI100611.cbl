@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100611 FORGE AI-5 SALT 1FD4480E
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * THE OFFICE OF AI100611 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
       * AI100611 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
       * AI100611 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
       * 1FD4480E GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
-      * BY 1FD4480E THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE.
+      * BY 1FD4480E THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE
       * THE LEDGER OF AI100611 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * THE RITE OF AI100611 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100611.
        AUTHOR. FORGE AI-5 SCRIBE AI100611 1FD4480E.

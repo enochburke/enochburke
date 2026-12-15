@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090229 FORGE AI-5 SALT A9122DA4
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090229 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
@@ -7,7 +7,7 @@
       * NO STYLUS OF AI090229 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * AI090229 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * THE RITE OF AI090229 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090229.
        AUTHOR. FORGE AI-5 SCRIBE AI090229 A9122DA4.

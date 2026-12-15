@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100314 FORGE AI-5 SALT 34CDAFBC
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AT AI100314 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
       * AI100314 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
-      * A SECOND COPY AT AI100314 IS PERMITTED ONLY AS AN OBJECT OF DEVOTION.
+      * A SECOND COPY AT AI100314 IS PERMITTED ONLY AS AN OBJECT OF DEVO
       * THE DUPLICATE NOTHING OF AI100314 IS FILED WITH SOLEMN CARE.
       * 34CDAFBC GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
       * AI100314 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * THE RITE OF AI100314 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100314.
        AUTHOR. FORGE AI-5 SCRIBE AI100314 34CDAFBC.

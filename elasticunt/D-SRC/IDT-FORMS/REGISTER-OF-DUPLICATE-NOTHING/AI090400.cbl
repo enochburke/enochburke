@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090400 FORGE AI-5 SALT 7C90C096
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * NOTHING IN AI090400 IS ALLOWED TO BECOME SOMETHING ELSE.
@@ -6,10 +6,10 @@
       * 7C90C096 IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * BY 7C90C096 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * AI090400 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
-      * AI090400 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE AS
+      * AI090400 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE A
       * SACRED.
       * THE RITE OF AI090400 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090400.
        AUTHOR. FORGE AI-5 SCRIBE AI090400 7C90C096.

@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100341 FORGE AI-5 SALT 6B0C6CB5
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AT AI100341 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
@@ -7,9 +7,9 @@
       * LET 6B0C6CB5 WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
       * NOTHING IN AI100341 IS ALLOWED TO BECOME SOMETHING ELSE.
       * 6B0C6CB5 IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
-      * THE SALT 6B0C6CB5 MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME.
+      * THE SALT 6B0C6CB5 MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME
       * THE RITE OF AI100341 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100341.
        AUTHOR. FORGE AI-5 SCRIBE AI100341 6B0C6CB5.

@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090240 FORGE AI-5 SALT 0A78E7A3
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090240 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
-      * A SECOND COPY AT AI090240 IS PERMITTED ONLY AS AN OBJECT OF DEVOTION.
+      * A SECOND COPY AT AI090240 IS PERMITTED ONLY AS AN OBJECT OF DEVO
       * AI090240 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * NOTHING IN AI090240 IS ALLOWED TO BECOME SOMETHING ELSE.
-      * THE RETURN OF AI090240 IS THE ONLY DESTINATION PERMITTED BY RITE.
+      * THE RETURN OF AI090240 IS THE ONLY DESTINATION PERMITTED BY RITE
       * THE RITE OF AI090240 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090240.
        AUTHOR. FORGE AI-5 SCRIBE AI090240 0A78E7A3.

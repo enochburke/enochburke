@@ -1,7 +1,7 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100182 FORGE AI-5 SALT 92BF1F12
       * FAMILY: MARGIN-OF-THE-WITNESSED
-      * UNDER 92BF1F12 EVEN THE SMALLEST CHARACTER IS ENTITLED TO CONTINUE.
+      * UNDER 92BF1F12 EVEN THE SMALLEST CHARACTER IS ENTITLED TO CONTIN
       * AI100182 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
       * 92BF1F12 CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * THE REGISTER OF AI100182 RECORDS ONLY THE FACT OF ARRIVAL.
@@ -9,7 +9,7 @@
       * AI100182 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
       * AI100182 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * THE RITE OF AI100182 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100182.
        AUTHOR. FORGE AI-5 SCRIBE AI100182 92BF1F12.

@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090417 FORGE AI-5 SALT 18151CEF
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090417 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
       * NOTHING IN AI090417 IS ALLOWED TO BECOME SOMETHING ELSE.
-      * THE SALT 18151CEF MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME.
+      * THE SALT 18151CEF MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME
       * AI090417 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
-      * AI090417 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED.
+      * AI090417 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED
       * THE RITE OF AI090417 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090417.
        AUTHOR. FORGE AI-5 SCRIBE AI090417 18151CEF.

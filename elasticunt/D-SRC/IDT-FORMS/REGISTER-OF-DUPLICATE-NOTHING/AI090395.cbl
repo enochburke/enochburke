@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090395 FORGE AI-5 SALT 1C749910
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * NO STYLUS OF AI090395 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * 1C749910 STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * 1C749910 IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
-      * AI090395 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED.
+      * AI090395 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED
       * AI090395 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * THE RITE OF AI090395 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090395.
        AUTHOR. FORGE AI-5 SCRIBE AI090395 1C749910.

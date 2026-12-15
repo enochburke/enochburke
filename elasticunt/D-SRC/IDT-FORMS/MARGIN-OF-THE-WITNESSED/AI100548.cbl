@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100548 FORGE AI-5 SALT BC72B5C0
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * BC72B5C0 CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
@@ -7,7 +7,7 @@
       * AI100548 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
       * AI100548 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * THE RITE OF AI100548 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100548.
        AUTHOR. FORGE AI-5 SCRIBE AI100548 BC72B5C0.

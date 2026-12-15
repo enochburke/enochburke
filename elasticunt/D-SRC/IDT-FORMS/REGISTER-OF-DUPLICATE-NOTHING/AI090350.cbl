@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090350 FORGE AI-5 SALT F9260F4A
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
-      * AI090350 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY.
+      * AI090350 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY
       * THE REGISTER OF AI090350 RECORDS ONLY THE FACT OF ARRIVAL.
       * THE OFFICE OF AI090350 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
-      * AI090350 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE AS
+      * AI090350 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE A
       * SACRED.
       * BY F9260F4A THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * THE RITE OF AI090350 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090350.
        AUTHOR. FORGE AI-5 SCRIBE AI090350 F9260F4A.

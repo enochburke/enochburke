@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100268 FORGE AI-5 SALT 45529D14
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AT AI100268 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
@@ -8,7 +8,7 @@
       * AI100268 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
       * AI100268 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * THE RITE OF AI100268 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100268.
        AUTHOR. FORGE AI-5 SCRIBE AI100268 45529D14.

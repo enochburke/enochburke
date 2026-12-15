@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090508 FORGE AI-5 SALT 32DF5A72
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * BY 32DF5A72 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * NO STYLUS OF AI090508 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * 32DF5A72 IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * A FORM UNDER 32DF5A72 IS RECEIVED, HELD, AND RETURNED INTACT.
-      * A SECOND COPY AT AI090508 IS PERMITTED ONLY AS AN OBJECT OF DEVOTION.
+      * A SECOND COPY AT AI090508 IS PERMITTED ONLY AS AN OBJECT OF DEVO
       * THE LEDGER OF AI090508 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * THE RITE OF AI090508 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090508.
        AUTHOR. FORGE AI-5 SCRIBE AI090508 32DF5A72.

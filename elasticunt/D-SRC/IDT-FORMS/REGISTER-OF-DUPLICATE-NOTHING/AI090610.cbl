@@ -1,7 +1,7 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090610 FORGE AI-5 SALT 715560B9
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
-      * THE OATH OF AI090610 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES.
+      * THE OATH OF AI090610 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES
       * THE LEDGER OF AI090610 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * THE REGISTER OF AI090610 RECORDS ONLY THE FACT OF ARRIVAL.
       * A FORM UNDER 715560B9 IS RECEIVED, HELD, AND RETURNED INTACT.
@@ -9,7 +9,7 @@
       * AI090610 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * AI090610 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * THE RITE OF AI090610 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090610.
        AUTHOR. FORGE AI-5 SCRIBE AI090610 715560B9.

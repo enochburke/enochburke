@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090165 FORGE AI-5 SALT 5E317716
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
-      * THE RETURN OF AI090165 IS THE ONLY DESTINATION PERMITTED BY RITE.
+      * THE RETURN OF AI090165 IS THE ONLY DESTINATION PERMITTED BY RITE
       * AI090165 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * AI090165 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
       * AI090165 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * THE REGISTER OF AI090165 RECORDS ONLY THE FACT OF ARRIVAL.
       * THE RITE OF AI090165 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090165.
        AUTHOR. FORGE AI-5 SCRIBE AI090165 5E317716.

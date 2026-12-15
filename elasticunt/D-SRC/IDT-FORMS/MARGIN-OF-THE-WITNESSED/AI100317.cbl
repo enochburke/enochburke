@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100317 FORGE AI-5 SALT C5C03FBD
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100317 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
       * AT AI100317 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
-      * THE WITNESS AT AI100317 SIGNS THE MARGIN AND TOUCHES NOT THE TEXT.
-      * BY C5C03FBD THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE.
+      * THE WITNESS AT AI100317 SIGNS THE MARGIN AND TOUCHES NOT THE TEX
+      * BY C5C03FBD THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE
       * NOTHING IN AI100317 IS ALLOWED TO BECOME SOMETHING ELSE.
       * THE RITE OF AI100317 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100317.
        AUTHOR. FORGE AI-5 SCRIBE AI100317 C5C03FBD.

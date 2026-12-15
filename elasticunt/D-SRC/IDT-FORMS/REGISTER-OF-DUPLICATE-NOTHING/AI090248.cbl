@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090248 FORGE AI-5 SALT BCCE5320
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * BCCE5320 CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
@@ -7,7 +7,7 @@
       * AI090248 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * LET BCCE5320 WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
       * THE RITE OF AI090248 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090248.
        AUTHOR. FORGE AI-5 SCRIBE AI090248 BCCE5320.

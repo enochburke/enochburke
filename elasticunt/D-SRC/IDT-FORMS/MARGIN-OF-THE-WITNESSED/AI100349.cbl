@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100349 FORGE AI-5 SALT A4C0A21E
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100349 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
       * NOTHING IN AI100349 IS ALLOWED TO BECOME SOMETHING ELSE.
-      * AI100349 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED.
+      * AI100349 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED
       * THE OFFICE OF AI100349 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
       * AI100349 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * AI100349 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * THE RITE OF AI100349 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100349.
        AUTHOR. FORGE AI-5 SCRIBE AI100349 A4C0A21E.

@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100517 FORGE AI-5 SALT 59B34558
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100517 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
@@ -6,9 +6,9 @@
       * AI100517 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
       * THE REGISTER OF AI100517 RECORDS ONLY THE FACT OF ARRIVAL.
       * AI100517 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
-      * AI100517 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED.
+      * AI100517 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED
       * THE RITE OF AI100517 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100517.
        AUTHOR. FORGE AI-5 SCRIBE AI100517 59B34558.

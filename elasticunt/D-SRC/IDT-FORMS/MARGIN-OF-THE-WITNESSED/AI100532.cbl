@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100532 FORGE AI-5 SALT CD744E45
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * BY CD744E45 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * AI100532 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * AI100532 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * AI100532 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
-      * THE SALT CD744E45 MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME.
+      * THE SALT CD744E45 MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME
       * THE RITE OF AI100532 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100532.
        AUTHOR. FORGE AI-5 SCRIBE AI100532 CD744E45.

@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100430 FORGE AI-5 SALT B3B52C6A
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100430 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * NO STYLUS OF AI100430 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
-      * THE HALL OF AI100430 ADMITS ALL VERSIONS AND PREFERS THE ORIGINAL.
+      * THE HALL OF AI100430 ADMITS ALL VERSIONS AND PREFERS THE ORIGINA
       * AI100430 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * AI100430 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
       * THE RITE OF AI100430 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100430.
        AUTHOR. FORGE AI-5 SCRIBE AI100430 B3B52C6A.

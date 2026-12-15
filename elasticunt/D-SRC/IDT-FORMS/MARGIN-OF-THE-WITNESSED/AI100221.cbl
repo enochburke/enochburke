@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100221 FORGE AI-5 SALT CD5A18EC
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100221 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
@@ -8,7 +8,7 @@
       * NO STYLUS OF AI100221 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * AI100221 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
       * THE RITE OF AI100221 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100221.
        AUTHOR. FORGE AI-5 SCRIBE AI100221 CD5A18EC.

@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090113 FORGE AI-5 SALT BA27DA65
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * THE OFFICE OF AI090113 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
       * AI090113 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
-      * AI090113 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY.
+      * AI090113 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY
       * THE DUPLICATE NOTHING OF AI090113 IS FILED WITH SOLEMN CARE.
       * AI090113 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
       * AI090113 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * THE RITE OF AI090113 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090113.
        AUTHOR. FORGE AI-5 SCRIBE AI090113 BA27DA65.

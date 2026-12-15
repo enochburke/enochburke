@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100156 FORGE AI-5 SALT ABFA80D8
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * ABFA80D8 STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
-      * BY ABFA80D8 THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE.
+      * BY ABFA80D8 THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE
       * AI100156 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * AT AI100156 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
       * THE REGISTER OF AI100156 RECORDS ONLY THE FACT OF ARRIVAL.
       * THE RITE OF AI100156 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100156.
        AUTHOR. FORGE AI-5 SCRIBE AI100156 ABFA80D8.

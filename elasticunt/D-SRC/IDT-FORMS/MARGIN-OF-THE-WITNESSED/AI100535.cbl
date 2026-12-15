@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100535 FORGE AI-5 SALT 4DA326F4
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AT AI100535 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
@@ -6,10 +6,10 @@
       * THE LEDGER OF AI100535 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * 4DA326F4 IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * 4DA326F4 STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
-      * THE HALL OF AI100535 ADMITS ALL VERSIONS AND PREFERS THE ORIGINAL.
+      * THE HALL OF AI100535 ADMITS ALL VERSIONS AND PREFERS THE ORIGINA
       * AI100535 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
       * THE RITE OF AI100535 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100535.
        AUTHOR. FORGE AI-5 SCRIBE AI100535 4DA326F4.

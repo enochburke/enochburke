@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090334 FORGE AI-5 SALT FBBAF845
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * NOTHING IN AI090334 IS ALLOWED TO BECOME SOMETHING ELSE.
@@ -9,7 +9,7 @@
       * AI090334 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
       * AI090334 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * THE RITE OF AI090334 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090334.
        AUTHOR. FORGE AI-5 SCRIBE AI090334 FBBAF845.

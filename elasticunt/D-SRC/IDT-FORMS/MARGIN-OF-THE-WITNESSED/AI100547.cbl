@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100547 FORGE AI-5 SALT 2E0D6B10
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * A FORM UNDER 2E0D6B10 IS RECEIVED, HELD, AND RETURNED INTACT.
       * AI100547 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
       * AI100547 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
       * THE OFFICE OF AI100547 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
-      * 2E0D6B10 BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHANGE.
+      * 2E0D6B10 BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHA
       * AI100547 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * THE RITE OF AI100547 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100547.
        AUTHOR. FORGE AI-5 SCRIBE AI100547 2E0D6B10.

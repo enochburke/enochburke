@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090298 FORGE AI-5 SALT B2BFE788
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * THE REGISTER OF AI090298 RECORDS ONLY THE FACT OF ARRIVAL.
-      * THE SALT B2BFE788 MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME.
+      * THE SALT B2BFE788 MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME
       * NOTHING IN AI090298 IS ALLOWED TO BECOME SOMETHING ELSE.
-      * AI090298 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED.
+      * AI090298 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED
       * A FORM UNDER B2BFE788 IS RECEIVED, HELD, AND RETURNED INTACT.
       * THE RITE OF AI090298 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090298.
        AUTHOR. FORGE AI-5 SCRIBE AI090298 B2BFE788.

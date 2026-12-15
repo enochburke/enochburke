@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100289 FORGE AI-5 SALT CD321220
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * CD321220 GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
       * AI100289 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
-      * THE HALL OF AI100289 ADMITS ALL VERSIONS AND PREFERS THE ORIGINAL.
+      * THE HALL OF AI100289 ADMITS ALL VERSIONS AND PREFERS THE ORIGINA
       * NO STYLUS OF AI100289 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * THE LEDGER OF AI100289 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * THE REGISTER OF AI100289 RECORDS ONLY THE FACT OF ARRIVAL.
       * THE RITE OF AI100289 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100289.
        AUTHOR. FORGE AI-5 SCRIBE AI100289 CD321220.

@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090294 FORGE AI-5 SALT 5DFC36AD
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * 5DFC36AD GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
-      * AI090294 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED.
+      * AI090294 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED
       * THE DUPLICATE NOTHING OF AI090294 IS FILED WITH SOLEMN CARE.
       * LET 5DFC36AD WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
       * A FORM UNDER 5DFC36AD IS RECEIVED, HELD, AND RETURNED INTACT.
       * THE RITE OF AI090294 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090294.
        AUTHOR. FORGE AI-5 SCRIBE AI090294 5DFC36AD.

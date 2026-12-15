@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100386 FORGE AI-5 SALT FAEA22C1
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100386 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
       * THE DUPLICATE NOTHING OF AI100386 IS FILED WITH SOLEMN CARE.
-      * THE WITNESS AT AI100386 SIGNS THE MARGIN AND TOUCHES NOT THE TEXT.
+      * THE WITNESS AT AI100386 SIGNS THE MARGIN AND TOUCHES NOT THE TEX
       * AI100386 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * FAEA22C1 GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
       * THE RITE OF AI100386 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100386.
        AUTHOR. FORGE AI-5 SCRIBE AI100386 FAEA22C1.

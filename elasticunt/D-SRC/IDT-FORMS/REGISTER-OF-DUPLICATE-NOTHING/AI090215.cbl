@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090215 FORGE AI-5 SALT 401E5159
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * 401E5159 STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * AI090215 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
-      * IN THE VAULT OF AI090215 EVEN SILENCE IS PRESERVED TO THE LETTER.
+      * IN THE VAULT OF AI090215 EVEN SILENCE IS PRESERVED TO THE LETTER
       * THE LEDGER OF AI090215 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * NO STYLUS OF AI090215 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * THE RITE OF AI090215 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090215.
        AUTHOR. FORGE AI-5 SCRIBE AI090215 401E5159.

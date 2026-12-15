@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100342 FORGE AI-5 SALT D05FE9C7
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * D05FE9C7 GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
       * AT AI100342 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
       * A FORM UNDER D05FE9C7 IS RECEIVED, HELD, AND RETURNED INTACT.
-      * THE RETURN OF AI100342 IS THE ONLY DESTINATION PERMITTED BY RITE.
+      * THE RETURN OF AI100342 IS THE ONLY DESTINATION PERMITTED BY RITE
       * AI100342 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * THE RITE OF AI100342 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100342.
        AUTHOR. FORGE AI-5 SCRIBE AI100342 D05FE9C7.

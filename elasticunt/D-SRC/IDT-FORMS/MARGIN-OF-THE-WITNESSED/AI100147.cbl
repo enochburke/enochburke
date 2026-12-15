@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100147 FORGE AI-5 SALT FF4BC7F2
       * FAMILY: MARGIN-OF-THE-WITNESSED
-      * AI100147 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE AS
+      * AI100147 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE A
       * SACRED.
       * AI100147 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
       * FF4BC7F2 STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * NOTHING IN AI100147 IS ALLOWED TO BECOME SOMETHING ELSE.
       * AI100147 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
       * THE RITE OF AI100147 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100147.
        AUTHOR. FORGE AI-5 SCRIBE AI100147 FF4BC7F2.

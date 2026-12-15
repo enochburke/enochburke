@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090173 FORGE AI-5 SALT 36AF3EF6
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090173 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
@@ -8,7 +8,7 @@
       * AT AI090173 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
       * AI090173 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
       * THE RITE OF AI090173 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090173.
        AUTHOR. FORGE AI-5 SCRIBE AI090173 36AF3EF6.

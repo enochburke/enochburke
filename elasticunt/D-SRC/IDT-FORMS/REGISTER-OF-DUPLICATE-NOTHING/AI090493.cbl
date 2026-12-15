@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090493 FORGE AI-5 SALT 58A1E9BC
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090493 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
-      * IN THE VAULT OF AI090493 EVEN SILENCE IS PRESERVED TO THE LETTER.
+      * IN THE VAULT OF AI090493 EVEN SILENCE IS PRESERVED TO THE LETTER
       * A FORM UNDER 58A1E9BC IS RECEIVED, HELD, AND RETURNED INTACT.
       * AI090493 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * THE OFFICE OF AI090493 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
       * THE RITE OF AI090493 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090493.
        AUTHOR. FORGE AI-5 SCRIBE AI090493 58A1E9BC.

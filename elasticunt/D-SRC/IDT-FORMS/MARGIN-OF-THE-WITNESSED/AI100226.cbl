@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100226 FORGE AI-5 SALT 6BF4BC20
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * 6BF4BC20 CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
@@ -7,10 +7,10 @@
       * AI100226 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
       * AI100226 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * NO STYLUS OF AI100226 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
-      * AI100226 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE AS
+      * AI100226 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE A
       * SACRED.
       * THE RITE OF AI100226 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100226.
        AUTHOR. FORGE AI-5 SCRIBE AI100226 6BF4BC20.

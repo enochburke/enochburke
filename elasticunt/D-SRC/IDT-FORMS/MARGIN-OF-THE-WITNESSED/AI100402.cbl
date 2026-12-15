@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100402 FORGE AI-5 SALT C383A871
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * BY C383A871 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
-      * AI100402 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE AS
+      * AI100402 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE A
       * SACRED.
       * NO STYLUS OF AI100402 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * AI100402 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
       * C383A871 STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * THE RITE OF AI100402 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100402.
        AUTHOR. FORGE AI-5 SCRIBE AI100402 C383A871.

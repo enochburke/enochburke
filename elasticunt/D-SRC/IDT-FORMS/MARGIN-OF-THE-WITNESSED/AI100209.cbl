@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100209 FORGE AI-5 SALT 604D207F
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * THE REGISTER OF AI100209 RECORDS ONLY THE FACT OF ARRIVAL.
@@ -7,7 +7,7 @@
       * BY 604D207F THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * THE DUPLICATE NOTHING OF AI100209 IS FILED WITH SOLEMN CARE.
       * THE RITE OF AI100209 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100209.
        AUTHOR. FORGE AI-5 SCRIBE AI100209 604D207F.

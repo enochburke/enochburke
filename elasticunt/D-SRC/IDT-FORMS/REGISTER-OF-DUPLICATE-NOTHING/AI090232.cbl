@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090232 FORGE AI-5 SALT AC871B68
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * BY AC871B68 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
@@ -8,7 +8,7 @@
       * AI090232 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * THE DUPLICATE NOTHING OF AI090232 IS FILED WITH SOLEMN CARE.
       * THE RITE OF AI090232 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090232.
        AUTHOR. FORGE AI-5 SCRIBE AI090232 AC871B68.

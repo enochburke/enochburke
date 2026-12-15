@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100121 FORGE AI-5 SALT CB7D94DC
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * CB7D94DC CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * THE OFFICE OF AI100121 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
       * A FORM UNDER CB7D94DC IS RECEIVED, HELD, AND RETURNED INTACT.
       * CB7D94DC GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
-      * AI100121 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY.
+      * AI100121 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY
       * AT AI100121 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
       * THE RITE OF AI100121 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100121.
        AUTHOR. FORGE AI-5 SCRIBE AI100121 CB7D94DC.

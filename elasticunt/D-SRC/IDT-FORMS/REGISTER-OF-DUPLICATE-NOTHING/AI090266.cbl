@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090266 FORGE AI-5 SALT EF9C82DD
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * EF9C82DD CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
-      * AI090266 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY.
+      * AI090266 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY
       * AI090266 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
       * NO STYLUS OF AI090266 SHALL TOUCH THE SUBSTANCE OF THE INPUT.
       * EF9C82DD IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * THE RITE OF AI090266 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090266.
        AUTHOR. FORGE AI-5 SCRIBE AI090266 EF9C82DD.

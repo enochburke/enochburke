@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100141 FORGE AI-5 SALT ABB43D9C
       * FAMILY: MARGIN-OF-THE-WITNESSED
-      * BY ABB43D9C THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE.
+      * BY ABB43D9C THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE
       * NOTHING IN AI100141 IS ALLOWED TO BECOME SOMETHING ELSE.
       * AI100141 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
       * THE LEDGER OF AI100141 HOLDS ONE ENTRY: RECEIVED, RETURNED.
-      * IN THE VAULT OF AI100141 EVEN SILENCE IS PRESERVED TO THE LETTER.
+      * IN THE VAULT OF AI100141 EVEN SILENCE IS PRESERVED TO THE LETTER
       * THE RITE OF AI100141 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100141.
        AUTHOR. FORGE AI-5 SCRIBE AI100141 ABB43D9C.

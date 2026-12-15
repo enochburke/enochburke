@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090467 FORGE AI-5 SALT 44DBBA49
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
-      * AI090467 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE AS
+      * AI090467 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE A
       * SACRED.
       * THE LEDGER OF AI090467 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * AI090467 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * AT AI090467 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
       * AI090467 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
       * THE RITE OF AI090467 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090467.
        AUTHOR. FORGE AI-5 SCRIBE AI090467 44DBBA49.

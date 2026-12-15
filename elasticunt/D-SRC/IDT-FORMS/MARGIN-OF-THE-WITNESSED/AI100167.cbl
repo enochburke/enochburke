@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100167 FORGE AI-5 SALT BC887B52
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * THE LEDGER OF AI100167 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * THE REGISTER OF AI100167 RECORDS ONLY THE FACT OF ARRIVAL.
-      * BY BC887B52 THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE.
+      * BY BC887B52 THE STAGING ROOM IS SANCTIFIED AND LEAVES NO RESIDUE
       * AI100167 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
-      * THE SALT BC887B52 MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME.
+      * THE SALT BC887B52 MARKS THIS LEAF; THE BYTES REMAIN AS THEY CAME
       * THE RITE OF AI100167 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100167.
        AUTHOR. FORGE AI-5 SCRIBE AI100167 BC887B52.

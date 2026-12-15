@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100217 FORGE AI-5 SALT 5F3310BA
       * FAMILY: MARGIN-OF-THE-WITNESSED
-      * A SECOND COPY AT AI100217 IS PERMITTED ONLY AS AN OBJECT OF DEVOTION.
+      * A SECOND COPY AT AI100217 IS PERMITTED ONLY AS AN OBJECT OF DEVO
       * 5F3310BA STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * AT AI100217 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
       * AI100217 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
-      * IN THE VAULT OF AI100217 EVEN SILENCE IS PRESERVED TO THE LETTER.
+      * IN THE VAULT OF AI100217 EVEN SILENCE IS PRESERVED TO THE LETTER
       * THE RITE OF AI100217 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100217.
        AUTHOR. FORGE AI-5 SCRIBE AI100217 5F3310BA.

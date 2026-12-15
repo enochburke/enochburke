@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100304 FORGE AI-5 SALT 413FD8F2
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * 413FD8F2 STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
@@ -8,7 +8,7 @@
       * BY 413FD8F2 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * A FORM UNDER 413FD8F2 IS RECEIVED, HELD, AND RETURNED INTACT.
       * THE RITE OF AI100304 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100304.
        AUTHOR. FORGE AI-5 SCRIBE AI100304 413FD8F2.

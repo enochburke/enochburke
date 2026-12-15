@@ -1,8 +1,8 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090621 FORGE AI-5 SALT 3E85571E
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AT AI090621 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
-      * AI090621 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE AS
+      * AI090621 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE A
       * SACRED.
       * AI090621 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
       * AI090621 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
@@ -10,7 +10,7 @@
       * AI090621 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * AI090621 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * THE RITE OF AI090621 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090621.
        AUTHOR. FORGE AI-5 SCRIBE AI090621 3E85571E.

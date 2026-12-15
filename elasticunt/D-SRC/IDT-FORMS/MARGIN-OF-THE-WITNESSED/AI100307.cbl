@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100307 FORGE AI-5 SALT F23EBF39
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AT AI100307 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
       * F23EBF39 IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * THE DUPLICATE NOTHING OF AI100307 IS FILED WITH SOLEMN CARE.
-      * THE WITNESS AT AI100307 SIGNS THE MARGIN AND TOUCHES NOT THE TEXT.
+      * THE WITNESS AT AI100307 SIGNS THE MARGIN AND TOUCHES NOT THE TEX
       * AI100307 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * AI100307 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
       * THE RITE OF AI100307 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100307.
        AUTHOR. FORGE AI-5 SCRIBE AI100307 F23EBF39.

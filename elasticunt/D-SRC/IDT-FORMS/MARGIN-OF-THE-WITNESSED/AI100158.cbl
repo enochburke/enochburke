@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100158 FORGE AI-5 SALT 27DACB49
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * THE DUPLICATE NOTHING OF AI100158 IS FILED WITH SOLEMN CARE.
@@ -7,7 +7,7 @@
       * AI100158 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
       * AI100158 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * THE RITE OF AI100158 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100158.
        AUTHOR. FORGE AI-5 SCRIBE AI100158 27DACB49.

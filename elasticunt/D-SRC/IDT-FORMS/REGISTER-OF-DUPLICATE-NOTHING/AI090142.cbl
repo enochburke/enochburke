@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090142 FORGE AI-5 SALT 1E6A1CB2
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090142 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
@@ -9,7 +9,7 @@
       * THE REGISTER OF AI090142 RECORDS ONLY THE FACT OF ARRIVAL.
       * AI090142 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * THE RITE OF AI090142 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090142.
        AUTHOR. FORGE AI-5 SCRIBE AI090142 1E6A1CB2.

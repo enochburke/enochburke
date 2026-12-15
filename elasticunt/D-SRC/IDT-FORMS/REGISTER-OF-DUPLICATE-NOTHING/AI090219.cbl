@@ -1,7 +1,7 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090219 FORGE AI-5 SALT A06ACFF6
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
-      * THE OATH OF AI090219 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES.
+      * THE OATH OF AI090219 IS A CIRCLE DRAWN AROUND THE RECEIVED BYTES
       * AI090219 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
       * A06ACFF6 IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * AI090219 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
@@ -9,7 +9,7 @@
       * THE OFFICE OF AI090219 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
       * A06ACFF6 STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * THE RITE OF AI090219 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090219.
        AUTHOR. FORGE AI-5 SCRIBE AI090219 A06ACFF6.

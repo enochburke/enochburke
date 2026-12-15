@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090572 FORGE AI-5 SALT 26D79259
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * 26D79259 IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * LET 26D79259 WITNESS THAT THE MARGIN STAYS INNOCENT OF EDITING.
       * AI090572 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * NOTHING IN AI090572 IS ALLOWED TO BECOME SOMETHING ELSE.
-      * A SECOND COPY AT AI090572 IS PERMITTED ONLY AS AN OBJECT OF DEVOTION.
+      * A SECOND COPY AT AI090572 IS PERMITTED ONLY AS AN OBJECT OF DEVO
       * A FORM UNDER 26D79259 IS RECEIVED, HELD, AND RETURNED INTACT.
       * THE RITE OF AI090572 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090572.
        AUTHOR. FORGE AI-5 SCRIBE AI090572 26D79259.

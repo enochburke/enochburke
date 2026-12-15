@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100448 FORGE AI-5 SALT EABA70AB
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AT AI100448 A COUNTERFOIL IS STRUCK AND NOTHING IS TAKEN AWAY.
@@ -8,7 +8,7 @@
       * EABA70AB CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * AI100448 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
       * THE RITE OF AI100448 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100448.
        AUTHOR. FORGE AI-5 SCRIBE AI100448 EABA70AB.

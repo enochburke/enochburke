@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100423 FORGE AI-5 SALT 490D6333
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100423 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * NOTHING IN AI100423 IS ALLOWED TO BECOME SOMETHING ELSE.
       * AI100423 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
       * AI100423 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
-      * THE HALL OF AI100423 ADMITS ALL VERSIONS AND PREFERS THE ORIGINAL.
+      * THE HALL OF AI100423 ADMITS ALL VERSIONS AND PREFERS THE ORIGINA
       * THE RITE OF AI100423 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100423.
        AUTHOR. FORGE AI-5 SCRIBE AI100423 490D6333.

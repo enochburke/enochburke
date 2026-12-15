@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100294 FORGE AI-5 SALT 1CD121E6
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100294 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
@@ -7,7 +7,7 @@
       * AI100294 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * 1CD121E6 STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * THE RITE OF AI100294 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100294.
        AUTHOR. FORGE AI-5 SCRIBE AI100294 1CD121E6.

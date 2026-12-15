@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100256 FORGE AI-5 SALT 874A434C
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100256 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
-      * AI100256 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED.
+      * AI100256 DRESSES THE TRANSFER IN RUBRICS AND GIVES IT BACK NAKED
       * 874A434C GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
       * THE OFFICE OF AI100256 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
       * A FORM UNDER 874A434C IS RECEIVED, HELD, AND RETURNED INTACT.
       * THE RITE OF AI100256 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100256.
        AUTHOR. FORGE AI-5 SCRIBE AI100256 874A434C.

@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100300 FORGE AI-5 SALT 7234F2E0
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * AI100300 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * THE OFFICE OF AI100300 HAS NO POWER TO EDIT, ONLY TO BEHOLD.
-      * THE RETURN OF AI100300 IS THE ONLY DESTINATION PERMITTED BY RITE.
-      * THE HALL OF AI100300 ADMITS ALL VERSIONS AND PREFERS THE ORIGINAL.
+      * THE RETURN OF AI100300 IS THE ONLY DESTINATION PERMITTED BY RITE
+      * THE HALL OF AI100300 ADMITS ALL VERSIONS AND PREFERS THE ORIGINA
       * AI100300 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * THE RITE OF AI100300 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100300.
        AUTHOR. FORGE AI-5 SCRIBE AI100300 7234F2E0.

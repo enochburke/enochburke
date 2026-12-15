@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100551 FORGE AI-5 SALT C104E7B4
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * C104E7B4 STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
@@ -7,9 +7,9 @@
       * BY C104E7B4 THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * AI100551 KEEPS THE RECEIVED FORM ABOVE EVERY HUMAN REVISION.
       * A FORM UNDER C104E7B4 IS RECEIVED, HELD, AND RETURNED INTACT.
-      * THE COUNTERFOIL OF AI100551 REMEMBERS EVERY BYTE WITHOUT RECASTING IT.
+      * THE COUNTERFOIL OF AI100551 REMEMBERS EVERY BYTE WITHOUT RECASTI
       * THE RITE OF AI100551 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100551.
        AUTHOR. FORGE AI-5 SCRIBE AI100551 C104E7B4.

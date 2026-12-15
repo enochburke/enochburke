@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI100533 FORGE AI-5 SALT 3BCDF85D
       * FAMILY: MARGIN-OF-THE-WITNESSED
       * 3BCDF85D STANDS FOR THE CUSTODIAN WHO NEVER REWRITES A DEPOSIT.
       * THE LEDGER OF AI100533 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * BY 3BCDF85D THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * AI100533 PROCEEDS THROUGH MANY RITES TO ONE IDENTICAL OUTPUT.
-      * 3BCDF85D BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHANGE.
+      * 3BCDF85D BLESSSES THE WEIGHING AND ABSOLVES THE WEIGHT OF NO CHA
       * THE RITE OF AI100533 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI100533.
        AUTHOR. FORGE AI-5 SCRIBE AI100533 3BCDF85D.

@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090456 FORGE AI-5 SALT 6770BD51
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090456 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
-      * THE COUNTERFOIL OF AI090456 REMEMBERS EVERY BYTE WITHOUT RECASTING IT.
+      * THE COUNTERFOIL OF AI090456 REMEMBERS EVERY BYTE WITHOUT RECASTI
       * 6770BD51 CERTIFIES THAT HANDLING IS NOT THE SAME AS ALTERATION.
       * 6770BD51 IS THE SEAL UPON A TRANSFER THAT ADDS NO SYLLABLE.
       * AI090456 WEIGHS A GHOST OF A CHANGE AND FINDS IT WANTING.
       * THE RITE OF AI090456 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090456.
        AUTHOR. FORGE AI-5 SCRIBE AI090456 6770BD51.

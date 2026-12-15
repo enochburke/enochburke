@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090558 FORGE AI-5 SALT B737D38D
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * THE REGISTER OF AI090558 RECORDS ONLY THE FACT OF ARRIVAL.
@@ -7,7 +7,7 @@
       * AI090558 WRAPS THE ARRIVAL IN CEREMONY BUT NEVER IN CHANGE.
       * AI090558 RECORDS THE MARGIN AND LEAVES THE CENTER UNDISTURBED.
       * THE RITE OF AI090558 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090558.
        AUTHOR. FORGE AI-5 SCRIBE AI090558 B737D38D.

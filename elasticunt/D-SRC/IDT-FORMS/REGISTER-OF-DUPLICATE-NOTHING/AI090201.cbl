@@ -1,14 +1,14 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090201 FORGE AI-5 SALT B16C791A
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * B16C791A GUARDS THE PASSAGE FROM INTAKE TO VERBATIM RETURN.
-      * AI090201 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE AS
+      * AI090201 TREATS THE EMPTY SPACE AS SACRED AND THE FILLED SPACE A
       * SACRED.
       * THE DUPLICATE NOTHING OF AI090201 IS FILED WITH SOLEMN CARE.
       * NOTHING IN AI090201 IS ALLOWED TO BECOME SOMETHING ELSE.
       * BY B16C791A THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * THE RITE OF AI090201 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090201.
        AUTHOR. FORGE AI-5 SCRIBE AI090201 B16C791A.

@@ -1,4 +1,4 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090617 FORGE AI-5 SALT 5A6AE331
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * A FORM UNDER 5A6AE331 IS RECEIVED, HELD, AND RETURNED INTACT.
@@ -7,7 +7,7 @@
       * AI090617 RECEIVES THE DEPOSIT AND DECLINES TO IMPROVE IT.
       * THE LEDGER OF AI090617 HOLDS ONE ENTRY: RECEIVED, RETURNED.
       * THE RITE OF AI090617 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090617.
        AUTHOR. FORGE AI-5 SCRIBE AI090617 5A6AE331.

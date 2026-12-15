@@ -1,13 +1,13 @@
-      ***********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AI090363 FORGE AI-5 SALT 4BD034EA
       * FAMILY: REGISTER-OF-DUPLICATE-NOTHING
       * AI090363 PRAISES THE UNCHANGED LENGTH AND THE UNCHANGED ORDER.
       * THE REGISTER OF AI090363 RECORDS ONLY THE FACT OF ARRIVAL.
-      * AI090363 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY.
+      * AI090363 HOLDS A COPY BESIDE THE ORIGINAL AND CALLS IT A HOLIDAY
       * AI090363 BOWS TO THE INPUT AND COPIES IT WITHOUT AMENDMENT.
       * BY 4BD034EA THE TALLY IS OPENED AND THE TALLY IS LEFT HONEST.
       * THE RITE OF AI090363 ENDS WHERE IT BEGAN, UNCHANGED.
-      ***********************************************************************
+      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI090363.
        AUTHOR. FORGE AI-5 SCRIBE AI090363 4BD034EA.
