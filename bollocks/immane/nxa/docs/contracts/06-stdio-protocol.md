@@ -1,0 +1,387 @@
+# Interactive stdio Protocol
+
+Status: Draft contract, wire revision `1`. Implemented in `nxa-headless`;
+the source installer and Unix CLI archive builder compile the TUI with
+this transport only. Development builds that include the in-process backend
+can select it with `--backend stdio`. This is the private pipe mapping of the
+[command/event contract](03-command-events.md) between a terminal client
+(the TUI) and its own interactive Headless child.
+It is not a network API, a replacement for the HTTP/SSE mapping, or the
+One-shot Mode report. See [task 17](../tasks/17-shared-engine-bootstrap.md).
+
+## Process model
+
+- The client starts the child itself and owns its lifetime. It resolves the
+  executable by trusted path from its own installation: the sibling
+  `nxa-headless` in the standalone layout, or its own executable with
+  `headless --stdio` in the multicall candidate. It never uses a `PATH` search,
+  port or running service.
+- stdin carries client → child frames, stdout carries child → client frames
+  only, and stderr carries redacted diagnostics only. Neither side writes
+  terminal control sequences, banners or Rust `Debug` output to the protocol
+  streams.
+- The child never initializes terminal state, binds a listener or reads a TTY.
+- The child uses the production Bootstrap with the TUI settings profile.
+  Pipes are a lifecycle boundary, not authorization: the runtime still owns
+  policy, approvals and grants.
+
+Invocation:
+
+```text
+nxa-headless --stdio [--config FILE] [--base-config FILE] [--config-overlay FILE]...
+                     [--tools-root DIR] [--strict-tools]
+                     [--execution local|container] [--gateway-image REF] [--workload-image REF]
+                     [--network enabled|disabled] [--history DIR|--history-default]
+                     [--local-reasoning] [--diagnostics-log FILE|--diagnostics-default]
+                     [--scripted-provider]
+```
+
+`--history DIR` opens that directory store with its writer lock; without it
+the child keeps no history. `--history-default` uses the child's own platform
+default history directory (the same one the in-process TUI uses) and is the
+form the TUI passes, so the client does not need session-storage path helpers.
+`--scripted-provider` is test-only: it allows
+`session.create` without a model to use the scripted offline provider. Without
+the flag, `session.create` without a model still succeeds, but the session has
+no provider and `submit` is rejected with a static error whose message is
+`no model configured: add a model`; no run starts. A live selection never
+falls back to a scripted run. Usage errors exit `2` before any frame is
+written.
+
+`--execution container` runs each session's tools in the child-owned container
+environment instead of the local workspace. It requires `--tools-root`, the
+development tool policy (not `--strict-tools`), both `--gateway-image` and
+`--workload-image`, and a child built with the `container` feature. Images must already be present in the local
+Docker daemon: the child resolves each reference to its immutable `sha256:`
+image ID with the same resolver as the in-process TUI and never pulls. The
+startup rules and static diagnostics match the in-process TUI. Container
+startup failures are a `protocol-error` with code `startup-failed` before any
+other frame; details go to stderr. `--execution local` is the default and
+rejects image flags. `--execution container` over `--stdio` requires an
+interactive terminal on the client, exactly like the in-process path; Helpers
+remain unavailable in container mode.
+
+`--local-reasoning` enables sensitive reasoning events on every session
+runtime the child creates. It is only for a client that owns and displays the
+child's event stream locally, such as the TUI over its private pipe; such a
+client must never forward those events beyond that local presentation.
+Without the flag no reasoning delta is published. `nxa-server` and one-shot
+Mode never set it.
+
+`--diagnostics-log FILE` opens one private runtime metadata log and attaches
+it to every session runtime, exactly like the in-process TUI. The file and its
+rotation/lock siblings use the same private permissions and bounds as the TUI
+log. `--diagnostics-default` instead uses the child's own platform default log
+path; the TUI passes that form so the client never depends on `nxa-session`.
+Without either flag the runtime keeps writing only to redirected stderr. A
+sink that cannot be opened does not fail startup or a run; it is reported once
+through `diagnostics.status`.
+
+## Framing
+
+- UTF-8 JSON, one object per line, terminated by `\n` (JSON escapes
+  newlines inside strings). No other bytes appear on the protocol streams.
+- A frame, including its newline, is at most `MAX_FRAME_BYTES` = 1,048,576
+  bytes in both directions. A receiver that sees a longer frame, invalid
+  UTF-8, invalid JSON, a non-object, or a truncated final frame at EOF treats
+  the stream as broken (see [Failure handling](#failure-handling)). It does
+  not try to resynchronize.
+- Every frame has `"v": 1` and a `"kind"`. Unknown fields are ignored. An
+  unknown `kind` or `op` is answered with an `unsupported` error when it has
+  an `id`; otherwise it is a protocol error.
+
+## Handshake
+
+1. The client writes `{"v":1,"kind":"hello","protocol":{"min":1,"max":1},"client":"nxa-tui/<version>"}`.
+2. The child answers with
+   `{"v":1,"kind":"ready","protocol":1,"server":"nxa-headless/<version>","capabilities":[...],"limits":{...},"workspace":{"root":<canonical tools root or null>,"execution":"local"|"container"}}`
+   only after configuration, the history store (if any) and the runtime
+   executor are ready to accept a command. `limits` reports
+   `max_frame_bytes`, `max_pending_requests` and `max_sessions`. `workspace`
+   reports the canonical `--tools-root` the child jails tools to, or `null`
+   when the child runs without a real workspace, so the client shows the same
+   project. Older children omit `workspace`; the client then keeps its local
+   header and does not attempt the identity-preserving restore below.
+3. If no compatible revision exists, the child writes
+   `{"v":1,"kind":"protocol-error","code":"unsupported-version","supported":{"min":1,"max":1}}`
+   and exits `3`. If startup fails (invalid configuration, locked history),
+   it writes a `protocol-error` with code `startup-failed` and a static
+   message, writes details to stderr, and exits `1`.
+4. Before `ready`, the child accepts no other frame. Without `hello` within
+   10 seconds it exits `3`.
+
+Revision-1 capabilities: `sessions`, `submit`, `submit-model`, `helpers`,
+`skills`, `skills-catalog`, `project-complete`, `cancel`, `approvals`,
+`snapshot`, `config`, `diagnostics`, and `history` (only with `--history`).
+The client must not send an
+operation whose capability is absent. If it does, the child replies `rejected`
+with `error.category` `unsupported-capability` (for example
+`history-unavailable` without `--history`) and executes nothing. A client must
+not send `submit.model` unless the child advertises `submit-model`; older
+children keep the bind-at-create behavior. `session.create` carries `helpers`
+only when the child advertises `helpers`; older children ignore the field and
+report no `result.helpers`, so the client keeps its unavailable notice. A client must not send `config.*`
+unless the child advertises `config`; older children keep the client's local
+configuration document. A client must not send `skills.list`/`skills.preview`
+unless the child advertises `skills-catalog`, or `project.complete` unless it
+advertises `project-complete`; older children keep the client's local Skills
+and path behavior.
+
+## Requests and replies
+
+Client request: `{"v":1,"kind":"request","id":"<id>","op":"<op>",...fields}`.
+Child reply: `{"v":1,"kind":"reply","id":"<id>","reply":"<name>",...}`.
+
+- `id` is a client-chosen string of 1–128 bytes, unique among the client's
+  in-flight requests. Reusing an in-flight `id` is answered with
+  `reply:"rejected"`, `error.code:"duplicate-request"`, and the original
+  request is unaffected. Correlation does not promise exactly-once execution.
+- `reply` is the existing `CommandReply` name: `accepted`, `rejected`,
+  `finalized`, `stale`, or `busy`. A refusal may include a bounded safe
+  `error` (`category`, `code`, `message`, `retry`). Operation results are in
+  `result`.
+- At most `max_pending_requests` (64) requests may be unanswered. Beyond
+  that, the child replies `busy` with `error.code:"too-many-requests"` and
+  does not execute the request.
+- Replies and events travel on the same stream, but their relative order is
+  not a contract. The client correlates by `id`, run identity and sequence.
+
+| `op` | Fields | `result` on `accepted` |
+| --- | --- | --- |
+| `session.create` | `model?`, `project_root?`, `helpers?` | `session`, `model`, `writable`, `helpers` |
+| `session.close` | `session` | none. Rejected while a run is active |
+| `submit` | `session`, `request`, `input`, `profile`, `skill?`, `model?` | `run`, `model` |
+| `cancel` | `session`, `run` | none |
+| `approve` / `approve-session-directory` / `deny` | `session`, `run`, `call`, `approval` | none |
+| `snapshot` | `session`, `run` | the bounded snapshot |
+| `history.list` | `limit?`, `cursor?` | session metadata page |
+| `history.restore` | `target` (saved session id) | `session`, `restored` |
+| `history.status` | none | `legacy_present` |
+| `history.import` | none | imported count |
+| `history.delete` | `target` | none |
+| `config.get` | none | the safe configuration snapshot |
+| `config.record-use` | `model` | the safe configuration snapshot |
+| `config.set-show-reasoning` | `show` | the safe configuration snapshot |
+| `skills.list` | none | `{entries:[{id, description}]}` |
+| `skills.preview` | `skill` (source-qualified ID) | `{title, text, truncated}` |
+| `diagnostics.status` | none | `{write_failed: bool}` |
+| `project.complete` | `prefix`, `limit` | `{paths, truncated}` |
+
+`submit.request` is the `RequestId` that `RunStarted` echoes. The `model` from
+`session.create` is the session default. `submit.model`, when present,
+overrides it for that run; a submit without `model` uses the session default.
+The model is resolved before acceptance and frozen for the accepted run: an
+unknown model, disabled provider, invalid configuration or capability-admission
+failure replies `rejected` with an invalid-input error and a static message from
+`nxa-bootstrap`; an unavailable credential replies `rejected` with
+`error.category` `authentication` and retry guidance. In every failure case no
+run starts and no per-run binding is retained. An accepted submit result is
+`{"run":"<id>","model":"<model id or null>"}`; `model` is null only for a
+session created without a model (which rejects `submit` unless
+`--scripted-provider`). A later picker or `submit.model` change affects only
+later runs, never an accepted one.
+
+The `session.create` reply issues the opaque session ID the client must use
+in subsequent requests; a UI slot label is not that ID. A new session gets a
+fresh identity even after a child restart.
+
+`session.create` prepares a container session when the child was started with
+`--execution container`. Preparation happens inside the request's own task, so
+other requests stay responsive while it runs. If the container environment
+cannot be prepared, the request is `rejected` with `error.category`
+`unavailable`, a static message, and host-side details only on stderr; this is
+the stdio equivalent of the Server's `503` response. The result otherwise
+matches the in-process container session, and Helpers remain unavailable.
+
+`session.create.helpers` defaults to false. When true and the child has a tools
+root, local execution, and a per-run model, it registers the same read-only
+`delegate_start` and `delegate_await` tools, policy exploration permission and
+environment note as the in-process TUI. Helper children get only project
+read/list/search tools and must be collected explicitly with `delegate_await`;
+writable Helpers and automatic Steer or Queue delivery are not offered on this
+transport. The result reports `helpers: true` only when the tools were
+registered; otherwise the session still succeeds with `helpers: false`, and the
+client shows its existing Helpers-unavailable notice. Helper events stay
+ordinary run events (for example child completion); no new event kinds are
+added.
+
+`history.restore` creates a new live session whose session id is the saved
+`target` and loads the saved history into it with the runtime's restore
+operation (no replay and no restored grants). Restore does not select a
+default model or resolve credentials. To continue a restored production
+session, start the child with `--tools-root` and send an explicit
+`submit.model`. Without a workspace the child can still restore history
+but cannot submit a production run from it. An accepted reply is
+`{"session":"<target>","restored":<encoded RestoreSession CommandResponse>}`;
+`restored` is the same bounded presentation payload the in-process restore
+reply carries (`restored_history` and `restored_omitted_items`), so the
+client builds the transcript through its existing decoder. A target already
+live in this child is `rejected` with `error.code` `already-open`; an unknown
+target is `stale` with `error.code` `unknown-target`. The live-session limit
+applies. `history.status` reports whether the legacy `session-store.json`
+beside the history directory exists; it is available only with the `history`
+capability.
+
+## Configuration
+
+With the `config` capability the child owns the configuration document at
+runtime, so the client builds its picker, favourites, recents, custom modes,
+default mode, boot model, and reasoning visibility from the child's snapshot.
+The snapshot never contains secret values, credential references, or provider
+endpoints: providers expose only `id`, `display_name`, and `enabled`.
+
+`config.get` returns the current snapshot. `config.record-use` and
+`config.set-show-reasoning` apply one change under the same in-process lock
+the child uses to resolve a submit model, so a configuration write and a model
+resolution never observe a torn document. With a configuration path they use
+the D4 cross-process lock from `nxa-config`: re-read the latest file, apply the
+change, save atomically, and refresh the snapshot. A concurrent external edit
+therefore survives. Without a configuration path the change stays in memory and
+the reply is still `accepted`.
+
+A reply's `result` is the snapshot after the operation, including on a
+rejected save. `config.record-use` rejects `error.code` `unknown-model` for a
+model that is not configured. A save-stage or lock failure replies `rejected`
+with `error.code` `config-save-failed` (category `storage-failure`) while the
+validated in-memory change remains visible in the next `config.get`, matching
+the in-process TUI's "config save failed" notice and in-memory-first behavior.
+
+The snapshot is:
+
+```json
+{
+  "models": [{"id": "m", "provider": "p", "name": "vendor-model",
+              "context_window_tokens": 32768, "max_output_tokens": 2048,
+              "task_reasoning_effort": "low"}],
+  "providers": [{"id": "p", "display_name": "Provider", "enabled": true}],
+  "favourites": ["m"],
+  "recent": ["m"],
+  "modes": [{"id": "review", "label": "Review", "read_only": true}],
+  "default_mode": "review",
+  "show_reasoning": true,
+  "revision": 3
+}
+```
+
+`models` keeps admission order; `context_window_tokens` and
+`max_output_tokens` are null when unset, and `task_reasoning_effort` is
+omitted when unset. `providers` keeps admission order. `modes` lists only
+custom modes; built-in `plan` and `build` are implicit. `default_mode` is
+omitted when unset. `revision` is a child-local counter incremented whenever
+the in-memory document changes.
+
+## Skills and project completion
+
+With `skills-catalog` the child owns Skills discovery and preview against its
+own configuration document. `skills.list` returns the same bounded, ordered
+catalog the in-process TUI builds (user Skills, plus project Skills only when
+the caller explicitly enabled that source), with entries
+`{"id":"user:<name>"|"project:<name>","description":"..."}`. `skills.preview`
+reads one body with the same size bound as the in-process reader and returns
+`{"title":"...","text":"...","truncated":false}`; an oversized body is
+rejected rather than silently cut. The request carries the Skill identity in
+`skill` because the frame's `id` is the request correlation identity. A
+malformed identity is `rejected` with `error.code:"invalid-skill"`; a valid
+identity that cannot be read from an enabled source is `stale` with
+`error.code:"unknown-skill"`.
+
+With `project-complete`, `project.complete` computes the TUI's `@path`
+completion relative to the child's canonical `ready.workspace.root`: the same
+hidden/control filters, excluded directories, prefix-first ordering, per-request
+entry/time budget and result maximum. `limit` is capped by the child's current
+maximum, and `truncated` reports a scan or result cut. Absolute prefixes, any
+prefix containing `..`, and symlinks (including ones leaving the root) are
+never returned.
+
+Neither operation starts a run, creates a session, or touches the runtime.
+
+With `diagnostics`, `diagnostics.status` reports whether the child's shared
+runtime metadata sink has failed (`write_failed`). It is `false` without
+`--diagnostics-log` and remains `true` for the process once the requested file
+could not be opened or a write failed. The stdio TUI queries it after each
+run's terminal event and shows its existing diagnostics notice once.
+
+## Events
+
+`{"v":1,"kind":"event","session":"<id>","run":"<id>","seq":<n>,"payload":{"type":"<name>",...}}`
+
+- Payload names and fields follow the event table in the
+  [command/event contract](03-command-events.md). The encoding round-trips:
+  decoding an encoded event yields an equal `RunEvent`. Fixtures pin each
+  payload.
+- `seq` is the runtime-assigned per-run sequence, not a stream counter. The
+  client routes each event to the slot that owns `session`, applies only the
+  run it adopted from an `accepted` submit reply, and rejects stale runs.
+- The child adds no events and never fabricates `RunFinished`.
+
+## Flow control
+
+- The child reads stdin on its own task. Command handling never waits behind
+  event output.
+- Within a session, run events are written in runtime sequence order and a
+  terminal event is written last. Each session's forwarder merges its control
+  and data receivers through one ordered, bounded path; no event of a run is
+  written after a higher-sequence event of the same run. Replies may be
+  written ahead of queued events. Data events reach the writer through the
+  runtime's existing bounded channels, so a slow client applies the runtime's
+  backpressure and saturation reporting. No second unbounded buffer exists.
+- If one stdout write stays blocked for `STALL_TIMEOUT` = 30 seconds, the
+  child treats the client as gone (see below).
+- The client drains stdout and stderr on separate tasks, independent of input
+  handling. The full-screen TUI only forwards child diagnostics if its own
+  stderr is redirected, so diagnostic lines cannot overwrite the terminal UI.
+  Per-session queues are bounded. When the client must drop data
+  for a slot, it records the gap and resolves it with `snapshot`. It never
+  drops approvals or terminal events silently.
+
+## Failure handling
+
+| Condition | Child | Client |
+| --- | --- | --- |
+| stdin EOF (normal quit or parent death) | Stop new dispatch, cancel active runs, wait up to 5 s for terminal events, write what it can, exit `0` | n/a |
+| Broken framing from the client | Write `protocol-error` (`invalid-frame`, `frame-too-large`), then handle as EOF and exit `3` | Shows the error; does not reconnect automatically |
+| stdout broken or stalled | Handle as EOF, exit `1` | n/a |
+| Child exits or crashes | n/a | Marks active runs as "backend exited; outcome unknown". Never synthesizes `RunFinished`. Reaps the child. Keeps drafts. Does not resubmit |
+| Broken framing from the child | n/a | Closes stdin, waits up to 5 s, then kills and reaps the child, and reports the error |
+| Client quits | Closes stdin first. Waits up to 5 s for exit, then kills and reaps | Restores the terminal even if the child failed to start |
+
+A timeout does not prove that a worker stopped or that its effects were
+rolled back. A disconnect is never consent: pending approvals are denied or
+cancelled, never approved.
+
+## Compatibility
+
+- One-shot Mode (`nxa-headless "<task>"`), its `rev=m0-test-1` records and its
+  exit codes are unchanged. `--stdio` is a separate mode.
+- The HTTP/SSE JSON shapes are unchanged. Equivalent configurations must give
+  equal replies, effects and terminal states over both transports, not equal
+  bytes.
+- A future wire revision adds capabilities; it does not change the meaning
+  of revision-1 frames.
+
+## Required tests
+
+Handshake success, unsupported version, startup failure and handshake
+timeout; frame too large, invalid UTF-8/JSON and truncated final frame in
+each direction; duplicate and stale request ids; too many pending requests;
+create → submit → stream → approve, deny, cancel → snapshot → shutdown with
+the scripted provider; a session created without a model accepts
+`session.create` but rejects `submit` without starting a run; EOF during a
+tool; child crash mid-run; stalled client
+(blocked stdout) under an output flood with cancel staying responsive;
+round-trip fixtures for every command, reply and event payload including
+`ready.workspace`, `session.create` helpers, `history.restore`,
+`history.status`, `skills.list`,
+`skills.preview`, `diagnostics.status` and `project.complete`; reasoning
+events only with `--local-reasoning`; a diagnostics log written with private
+permissions and an unwritable log reported through `diagnostics.status`
+without failing the run; restore into a
+new child that keeps the saved session id, rejects a second restore as
+already open and an unknown target as stale, and reports the legacy file
+state; config
+snapshot secrecy plus record-use/set-show-reasoning persistence under a
+concurrent external edit and an unwritable path; Skills catalog and preview
+equal to the in-process reader with invalid/unknown identities refused;
+project completion against a nested, hidden-file, escaping, symlink and
+over-budget/limit fixture; and an
+HTTP-vs-stdio comparison of replies, effects and terminal outcome.

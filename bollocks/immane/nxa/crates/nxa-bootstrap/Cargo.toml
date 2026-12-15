@@ -1,0 +1,44 @@
+[package]
+name = "nxa-bootstrap"
+version = "0.4.2-beta.3"
+edition = "2024"
+publish = false
+
+[features]
+default = []
+# Mirrors the server's optional container execution selection. The bootstrap
+# validates the selected mode and builds its tools inside the same feature.
+container = [
+    "dep:nxa-container",
+    "nxa-runtime/container",
+    "nxa-container/container-worker",
+    "nxa-container/container-keeper",
+]
+# Mirrors the server's native Windows Beta startup path.
+windows-beta = ["nxa-tools/windows-exec-beta"]
+
+[dependencies]
+# User configuration, operational settings, and the adjacent project catalog.
+nxa-config = { path = "../nxa-config" }
+# Explicitly selected private session persistence.
+nxa-session = { path = "../nxa-session" }
+# Shared store handle attached to runtimes by the transport.
+nxa-runtime = { path = "../nxa-runtime" }
+# Core domain types for tool registrations and context settings.
+nxa-core = { path = "../nxa-core" }
+# Configured provider adapter construction for a selected session model.
+nxa-openai = { path = "../nxa-openai" }
+# Real built-in tool compositions for local and native Windows sessions.
+nxa-tools = { path = "../nxa-tools" }
+# Scripted doubles for the demo tool mode.
+nxa-fakes = { path = "../nxa-fakes" }
+serde_json = "1"
+# Delegation controls spawn bounded waits on the transport's executor; no
+# timer, I/O, or second runtime is added here.
+tokio = { version = "1", features = ["rt", "time", "sync"] }
+
+# Container-backed session tools, selected explicitly at startup. The
+# container environment is Unix-only; other targets reject the mode without
+# building this dependency.
+[target.'cfg(unix)'.dependencies]
+nxa-container = { path = "../nxa-container", optional = true }

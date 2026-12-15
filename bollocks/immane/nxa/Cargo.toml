@@ -1,0 +1,33 @@
+[workspace]
+resolver = "2"
+# Glob so parallel slices can add crates without editing this file.
+members = ["crates/*"]
+
+# Keep useful panic/backtrace locations without emitting full variable/type
+# debug information into every development and test executable.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+# Opt in when interactive debugging needs local variables and full types.
+[profile.debugging]
+inherits = "dev"
+debug = true
+
+# Size-focused release packages. Dropping the symbol table and favoring size
+# removed about 30% of the packaged Mac app; measured spawn-to-health latency
+# was unchanged. Ordinary release keeps symbols.
+[profile.release-package]
+inherits = "release"
+opt-level = "s"
+# Full LTO removes the largest packaged-server binary without a measured
+# startup or idle-RSS regression. See docs/measurements.md.
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+
+[profile.release-linux-package]
+inherits = "release-package"
+opt-level = "z"

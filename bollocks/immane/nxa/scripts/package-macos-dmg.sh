@@ -1,0 +1,91 @@
+#!/bin/sh
+set -eu
+
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+# Retain the former opt-in spelling for local build callers.
+[ "${1-}" != "--five-surface" ] || shift
+if [ "$#" -gt 1 ] || [ "${1-}" = "--help" ]; then
+  printf '%s\n' 'Usage: scripts/package-macos-dmg.sh [OUT]' \
+    '  Builds the integrated arm64 DMG; requires Python 3 and xz with ARM64 BCJ.'
+  [ "$#" -le 1 ] && exit 0
+  exit 2
+fi
+OUT=${1:-"$ROOT/dist"}
+DMG="$OUT/nxa-macos-arm64.dmg"
+APP="$OUT/nxa.app"
+TARGET=aarch64-apple-darwin
+PROFILE=release-package
+BUILD="$ROOT/target/stage4-implementation"
+APP_ICON="$ROOT/docs/icons/nxa-icon-1024.png"
+VERSION=$(awk -F '"' '/^version = / { print $2; exit }' "$ROOT/crates/nxa-tui/Cargo.toml" | sed 's/-.*//')
+SWIFTC=${SWIFTC:-$(xcrun --sdk macosx --find swiftc)}
+MACOS_SDK=$(xcrun --sdk macosx --show-sdk-path)
+
+case "$(uname -m)" in
+  arm64) ;;
+  *) echo "This first macOS package script targets Apple Silicon (arm64)." >&2; exit 2 ;;
+esac
+
+mkdir -p "$OUT"
+if [ -e "$APP" ] || [ -L "$APP" ] || [ -e "$DMG" ] || [ -L "$DMG" ]; then
+  echo "Refusing to overwrite an existing app or DMG in $OUT." >&2
+  exit 2
+fi
+
+command -v python3 >/dev/null
+if ! xz --arm64 --lzma2 </dev/null >/dev/null; then
+  echo 'An xz build with ARM64 BCJ support is required.' >&2
+  exit 1
+fi
+# Repeated ARM64 instruction sequences compress better in ULMO than the
+# smaller executable produced by outlining. Scope this to the final LTO link.
+CARGO_PROFILE_RELEASE_PACKAGE_OPT_LEVEL=z cargo rustc --profile "$PROFILE" --locked \
+  --target "$TARGET" --target-dir "$BUILD" -p nxa-cli --features container --bin nxa \
+  -- -C llvm-args=--enable-machine-outliner=never
+
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+cp "$ROOT/packaging/macos/Info.plist" "$APP/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$APP/Contents/Info.plist"
+install -m 755 "$BUILD/$TARGET/$PROFILE/nxa" "$APP/Contents/Resources/nxa"
+install -m 755 "$ROOT/scripts/config.sh" "$APP/Contents/Resources/nxa-config-multicall"
+"$SWIFTC" -sdk "$MACOS_SDK" -target arm64-apple-macos13.0 -parse-as-library -framework AppKit -framework Security -framework WebKit \
+  -Osize -D NXA_MULTICALL "$ROOT/packaging/macos/NXA/main.swift" -o "$APP/Contents/MacOS/nxa"
+# The launcher is re-signed by the packaging step; dropping its local symbols
+# keeps the bundle small without affecting the AppKit/WebKit entry points.
+strip -x "$APP/Contents/MacOS/nxa"
+chmod 755 "$APP/Contents/MacOS/nxa"
+
+STAGING=$(mktemp -d "${TMPDIR:-/private/var/folders}/nxa-dmg.XXXXXX")
+trap 'rm -rf "$STAGING"' EXIT HUP INT TERM
+ICONSET="$STAGING/nxa.iconset"
+mkdir "$ICONSET"
+for SIZE in 16 32 128 256 512; do
+  DOUBLE=$((SIZE * 2))
+  sips -z "$SIZE" "$SIZE" "$APP_ICON" --out "$ICONSET/icon_${SIZE}x${SIZE}.png" >/dev/null
+  sips -z "$DOUBLE" "$DOUBLE" "$APP_ICON" --out "$ICONSET/icon_${SIZE}x${SIZE}@2x.png" >/dev/null
+done
+iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/nxa.icns"
+# iconutil inflates the 512@2x PNG; substitute the pixel-identical source so
+# the bundled icon keeps the 1024px representation without the extra bytes.
+python3 "$ROOT/scripts/optimize-macos-icns.py" "$APP/Contents/Resources/nxa.icns" "$APP_ICON"
+codesign --force --sign - "$APP"
+codesign --verify --deep --strict "$APP"
+
+mkdir "$STAGING/disk"
+cp -R "$APP" "$STAGING/disk/"
+ln -s /Applications "$STAGING/disk/Applications"
+# HFS+ compresses smaller than APFS for this bundle. ULMO requires macOS
+# 10.15 or later; the app targets macOS 13.
+hdiutil create -volname "nxa" -srcfolder "$STAGING/disk" -fs HFS+ -format ULMO "$STAGING/stock.dmg"
+python3 "$ROOT/scripts/repack-macos-dmg.py" "$STAGING/stock.dmg" "$STAGING/package.dmg"
+BYTES=$(wc -c < "$STAGING/package.dmg")
+if [ "$BYTES" -ge 1474560 ]; then
+  echo "DMG exceeds the floppy budget: $BYTES bytes (must be < 1474560)." >&2
+  exit 1
+fi
+if [ "$BYTES" -ge 1450000 ]; then
+  echo "::warning::DMG has only $((1474560 - BYTES - 1)) bytes of headroom."
+fi
+hdiutil verify "$STAGING/package.dmg"
+mv "$STAGING/package.dmg" "$DMG"
+echo "Created $DMG ($BYTES bytes)"

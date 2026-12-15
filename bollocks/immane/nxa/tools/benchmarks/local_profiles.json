@@ -1,0 +1,32 @@
+{
+  "provider": "ollama-local",
+  "model": "qwen3-27b",
+  "context_window_tokens": 94208,
+  "gateway_image": "nxa-no-egress-gateway:pilot",
+  "tasks": {
+    "sympy__sympy-20590": {
+      "images": ["nxa-swebench-sympy-20590-observability:pilot", "nxa-swebench-sympy-20590:pilot"],
+      "exposure": "previously evaluated; regression only"
+    },
+    "astropy__astropy-12907": {
+      "images": ["nxa-swebench-astropy-12907:pilot"],
+      "exposure": "previously evaluated; regression only"
+    },
+    "django__django-11099": {
+      "images": ["nxa-swebench-django-11099:pilot"],
+      "exposure": "previously evaluated; regression only"
+    },
+    "astropy__astropy-13398": {
+      "images": ["nxa-swebench-astropy-13398-isolated:pilot"],
+      "exposure": "previously contaminated; not blind"
+    },
+    "sphinx-doc__sphinx-9461": {
+      "images": ["nxa-swebench-sphinx-9461-paged-read:pilot", "nxa-swebench-sphinx-9461-isolated:pilot"],
+      "exposure": "previously attempted; not blind"
+    },
+    "pytest-dev__pytest-10051": {
+      "images": ["nxa-swebench-pytest-10051-context:pilot"],
+      "exposure": "previously attempted; not blind"
+    }
+  }
+}

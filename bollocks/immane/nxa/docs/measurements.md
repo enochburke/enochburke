@@ -1,0 +1,552 @@
+# Distribution and compatibility measurements
+
+These are local measurements, not published release sizes or a platform support
+matrix. Figures recorded before the project was renamed to `nxa` keep their
+original measurements; current binary and artifact names are used in this
+document. See [M0 gates](tasks/04-m0-gates.md) for accepted startup and runtime
+evidence, and [GitHub Releases](https://github.com/immane/nxa/releases)
+for current downloads and checksums.
+
+## macOS desktop package size
+
+Local Apple Silicon builds of `0.3.0-alpha` compare the previous packaging
+settings against the size-focused `release-package` profile. Both include the
+same server features, including optional container support.
+
+| Artifact | Previous build | Size-optimized build | Reduction |
+| --- | ---: | ---: | ---: |
+| `.app` on disk (`du -sk`) | 5,960 KiB | 4,124 KiB | 30.8% |
+| Bundled `nxa-server` | 5,738,256 bytes | 3,913,024 bytes | 31.8% |
+| DMG | 2,715,501 bytes | 1,468,701 bytes | 45.9% |
+| App ZIP | 2,219,141 bytes | 1,671,112 bytes | 24.7% |
+
+The `0.3.0-alpha` build used `opt-level = "s"`, full LTO, one codegen unit,
+and symbol stripping, and stripped local symbols from the Swift launcher.
+The DMG uses LZMA (`ULMO`), which
+needs macOS 10.15 or later; the bundle targets macOS 13. Current packaging uses
+HFS+ inside the DMG and rejects images of 1,474,560 bytes or more. At the time,
+CLI archives used the standard `release` profile.
+
+For `0.4.2-beta.3`, the [macOS packager](../scripts/package-macos-dmg.sh)
+uses `opt-level = "z"` and disables LLVM machine outlining for the final
+arm64 multicall binary. Local comparison with rustc 1.99.0 / LLVM 23.1.1,
+the same Web assets and icons, and the same Swift SDK overlay:
+
+| Machine outlining | Bundled `nxa` | Repacked DMG |
+| --- | ---: | ---: |
+| Default | 3,979,488 B | 1,488,317 B |
+| Disabled | 4,315,776 B | 1,396,401 B |
+
+Keeping repeated instruction sequences inline cost 336,288 bytes on disk
+but saved 91,916 bytes in the compressed image. Recheck both sizes when
+updating LLVM. Packaging warns at 1,450,000 bytes and still rejects a DMG
+of 1,474,560 bytes or more.
+
+The local command-plugin preview measured **1,314,257 bytes** as HFS+/ULMO
+with the unchanged launcher reused from the previous macOS preview. The image
+verified and mounted on macOS 26.3.1 arm64, and the mounted app passed
+strict signature verification. At that time, a newly compiled Swift launcher
+was not measured because the local Command Line Tools reported duplicate
+`SwiftBridging` modules.
+
+A `opt-level = "z"` build was also measured: about 90 KB smaller than this one
+on every artifact, but demo-session round trips were 8–20% slower in both fresh
+and long sessions. It was not adopted.
+
+In 25 interleaved server launches per build, median time from process start to
+loopback `/health` went from 3.6 ms to 4.1 ms (p95: 5.2 ms to 4.9 ms). The
+optimized build had a 725.8 ms first-run sample. This measures server readiness,
+not when the WebKit workspace becomes interactive.
+
+### Full LTO adoption for writable Helpers
+
+The writable Helpers candidate was measured on Apple Silicon macOS 26.3.1 with
+rustc 1.99.0, the `aarch64-apple-darwin` target, the `release-package` profile,
+and the same `nxa-server/container` feature set. Each clean build used a fresh
+target directory and `CARGO_PROFILE_RELEASE_PACKAGE_LTO`; all three kept
+`opt-level = "s"`, one codegen unit, and symbol stripping. The DMGs were built
+by placing each server binary into the same signed app template, then signing,
+verifying, and creating HFS+/ULMO images.
+
+| LTO | `nxa-server` | DMG | Clean build (one sample) | Build peak RSS |
+| --- | ---: | ---: | ---: | ---: |
+| disabled | 4,420,880 B | 1,401,445 B | 29.6 s | 464 MiB |
+| `thin` | 4,154,384 B | 1,348,977 B | 23.8 s | 603 MiB |
+| `fat` | 3,286,512 B | 1,196,760 B | 35.9 s | 724 MiB |
+
+Thirty launches per build were interleaved in randomized order. Warm startup is
+the time from process spawn to loopback `/health`; the first launch after each
+build was excluded because of first-execution security scanning. Helper,
+Collect, and search timings came from one warm server per build and an offline
+loopback model, so no live provider or paid request participated.
+
+| LTO | Warm startup p50 / p95 | Idle RSS p50 | Helper workflow p50 / p95 | Search p50 / p95 |
+| --- | ---: | ---: | ---: | ---: |
+| disabled | 4.25 / 5.30 ms | 3,248 KiB | 52.07 / 173.96 ms | 7.17 / 21.13 ms |
+| `thin` | 4.54 / 6.42 ms | 3,096 KiB | 53.70 / 80.45 ms | 6.37 / 10.54 ms |
+| `fat` | 4.47 / 5.21 ms | 2,848 KiB | 47.71 / 138.30 ms | 7.12 / 14.92 ms |
+
+Full LTO was adopted because it produced the smallest binary and DMG without a
+measured startup or RSS regression. The final 1,196,760-byte DMG is 14.6% smaller
+than the same build without LTO and 18.8% below the 1,474,560-byte gate. Workflow and
+search p95 values varied between samples, so this run does not establish that
+one configuration is faster in those paths. Clean build time was sampled once
+per configuration; Thin LTO finishing first in this run is not a general claim.
+
+The local Swift compiler still reports duplicate `SwiftBridging` modules. The
+launcher for these images was compiled with a temporary, invocation-only VFS
+overlay for that duplicate module map; no system toolchain files were changed.
+This is a local packaging workaround, not a change to the packaging script's
+requirements.
+
+## Linux x86_64 integrated archive size
+
+Local `0.4.1-beta.3` comparison: `x86_64-unknown-linux-gnu`, Rust 1.99.0,
+Debian Bookworm under Docker Desktop on Apple Silicon, locked dependencies, and
+the same multicall commands, embedded Web assets, `container` feature and
+installer layout in all builds. Sizes are in bytes; these are not published
+release sizes.
+
+| Build | ELF | `.tar.gz` | XZ recompression trial |
+| --- | ---: | ---: | ---: |
+| Standard `release` | 15,148,928 | 5,099,878 | 3,005,460 |
+| Full LTO, stripped, `opt-level = "s"` | 5,516,424 | 2,440,186 | 1,706,824 |
+| `release-linux-package` (`opt-level = "z"`) | 5,063,920 | 2,214,005 | 1,572,424 |
+
+The `s` trial substituted its rebuilt ELF and updated the manifest. The new
+packager produced the `z` archive directly, reducing the `.tar.gz` by 56.6%.
+Its SHA-256, offline install into a path with spaces, CLI smoke, both PTY
+fixtures, Server health and all nine embedded Web assets passed. The `container`
+feature was retained, but no workload container or live provider was run.
+The experimental XZ column uses the x86 BCJ filter followed by LZMA2; it does
+not change the release archive format.
+
+The 500,000-byte target was not reached. The `z` build's `.text` section alone
+is 1,067,716 bytes when compressed separately with the same XZ filters. That
+is a diagnostic, not a prediction of its contribution inside the archive.
+
+## Native CLI archives at M0 close
+
+These local `0.2.4-alpha` archives used rustc 1.99.0, locked dependencies, the
+standard release profile, and the `nxa-tui/container` and
+`nxa-server/container` features. They differ from the default-feature TUI
+startup builds. Sizes below are in bytes.
+
+| Artifact / installed file | macOS arm64 | Linux x86_64 |
+| --- | ---: | ---: |
+| `nxa-tui` | 5,935,488 | 6,935,392 |
+| `nxa-server` | 4,253,344 | 4,805,376 |
+| `nxa-headless` | 2,456,624 | 2,808,864 |
+| `nxa-config` | 26,191 | 26,191 |
+| Four installed commands | 12,671,647 | 14,575,823 |
+| Complete `.tar.gz` archive | 4,700,780 | 5,173,727 |
+
+The archives include the offline installer, license, and checksum/provenance
+manifest. The source trees were dirty; these are not published, signed,
+notarized, or reproducible-build claims. Extracted installation and command
+smoke checks passed on the two reference hosts. Per-file hashes and build
+metadata: [macOS](tasks/evidence/distribution-release-macos-m0-close.json) ·
+[Linux](tasks/evidence/distribution-release-linux-m0-close.json).
+
+## Raspberry Pi 3 compatibility probe
+
+Recorded on **2026-11-10** on one Raspberry Pi 3 Model B+ Rev 1.3 (4× ARMv7,
+1.4 GHz configured, 927 MiB RAM, 802 MiB available), running Raspbian GNU/Linux 9
+(Stretch), Linux 4.14.34-v7+, glibc 2.24, Python 3.5.3, and GCC 6.3.0. The custom
+`0.3.0-alpha` build used rustc 1.99.0 and `armv7-unknown-linux-musleabihf` with
+default features (no container support). `nxa-config` is a shell script.
+
+| Installed command | Bytes |
+| --- | ---: |
+| `nxa-tui` | 6,083,936 |
+| `nxa-server` | 4,717,064 |
+| `nxa-headless` | 2,718,328 |
+| `nxa-config` | 26,191 |
+| Total | 13,545,519 |
+
+| Measurement | Samples | Result |
+| --- | ---: | --- |
+| Server spawn → `/health` | 3 | 44.0 ms first; 14.2 / 14.4 ms subsequent |
+| TUI `--check-config` | 3 | 6.8–7.1 ms |
+| TUI `--help` | 3 | 5.9–6.1 ms |
+| Headless scripted one-shot | 3 | 8.5–16.4 ms; peak RSS 4,512–4,524 KiB |
+| Server idle RSS / VmHWM | 1 | 3,668 / 4,192 KiB; 6 threads |
+| TUI idle RSS / VmHWM | 1 | 3,404 / 3,404 KiB; 1 thread |
+| Server idle CPU | 10 s | 0.0% (process-specific sampling) |
+| Loopback `/health` | 20 | p50 5.13 ms; max 35.87 ms |
+| LAN `/health` through proxy | 20 | p50 34.00 ms; max 151.23 ms (Wi-Fi) |
+| LAN proxy RSS / VmHWM | 1 | 12,964 / 13,176 KiB; 1 thread |
+| Tetris Python test server RSS | 1 | 12,876 KiB; 2 threads |
+
+Provider-dominated runs took 7.711 s (2 turns, 1 tool call), 16.230 s (7 turns,
+10 tool calls), and 134.865 s (11 turns, 13 tool calls). A later run was
+cancelled after 63.167 s. The session store was 212 KiB and the workspace 48 KiB.
+The board was at 600 MHz (idle scaling) and 56.4 °C; background kernel/fbcp
+activity made system load unsuitable as an agent CPU metric.
+
+Stretch is end-of-life. This was not a supported deployment baseline, a
+controlled benchmark, or a test of container mode, TUI interactivity, or
+long-session memory growth. `host_exec` needed a locally built bubblewrap 0.3.3
+and a `/usr/bin/true` compatibility symlink; otherwise it failed closed. The
+LAN test used a separate header-rewriting proxy because the server accepts only
+loopback Host/Origin. LAN HTTP was unencrypted and did not provide a secure
+context for PWA installation.
+
+## Task 17 Stage 2: stdio backend (macOS arm64)
+
+Measured on 2026-12-06 on one local Apple Silicon host. The affected revision was
+`a005c1fd652e168b3a7c13682aa676ca14b48adf`, built with rustc 1.99.0
+(`b940084d7 2026-09-28`). Hardware: `sysctl -n machdep.cpu.brand_string` =
+`Apple M4`; `hw.memsize` = 17,179,869,184 bytes (16 GiB). The build was the
+ordinary `release` profile without the `container` or `demo` features:
+
+```sh
+cargo build --release -p nxa-tui -p nxa-headless --locked --offline
+```
+
+The release TUI was built with demo support disabled. With the requested empty
+temporary `HOME`/XDG roots, the in-process TUI reached its first frame, but
+`--backend stdio` exited before the first frame because the child rejected
+`session.create` without a model; the PTY capture contained 916 bytes and ended
+with `stdio backend rejected session creation`. The same change that added these
+measurements fixes this: the child now accepts a session without a model and
+rejects only `submit`, matching the in-process TUI. To obtain comparable startup
+numbers for both modes, the readiness, RSS and CPU runs used one minimal
+temporary user configuration instead of an empty one. It selects one
+Chat Completions provider/model with a dummy environment credential and a
+loopback endpoint; no run was submitted and no provider request was made:
+
+```json
+{"revision":2,"providers":[{"id":"perf","display_name":"Perf","adapter":"direct","protocol":"chat_completions","endpoint":"http://127.0.0.1:9/v1","credential":{"env":"NXA_PERF_KEY"},"default_model":"perf-model"}],"models":[{"id":"perf-model","provider":"perf","name":"perf-model"}],"favourites":[],"recent":[]}
+```
+
+The file was placed at `$XDG_CONFIG_HOME/nxa/config.json`, with
+`NXA_PERF_KEY=offline-test-key`; `HOME`, `XDG_CONFIG_HOME`, `XDG_DATA_HOME` and
+`XDG_STATE_HOME` pointed into one temporary directory per batch.
+
+### PTY first echoed composer input
+
+`tools/perf/readiness.py` sampled PTY `ECHO` off, wrote one random
+16-character token into the focused composer, and observed the complete token
+on one reconstructed screen row. One discarded launch warmed each mode before
+the 20 measured warm launches. Command shape:
+
+```sh
+HOME="$TMP" XDG_CONFIG_HOME="$TMP/config" XDG_DATA_HOME="$TMP/data" \
+XDG_STATE_HOME="$TMP/state" NXA_PERF_KEY=offline-test-key \
+python3 tools/perf/readiness.py ./target/release/nxa-tui --mode ready --runs 20 \
+  --require 'composer (fixed)' --probe-composer --json "$TMP/in-process.json" \
+  -- --backend in-process
+
+HOME="$TMP" XDG_CONFIG_HOME="$TMP/config" XDG_DATA_HOME="$TMP/data" \
+XDG_STATE_HOME="$TMP/state" NXA_PERF_KEY=offline-test-key \
+python3 tools/perf/readiness.py ./target/release/nxa-tui --mode ready --runs 20 \
+  --require 'composer (fixed)' --probe-composer --json "$TMP/stdio.json" \
+  -- --backend stdio
+```
+
+The table reports `input_probe.spawn_to_response_ms` (spawn to observed
+composer response) and the harness's `ready.ms` (spawn to required frame
+output) separately.
+
+### Backend readiness
+
+`tools/perf/stdio_ready.py` spawned the child, wrote one revision-1 `hello`
+frame, and timed until the decoded `ready` frame. One warm-up launch was
+discarded; the next 20 were measured. Each child used a fresh temporary
+`HOME`/XDG set via `--home`.
+
+```sh
+python3 tools/perf/stdio_ready.py ./target/release/nxa-headless -n 20 \
+  --warmup 1 --home "$TMP/ready-home" --build-profile release \
+  --json "$TMP/child-ready.json"
+```
+
+`nxa-server` was not involved in this measurement.
+
+### Memory and idle CPU
+
+A small PTY launcher started the release TUI in each mode, waited for the
+`composer (fixed)` frame, then waited 5 s. Three runs per mode were sampled.
+RSS and cumulative CPU time came from
+`ps -axo pid=,ppid=,rss=,cputime=,comm=`; the TUI's live descendants were
+summed. RSS was read after the 5 s idle window. Idle CPU is the change in
+cumulative `cputime` over the following 10 s divided by 10 s (so 0.01 s of CPU
+time is 0.1%). The table reports the median of the three samples.
+
+The first five rows below used the minimal temporary user configuration quoted
+above, because an empty configuration could not create a stdio session at that
+revision. The final row was measured separately after the child learned to
+accept a model-less session: it used a genuinely empty temporary `HOME`/XDG set
+with no `nxa/config.json` and no `NXA_PERF_KEY`. One discarded launch warmed
+the binary; the next 20 stdio launches were measured, all 20 reported
+`observed-composer-response`, and all 20 had outcome `ok`.
+
+| Measurement (configuration) | In-process | `--backend stdio` |
+| --- | ---: | ---: |
+| PTY first echoed composer input, minimal config p50 / p95 / max | 46.34 / 53.92 / 64.26 ms | 46.99 / 75.92 / 270.90 ms |
+| PTY frame-ready, minimal config p50 / p95 / max | 17.32 / 28.05 / 43.28 ms | 22.35 / 51.16 / 247.04 ms |
+| Child spawn-to-`ready`, minimal config p50 / p95 / max | — | 2.14 / 2.35 / 2.52 ms |
+| RSS after 5 s idle, minimal config (median of 3) | 4,432 KiB (TUI only) | 7,312 KiB sum: TUI 4,240–4,320 KiB + child 2,688–3,088 KiB |
+| Idle CPU over 10 s, minimal config (median of 3) | 0.1% (0.01 s CPU) | 0.1% (0.01 s CPU) |
+| PTY first echoed composer input, empty HOME/XDG p50 / p95 / max | — | 35.16 / 45.83 / 50.57 ms |
+
+
+Summing RSS double-counts shared pages, including common library and binary
+pages, so the stdio sum overstates the additional private memory. The
+in-process row is one TUI process; the stdio row is the TUI plus its
+`nxa-headless --stdio` child.
+
+### Tail re-measurement
+
+Re-measured on 2026-12-06 at revision
+`6fe6e86dc9ebd829c18ba7397c7f7433a8a69fb6` (`git rev-parse HEAD`) on the
+same Apple M4 / 16 GiB host with macOS 26.3.1 arm64 and rustc 1.99.0. The
+release binaries were rebuilt with:
+
+```sh
+cargo build --release -p nxa-tui -p nxa-headless --locked --offline
+```
+
+Ten batches of 20 warm runs were measured, alternating modes between batches
+(in-process, stdio, in-process, ...). Each batch used a fresh temporary
+`HOME`/XDG set with the minimal configuration quoted above and was preceded by
+one discarded launch of the same mode. Per-batch JSON was retained under
+`target/tail-remeasure/batches/`. The command shape for each batch was
+`MODE` alternating and `TMP` fresh per batch; the discarded launch used the
+same command with `--runs 1`:
+
+```sh
+HOME="$TMP" XDG_CONFIG_HOME="$TMP/config" XDG_DATA_HOME="$TMP/data" \
+XDG_STATE_HOME="$TMP/state" NXA_PERF_KEY=offline-test-key \
+python3 tools/perf/readiness.py ./target/release/nxa-tui --mode ready --runs 20 \
+  --require 'composer (fixed)' --probe-composer --json "$TMP/measured.json" \
+  -- --backend "$MODE"
+```
+
+All 200 measured runs were `outcome=ok`; all 200 probes reported
+`observed-composer-response`. Timing is
+`input_probe.spawn_to_response_ms`.
+
+| Batch | Mode | p50 / p95 / max (ms) |
+| --- | --- | ---: |
+| 01 | in-process | 32.11 / 40.37 / 40.82 |
+| 02 | `--backend stdio` | 32.87 / 39.23 / 46.72 |
+| 03 | in-process | 32.24 / 42.99 / 49.01 |
+| 04 | `--backend stdio` | 33.92 / 46.27 / 88.21 |
+| 05 | in-process | 31.69 / 43.69 / 90.89 |
+| 06 | `--backend stdio` | 33.29 / 45.32 / 70.94 |
+| 07 | in-process | 31.83 / 71.74 / 228.19 |
+| 08 | `--backend stdio` | 32.74 / 47.49 / 50.24 |
+| 09 | in-process | 31.61 / 35.66 / 39.48 |
+| 10 | `--backend stdio` | 32.80 / 42.20 / 49.91 |
+
+| Pooled (100 runs) | n | p50 | p95 | p99 | max | > 100 ms | > 200 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| in-process | 100 | 31.94 | 43.69 | 90.89 | 228.19 | 1 | 1 |
+| `--backend stdio` | 100 | 33.12 | 46.72 | 70.94 | 88.21 | 0 | 0 |
+
+For child startup alone, `tools/perf/stdio_ready.py` measured 100 warm runs
+after one discarded warm-up, with `--home` pointing at a fresh temporary home
+containing the same minimal configuration:
+
+```sh
+python3 tools/perf/stdio_ready.py ./target/release/nxa-headless -n 100 \
+  --warmup 1 --home "$TMP/ready-home" --build-profile release \
+  --json "$TMP/child-ready.json"
+```
+
+| Child spawn-to-`ready` | n | p50 | p95 | p99 | max |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `nxa-headless --stdio` | 100 | 2.12 | 4.28 | 9.16 | 11.46 ms |
+
+No `--backend stdio` run exceeded 150 ms; the largest was 88.21 ms (batch 04,
+run index 6), whose JSON recorded `ready.ms` 66.40 ms and `input_probe.ms`
+21.76 ms. The only run above 150 ms was in-process (batch 07, run index 3):
+`spawn_to_response_ms` 228.19 ms, `ready.ms` 192.58 ms, `first_visible_ms`
+189.69 ms, and `input_probe.ms` 35.47 ms. The harness records no finer
+internal phases.
+
+## Stage 4 macOS package size probe
+
+Measured on Apple M4, macOS 26.3.1 arm64, Rust 1.99.0, from `d4c65460` plus
+the TUI change that lets the stdio child validate container capability. The
+Rust artifacts use `aarch64-apple-darwin` and the `release-package` profile
+(size optimization, full LTO, one codegen unit, stripped symbols). Both
+candidates enable container support in the engine and omit the in-process
+backend and test/demo code from the production TUI. The scratch dispatcher
+uses the existing Server, Headless and TUI entry-point implementations: A
+dispatches Server and Headless from a shared engine with an adjacent thin
+TUI; B links them with the thin TUI and adds `headless --stdio` when spawning
+itself. Neither duplicates the embedded Web assets or bundles container
+images or external runtimes.
+
+The release packager rebuilt the Server baseline but could not compile the
+launcher on this host: the local Command Line Tools reported duplicate
+`SwiftBridging` modules. For this probe only, each app uses a copy of the
+same installed launcher, plist and icon as a template, then is ad-hoc
+re-signed and packed into an HFS+/ULMO DMG with the `Applications` link.
+Installed bytes sum regular files (including signature resources), not
+filesystem blocks or symlink targets. The desktop template is a control for
+bundle overhead, **not** a feature-equivalent baseline.
+
+| Layout | Rust files (bytes) | DMG bytes | Installed file bytes | Over size limit |
+| --- | --- | ---: | ---: | ---: |
+| Desktop template + freshly built Server | `nxa-server` 3,352,608 | 1,220,952 | 3,695,610 | — |
+| A: engine + thin TUI | `nxa-engine` 3,965,168; `nxa-tui` 1,797,200 | 2,070,334 | 6,105,804 | 595,774 B |
+| B: multicall | `nxa-cli` 4,909,264 | 1,770,018 | 5,252,363 | 295,458 B |
+
+Each template also contains the 258,304 B launcher, 976 B plist and
+81,058 B icon. The signature resource manifest is 2,664 B for the desktop
+control, 3,098 B for A and 2,761 B for B. A's Server and Headless filenames
+are relative symlinks to its engine; B's Server filename is a relative
+symlink to its multicall binary.
+
+Both images verified and mounted read-only. Smoke runs from copied apps in
+paths with spaces passed ad-hoc signature verification, config validation,
+Server health and embedded Web retrieval, scripted one-shot, and the stdio
+TUI streaming/cancellation and terminal restoration fixture. A used its
+paired engine; B invoked the `tui` subcommand directly and spawned itself.
+Standalone handshakes passed 20/20 per layout, but B's standalone readiness
+probe used a shell wrapper to adapt the test harness, so those timings are
+not a matched A/B comparison. This is not native launcher acceptance.
+
+B was 300,316 B smaller on download, but neither prototype meets the
+strict `< 1,474,560 B` gate. Neither is a release candidate. A real cutover
+must validate a fresh launcher build and update its process identity check
+for the renamed executable instead of assuming that the compatibility
+symlink changes the executable path reported by the OS. Finder, login and
+restart, upgrade, container workflows, and matched cold/warm and combined
+parent/child resource measurements remain release gates.
+
+### B size-optimization follow-up
+
+Repacked the `s` build, then rebuilt B from the same scratch source and
+lockfile with only `CARGO_PROFILE_RELEASE_PACKAGE_OPT_LEVEL=z` changed.
+Both packages use the original B app as the bundle template and the same
+signing, filesystem and compression settings. The comparison keeps all five
+surfaces and the container-enabled engine; all seven embedded Web assets
+match the source bytes in both binaries. Repacking `s` changed the earlier DMG
+measurement by 8 B without changing the installed files' sizes.
+
+| `opt-level` | `nxa-cli` bytes | DMG bytes | Installed file bytes |
+| --- | ---: | ---: | ---: |
+| `s` | 4,909,264 | 1,770,026 | 5,252,363 |
+| `z` | 3,780,352 | 1,628,016 | 4,123,451 |
+
+`z` saved 142,010 B (8.0%) in the DMG. The smaller image still needs
+another 153,457 B of savings to fall strictly below 1,474,560 B. The
+experiment does not change the production profile or default backend.
+
+The `z` DMG checksum and copied app signature verified. From a path with
+spaces the copied app passed config validation, Server/Web and scripted
+one-shot smoke, plus stdio TUI streaming, cancellation and terminal
+restoration. The container feature was retained, but no container was run.
+
+For warm PTY first echoed composer input, `readiness.py` ran 20 samples per
+build in interleaved batches with an empty temporary home and one discarded
+warm-up per build. Spawn-to-input p50 / p95 / max was 41.87 / 57.91 / 72.15 ms
+for `s` and 40.98 / 64.53 / 99.90 ms for `z`. An earlier batch interrupted by
+the outer timeout included a 156.87 ms `z` sample. These small samples do not
+establish performance parity or measure full-session throughput.
+
+### Integrated multicall candidate
+
+The first in-tree Stage 4 candidate, `nxa-cli`, was built from the same
+worktree with `opt-level = "z"`, full LTO, one codegen unit, stripped symbols,
+the `aarch64-apple-darwin` target and container support. The production
+binary is 3,796,992 bytes. Packed into the same app template and DMG settings
+as the B probe, it produced a 1,633,464-byte image and 4,140,091 installed
+file bytes. It is 158,905 bytes above the largest allowed image (1,474,559
+bytes), so the package gate remains closed.
+
+The mounted image verified and passed ad-hoc strict signature checking,
+`--version`, Server config validation, scripted one-shot, `/health`, embedded
+Web retrieval, and the stdio TUI streaming/cancellation fixture. The same
+mounted binary passed every Stage 3 parity check through `nxa tui` with no
+sibling Headless executable. This is a local candidate measurement, not a
+release artifact; the App launcher, Finder/login/restart, installed upgrade
+and container workflows are still untested.
+
+### Standalone Unix CLI: stdio-only TUI
+
+On Apple Silicon (macOS 26.3.1, Rust 1.99.0), rebuilt the Unix CLI archive
+from `6e8e95f` before and after disabling the TUI's in-process backend.
+Both use the same `aarch64-apple-darwin` target, standard `release` profile,
+lockfile, archive builder and installation layout. Server and Headless keep
+container support in both builds. This is not a DMG comparison.
+
+| Artifact | In-process default (bytes) | Stdio-only TUI (bytes) |
+| --- | ---: | ---: |
+| `nxa-tui` | 8,140,928 | 3,739,680 |
+| `nxa-server` | 6,560,480 | 6,560,496 |
+| `nxa-headless` | 6,922,432 | 6,922,400 |
+| Installed command files | 21,654,071 | 17,252,807 |
+| Download (`.tar.gz`) | 7,884,488 | 6,320,095 |
+
+The standalone TUI is 4,401,248 bytes smaller and the download is
+1,564,393 bytes smaller (19.84%). Installed command bytes include the
+launcher and config wizard, not the extracted installer, archive manifest,
+or license. The existing desktop DMG does not contain this TUI.
+
+On macOS, PTY streaming/cancellation, terminal restoration, and the Stage 3
+parity fixture passed against the extracted TUI running from an install path
+with spaces. The installed launcher passed bare interactive `nxa` startup,
+Server config validation, scripted one-shot, config help, and refusal of
+`--backend in-process`. The TUI reported a missing sibling Headless rather
+than using one from `PATH`. Installing the stdio archive over the baseline
+replaced the TUI at the same path without changing fixture config or history
+files. This does not validate native Linux or real container execution.
+
+Warm PTY measurements used an empty temporary HOME/XDG and 20 runs per
+layout, interleaved in batches of five after one discarded launch per layout.
+Spawn to first echoed composer input (p50 / p95 / max) was
+35.46 / 53.05 / 60.47 ms in-process and 38.53 / 60.51 / 61.12 ms over stdio.
+The standalone Headless spawn-to-`ready` probe was
+4.49 / 5.63 / 6.00 ms over 20 warm launches. These are warm latency samples,
+not cold-start, process memory, or five-surface release measurements.
+
+### Five-surface candidate with a native launcher
+
+Rebuilt on Apple Silicon macOS 26.3.1 with Rust 1.99.0, from `6e8e95f` plus
+the multicall launcher and CLI changes. Unlike the template probes above,
+these builds compile the Swift launcher from source. The local Command
+Line Tools exposed two identical `SwiftBridging` module definitions; a
+build-local VFS overlay hid the duplicate map without changing the SDK or
+toolchain on disk. All images use a stripped launcher, ad-hoc signing,
+HFS+/ULMO, and an `Applications` link. The desktop-only control uses the
+release Server build (`opt-level = "s"`); the five-surface candidates share
+the same container-enabled multicall executable (`opt-level = "z"`),
+configuration wizard, icon and embedded Web assets.
+
+| Layout | Swift launcher (bytes) | DMG (bytes) | Installed regular file bytes |
+| --- | ---: | ---: | ---: |
+| Desktop-only control (`-O`) | — | 1,218,824 | 3,695,594 |
+| Five surfaces (`-O`) | 256,720 | 1,640,341 | 4,166,862 |
+| Five surfaces (`-Osize`) | 241,184 | 1,638,828 | 4,151,326 |
+
+Changing only the Swift optimization flag reduced the launcher by 15,536 B
+and the image by 1,513 B. The `-Osize` image still needs 164,269 B of savings
+to fall below 1,474,560 B. A fresh run of the updated packager produced
+1,638,824 B with the same executable sizes, still 164,265 B over the
+largest allowed image. The packed multicall executable is 3,797,008 B;
+the seven embedded Web assets sum to 534,246 B before compression, the App
+icon is 81,058 B, and the wizard is 28,204 B. As separate xz streams these
+are 1,478,084 B for the executable (including Web), 113,604 B for the Web
+assets alone, 39,072 B for the icon, and 7,436 B for the wizard. These
+figures indicate where to investigate; they are neither additive nor
+predictions of savings in the DMG.
+
+The `-O` image mounted and passed strict signature verification after a
+copy to an install path with spaces. From that copy, bare interactive
+`nxa`, project/config validation, the paired wizard lookup, scripted
+one-shot, and both multicall PTY fixtures passed. All seven served asset
+bodies matched the source bytes, and the desktop-login HTTP exchange
+accepted a code only once before and after a Server restart. Isolated
+native launcher builds of both variants signed into WebKit, restarted
+with a new managed Server PID after selecting a fixture project, signed in
+again, and released the listener on quit. The isolated smoke used a
+different port, bundle identity and data directory and did not touch the
+existing App on port 8471. Launching the unmodified DMG copy from Finder,
+the default-browser menu action, upgrade and a real container run are not
+covered by these checks.
