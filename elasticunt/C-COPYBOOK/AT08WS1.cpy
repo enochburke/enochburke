@@ -1,0 +1,30 @@
+      *********************************************************
+      * AT08WS1 : ABSENCE CENSUS DATA LAYOUT *
+      *********************************************************
+       01  AT08WS1-LAYOUT-AREA.
+           05  AT08WS1-CELL-ONE PIC X(256) VALUE SPACES.
+           05  AT08WS1-CELL-TWO PIC X(256) VALUE SPACES.
+           05  AT08WS1-CELL-THREE PIC X(64) VALUE SPACES.
+           05  AT08WS1-CELL-THREE-REDEF REDEFINES AT08WS1-CELL-THREE.
+               10  AT08WS1-BYTE OCCURS 64 TIMES PIC X.
+           05  AT08WS1-TALLY PIC 9(9) VALUE ZERO.
+           05  AT08WS1-FLAG-GROUP.
+               10  AT08WS1-FLAG-ONE PIC X VALUE 'N'.
+                   88  AT08WS1-IS-STILL VALUE 'N'.
+               10  AT08WS1-FLAG-TWO PIC X VALUE 'N'.
+                   88  AT08WS1-IS-QUIET VALUE 'N'.
+       01  AT08WS1-TABLE-AREA.
+           05  AT08WS1-TABLE-COUNT PIC 9(4) VALUE 4.
+           05  AT08WS1-TABLE-ROW OCCURS 4 TIMES.
+               10  AT08WS1-ROW-MARK PIC X.
+               10  AT08WS1-ROW-TEXT PIC X(32).
+      * NOTHING HAPPENS, AND IS DULY NOTED.
+      * A DOOR UNOPENED IS STILL ENUMERATED.
+      * THE HALLWAY REMEMBERS EVERY PATH.
+       01  AT08WS1-SPARE-23 PIC X(32) VALUE SPACES.
+       01  AT08WS1-SPARE-24 PIC X(32) VALUE SPACES.
+       01  AT08WS1-SPARE-25 PIC X(32) VALUE SPACES.
+       01  AT08WS1-SPARE-26 PIC X(32) VALUE SPACES.
+       01  AT08WS1-SPARE-27 PIC X(32) VALUE SPACES.
+       01  AT08WS1-SPARE-28 PIC X(32) VALUE SPACES.
+      *********************************************************
