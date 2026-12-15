@@ -1,0 +1,64 @@
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool, specifically when used with LiteIDE
+*.out
+
+# Dependency directories (remove the comment below to include it)
+# vendor/
+
+# Swap
+[._]*.s[a-v][a-z]
+!*.svg  # comment out if you don't need vector files
+[._]*.sw[a-p]
+[._]s[a-rt-v][a-z]
+[._]ss[a-gi-z]
+[._]sw[a-p]
+
+# Session
+Session.vim
+Sessionx.vim
+
+# Temporary
+.netrwhist
+*~
+# Auto-generated tag files
+tags
+# Persistent undo
+[._]*.un~
+
+*~
+
+# temporary files which can be created if a process still has a handle open of a deleted file
+.fuse_hidden*
+
+# KDE directory preferences
+.directory
+
+# Linux trash folder which might appear on any partition or disk
+.Trash-*
+
+# .nfs files are created when an open file is removed but is still being accessed
+.nfs*
+
+# End of https://mrkandreev.name/snippets/gitignore-generator/#Go,Vim,Linux
+
+# Ignore log files
+*.log
+
+# Third-party research papers kept locally for reference (per AGENTS.md's
+# "Research-First Implementation" workflow) but not redistributed from this
+# public repo, since most are copyrighted by their publisher (ACM, Elsevier,
+# Springer, SIAM, or arXiv without a Creative Commons license) and
+# papers/REFERENCES.md already links every one at its original source.
+# Papers we're actually a co-author on are the explicit exceptions below.
+papers/*.pdf
+!papers/thesis.pdf
+!papers/reservoir_sampling_non_streaming_poster.pdf
