@@ -1,0 +1,699 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  server-api:
+    name: Server API & OpenAPI (Postgres + SeaweedFS S3)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Codecov OIDC upload
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+        env:
+          POSTGRES_USER: grad
+          POSTGRES_PASSWORD: grad_ci_only
+          POSTGRES_DB: grad
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U grad -d grad"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      GRAD_TEST_DATABASE_URL: postgres://grad:grad_ci_only@127.0.0.1:5432/grad
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install toolchain via mise
+        uses: jdx/mise-action@9e7f7633ff6f6d6048a9418a68d48f288f50eb14 # v4.2.3
+        with:
+          install_args: node pnpm python
+
+      # The S3 store is not a service container: the suite's globalSetup starts
+      # one SeaweedFS (gradr8-s3-<pid>, a generated key and its S3 config file
+      # mounted) like on a laptop, and removes it afterwards.
+      - name: Install server/api dependencies
+        run: pnpm -C server/api install --frozen-lockfile
+
+      # The web UI: typecheck, component tests with a coverage gate, a build (so
+      # the server's UI smoke test below runs against the real bundle) and the
+      # Storybook build, which renders every component and page state.
+      - name: Web UI (typecheck, tests with coverage, build, Storybook)
+        run: |
+          pnpm -C server/ui install --frozen-lockfile
+          pnpm -C server/ui check
+          pnpm -C server/ui exec vite build
+          pnpm -C server/ui build-storybook
+
+      - name: Check formatting
+        run: pnpm -C server/api format:check
+
+      - name: Typecheck
+        run: pnpm -C server/api exec tsc --noEmit
+
+      - name: Tests with coverage gate (Postgres store, SeaweedFS S3 storage)
+        run: pnpm -C server/api test:coverage
+
+      # Tokenless upload (OIDC); a failed upload never fails CI.
+      - name: Upload server-api coverage to Codecov
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          fail_ci_if_error: false
+          flags: server-api
+          files: server/api/coverage/lcov.info
+
+      # Tokenless upload (OIDC); a failed upload never fails CI.
+      - name: Upload web-ui coverage to Codecov
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          fail_ci_if_error: false
+          flags: web-ui
+          files: server/ui/coverage/lcov.info
+
+      - name: Build
+        run: pnpm -C server/api build
+
+      - name: Verify OpenAPI spec is up to date
+        run: pnpm -C server/api openapi:check
+
+      # The console's core journeys in a real browser (Chromium headless shell)
+      # against tests/harness/stack.ts with the reference worker: sign in with a
+      # scoped key, a dataset's records, a run followed live to its artifact,
+      # promote and delete, an eval comparing it with its base, URL filters, a
+      # read-only key's refusal, and axe (WCAG 2.1 AA) on every page it opens.
+      - name: Web UI journeys (Playwright)
+        run: |
+          scripts/install-jsonschema.sh
+          pnpm -C server/ui exec playwright install --with-deps --only-shell chromium
+          pnpm -C server/ui e2e
+
+      - name: Upload the Playwright traces of failed journeys
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-ui-e2e-traces
+          path: server/ui/e2e-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  server-trainer-torch:
+    name: Trainer (CPU torch recipes, worker protocol and live worker tests, coverage gate)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Codecov OIDC upload
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install toolchain via mise
+        uses: jdx/mise-action@9e7f7633ff6f6d6048a9418a68d48f288f50eb14 # v4.2.3
+        with:
+          install_args: node pnpm python go
+
+      # The split parity check runs server/api code; the live worker tests start
+      # tests/harness/stack.ts (its own Postgres container).
+      - name: Install server/api dependencies
+        run: pnpm -C server/api install --frozen-lockfile
+
+      - name: Install pinned CPU torch stack
+        run: |
+          python3 -m venv /tmp/trainer-venv
+          /tmp/trainer-venv/bin/pip install --no-cache-dir --require-hashes --no-deps -r server/trainer/requirements-cpu.lock
+          /tmp/trainer-venv/bin/pip install --no-cache-dir -r server/trainer/requirements-dev.txt
+
+      - name: Train every recipe on tiny models with coverage
+        working-directory: server/trainer
+        env:
+          GRAD_TEST_THREADS: "4"
+          HF_HUB_OFFLINE: "1"
+        run: |
+          PYTHONPATH=. /tmp/trainer-venv/bin/python -m coverage run -m unittest discover -s tests -v
+          /tmp/trainer-venv/bin/python -m coverage report
+          /tmp/trainer-venv/bin/python -m coverage xml -o coverage.xml
+
+      # The Python SDK's Trainer with torch in the test Python: the CustomLoss unit tests and the
+      # live loop on the real CPU trainer worker (the SDK job has neither torch nor a torch worker).
+      - name: Python SDK trainer tests with torch (CustomLoss, live trainer loop)
+        env:
+          HF_HUB_OFFLINE: "1"
+          GRAD_TRAINER_PYTHON: /tmp/trainer-venv/bin/python
+        run: |
+          /tmp/trainer-venv/bin/pip install --no-cache-dir "httpx==0.29.0"
+          PYTHONPATH=sdks/python /tmp/trainer-venv/bin/python -m unittest discover -s sdks/python/tests -p "test_*trainer*.py" -v
+          PYTHONPATH=sdks/python /tmp/trainer-venv/bin/python -m unittest discover -s sdks/python/tests -p "test_live_rl.py" -v
+
+      # The TypeScript and Go SDKs' Trainer live on the same CPU trainer worker (their own jobs
+      # have no torch, so these tests skip there). The Rust one runs locally (cargo build is slow).
+      - name: TypeScript and Go SDK trainer live tests (torch worker)
+        env:
+          HF_HUB_OFFLINE: "1"
+          GRAD_TRAINER_PYTHON: /tmp/trainer-venv/bin/python
+        run: |
+          pnpm -C sdks/typescript install --frozen-lockfile
+          pnpm -C sdks/typescript exec vitest run --config vitest.live.config.ts test/live/trainer.live.test.ts
+          (cd sdks/go && go test -count=1 -run TestLiveTrainer -v .)
+
+      # Tokenless upload (OIDC); a failed upload never fails CI.
+      - name: Upload trainer coverage to Codecov
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          fail_ci_if_error: false
+          flags: trainer
+          files: server/trainer/coverage.xml
+
+  sdk-codegen:
+    name: OpenAPI SDK Codegen
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install toolchain via mise
+        uses: jdx/mise-action@9e7f7633ff6f6d6048a9418a68d48f288f50eb14 # v4.2.3
+        with:
+          install_args: node pnpm python go rust
+
+      - name: Install server/api (YAML parser) and TypeScript SDK (tsc) dependencies
+        run: |
+          pnpm -C server/api install --frozen-lockfile
+          pnpm -C sdks/typescript install --frozen-lockfile
+
+      # The fixture-spec tests compile the generated TypeScript (tsc), Go (go vet/build)
+      # and Rust (cargo check); fail instead of skipping when a toolchain is missing.
+      - name: Run codegen unit tests and drift check
+        env:
+          GRAD_CODEGEN_REQUIRE_TOOLCHAINS: "1"
+        run: |
+          node --test scripts/generate-sdks.test.mjs
+          node scripts/generate-sdks.mjs --check
+          python3 -m py_compile sdks/python/grad/_generated/client.py
+
+  sdks:
+    name: SDKs (Python, TypeScript, Go)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Codecov OIDC upload
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install toolchain via mise
+        uses: jdx/mise-action@9e7f7633ff6f6d6048a9418a68d48f288f50eb14 # v4.2.3
+        with:
+          install_args: node pnpm python go
+
+      # The live suites start tests/harness/stack.ts (its own Postgres container).
+      - name: Install server/api dependencies for the live tests
+        run: pnpm -C server/api install --frozen-lockfile
+
+      # The live stacks run the reference worker on `python3`; it validates bundles
+      # with jsonschema (hash-pinned from server/trainer/requirements-cpu.lock).
+      - name: Install the reference worker's one dependency
+        run: scripts/install-jsonschema.sh
+
+      - name: Test Python SDK (unit + live self-hosted/Cloud stack, coverage >= 90%, mypy --strict)
+        run: |
+          python3 -m venv /tmp/py-sdk-venv
+          /tmp/py-sdk-venv/bin/pip install "httpx==0.29.0" "coverage==7.6.10" "mypy==2.4.1" "pydantic==2.12.5"
+          PYTHONPATH=sdks/python /tmp/py-sdk-venv/bin/python -m coverage run --rcfile=sdks/python/pyproject.toml --data-file=/tmp/.coverage-py -m unittest discover -s sdks/python/tests -v
+          /tmp/py-sdk-venv/bin/python -m coverage report --rcfile=sdks/python/pyproject.toml --data-file=/tmp/.coverage-py
+          /tmp/py-sdk-venv/bin/python -m coverage xml --rcfile=sdks/python/pyproject.toml --data-file=/tmp/.coverage-py -o sdks/python/coverage.xml
+          cd sdks/python && /tmp/py-sdk-venv/bin/mypy
+
+      - name: Verify native Python provider request types
+        run: |
+          /tmp/py-sdk-venv/bin/pip install "openai==3.65.0" "anthropic==2.17.0" "google-genai==3.7.0"
+          PYTHONPATH=sdks/python /tmp/py-sdk-venv/bin/python -m unittest discover -s sdks/python/tests -p test_router_provider_types.py -v
+
+      # Tokenless upload (OIDC); a failed upload never fails CI.
+      - name: Upload sdk-python coverage to Codecov
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          fail_ci_if_error: false
+          flags: sdk-python
+          files: sdks/python/coverage.xml
+
+      - name: "@gradiated/auth: the shipped vectors match spec/fixtures/auth; type-check, test with coverage, build"
+        run: |
+          pnpm -C auth/typescript install --frozen-lockfile
+          pnpm -C auth/typescript vectors:check
+          pnpm -C auth/typescript check
+          pnpm -C auth/typescript dist:check
+
+      - name: Type-check, unit test with coverage (>= 90% lines), and build the TypeScript SDK
+        run: |
+          pnpm -C sdks/typescript install --frozen-lockfile
+          pnpm -C sdks/typescript check
+          pnpm -C sdks/typescript build
+
+      # Tokenless upload (OIDC); a failed upload never fails CI.
+      - name: Upload sdk-typescript coverage to Codecov
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          fail_ci_if_error: false
+          flags: sdk-typescript
+          files: sdks/typescript/coverage/lcov.info
+
+      - name: TypeScript SDK live tests (self-hosted and cloud, reference worker)
+        run: pnpm -C sdks/typescript test:live
+
+      - name: Vet and test the Go SDK (unit + live), coverage >= 85%
+        working-directory: sdks/go
+        run: |
+          test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+          go vet ./...
+          go test -count=1 -coverprofile=cover.out .
+          go tool cover -func=cover.out | awk '/^total:/ { sub("%", "", $3); print "Go SDK coverage: " $3 "%"; if ($3 + 0 < 85) exit 1 }'
+
+      - name: Verify native Go provider request types
+        working-directory: spec/provider-sdk-tests/go
+        env:
+          GOTOOLCHAIN: go1.26.9
+        run: go test -mod=readonly ./...
+
+      # Tokenless upload (OIDC); a failed upload never fails CI.
+      - name: Upload sdk-go coverage to Codecov
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          fail_ci_if_error: false
+          flags: sdk-go
+          files: sdks/go/cover.out
+
+  rust:
+    name: Rust SDK & CLI (coverage gate)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Codecov OIDC upload
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install toolchain via mise
+        uses: jdx/mise-action@9e7f7633ff6f6d6048a9418a68d48f288f50eb14 # v4.2.3
+        with:
+          install_args: node pnpm python rust
+
+      - name: Install server/api dependencies for the live CLI tests
+        run: pnpm -C server/api install --frozen-lockfile
+
+      - name: Install the reference worker's one dependency
+        run: scripts/install-jsonschema.sh
+
+      - name: Verify the bundled Grad docs
+        run: node scripts/bundle-cli-docs.mjs --check
+
+      - name: Lint Rust workspace (gradiated-auth + grad-sdk + grad CLI)
+        run: |
+          rustup component add rustfmt clippy
+          cargo fmt --check --package grad-cli --package gradiated-auth
+          cargo clippy --locked --workspace --all-targets -- -D warnings
+          cargo clippy --locked -p gradiated-auth --all-targets --all-features -- -D warnings
+          cargo clippy --locked -p gradiated-auth --all-targets --no-default-features -- -D warnings
+
+      # Every vector (and the shipped copy against spec/fixtures/auth) and the JWKS
+      # cache on paused time.
+      # rust-version is the toolchain mise installs (1.97), so this build is the MSRV check.
+      # The timing vectors' absolute bound (1 MiB in 50 ms) holds in an optimized build.
+      - name: "gradiated-auth: vectors and JWKS cache; redaction timing in release"
+        run: |
+          cargo test --locked -p gradiated-auth --all-features
+          cargo test --locked --release -p gradiated-auth --all-features --test vectors
+
+      # Unit + mock-server tests, CLI integration tests (assert_cmd) and the live
+      # quickstart against tests/harness/stack.ts (server/api deps are installed
+      # above; the torch live test skips without GRAD_TRAINER_PYTHON).
+      - name: Test Rust workspace with a coverage gate
+        run: |
+          rustup component add llvm-tools-preview
+          cargo install cargo-llvm-cov --locked --version 0.9.2
+          cargo llvm-cov --locked --workspace \
+            --ignore-filename-regex 'generated\.rs|/tests/' \
+            --fail-under-lines 85 --lcov --output-path lcov.info
+          cargo build --locked --bin grad
+
+      - name: Verify native Rust provider request types
+        run: cargo test --locked --manifest-path spec/provider-sdk-tests/rust/Cargo.toml
+
+      # Tokenless upload (OIDC); a failed upload never fails CI.
+      - name: Upload rust coverage to Codecov
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          fail_ci_if_error: false
+          flags: rust
+          files: lcov.info
+
+      - name: grad local up compose file is valid
+        run: docker compose -f cli/assets/docker-compose.yml -f cli/assets/dev-models.yml --profile dev-models config --quiet
+
+  stack-smoke:
+    name: grad local up --build and Helm on kind (smoke tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install toolchain via mise
+        uses: jdx/mise-action@9e7f7633ff6f6d6048a9418a68d48f288f50eb14 # v4.2.3
+        with:
+          install_args: node pnpm python rust
+
+      - name: Build the grad CLI
+        run: cargo build --locked --bin grad
+
+      - name: Python SDK dependencies
+        run: |
+          python3 -m venv /tmp/smoke-venv
+          /tmp/smoke-venv/bin/pip install "httpx==0.29.0"
+
+      # The web console's live tests (happy-dom against the stack).
+      - name: Web UI dependencies
+        run: pnpm -C server/ui install --frozen-lockfile
+
+      # Builds the images from source, runs the CLI and Python SDK quickstart
+      # (CPU torch trainer, tiny models), evals the trained artifact with a judge
+      # on grad-dev-inference and checks the report in the CLI, the SDK and the
+      # web console, restarts the stack to check persistence, then tears it down
+      # with its volumes.
+      - name: grad local up --build, quickstart, eval, restart, down --volumes
+        env:
+          GRAD_BIN: ${{ github.workspace }}/target/debug/grad
+          GRAD_SMOKE_PYTHON: /tmp/smoke-venv/bin/python
+          GRAD_SMOKE_UI: "1"
+        run: tests/compose/smoke.sh
+
+      - name: Install pinned kind, kubectl, helm and kubeconform
+        run: scripts/install-k8s-tools "$RUNNER_TEMP/bin" && echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      # Reuses the images the compose test built: install, a run across API pod
+      # kills, NetworkPolicy egress, upgrade and uninstall.
+      - name: Helm chart on kind
+        timeout-minutes: 10
+        env:
+          GRAD_SERVER_IMAGE: grad-smoke-grad-server
+          GRAD_TRAINER_IMAGE: grad-smoke-grad-trainer
+        run: tests/helm/smoke.sh
+
+  packaging:
+    name: Docker Compose & Helm Packaging
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned kind, kubectl, helm and kubeconform
+        run: scripts/install-k8s-tools "$RUNNER_TEMP/bin" && echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Validate Docker Compose configuration
+        run: |
+          docker compose -f server/docker-compose.yml config --quiet
+          docker compose -f server/docker-compose.yml -f tests/compose/smoke.yml config --quiet
+          docker compose -f server/docker-compose.yml -f tests/compose/smoke.yml -f cli/assets/dev-models.yml --profile dev-models config --quiet
+          python3 tests/compose/same-stack.py
+
+      - name: Lint, template and kubeconform the Helm chart (default, kind, air-gapped/KEDA, monitoring, Cloud)
+        run: |
+          chart=server/helm/grad
+          db=postgres://grad:ci@postgres:5432/grad
+          helm lint "$chart" --strict --set storage.s3Bucket=lint --set secrets.databaseUrl="$db"
+          helm lint "$chart" --strict -f "$chart/ci/kind-values.yaml"
+          check_startup_probe() {
+            local expected=$1; shift
+            helm template grad "$chart" -f "$chart/ci/kind-values.yaml" --show-only templates/api-deployment.yaml "$@" \
+              > "$RUNNER_TEMP/api.yaml"
+            awk -v expected="$expected" '
+              $1 == "startupProbe:" { indent = index($0, $1); next }
+              indent && NF && index($0, $1) <= indent { indent = 0 }
+              indent && $1 == "failureThreshold:" { found = ($2 == expected) }
+              END { exit !found }
+            ' "$RUNNER_TEMP/api.yaml" || {
+              echo "Expected startup failure threshold $expected"; exit 1
+            }
+          }
+          check_startup_probe 60
+          check_startup_probe 100 --set-string api.env.REDIS_REQUIRED_AT_STARTUP=true
+          check_startup_probe 100 --set api.env.REDIS_REQUIRED_AT_STARTUP=1
+          check_startup_probe 150 --set api.env.REDIS_REQUIRED_AT_STARTUP=true --set api.startupFailureThreshold=150
+          refuses() {  # refuses <why> <helm template args...>
+            local why=$1; shift
+            if out=$(helm template grad "$chart" "$@" 2>&1); then echo "the chart must refuse to render $why"; exit 1; fi
+            echo "ok: refuses $why: ${out##*error calling fail: }"
+          }
+          refuses "without storage.s3Bucket" --set secrets.databaseUrl="$db"
+          refuses "without secrets.databaseUrl" --set storage.s3Bucket=artifacts
+          refuses "without secrets.existingSecret" --set storage.s3Bucket=artifacts --set secrets.create=false
+          refuses "the old docs' database.existingSecret" --set storage.s3Bucket=artifacts --set secrets.databaseUrl="$db" --set database.existingSecret=grad-postgres
+          refuses "the old docs' trainer.gpuCount" --set storage.s3Bucket=artifacts --set secrets.databaseUrl="$db" --set trainer.gpuCount=1
+          refuses "the old docs' keda.maxReplicaCount" --set storage.s3Bucket=artifacts --set secrets.databaseUrl="$db" --set keda.maxReplicaCount=4
+          refuses "the old docs' models.mirrorUri" --set storage.s3Bucket=artifacts --set secrets.databaseUrl="$db" --set models.mirrorUri=s3://m
+          refuses "a worker pod with 2 GPUs (a worker trains on one)" --set storage.s3Bucket=artifacts --set secrets.databaseUrl="$db" --set workers.train.gpuCount=2
+          refuses "a misspelled worker DNS selector" --set storage.s3Bucket=artifacts --set secrets.databaseUrl="$db" \
+            --set networkPolicy.enabled=true --set 'networkPolicy.workerDnsTo[0].namespaceSelector.matchLabel.name=kube-system'
+          [[ $out == *workerDnsTo/0/namespaceSelector*"'matchLabel' not allowed"* ]] || { echo "expected a workerDnsTo selector error"; exit 1; }
+          refuses "a misspelled worker egress port" --set storage.s3Bucket=artifacts --set secrets.databaseUrl="$db" \
+            --set networkPolicy.enabled=true --set 'networkPolicy.workerEgress[0].ports[0].prot=443'
+          [[ $out == *workerEgress/0/ports/0*"'prot' not allowed"* ]] || { echo "expected a workerEgress port error"; exit 1; }
+          # Preserve legacy nulls at input and omit them from the rendered port fields.
+          policy=(--set storage.s3Bucket=artifacts --set secrets.databaseUrl="$db" --set networkPolicy.enabled=true)
+          helm template grad "$chart" "${policy[@]}" --show-only templates/networkpolicy.yaml \
+            --set-json 'networkPolicy.workerEgress=[{"ports":[{"port":443,"protocol":null},{"port":"https","endPort":null},{"protocol":"UDP","port":null}]}]' \
+            > "$RUNNER_TEMP/egress.yaml"
+          if grep -Eq '(protocol|port|endPort): null' "$RUNNER_TEMP/egress.yaml"; then exit 1; fi
+          kubeconform -strict -summary -kubernetes-version 1.37.0 "$RUNNER_TEMP/egress.yaml"
+          for invalid in '{"port":null,"endPort":8443}' '{"port":"https","endPort":8443}' '{"port":9000,"endPort":8000}' '{"port":"443"}'; do
+            refuses "an invalid egress port $invalid" "${policy[@]}" --set-json "networkPolicy.workerEgress=[{\"ports\":[$invalid]}]"
+          done
+          refuses "an unknown workers.auth" --set storage.s3Bucket=artifacts --set secrets.databaseUrl="$db" --set workers.auth=oauth
+          refuses "lease without api.internalPort" --set storage.s3Bucket=artifacts --set secrets.databaseUrl="$db" --set 'workers.auth={kubernetes,lease}'
+          refuses "lease without orchestrator keys" --set storage.s3Bucket=artifacts --set secrets.databaseUrl="$db" --set 'workers.auth={kubernetes,lease}' --set api.internalPort=8788
+          refuses "in-cluster pools with lease only" --set storage.s3Bucket=artifacts --set secrets.databaseUrl="$db" --set workers.auth=lease --set api.internalPort=8788 --set secrets.orchestratorKeysJson=x
+          refuses "a key under database other than caBundle" --set storage.s3Bucket=artifacts --set secrets.databaseUrl="$db" --set database.awsAccessKeyId=x
+          refuses "both database.caBundle sources" --set storage.s3Bucket=artifacts --set secrets.databaseUrl="$db" --set database.caBundle.configMap.name=rds-ca --set database.caBundle.pem=x
+          refuses "a PDB minAvailable that is neither a count nor a percentage" --set storage.s3Bucket=artifacts --set secrets.databaseUrl="$db" --set-string api.podDisruptionBudget.minAvailable=half
+          refuses "api.authMode=none with ingress.enabled=true" --set storage.s3Bucket=artifacts --set secrets.databaseUrl="$db" --set api.authMode=none --set ingress.enabled=true
+          refuses "api.authMode=none with LoadBalancer service" --set storage.s3Bucket=artifacts --set secrets.databaseUrl="$db" --set api.authMode=none --set api.service.type=LoadBalancer
+          helm template grad "$chart" --set storage.s3Bucket=artifacts --set secrets.databaseUrl="$db" --set api.replicaCount=3 --set-string api.podDisruptionBudget.minAvailable=50% | grep -qxF '  minAvailable: 50%' || { echo "the API PDB must take a percentage"; exit 1; }
+          helm template grad "$chart" --set storage.s3Bucket=artifacts --set secrets.databaseUrl="$db" --set evals.tmpSizeGb=50 | grep -qxF '            sizeLimit: 51Gi' || { echo "the eval worker's /tmp must be size-limited (evals.tmpSizeGb)"; exit 1; }
+          # The train pool's SIGTERM checkpoint window follows its grace, unless env sets it (spot).
+          workers=(--set storage.s3Bucket=a --set secrets.databaseUrl="$db" --show-only templates/worker-deployments.yaml)
+          helm template grad "$chart" "${workers[@]}" | grep -qF '{name: GRAD_RECLAIM_GRACE_SECONDS, value: "270"}' || { echo "the train pool must reclaim with its grace less 30 s"; exit 1; }
+          [[ $(helm template grad "$chart" "${workers[@]}" --set workers.import.enabled=false --set workers.train.env.GRAD_RECLAIM_GRACE_SECONDS=25 | grep -c 'name: GRAD_RECLAIM_GRACE_SECONDS') == 1 ]] || { echo "env.GRAD_RECLAIM_GRACE_SECONDS must replace the chart's"; exit 1; }
+          # Only the API tag changes within the same chart version.
+          reviewed=$(sed -n 's/^version: //p' "$chart/Chart.yaml")
+          version=(--set-string evals.workerImageTagChartVersion="$reviewed")
+          refuses "an eval override without a reviewed chart version" "${workers[@]}" --set-string evals.workerImageTag=prev
+          [[ $out == *evals.workerImageTagChartVersion* ]] || { echo "Expected an eval chart version error"; exit 1; }
+          for pin in prev "prev@sha256:$(printf '%064d' 1)"; do
+            helm template grad "$chart" "${workers[@]}" --set-string api.image.tag="$pin" > "$RUNNER_TEMP/workers.yaml"
+            grep -Fq "image: \"docker.io/gradiated/grad-server:$pin\"" "$RUNNER_TEMP/workers.yaml" || {
+              echo "Expected the default eval image to follow api.image.tag=$pin"; exit 1
+            }
+            helm template grad "$chart" "${workers[@]}" --set-string api.image.tag=next "${version[@]}" --set-string evals.workerImageTag="$pin" > "$RUNNER_TEMP/pinned.yaml"
+            diff -u "$RUNNER_TEMP/workers.yaml" "$RUNNER_TEMP/pinned.yaml" || {
+              echo "Changing only the API tag changed workers pinned to $pin"; exit 1
+            }
+          done
+          for template in api-deployment migrations-job; do
+            helm template grad "$chart" --set storage.s3Bucket=a --set secrets.databaseUrl="$db" \
+              --show-only "templates/$template.yaml" "${version[@]}" --set-string api.image.tag=next,evals.workerImageTag=prev > "$RUNNER_TEMP/$template.yaml"
+            grep -Fq 'image: "docker.io/gradiated/grad-server:next"' "$RUNNER_TEMP/$template.yaml" || {
+              echo "Expected $template to follow the API tag with a pinned eval image"; exit 1
+            }
+          done
+          grep -Fxq '    grad.gradiated.com/eval-image-override: "docker.io/gradiated/grad-server:prev"' "$RUNNER_TEMP/api-deployment.yaml" || {
+            echo "Expected a visible eval image override on the API Deployment"; exit 1
+          }
+          # Reusing a reviewed pin on another chart version must fail even when both tags match.
+          upgraded="$RUNNER_TEMP/upgraded"
+          cp -rL "$chart" "$upgraded"
+          sed -i -e 's/^version: .*/version: 99.0.0/' -e 's/^appVersion: .*/appVersion: "99.0.0"/' "$upgraded/Chart.yaml"
+          for api in prev next; do
+            if out=$(helm template grad "$upgraded" "${workers[@]}" "${version[@]}" --set-string api.image.tag="$api",evals.workerImageTag=prev 2>&1); then
+              echo "The upgraded chart accepted the old eval pin"; exit 1
+            fi
+            [[ $out == *evals.workerImageTagChartVersion* ]] || { echo "Expected a stale eval chart version error"; exit 1; }
+          done
+          helm template grad "$upgraded" "${workers[@]}" --set-string api.image.tag=next,evals.workerImageTag=prev,evals.workerImageTagChartVersion=99.0.0 > "$RUNNER_TEMP/upgraded.yaml"
+          grep -Fq 'image: "docker.io/gradiated/grad-server:prev"' "$RUNNER_TEMP/upgraded.yaml" || {
+            echo "The chart upgrade lost the renewed eval image pin"; exit 1
+          }
+          grep -Fxq '        helm.sh/chart: "grad-99.0.0"' "$RUNNER_TEMP/upgraded.yaml" || {
+            echo "Expected the upgraded chart version in worker pod labels"; exit 1
+          }
+          for tag in "" next prev; do
+            helm install grad "$upgraded" --dry-run=client --hide-secret --set storage.s3Bucket=a,secrets.create=false,secrets.existingSecret=grad \
+              --set-string api.image.repository=mirror.example:5000/server,api.image.tag=next,evals.workerImageTagChartVersion=99.0.0,evals.workerImageTag="$tag" > "$RUNNER_TEMP/release.txt"
+            if grep -Fq 'WARNING: evals.workerImageTag differs from api.image.tag' "$RUNNER_TEMP/release.txt"; then
+              grep -Fq 'Eval workers use mirror.example:5000/server:prev while the API uses mirror.example:5000/server:next.' "$RUNNER_TEMP/release.txt" || {
+                echo "Expected both image references in the eval warning"; exit 1
+              }
+              [[ $tag == prev ]] || { echo "Unexpected eval image warning for '$tag'"; exit 1; }
+            else
+              if grep -Fq 'grad.gradiated.com/eval-image-override:' "$RUNNER_TEMP/release.txt"; then
+                echo "Unexpected override annotation for '$tag'"; exit 1
+              fi
+              [[ $tag != prev ]] || { echo "Missing warning for a retained eval image override"; exit 1; }
+            fi
+          done
+          refuses "an invalid eval digest" "${workers[@]}" "${version[@]}" --set-string evals.workerImageTag=prev@sha256:bad
+          # As a dependency of an umbrella chart, which always passes `global`.
+          umbrella="$RUNNER_TEMP/umbrella" && mkdir -p "$umbrella/charts" && cp -rL "$chart" "$umbrella/charts/grad"
+          printf 'apiVersion: v2\nname: umbrella\nversion: 0.1.0\ndependencies: [{name: grad, version: "%s"}]\n' "$(sed -n 's/^version: //p' "$chart/Chart.yaml")" > "$umbrella/Chart.yaml"
+          helm template u "$umbrella" --set global.imageRegistry=r.example --set grad.storage.s3Bucket=b --set grad.secrets.databaseUrl="$db" > /dev/null
+          autoscaling() {  # autoscaling <want> <helm template args...>: a waiting run says a worker is starting only if one can
+            local want=$1; shift
+            got=$(helm template grad "$chart" --set storage.s3Bucket=a --set secrets.databaseUrl="$db" --set keda.enabled=true --set keda.trigger=metrics-api "$@" | grep -F GRAD_WORKER_AUTOSCALING)
+            [[ $got == *"value: \"$want\""* ]] || { echo "GRAD_WORKER_AUTOSCALING should be $want with $*: $got"; exit 1; }
+          }
+          autoscaling true
+          autoscaling false --set workers.train.enabled=false
+          autoscaling true --set workers.train.enabled=false --set api.workerAutoscaling=true
+          {
+            helm template grad "$chart" --set storage.s3Bucket=artifacts --set secrets.databaseUrl="$db"
+            echo ---
+            helm template grad "$chart" --set storage.s3Bucket=artifacts --set secrets.create=false --set secrets.existingSecret=grad
+            echo ---
+            helm template grad "$chart" -f "$chart/ci/kind-values.yaml"
+            echo ---
+            helm template grad "$chart" -f "$chart/ci/kind-values.yaml" --set workers.auth=static --set trainingPriorityClass.enabled=false
+            echo ---
+            # In-cluster pools on service-account tokens, leased GPU hosts beside them; API HPA.
+            printf '[{"label":"gpu-fleet","sha256":"%064d","kinds":["train"]}]' 0 > "$RUNNER_TEMP/orchestrator-keys.json"
+            helm template grad "$chart" --set storage.s3Bucket=artifacts --set secrets.databaseUrl="$db" \
+              --set 'workers.auth={kubernetes,lease}' --set api.internalPort=8788 \
+              --set-file secrets.orchestratorKeysJson="$RUNNER_TEMP/orchestrator-keys.json" \
+              --set networkPolicy.enabled=true --set 'networkPolicy.internalIngressFrom[0].ipBlock.cidr=10.20.0.0/16' \
+              --set api.autoscaling.enabled=true
+            echo ---
+            # An inline Postgres CA bundle (kind-values.yaml names a ConfigMap).
+            helm template grad "$chart" --set storage.s3Bucket=artifacts --set secrets.databaseUrl="$db" --set-file database.caBundle.pem=/etc/ssl/certs/ca-certificates.crt
+            echo ---
+            helm template grad "$chart" \
+              --set storage.s3Bucket=airgap-artifacts \
+              --set secrets.databaseUrl="$db" \
+              --set keda.enabled=true \
+              --set keda.trigger=metrics-api \
+              --set ingress.enabled=true \
+              --set networkPolicy.enabled=true \
+              --set migrations.enabled=false \
+              --set models.mirror=s3://airgap/models \
+              --set evals.inferenceBaseUrl=https://vllm.internal/v1 \
+              --set evals.judgeBaseUrl=https://judge.internal/v1
+            echo ---
+            helm template grad "$chart" \
+              --set storage.s3Bucket=monitored-artifacts \
+              --set secrets.databaseUrl="$db" \
+              --set keda.enabled=true \
+              --set keda.prometheus.serverAddress=http://prometheus-operated.monitoring.svc:9090 \
+              --set metrics.requireToken=true \
+              --set metrics.serviceMonitor.enabled=true \
+              --set metrics.podMonitor.enabled=true \
+              --set metrics.prometheusRule.enabled=true \
+              --set metrics.grafanaDashboards.enabled=true \
+              --set networkPolicy.enabled=true
+            echo ---
+            helm template grad "$chart" \
+              --set storage.s3Bucket=cloud-artifacts \
+              --set secrets.databaseUrl="$db" \
+              --set api.authMode=cloud \
+              --set api.billingMode=cloud \
+              --set cloud.internalApiUrl=https://api.gradiated.com \
+              --set workers.train.enabled=false
+            echo ---
+            # Cloud with grad-server's token client: a projected service-account token as its assertion.
+            helm template grad "$chart" \
+              --set storage.s3Bucket=cloud-artifacts \
+              --set secrets.databaseUrl="$db" \
+              --set api.authMode=cloud \
+              --set cloud.internalApiUrl=http://api-training-internal.gradiated.svc:3005 \
+              --set cloud.tokenUrl=http://api-training-internal.gradiated.svc:3005/api/auth/oauth2/token \
+              --set cloud.serviceTokenChannels=prices
+          } > "$RUNNER_TEMP/rendered.yaml"
+          # KEDA's and prometheus-operator's CRDs have no schema in the default catalog.
+          for want in 'GRAD_WORKER_AUTH, value: "static"' 'GRAD_WORKER_AUTH, value: "kubernetes"' 'GRAD_WORKER_AUTH, value: "kubernetes,lease"' 'key: orchestrator-keys-json' 'kind: HorizontalPodAutoscaler' 'rollingUpdate: {maxSurge: 0, maxUnavailable: 1}' 'kind: PriorityClass' 'resources: [tokenreviews]' 'name: PGSSLROOTCERT' 'name: grad-grad-postgres-ca' 'audience: "https://api.gradiated.com/api/auth/oauth2/token"' 'expirationSeconds: 3600' '{name: GRAD_CLOUD_CLIENT_ASSERTION_FILE, value: /var/run/secrets/gradiated/token-endpoint/token}' '{name: GRAD_CLOUD_CLIENT_ID, value: "service:grad"}' 'mountPath: /var/run/secrets/gradiated/token-endpoint'; do
+            grep -qF "$want" "$RUNNER_TEMP/rendered.yaml" || { echo "rendered charts lack: $want"; exit 1; }
+          done
+          kubeconform -strict -summary -kubernetes-version 1.37.0 \
+            -skip ScaledObject,TriggerAuthentication,ServiceMonitor,PodMonitor,PrometheusRule "$RUNNER_TEMP/rendered.yaml"
+
+      - name: Alert rules against Prometheus (promtool check and unit tests)
+        run: tests/helm/alerts.sh
+
+  versions:
+    name: One version across the repo
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Every package has the same version
+        run: scripts/bump-version --check
+
+  secrets:
+    name: Secret Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Install gitleaks via mise
+        uses: jdx/mise-action@9e7f7633ff6f6d6048a9418a68d48f288f50eb14 # v4.2.3
+        with:
+          install_args: gitleaks
+
+      - name: Scan for secrets
+        run: gitleaks git --no-banner --redact --verbose

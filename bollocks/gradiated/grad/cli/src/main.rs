@@ -1,0 +1,229 @@
+//! `grad`: the Gradiated command-line interface.
+#![allow(clippy::result_large_err)]
+
+mod agent;
+mod cli;
+mod commands;
+mod docs;
+mod local;
+mod oauth;
+mod output;
+mod telemetry;
+mod trainfile;
+mod tui;
+
+use clap::{CommandFactory, FromArgMatches};
+use std::io::{IsTerminal, Write};
+use std::process::ExitCode;
+
+use cli::{Cli, Command};
+use commands::Ctx;
+use output::{print_error, print_error_styled, CliError, CliResult, Out};
+
+async fn dispatch(cli: Cli, ctx: &Ctx) -> CliResult {
+    use commands::*;
+    match cli.command {
+        Command::Docs { topic, action } => docs::run(&ctx.out, topic, action),
+        Command::Tools { action } => agent::tools(ctx, action).await,
+        Command::Login(a) => auth::login(ctx, a).await,
+        Command::Logout => auth::logout(ctx).await,
+        Command::Whoami => auth::whoami(ctx).await,
+        Command::Config { action } => auth::config(ctx, action),
+        Command::Models { action } => data::models(ctx, action).await,
+        Command::Datasets { action } => data::datasets(ctx, action).await,
+        Command::Envs { action } => envs::envs(ctx, action).await,
+        Command::Import(a) => data::import(ctx, a).await,
+        Command::Imports { action } => data::imports(ctx, action).await,
+        Command::Render(a) => data::render(ctx, a).await,
+        Command::Train(a) => train::train(ctx, *a).await,
+        Command::Runs { action } => train::runs(ctx, action).await,
+        Command::Eval(a) => eval::eval(ctx, *a).await,
+        Command::Evals { action } => eval::evals(ctx, action).await,
+        Command::Artifacts { action } => artifacts::artifacts(ctx, action).await,
+        Command::Deploy(a) => deploy::deploy(ctx, a).await,
+        Command::Check(a) => check::check(ctx, a).await,
+        Command::Checkpoints { action } => train::checkpoints(ctx, action).await,
+        Command::Keys { action } => auth::keys(ctx, action).await,
+        Command::Usage(a) => usage::usage(ctx, a).await,
+        Command::Integrations { action } => integrations::integrations(ctx, action).await,
+        Command::Sources { action } => sources::sources(ctx, action).await,
+        Command::Ui(a) => ui::ui(ctx, a).await,
+        Command::Doctor => doctor::doctor(ctx).await,
+        Command::Local { action } => local::local(ctx, action).await,
+        Command::Proxy(a) => proxy::proxy(ctx, a).await,
+        Command::Telemetry { action } => telemetry::run_command(ctx, action),
+        Command::InternalTelemetrySend => {
+            telemetry::run_detached_sender().await;
+            Ok(())
+        }
+        Command::Completion { shell } => {
+            // Into a buffer: clap_complete panics on a closed stdout (`grad completion zsh | head`).
+            let mut script = Vec::new();
+            clap_complete::generate(shell, &mut Cli::command(), "grad", &mut script);
+            output::stdout(format_args!("{}", String::from_utf8_lossy(&script)));
+            Ok(())
+        }
+    }
+}
+
+fn main() -> ExitCode {
+    let argv: Vec<String> = std::env::args().collect();
+    if argv.len() == 2 && argv[1] == "__telemetry-send" {
+        telemetry::close_inherited_fds();
+        if let Ok(rt) = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+        {
+            rt.block_on(telemetry::run_detached_sender());
+            rt.shutdown_timeout(std::time::Duration::from_millis(200));
+        }
+        return ExitCode::SUCCESS;
+    }
+    main_cli(argv)
+}
+
+#[tokio::main]
+async fn main_cli(argv: Vec<String>) -> ExitCode {
+    let json_requested = argv.iter().any(|a| a == "--json");
+    let plain_requested = argv.iter().any(|a| a == "--plain")
+        || std::env::var("GRAD_NO_TUI").ok().is_some_and(|v| {
+            !v.is_empty()
+                && !matches!(
+                    v.to_ascii_lowercase().as_str(),
+                    "0" | "false" | "f" | "no" | "n" | "off"
+                )
+        });
+    let explicit_help = argv
+        .iter()
+        .skip(1)
+        .any(|a| matches!(a.as_str(), "-h" | "--help" | "help"));
+    let help_tty = if explicit_help {
+        std::io::stdout().is_terminal()
+    } else {
+        std::io::stderr().is_terminal()
+    };
+    let help_color = !json_requested
+        && !plain_requested
+        && help_tty
+        && !tui::inline::no_color()
+        && std::env::var("TERM").map_or(true, |t| t != "dumb");
+
+    let mut cmd = Cli::command().bin_name("grad");
+    if plain_requested || json_requested {
+        cmd = cmd.color(clap::ColorChoice::Never);
+    }
+    let root_help = cli::render_root_help(&cmd, tui::inline::Paint { color: help_color });
+    cmd = cmd.override_help(root_help);
+
+    let cli = match cmd
+        .try_get_matches_from_mut(&argv)
+        .and_then(|m| Cli::from_arg_matches(&m).map_err(|e| e.format(&mut cmd)))
+    {
+        Ok(c) => c,
+        Err(e) => {
+            use clap::error::ErrorKind;
+            if matches!(
+                e.kind(),
+                ErrorKind::DisplayHelp
+                    | ErrorKind::DisplayVersion
+                    | ErrorKind::DisplayHelpOnMissingArgumentOrSubcommand
+            ) {
+                if matches!(
+                    e.kind(),
+                    ErrorKind::DisplayHelp | ErrorKind::DisplayHelpOnMissingArgumentOrSubcommand
+                ) && e.render().to_string().contains(cli::G_LOGO[0])
+                {
+                    if e.use_stderr() {
+                        let _ = writeln!(std::io::stderr());
+                    } else {
+                        let _ = writeln!(std::io::stdout());
+                    }
+                }
+                let _ = e.print();
+                let code = if matches!(
+                    e.kind(),
+                    ErrorKind::DisplayHelpOnMissingArgumentOrSubcommand
+                ) {
+                    output::EXIT_USAGE
+                } else {
+                    0
+                };
+                return ExitCode::from(code as u8);
+            }
+            if json_requested {
+                let msg = e.render().to_string();
+                let first = msg
+                    .lines()
+                    .next()
+                    .unwrap_or("")
+                    .trim_start_matches("error: ")
+                    .to_string();
+                print_error(
+                    &CliError::usage(first).hint("Run with --help for usage."),
+                    true,
+                );
+                return ExitCode::from(output::EXIT_USAGE as u8);
+            }
+            if e.kind() == ErrorKind::MissingSubcommand
+                && e.render()
+                    .to_string()
+                    .starts_with("error: 'grad' requires a subcommand")
+            {
+                let _ = writeln!(
+                    std::io::stderr(),
+                    "error: 'grad' requires a subcommand but one was not provided\n\nUsage: grad [OPTIONS] <COMMAND>\n\nFor more information, try '--help'."
+                );
+                return ExitCode::from(output::EXIT_USAGE as u8);
+            }
+            let _ = e.print();
+            return ExitCode::from(output::EXIT_USAGE as u8);
+        }
+    };
+    let json = cli.global.json
+        || matches!(
+            &cli.command,
+            Command::Tools {
+                action: cli::ToolsCmd::Call {
+                    format: cli::ToolFormat::Json,
+                    ..
+                }
+            }
+        );
+    let json_errors = json || argv.iter().any(|a| a == "--progress-jsonl");
+    if matches!(cli.command, Command::InternalTelemetrySend) {
+        telemetry::run_detached_sender().await;
+        return ExitCode::SUCCESS;
+    }
+
+    let plain = cli.global.plain;
+    let ctx = Ctx::new(cli.global.clone(), Out::new(json));
+    let started = std::time::Instant::now();
+    let telemetry_session =
+        telemetry::TelemetrySession::start(&cli.command, &cli.global, json, plain || json_errors);
+    let result = tokio::select! {
+        r = dispatch(cli, &ctx) => r,
+        _ = tokio::signal::ctrl_c() => {
+            let msg = commands::interrupt_message().unwrap_or_else(|| "interrupted".into());
+            Err(CliError::interrupted(msg))
+        }
+    };
+    oauth::drain_in_flight_refreshes().await;
+    let exit_code = match &result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            if !e.silent {
+                print_error_styled(e, json_errors, plain);
+            }
+            let code = if (1..=255).contains(&e.exit) {
+                e.exit as u8
+            } else {
+                output::EXIT_ERROR as u8
+            };
+            ExitCode::from(code)
+        }
+    };
+    if let Some(session) = telemetry_session {
+        session.finish(started.elapsed(), &result);
+    }
+    exit_code
+}

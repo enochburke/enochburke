@@ -1,0 +1,59 @@
+{
+  "name": "@gradiated/grad",
+  "version": "0.4.2",
+  "description": "TypeScript SDK for the Gradiated training and serving platform",
+  "license": "MIT",
+  "homepage": "https://gradiated.com/docs/training",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Gradiated/grad.git",
+    "directory": "sdks/typescript"
+  },
+  "keywords": [
+    "gradiated",
+    "fine-tuning",
+    "lora",
+    "router",
+    "llm",
+    "sdk"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check": "tsc --noEmit && vitest run --coverage",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "test:live": "vitest run --config vitest.live.config.ts",
+    "prepublishOnly": "tsc -p tsconfig.build.json"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "1.17.0",
+    "@google/genai": "3.7.0",
+    "@types/node": "22.15.3",
+    "@vitest/coverage-v8": "4.1.12",
+    "openai": "7.71.0",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12",
+    "zod": "^4.6.7"
+  }
+}

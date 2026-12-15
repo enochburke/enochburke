@@ -1,0 +1,39 @@
+grad is installed.
+{{- if and .Values.evals.workerImageTag (ne .Values.evals.workerImageTag .Values.api.image.tag) }}
+
+WARNING: evals.workerImageTag differs from api.image.tag.
+Eval workers use {{ .Values.api.image.repository }}:{{ .Values.evals.workerImageTag }} while the API uses {{ .Values.api.image.repository }}:{{ .Values.api.image.tag }}.
+Check that both images are available in this repository. Verify compatibility
+and security fixes before running evals. The pin is valid for chart {{ .Chart.Version }}.
+Drain affected pools before clearing evals.workerImageTag and
+evals.workerImageTagChartVersion to follow the API again.
+{{- end }}
+
+API (in-cluster): http://{{ include "grad.fullname" . }}-api.{{ .Release.Namespace }}.svc.cluster.local:{{ .Values.api.service.port }}
+Workers:{{ range $name, $w := omit .Values.workers "auth" }}{{ if $w.enabled }} {{ $name }} (kinds: {{ join "," $w.kinds }}){{ end }}{{ end }}
+
+Check readiness:
+  kubectl -n {{ .Release.Namespace }} rollout status deploy/{{ include "grad.fullname" . }}-api
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "grad.fullname" . }}-api 18787:{{ .Values.api.service.port }}
+  curl http://127.0.0.1:18787/health/ready
+{{- if .Values.ui.enabled }}
+
+Web UI: http://127.0.0.1:18787/ while port-forwarding{{ with .Values.ingress }}{{ if .enabled }}{{ range .hosts }}, or http{{ if $.Values.ingress.tls }}s{{ end }}://{{ .host }}/{{ end }}{{ end }}{{ end }}
+Sign in with an API key, or run `grad ui` to open it with your key filled in.
+{{- end }}
+{{- if and .Values.secrets.create (not .Values.secrets.adminApiKeyHash) }}
+
+Admin API key (generated; kept across upgrades and after uninstall):
+  kubectl -n {{ .Release.Namespace }} get secret {{ include "grad.secretName" . }} -o jsonpath='{.data.admin-api-key}' | base64 -d
+{{- end }}
+{{- if not .Values.evals.inferenceBaseUrl }}
+
+Evals are off: set evals.inferenceBaseUrl to an OpenAI-compatible endpoint.
+{{- end }}
+{{- $evalPool := false }}
+{{- range $name, $w := omit .Values.workers "auth" }}{{ if and $w.enabled (has "eval" $w.kinds) }}{{ $evalPool = true }}{{ end }}{{ end }}
+{{- if not $evalPool }}
+
+No enabled worker pool has kind `eval`: evals and dataset.score() stay queued.
+Add eval to a CPU pool's kinds (workers.import.kinds: [import, eval]).
+{{- end }}
