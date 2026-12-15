@@ -1,0 +1,135 @@
+{
+  "label": "v24.22.3",
+  "elf_type": "EXEC (Executable file)",
+  "pivot_family": "lea",
+  "candidates": {
+    "POP_RDI": [
+      "0x88039d",
+      "0x9cdcad",
+      "0xb17261",
+      "0xbfb98d",
+      "0xd713c1",
+      "0xf209b0"
+    ],
+    "POP_RAX": [
+      "0x7fd8d4",
+      "0x8e3693",
+      "0x96076c",
+      "0x9696f1",
+      "0x969981",
+      "0xbd4c35"
+    ],
+    "POP_RSI": [
+      "0x7da9c0",
+      "0x851e3e",
+      "0x8a66be",
+      "0x8a72c8",
+      "0x8a873a",
+      "0x8a874e"
+    ],
+    "POP_RDX": [
+      "0x77e664",
+      "0x9c2162",
+      "0xb17d96",
+      "0xb18717",
+      "0xb19366",
+      "0xbd2796"
+    ],
+    "STOSQ_RET": [
+      "0xd51305",
+      "0xd52373",
+      "0xd52527",
+      "0xd95f0e",
+      "0xd95f2e",
+      "0xf19b24"
+    ],
+    "PIVOT_LOAD": [
+      "0x1c5b216",
+      "0x28bac90",
+      "0x29fd222",
+      "0x2ec5a02",
+      "0x2f05922",
+      "0x2f3d5b2"
+    ]
+  },
+  "lea_pivot_candidates": [
+    [
+      "0x1fbeeb8",
+      "rax",
+      48
+    ],
+    [
+      "0x1fbf8f3",
+      "rax",
+      48
+    ],
+    [
+      "0x1fc0680",
+      "rax",
+      48
+    ],
+    [
+      "0x1fc1321",
+      "rax",
+      48
+    ],
+    [
+      "0x1fca3dc",
+      "rcx",
+      48
+    ]
+  ],
+  "add_pivot_candidates": [
+    [
+      "0x1fa3971",
+      56
+    ],
+    [
+      "0x1fa3e2b",
+      56
+    ],
+    [
+      "0x1fb02e1",
+      8
+    ],
+    [
+      "0x1fb077f",
+      8
+    ],
+    [
+      "0x1fd8415",
+      40
+    ],
+    [
+      "0x2089469",
+      24
+    ],
+    [
+      "0x30610e9",
+      8
+    ]
+  ],
+  "scratch_candidates": [
+    "0x6bad4a0",
+    "0x6bad660",
+    "0x6bae040",
+    "0x6baf000",
+    "0x6bb6000",
+    "0x6bce000"
+  ],
+  "exec_slot": "execve",
+  "execve_plt": "0x74efd0",
+  "resolved": {
+    "POP_RDI": "0x88039d",
+    "POP_RAX": "0x7fd8d4",
+    "POP_RSI": "0x7da9c0",
+    "POP_RDX": "0x77e664",
+    "STOSQ_RET": "0xd51305",
+    "PIVOT_LOAD": "0x1c5b216",
+    "SCRATCH": "0x6bad4a0",
+    "EXECVE_PLT": "0x74efd0",
+    "PIVOT_STACK": "0x1fbeeb8",
+    "PIVOT_K": "0x30",
+    "SLACK": "0x6"
+  }
+}
