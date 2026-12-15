@@ -35,3 +35,4 @@ github.com:ds-kimi/keytremor | 2026-12-15 | HN front page | 36585660ad044f26b695
 github.com:gradiated/grad | 2026-12-15 | HN front page | unknown | unknown | PENDING
 github.com:longbridge/gpui-kit | 2026-12-15 | HN front page | unknown | unknown | PENDING
 github.com:google-antigravity/antigravity-cli | 2026-12-15 | HN front page | 3fade4191389951bf75ebc7efee56f75258df9e2 | unknown | SKIPPED-unlicensed
+github.com:gnawbit/tabretake | 2026-12-15 | HN show | unknown | unknown | PENDING
