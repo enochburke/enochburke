@@ -61,6 +61,40 @@ The engine implements one interface, `PcmSink` (play a `PcmClip`, get an
 `AudioHandle` for loop volume control). A ready TeaVM `@JSBody` sketch and a matching
 JavaScript implementation (`web/synth.js`, `MC.Audio`) are included as references.
 
+## Mapping to `martinacraft-worldgen` (ENOC-43's content pack)
+
+The block registry assigns numeric ids in `MartinaBlocks.registerAll` order
+(air = 0): 1 grass, 2 stone, 3 dirt, 4 wood, 5 leaves, 6 sand, 7 water,
+8 bedrock, 9 coal_ore, 10 iron_ore, 11 gold_ore, 12 diamond_ore, 13 planks,
+14 glass, 15 bricks, 16 glowstone. At integration the engine registers break
+confetti colors with `polish.setBlockColor(id, r, g, b)`; gamma-correct averages
+of the actual 16x16 textures (cubic mean, computed from PR #187's PNGs):
+
+| id | key | rgb |
+|----|-----|-----|
+| 1 | martina:grass | 0.655, 0.600, 0.475 |
+| 2 | martina:stone | 0.678, 0.612, 0.608 |
+| 3 | martina:dirt | 0.675, 0.549, 0.494 |
+| 4 | martina:wood | 0.698, 0.561, 0.494 |
+| 5 | martina:leaves | 0.608, 0.627, 0.478 |
+| 6 | martina:sand | 0.847, 0.753, 0.612 |
+| 7 | martina:water | 0.463, 0.553, 0.733 |
+| 8 | martina:bedrock | 0.482, 0.400, 0.392 |
+| 9 | martina:coal_ore | 0.675, 0.608, 0.600 |
+| 10 | martina:iron_ore | 0.694, 0.620, 0.604 |
+| 11 | martina:gold_ore | 0.698, 0.624, 0.600 |
+| 12 | martina:diamond_ore | 0.678, 0.627, 0.616 |
+| 13 | martina:planks | 0.737, 0.588, 0.502 |
+| 14 | martina:glass | 0.816, 0.851, 0.863 |
+| 15 | martina:bricks | 0.749, 0.612, 0.561 |
+| 16 | martina:glowstone | 0.761, 0.596, 0.416 |
+
+Confetti sprite: `src/main/resources/martinacraft/polish/fx/martina_face_strip.png`
+(128x16, eight 16x16 frames left-to-right = `Particle.face` 0..7; palettes match the
+bench's `FACE_PALETTES`). It is a placeholder renderer asset — if ENOC-43 ships face
+sprites in a later atlas, re-point the engine's confetti sampler there and keep the
+`face` index stable.
+
 ## Verification
 
 - `SelfCheck`: renders every sound (peak/clip/duration bounds), loop seam smoothness,
