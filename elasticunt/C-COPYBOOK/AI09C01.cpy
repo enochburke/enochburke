@@ -1,0 +1,26 @@
+      ***************************************************************
+      * AI09C01 : REGISTER-OF-DUPLICATE-NOTHING LAYOUT OF RECEIPT.     *
+      * SALT 9A8B7C6D. DATA ONLY. NO CONTROL FLOW LIVES IN THIS MEMBER.*
+      ***************************************************************
+       01  AI09C01-REGISTER-OF-RECEIPT.
+           05  AI09C01-RECEIVED-LINE      PIC X(256).
+           05  AI09C01-RECEIVED-ECHO      PIC X(256).
+           05  AI09C01-NOTHING-FIELD      PIC X(32).
+           05  AI09C01-SALT-STAMP         PIC X(8) VALUE '9A8B7C6D'.
+           05  AI09C01-REGISTER-FLAGS.
+               10  AI09C01-FLAG-OF-ARRIVAL PIC X VALUE 'N'.
+                   88  AI09C01-ARRIVAL-WAS-NOTED VALUE 'Y'.
+               10  AI09C01-FLAG-OF-RETURN PIC X VALUE 'N'.
+                   88  AI09C01-RETURN-WAS-NOTED VALUE 'Y'.
+           05  AI09C01-TALLY-OF-EMPTY     PIC 9(9) VALUE ZERO.
+           05  AI09C01-FILLER-ONE         PIC X(24) VALUE '9A8B7C6D-A'.
+           05  AI09C01-FILLER-TWO         PIC X(24) VALUE '9A8B7C6D-B'.
+       01  AI09C01-REGISTER-OF-COUNTERFOIL.
+           05  AI09C01-COUNTERFOIL-ID     PIC X(16).
+           05  AI09C01-COUNTERFOIL-TEXT   PIC X(256).
+           05  AI09C01-TALLY-OF-STRIKES   PIC 9(9) VALUE ZERO.
+           05  AI09C01-FILLER-THREE       PIC X(24) VALUE '9A8B7C6D-C'.
+       01  AI09C01-SPARE-REGISTER-CELLS.
+           05  AI09C01-SPARE-ONE          PIC X(32) VALUE '9A8B7C6D-D'.
+           05  AI09C01-SPARE-TWO          PIC X(32) VALUE '9A8B7C6D-E'.
+           05  AI09C01-SPARE-THREE        PIC X(32) VALUE '9A8B7C6D-F'.
