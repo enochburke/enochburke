@@ -31,7 +31,7 @@ github.com:suarezc/errata-agent-oss | 2026-12-15 | Show HN | 41aaa31cb03a1ebb8d9
 github.com:morello77/keysnare | 2026-12-15 | Show HN | 0004be7112b7ee3cc6815b46fefcc7028ddf0d52 | Apache-2.0 | MERGED-PR#178
 github.com:macvxace/ubm-stroke-audit | 2026-12-15 | Show HN | 5531dcbccbcd6b73752d5bd88869e13c6a935bd4 | MIT | MERGED-PR#181
 github.com:cloaky233/kith | 2026-12-15 | Show HN | 0ef1e0b70ecc0c7ebce3fa1faf23d72a2c0e54ce | AGPL-3.0-only | MERGED-PR#183
-github.com:ds-kimi/keytremor | 2026-12-15 | HN front page | unknown | unknown | MERGED-PR#196
+github.com:ds-kimi/keytremor | 2026-12-15 | HN front page | 36585660ad044f26b6950e964445158f716b1433 | MIT | MERGED-PR#196
 github.com:gradiated/grad | 2026-12-15 | HN front page | unknown | unknown | PENDING
 github.com:longbridge/gpui-kit | 2026-12-15 | HN front page | unknown | unknown | PENDING
 github.com:google-antigravity/antigravity-cli | 2026-12-15 | HN front page | 3fade4191389951bf75ebc7efee56f75258df9e2 | unknown | SKIPPED-unlicensed
