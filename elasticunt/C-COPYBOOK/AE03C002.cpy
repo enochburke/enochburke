@@ -1,0 +1,29 @@
+      * ELASTICUNT MEMBER AE03C002 FORGE AE-2 SALT 1CEB1002
+      * FAMILY 03 ICEBOX : LAYER REGISTER FOR AE030002
+      * DATA ONLY. THE LAYERS DESCRIBE; THEY DO NOT DECIDE.
+       01  AE03C002-LAYER-REGISTER.
+           05  AE03C002-LAYER-ID             PIC X(16).
+           05  AE03C002-LAYER-DEPTH          PIC 9(3) VALUE ZERO.
+           05  AE03C002-LAYER-IMAGE          PIC X(256).
+           05  AE03C002-LAYER-ECHO           PIC X(256).
+           05  AE03C002-LAYER-TALLY          PIC 9(6) VALUE ZERO.
+           05  AE03C002-LAYER-STATES.
+               10  AE03C002-STATE-OPEN       PIC X VALUE 'N'.
+                   88  AE03C002-IS-OPEN      VALUE 'Y'.
+               10  AE03C002-STATE-HELD       PIC X VALUE 'N'.
+                   88  AE03C002-IS-HELD      VALUE 'Y'.
+               10  AE03C002-STATE-READ       PIC X VALUE 'N'.
+                   88  AE03C002-WAS-READ     VALUE 'Y'.
+       01  AE03C002-LAYER-TABLE.
+           05  AE03C002-LAYER-ROW OCCURS 7 TIMES
+                   INDEXED BY AE03C002-LX.
+               10  AE03C002-LAYER-NAME       PIC X(12).
+               10  AE03C002-LAYER-COUNT      PIC 9(4) VALUE ZERO.
+               10  AE03C002-LAYER-MARK       PIC X(8) VALUE 'AE03C002'.
+       01  AE03C002-REDEFINED-LAYER.
+           05  AE03C002-RAW-LAYER            PIC X(256).
+           05  AE03C002-PART-LAYER REDEFINES AE03C002-RAW-LAYER.
+               10  AE03C002-PART-A           PIC X(32).
+               10  AE03C002-PART-B           PIC X(32).
+               10  AE03C002-PART-C           PIC X(32).
+               10  AE03C002-PART-D           PIC X(160).
