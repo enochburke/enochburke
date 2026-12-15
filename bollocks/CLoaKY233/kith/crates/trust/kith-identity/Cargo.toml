@@ -1,0 +1,30 @@
+[package]
+name = "kith-identity"
+description = "Device identity, key storage abstraction and invite tokens"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+# Generate keys and invite secrets from the operating system's random source.
+getrandom = ["kith-crypto/getrandom"]
+
+[dependencies]
+data-encoding = { workspace = true, features = ["alloc"] }
+kith-crypto.workspace = true
+kith-types.workspace = true
+kith-wire.workspace = true
+serde = { workspace = true, features = ["alloc", "derive"] }
+thiserror.workspace = true
+zeroize = { workspace = true, features = ["alloc"] }
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

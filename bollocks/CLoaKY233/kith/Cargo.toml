@@ -1,0 +1,229 @@
+[workspace]
+resolver = "3"
+members = ["crates/*/*", "xtask"]
+default-members = ["crates/*/*"]
+
+[workspace.package]
+version = "0.1.1"
+edition = "2024"
+rust-version = "1.99"
+license = "AGPL-3.0-only"
+repository = "https://github.com/CLoaKY233/kith"
+authors = ["CLoaKY233 <laysheth.dev@gmail.com>"]
+publish = false
+
+# ---------------------------------------------------------------------------
+# Dependencies. Every external crate is declared once, here, with default
+# features off. Member crates opt into exactly the features they need.
+# ---------------------------------------------------------------------------
+[workspace.dependencies]
+# Internal crates.
+kith-types = { path = "crates/foundation/kith-types" }
+kith-crypto = { path = "crates/foundation/kith-crypto" }
+kith-wire = { path = "crates/foundation/kith-wire" }
+kith-identity = { path = "crates/trust/kith-identity" }
+kith-ledger = { path = "crates/trust/kith-ledger" }
+kith-policy = { path = "crates/trust/kith-policy" }
+kith-packet = { path = "crates/data/kith-packet" }
+kith-naming = { path = "crates/naming/kith-naming" }
+kith-obfs = { path = "crates/connectivity/kith-obfs" }
+kith-control = { path = "crates/control/kith-control" }
+kith-channel = { path = "crates/control/kith-channel" }
+kith-disco = { path = "crates/connectivity/kith-disco" }
+kith-pmtu = { path = "crates/connectivity/kith-pmtu" }
+kith-filter = { path = "crates/data/kith-filter" }
+kith-relay-proto = { path = "crates/connectivity/kith-relay-proto" }
+kith-router = { path = "crates/data/kith-router" }
+kith-store = { path = "crates/management/kith-store" }
+kith-stun = { path = "crates/connectivity/kith-stun" }
+kith-sync = { path = "crates/control/kith-sync" }
+kith-transport = { path = "crates/connectivity/kith-transport" }
+kith-transport-udp = { path = "crates/connectivity/kith-transport-udp" }
+kith-tun = { path = "crates/data/kith-tun" }
+kith-wg = { path = "crates/data/kith-wg" }
+kith-sys = { path = "crates/platform/kith-sys" }
+kith-config = { path = "crates/management/kith-config" }
+kith-ipc = { path = "crates/management/kith-ipc" }
+kith-dns = { path = "crates/naming/kith-dns" }
+kith-netmon = { path = "crates/connectivity/kith-netmon" }
+kith-transport-quic = { path = "crates/connectivity/kith-transport-quic" }
+kith-transport-ws = { path = "crates/connectivity/kith-transport-ws" }
+kith-relay = { path = "crates/connectivity/kith-relay" }
+kith-dataplane = { path = "crates/data/kith-dataplane" }
+kith-node = { path = "crates/management/kith-node" }
+kith-tls = { path = "crates/connectivity/kith-tls" }
+kith-ui-core = { path = "crates/management/kith-ui-core" }
+
+# Cryptography (pure Rust, no C toolchain).
+blake2 = { version = "0.11.0", default-features = false }
+blake3 = { version = "1.8.7", default-features = false }
+p256 = { version = "0.14.0", default-features = false }
+sha2 = { version = "0.11.1", default-features = false }
+chacha20poly1305 = { version = "0.11.0", default-features = false }
+ed25519-dalek = { version = "3.0.0", default-features = false }
+getrandom = { version = "0.4.3", default-features = false }
+subtle = { version = "2.6.1", default-features = false }
+x25519-dalek = { version = "3.0.0", default-features = false }
+zeroize = { version = "1.9.1", default-features = false }
+
+# Async runtime and OS I/O (drivers only; cores never depend on these).
+bytes = { version = "1.12.1", default-features = false }
+libc = { version = "0.2.191", default-features = false }
+if-addrs = { version = "0.15.0", default-features = false }
+quinn = { version = "0.11.12", default-features = false, features = [
+  "runtime-tokio",
+  "rustls-ring",
+] }
+rustls = { version = "0.23.46", default-features = false, features = ["ring", "std"] }
+rustls-pki-types = { version = "1.15.1", default-features = false, features = ["std"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring"] }
+webpki-roots = { version = "1.0.11", default-features = false }
+# Let's Encrypt certificates for the public Console, renewed automatically (TLS-ALPN-01).
+rustls-acme = { version = "0.15.4", default-features = false }
+quinn-udp = { version = "0.6.3", default-features = false }
+socket2 = { version = "0.6.5", default-features = false }
+tokio = { version = "1.54.1", default-features = false }
+axum = { version = "0.8.9", default-features = false }
+futures-core = { version = "0.3.34", default-features = false }
+hyper = { version = "1.12.0", default-features = false }
+hyper-util = { version = "0.1.21", default-features = false }
+http-body-util = { version = "0.1.5", default-features = false }
+tun-rs = { version = "2.8.13", default-features = false }
+
+# Logging: drivers emit events; only the binary installs a subscriber.
+tracing = { version = "0.1.44", default-features = false, features = ["std"] }
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["fmt", "std"] }
+
+# Command line.
+bpaf = { version = "0.9.28", default-features = false, features = ["derive"] }
+qrcode = { version = "0.14.1", default-features = false }
+opener = { version = "0.9.0", default-features = false }
+
+# Encoding and errors.
+toml = { version = "1.1.8", default-features = false, features = [
+  "display",
+  "parse",
+  "serde",
+  "std",
+] }
+data-encoding = { version = "2.11.1", default-features = false }
+postcard = { version = "1.1.3", default-features = false }
+serde = { version = "1.0.229", default-features = false }
+serde_json = { version = "1.0.154", default-features = false }
+ts-rs = { version = "12.0.1", default-features = false }
+brotli = { version = "9.1.1", default-features = false, features = ["std"] }
+thiserror = { version = "2.0.21", default-features = false }
+# The Console's history and sessions, with SQLite compiled in.
+rusqlite = { version = "0.41.1", default-features = false }
+
+# Test-only.
+# Reference WireGuard implementation, used only to prove kith-wg interoperates.
+boringtun = { version = "0.7.1", default-features = false }
+tower = { version = "0.5.3", default-features = false }
+proptest = { version = "1.12.0", default-features = false, features = ["std"] }
+
+# ---------------------------------------------------------------------------
+# Lints. Applied to every member through `[lints] workspace = true`.
+# CI runs clippy with `-D warnings`, so every `warn` here fails the build.
+# ---------------------------------------------------------------------------
+[workspace.lints.rust]
+# `deny` (not `forbid`) so that `kith-sys` alone can opt in. Every other
+# crate additionally carries `#![forbid(unsafe_code)]` at its root.
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+unused_qualifications = "warn"
+unused_lifetimes = "warn"
+unused_import_braces = "warn"
+trivial_casts = "warn"
+trivial_numeric_casts = "warn"
+let_underscore_drop = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+
+# Panics are bugs. Library code returns errors instead.
+unwrap_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+unreachable = "warn"
+expect_used = "warn"
+panic_in_result_fn = "warn"
+indexing_slicing = "warn"
+unwrap_in_result = "warn"
+
+# Unsafe hygiene (only reachable in `kith-sys`).
+undocumented_unsafe_blocks = "deny"
+multiple_unsafe_ops_per_block = "deny"
+missing_safety_doc = "deny"
+
+# Casts must be explicit and checked.
+as_conversions = "warn"
+cast_possible_truncation = "warn"
+cast_possible_wrap = "warn"
+cast_sign_loss = "warn"
+
+# Prefer `core` paths over `alloc` ones. (`no_std` crates cannot name `std` at all.)
+alloc_instead_of_core = "warn"
+
+# Clarity.
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+clone_on_ref_ptr = "warn"
+dbg_macro = "deny"
+exit = "warn"
+mem_forget = "deny"
+mod_module_files = "warn"
+print_stderr = "warn"
+print_stdout = "warn"
+rc_buffer = "warn"
+redundant_clone = "warn"
+semicolon_inside_block = "warn"
+str_to_string = "warn"
+string_add = "warn"
+tests_outside_test_module = "warn"
+try_err = "warn"
+use_self = "warn"
+verbose_file_reads = "warn"
+wildcard_enum_match_arm = "warn"
+
+# Pedantic lints that are noise for this codebase.
+missing_errors_doc = "allow"
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+
+# ---------------------------------------------------------------------------
+# Profiles.
+# ---------------------------------------------------------------------------
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+# Crypto is unbearably slow unoptimized; keep our own code debuggable.
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+
+# Shipping builds for desktop and server.
+[profile.dist]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Routers and small devices.
+[profile.embedded]
+inherits = "dist"
+opt-level = "z"
+
+# Release speed with symbols, for perf and flamegraphs.
+[profile.profiling]
+inherits = "release"
+debug = "full"
+strip = false

@@ -1,0 +1,65 @@
+[package]
+name = "kith-node"
+description = "Composition root that wires every plane together"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[features]
+test-support = ["kith-dataplane/test-support"]
+
+[dependencies]
+kith-channel.workspace = true
+kith-config.workspace = true
+kith-control.workspace = true
+kith-crypto.workspace = true
+kith-dataplane.workspace = true
+kith-disco.workspace = true
+kith-dns.workspace = true
+kith-identity = { workspace = true, features = ["getrandom"] }
+kith-ipc.workspace = true
+kith-ledger.workspace = true
+kith-naming.workspace = true
+kith-netmon.workspace = true
+kith-policy.workspace = true
+kith-relay.workspace = true
+kith-router.workspace = true
+kith-stun.workspace = true
+kith-store.workspace = true
+kith-sys.workspace = true
+kith-transport.workspace = true
+kith-transport-quic.workspace = true
+kith-transport-udp.workspace = true
+kith-transport-ws.workspace = true
+kith-tun.workspace = true
+kith-types.workspace = true
+rustls-pki-types.workspace = true
+serde_json = { workspace = true, features = ["std"] }
+toml.workspace = true
+thiserror = { workspace = true, features = ["std"] }
+tokio = { workspace = true, features = [
+  "io-util",
+  "macros",
+  "net",
+  "rt",
+  "signal",
+  "sync",
+  "time",
+] }
+tracing.workspace = true
+
+[dev-dependencies]
+p256 = { workspace = true, features = ["alloc", "ecdsa"] }
+tokio = { workspace = true, features = ["macros", "rt", "time"] }
+tracing-subscriber.workspace = true
+
+[[test]]
+name = "e2e"
+required-features = ["test-support"]
+
+[lints]
+workspace = true

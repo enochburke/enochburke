@@ -1,0 +1,33 @@
+[package]
+name = "kith-cli"
+description = "The kith binary: daemon and command line in one executable"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "kith"
+path = "src/main.rs"
+
+[dependencies]
+bpaf.workspace = true
+kith-config.workspace = true
+kith-ipc.workspace = true
+kith-node.workspace = true
+kith-sys.workspace = true
+kith-types.workspace = true
+qrcode.workspace = true
+rustls.workspace = true
+rustls-pki-types.workspace = true
+tokio = { workspace = true, features = ["io-util", "macros", "rt", "time", "net"] }
+tokio-rustls.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+webpki-roots.workspace = true
+
+[lints]
+workspace = true

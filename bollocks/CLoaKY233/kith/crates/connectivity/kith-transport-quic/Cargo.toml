@@ -1,0 +1,25 @@
+[package]
+name = "kith-transport-quic"
+description = "QUIC-on-443 link driver"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+bytes.workspace = true
+kith-crypto.workspace = true
+kith-tls.workspace = true
+kith-types.workspace = true
+quinn.workspace = true
+rustls.workspace = true
+thiserror = { workspace = true, features = ["std"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt", "rt-multi-thread", "time"] }
+
+[lints]
+workspace = true
