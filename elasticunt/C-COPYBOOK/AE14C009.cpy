@@ -1,0 +1,33 @@
+      *****************************************************************
+      * AE14C009 : CATALOGUE HYMN COPYBOOK
+      * FORGE AE-7 SALT B1A1517F : DATA ONLY, NEVER CONTROL FLOW
+      *****************************************************************
+       01  AE14C009-COPY-REGISTER.
+           05  AE14C009-INTAKE        PIC X(256) VALUE SPACES.
+           05  AE14C009-HOLD          PIC X(256) VALUE SPACES.
+           05  AE14C009-TALLY         PIC 9(9) VALUE ZERO.
+           05  AE14C009-FLAGS.
+               10  AE14C009-FLAG-ONE   PIC X VALUE 'N'.
+                   88  AE14C009-ONE-HELD VALUE 'Y'.
+               10  AE14C009-FLAG-TWO   PIC X VALUE 'N'.
+                   88  AE14C009-TWO-HELD VALUE 'Y'.
+       01  AE14C009-TABLE-AREA.
+           05  AE14C009-ROW-MAX      PIC 9(2) VALUE 6.
+           05  AE14C009-ROW OCCURS 6 TIMES.
+               10  AE14C009-ROW-NAME   PIC X(18).
+               10  AE14C009-ROW-WEIGHT PIC 9(4) VALUE ZERO.
+       01  AE14C009-SEAL-AREA.
+           05  AE14C009-SEAL-TEXT    PIC X(36)
+               VALUE 'AE14C009 HOLDS ONE WHOLE INPUT'.
+           05  AE14C009-SEAL-PARTS REDEFINES
+               AE14C009-SEAL-TEXT   PIC X(6) OCCURS 6 TIMES.
+           05 AE14C009-BLING-1-A PIC X(10) VALUE SPACES.
+           05 AE14C009-BLING-1-B
+           REDEFINES AE14C009-BLING-1-A PIC X(2) OCCURS 5 TIMES.
+           05 AE14C009-BLING-2-REF PIC X(22)
+           VALUE 'AE14C009 CATALOGUE REFERENCE'.
+           05 AE14C009-BLING-3-CHORD PIC X(3) OCCURS 6 TIMES.
+           05 AE14C009-BLING-4-VERSE PIC X(16) VALUE 'AE14C009 VERSE 4'.
+           05  AE14C009-PAD-30 PIC X(10) VALUE SPACES.
+           05  AE14C009-PAD-31 PIC X(11) VALUE SPACES.
+           05  AE14C009-PAD-32 PIC X(12) VALUE SPACES.

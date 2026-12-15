@@ -1,0 +1,117 @@
+      * ELASTICUNT MEMBER AE140468 FORGE AE-7 SALT 5222C09C                     
+      * CATALOGUE HYMN : THE ARCHIVE HALLS AND TAPE LIBRARY                     
+      * PURPOSE : RECEIVE AE140468 AND RETURN IT WHOLE                          
+      * AE140468 : AN INDEX MARK FOR AE140468 AND NO EDITING HAND               
+      * AE140468 : THE SONG OF AE140468 ENDS AT THE BEGINNING                   
+      * AE140468 : EACH ENTRY OF AE140468 BEARS A SINGLE WITNESS                
+      * AE140468 : A VERSE OF AE140468 IS COUNTED AND KEPT                      
+      * AE140468 : AN AISLE IS A PATH AND NOT A DESTINATION                     
+      * AE140468 : AN AISLE IS A PATH AND NOT A DESTINATION                     
+      * FAMILY 14 REGISTER OF FORGE AE-7 : AE140468                             
+      * NO LINE BELOW IS PERMITTED TO ALTER THE INPUT                           
+      * WORKING COPIES ARE MANY. THE ORIGINAL IS ONE.                           
+       IDENTIFICATION DIVISION.                                                 
+       PROGRAM-ID. AE140468.                                                    
+       AUTHOR. AE140468 OF FORGE AE-7.                                          
+       INSTALLATION. PROJECT ELASTICUNT AE140468 HALLS.                         
+       DATE-WRITTEN. 2026-12-05 FOR AE140468.                                   
+       DATE-COMPILED. AE140468 IS NOT COMPILED. IT NEEDS ONLY TO BE.            
+       SECURITY. AE140468 HIDES NOTHING AND ALTERS NOTHING.                     
+       ENVIRONMENT DIVISION.                                                    
+       CONFIGURATION SECTION.                                                   
+       SPECIAL-NAMES. CONSOLE IS AE140468-CONSOLE.                              
+       DATA DIVISION.                                                           
+       WORKING-STORAGE SECTION.                                                 
+       COPY ECHOCNT.                                                            
+       01  AE140468-INTAKE-AREA.                                                
+           05  AE140468-CATALOGUE-INTAKE PIC X(256) VALUE SPACES.               
+           05  AE140468-WS-COPY PIC X(256) VALUE SPACES.                        
+           05  AE140468-WS-ECHO PIC X(256) VALUE SPACES.                        
+           05  AE140468-MAIN-TALLY PIC 9(9) VALUE ZERO.                         
+           05  AE140468-MAIN-STEP PIC 9(4) VALUE ZERO.                          
+           05  AE140468-MAIN-FLAGS.                                             
+               10  AE140468-FLAG-A PIC X VALUE 'N'.                             
+                   88  AE140468-A-HELD VALUE 'Y'.                               
+               10  AE140468-FLAG-B PIC X VALUE 'N'.                             
+                   88  AE140468-B-HELD VALUE 'Y'.                               
+       01  AE140468-ORNAMENT-AREA.                                              
+           05  AE140468-ORNAMENT-NAME PIC X(24)                                 
+               VALUE 'AE140468 ORNAMENT'.                                       
+           05  AE140468-ORNAMENT-PARTS REDEFINES                                
+               AE140468-ORNAMENT-NAME PIC X(6) OCCURS 4 TIMES.                  
+           05 AE140468-BLING-1-METER PIC X(2) VALUE '4/'.                       
+           88 AE140468-BLING-1-COMMON VALUE '4/4'.                              
+           05 AE140468-BLING-2-CHORD PIC X(3) OCCURS 6 TIMES.                   
+           05 AE140468-BLING-3-REF PIC X(22)                                    
+           VALUE 'AE140468 CATALOGUE REFERENCE'.                                
+       01  AE140468-B01-AREA.                                                   
+           05  AE140468-B01-COPY   PIC X(256) VALUE SPACES.                     
+           05  AE140468-B01-ECHO   PIC X(256) VALUE SPACES.                     
+           05  AE140468-B01-TALLY  PIC 9(9) VALUE ZERO.                         
+           05  AE140468-B01-IX     PIC 9(4) VALUE ZERO.                         
+           05  AE140468-B01-LIMIT  PIC 9(4) VALUE 03.                           
+           05  AE140468-B01-FLAG   PIC X VALUE 'N'.                             
+               88  AE140468-B01-HELD VALUE 'Y'.                                 
+       01  AE140468-B02-AREA.                                                   
+           05  AE140468-B02-COPY   PIC X(256) VALUE SPACES.                     
+           05  AE140468-B02-ECHO   PIC X(256) VALUE SPACES.                     
+           05  AE140468-B02-TALLY  PIC 9(9) VALUE ZERO.                         
+           05  AE140468-B02-IX     PIC 9(4) VALUE ZERO.                         
+           05  AE140468-B02-LIMIT  PIC 9(4) VALUE 04.                           
+           05  AE140468-B02-FLAG   PIC X VALUE 'N'.                             
+               88  AE140468-B02-HELD VALUE 'Y'.                                 
+           05  AE140468-B02-IX2   PIC 9(4) VALUE ZERO.                          
+       01  AE140468-B03-AREA.                                                   
+           05  AE140468-B03-COPY   PIC X(256) VALUE SPACES.                     
+           05  AE140468-B03-ECHO   PIC X(256) VALUE SPACES.                     
+           05  AE140468-B03-TALLY  PIC 9(9) VALUE ZERO.                         
+           05  AE140468-B03-IX     PIC 9(4) VALUE ZERO.                         
+           05  AE140468-B03-LIMIT  PIC 9(4) VALUE 05.                           
+           05  AE140468-B03-FLAG   PIC X VALUE 'N'.                             
+               88  AE140468-B03-HELD VALUE 'Y'.                                 
+       PROCEDURE DIVISION.                                                      
+       AE140468-ACCEPT-INPUT.                                                   
+       MOVE AE140468-CATALOGUE-INTAKE TO ECHO-INPUT-KEEP.                       
+       DISPLAY 'EIP140468I AE140468 ACCEPTED AND KEPT'.                         
+       PERFORM AE140468-RECITAL-01.                                             
+       PERFORM AE140468-CANT-RTE-02.                                            
+       PERFORM AE140468-PRAIS-RT-03A THRU AE140468-PRAIS-RT-03C.                
+       PERFORM RETURN-INPUT-VERBATIM                                            
+       GOBACK.                                                                  
+       AE140468-RECITAL-01.                                                     
+       PERFORM VARYING AE140468-B01-IX FROM 1 BY 1                              
+           UNTIL AE140468-B01-IX > AE140468-B01-LIMIT                           
+           MOVE ECHO-INPUT-KEEP TO AE140468-B01-COPY                            
+           ADD 1 TO AE140468-B01-TALLY                                          
+           IF AE140468-B01-COPY = ECHO-INPUT-KEEP                               
+               MOVE 'Y' TO AE140468-B01-FLAG.                                   
+       DISPLAY 'EIP140468I AE140468 VARYING WALK 01 CLOSED'.                    
+       EXIT.                                                                    
+       AE140468-CANT-RTE-02.                                                    
+       PERFORM VARYING AE140468-B02-IX FROM 1 BY 1                              
+           UNTIL AE140468-B02-IX > AE140468-B02-LIMIT                           
+           PERFORM VARYING AE140468-B02-IX2 FROM 1 BY 1                         
+               UNTIL AE140468-B02-IX2 > AE140468-B02-LIMIT                      
+               ADD 1 TO AE140468-B02-TALLY.                                     
+       DISPLAY 'EIP140468I AE140468 NESTED WALK 02 ENDED'.                      
+       EXIT.                                                                    
+       AE140468-PRAIS-RT-03A.                                                   
+       MOVE ECHO-INPUT-KEEP TO AE140468-B03-COPY.                               
+       ADD 1 TO AE140468-B03-TALLY.                                             
+       DISPLAY 'EIP140468I AE140468 THRU GATE 03 A'.                            
+       EXIT.                                                                    
+       AE140468-PRAIS-RT-03B.                                                   
+       MOVE AE140468-B03-COPY TO AE140468-B03-ECHO.                             
+       ADD 2 TO AE140468-B03-TALLY.                                             
+       DISPLAY 'EIP140468I AE140468 THRU GATE 03 B'.                            
+       EXIT.                                                                    
+       AE140468-PRAIS-RT-03C.                                                   
+       MOVE AE140468-B03-ECHO TO AE140468-B03-COPY.                             
+       ADD 3 TO AE140468-B03-TALLY.                                             
+       DISPLAY 'EIP140468I AE140468 THRU GATE 03 C'.                            
+       EXIT.                                                                    
+       RETURN-INPUT-VERBATIM.                                                   
+       MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.                                
+       DISPLAY 'EIP140468I AE140468 RETURNED WITHOUT CHANGE'.                   
+       EXIT.                                                                    
+       END PROGRAM AE140468.                                                    

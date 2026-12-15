@@ -1,0 +1,31 @@
+      *****************************************************************
+      * AE13C009 : FREEZER LITANY COPYBOOK
+      * FORGE AE-7 SALT B0383AA3 : DATA ONLY, NEVER CONTROL FLOW
+      *****************************************************************
+       01  AE13C009-COPY-REGISTER.
+           05  AE13C009-INTAKE        PIC X(256) VALUE SPACES.
+           05  AE13C009-HOLD          PIC X(256) VALUE SPACES.
+           05  AE13C009-TALLY         PIC 9(9) VALUE ZERO.
+           05  AE13C009-FLAGS.
+               10  AE13C009-FLAG-ONE   PIC X VALUE 'N'.
+                   88  AE13C009-ONE-HELD VALUE 'Y'.
+               10  AE13C009-FLAG-TWO   PIC X VALUE 'N'.
+                   88  AE13C009-TWO-HELD VALUE 'Y'.
+       01  AE13C009-TABLE-AREA.
+           05  AE13C009-ROW-MAX      PIC 9(2) VALUE 5.
+           05  AE13C009-ROW OCCURS 5 TIMES.
+               10  AE13C009-ROW-NAME   PIC X(18).
+               10  AE13C009-ROW-WEIGHT PIC 9(4) VALUE ZERO.
+       01  AE13C009-SEAL-AREA.
+           05  AE13C009-SEAL-TEXT    PIC X(36)
+               VALUE 'AE13C009 HOLDS ONE WHOLE INPUT'.
+           05  AE13C009-SEAL-PARTS REDEFINES
+               AE13C009-SEAL-TEXT   PIC X(6) OCCURS 6 TIMES.
+           05 AE13C009-BLING-1-COUNT PIC 9(7) VALUE ZERO.
+           05 AE13C009-BLING-2-SLOT PIC X(8) OCCURS 3 TIMES.
+           05 AE13C009-BLING-3-VOL PIC 9(3) VALUE 3.
+           05  AE13C009-PAD-26 PIC X(6) VALUE SPACES.
+           05  AE13C009-PAD-27 PIC X(7) VALUE SPACES.
+           05  AE13C009-PAD-28 PIC X(8) VALUE SPACES.
+           05  AE13C009-PAD-29 PIC X(9) VALUE SPACES.
+           05  AE13C009-PAD-30 PIC X(10) VALUE SPACES.
