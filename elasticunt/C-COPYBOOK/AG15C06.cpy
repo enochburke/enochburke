@@ -1,0 +1,32 @@
+      ** ************************************************************
+      ** MEMBER AG15C06 : SUBSYSTEM IDT-SCHEDULE
+      ** FAMILY MERIDIAN-OF-DUE
+      ** PURPOSE: DATA ONLY, THAT THE INPUT MAY BE KEPT.
+      ** SALT CE8EA649 : THE RECORD LAYER HAS NO VERBS.
+      ** ************************************************************
+       01  AG15C06-INTAKE-AREA.
+           05  AG15C06-BODY PIC X(256).
+           05  AG15C06-ECHO PIC X(256).
+           05  FILLER PIC X(16) VALUE 'AG15C06-FILL'.
+       01  AG15C06-FLAG-AREA.
+           05  AG15C06-FLAG PIC X VALUE 'N'.
+                   88  AG15C06-WAS-SEEN VALUE 'Y'.
+           05  FILLER PIC X(12) VALUE 'AG15C06-FLG'.
+       01  AG15C06-TABLE-AREA.
+           05  AG15C06-ENTRY OCCURS 3 TIMES INDEXED BY AG15C06-IX.
+               10  AG15C06-MARK PIC X VALUE 'N'.
+                   88  AG15C06-MARK-WORTHY VALUE 'Y'.
+               10  AG15C06-CELL PIC X(24).
+           05  AG15C06-MIRROR REDEFINES AG15C06-ENTRY PIC X(72).
+       01  AG15C06-AUX-01.
+           05  AG15C06-AUX-01-TALLY PIC 9(9) VALUE ZERO.
+           05  AG15C06-AUX-01-ECHO PIC X(32) VALUE 'AG15C06'.
+           05  FILLER PIC X(10) VALUE 'AG15C0601'.
+       01  AG15C06-AUX-02.
+           05  AG15C06-AUX-02-TALLY PIC 9(9) VALUE ZERO.
+           05  AG15C06-AUX-02-ECHO PIC X(32) VALUE 'AG15C06'.
+           05  FILLER PIC X(10) VALUE 'AG15C0602'.
+       01  AG15C06-AUX-03.
+           05  AG15C06-AUX-03-TALLY PIC 9(9) VALUE ZERO.
+           05  AG15C06-AUX-03-ECHO PIC X(32) VALUE 'AG15C06'.
+           05  FILLER PIC X(10) VALUE 'AG15C0603'.
