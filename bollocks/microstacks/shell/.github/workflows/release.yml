@@ -1,0 +1,67 @@
+# Copyright 2026 Infranet Technologies, PBC
+# Author: Ashish Thakwani
+# SPDX-License-Identifier: BUSL-1.1
+# Change Date: Four years after first public distribution of this version under BUSL-1.1.
+# Change License: MPL-2.0 (see LICENSE).
+
+name: Release
+
+on:
+  push:
+    tags: ['v*-alpha', 'v*-alpha.*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+
+jobs:
+  binaries:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.11'
+          cache: true
+      - name: Build
+        run: |
+          mkdir -p artifacts
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-alpha(\.[0-9]+)?$ ]]
+          heading="## ${GITHUB_REF_NAME#v}"
+          grep -Fx "version=\${MICROSTACKS_VERSION:-$GITHUB_REF_NAME}" install.sh
+          cp install.sh artifacts/install.sh
+          awk -v heading="$heading" '
+            $0 == heading { found=1; next }
+            found && /^## / { exit }
+            found { print }
+            END { if (!found) exit 1 }
+          ' CHANGELOG.md > release-notes.md
+          printf '\nShell build: `%s`\n' "$GITHUB_SHA" >> release-notes.md
+          sh -n artifacts/install.sh
+          (cd artifacts && sha256sum install.sh > install.sh.sha256)
+          go test ./...
+          sh tests/installer.sh
+          revision=${GITHUB_SHA:0:12}
+          for os in linux darwin; do
+            for arch in amd64 arm64; do
+              name=stack-${os}-${arch}
+              GOOS=$os GOARCH=$arch CGO_ENABLED=0 go build -trimpath \
+                -ldflags "-s -w -X github.com/microstacks/shell/version.Build=+$revision" \
+                -o "artifacts/$name" .
+              (cd artifacts && sha256sum "$name" > "$name.sha256")
+            done
+          done
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ github.ref_name }}
+          prerelease: true
+          fail_on_unmatched_files: true
+          body_path: release-notes.md
+          files: |
+            artifacts/*
+            CHANGELOG.md
+            LICENSE
+            LICENSE-MPL
+            NOTICE
