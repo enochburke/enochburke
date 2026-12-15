@@ -1,0 +1,280 @@
+#include <gtest/gtest.h>
+
+#include <chrono>
+#include <cstddef>
+#include <cstdint>
+#include <future>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include <fiber/async/Spawn.h>
+#include <fiber/event/EventLoopGroup.h>
+#include <fiber/http/Http2HpackDecoder.h>
+#include <fiber/http/HttpHeaderHash.h>
+#include "http/Http2HeadersFrameEncoder.h"
+#define private public
+#include <fiber/http/Http2Outbound.h>
+#include <fiber/http/HttpTransport.h>
+#undef private
+
+#include "HttpTransportStub.h"
+#include "LoopTestSupport.h"
+
+namespace {
+
+using fiber::common::IoErr;
+using fiber::http::Http2HeadersFrameEncoder;
+
+class RecordingTransport final : public fiber::test::HttpTransportStub {
+public:
+    fiber::async::Task<fiber::common::IoResult<void>> shutdown(std::chrono::milliseconds /*timeout*/) override {
+        co_return fiber::common::IoResult<void>{};
+    }
+
+    fiber::async::Task<fiber::common::IoResult<void>> wait_readable(std::chrono::milliseconds /*timeout*/) override {
+        co_return fiber::common::IoResult<void>{};
+    }
+
+    [[nodiscard]] fiber::common::IoResult<size_t> try_writev(fiber::mem::IoBufChain &buf) noexcept override {
+        if (closed_) {
+            return std::unexpected(fiber::common::IoErr::ConnReset);
+        }
+        size_t out = 0;
+        while (auto *front = buf.first_readable()) {
+            const auto *ptr = static_cast<const std::uint8_t *>(front->readable_data());
+            written_.insert(written_.end(), ptr, ptr + front->readable());
+            out += front->readable();
+            buf.consume_and_compact(front->readable());
+        }
+        return out;
+    }
+
+    void close() override { closed_ = true; }
+    [[nodiscard]] bool valid() const noexcept override { return !closed_; }
+    [[nodiscard]] int fd() const noexcept override { return -1; }
+    [[nodiscard]] std::string_view negotiated_alpn() const noexcept override { return "h2"; }
+    [[nodiscard]] const fiber::net::SocketAddress &remote_addr() const noexcept override { return remote_addr_; }
+    [[nodiscard]] fiber::event::EventLoop &loop() const noexcept override { return loop_ ? *loop_ : fallback_loop_; }
+    [[nodiscard]] const std::vector<std::uint8_t> &written() const noexcept { return written_; }
+
+private:
+    bool closed_ = false;
+    std::vector<std::uint8_t> written_;
+    fiber::net::SocketAddress remote_addr_{};
+    fiber::event::EventLoop *loop_ = fiber::event::EventLoop::current_or_null();
+    mutable fiber::event::EventLoop fallback_loop_{};
+};
+
+struct EncodeCase {
+    int status_code = 0;
+    Http2HeadersFrameEncoder::Options options{};
+    std::vector<std::pair<std::string_view, std::string_view>> headers;
+    std::size_t total_bytes = 0;
+    std::size_t first_buffer_capacity = 0;
+};
+
+class EncodeOperation final {
+public:
+    explicit EncodeOperation(EncodeCase &test_case) noexcept : test_case_(test_case) {}
+
+    fiber::common::IoErr on_encode(const fiber::http::Http2OutboundEncodeRequest &req,
+                                   fiber::http::Http2OutboundEncodeTarget &target,
+                                   fiber::http::Http2OutboundEncodeResult &result) noexcept;
+
+private:
+    EncodeCase &test_case_;
+};
+
+fiber::common::IoErr EncodeOperation::on_encode(const fiber::http::Http2OutboundEncodeRequest & /*unused*/,
+                                                fiber::http::Http2OutboundEncodeTarget &target,
+                                                fiber::http::Http2OutboundEncodeResult &result) noexcept {
+    Http2HeadersFrameEncoder frame_encoder(test_case_.options);
+    fiber::common::IoErr err = frame_encoder.begin(target);
+    if (err != fiber::common::IoErr::None) {
+        return err;
+    }
+    err = frame_encoder.encode_status(test_case_.status_code);
+    if (err != fiber::common::IoErr::None) {
+        frame_encoder.abort();
+        return err;
+    }
+    for (const auto &[name, value]: test_case_.headers) {
+        err = frame_encoder.encode_field(name, fiber::http::http_header_name_hash(name), value);
+        if (err != fiber::common::IoErr::None) {
+            frame_encoder.abort();
+            return err;
+        }
+    }
+    err = frame_encoder.finish();
+    if (err != fiber::common::IoErr::None) {
+        return err;
+    }
+
+    test_case_.total_bytes = target.total_bytes();
+
+    result.flow_controlled_bytes = 0;
+    result.operation_final_batch = true;
+    return fiber::common::IoErr::None;
+}
+
+std::vector<std::uint8_t> encode_headers_bytes_in_place(EncodeCase &test_case) {
+    fiber::mem::IoBufChain chain;
+    fiber::http::Http2OutboundEncodeTarget target(chain);
+    EncodeOperation operation(test_case);
+    fiber::http::Http2OutboundEncodeRequest request{.max_frame_size = test_case.options.max_frame_size};
+    fiber::http::Http2OutboundEncodeResult encode_result;
+    if (operation.on_encode(request, target, encode_result) != fiber::common::IoErr::None) {
+        return {};
+    }
+
+    if (fiber::mem::IoBuf *first = chain.first_readable()) {
+        test_case.first_buffer_capacity = first->capacity();
+    }
+    std::vector<std::uint8_t> result;
+    result.reserve(chain.readable_bytes());
+    while (fiber::mem::IoBuf *front = chain.first_readable()) {
+        result.insert(result.end(), front->readable_data(), front->readable_data() + front->readable());
+        chain.consume_and_compact(front->readable());
+    }
+    return result;
+}
+
+std::vector<std::uint8_t> encode_headers_bytes(EncodeCase test_case) {
+    return encode_headers_bytes_in_place(test_case);
+}
+
+TEST(Http2HeadersFrameEncoderTest, EncodesSingleHeadersFrame) {
+    ::fiber::test::run_in_loop([&](::fiber::mem::IoBufNodePool &) {
+        EXPECT_EQ(encode_headers_bytes({
+                          .status_code = 200,
+                          .options =
+                                  {
+                                          .stream_id = 1,
+                                          .max_frame_size = 16384,
+                                          .first_frame_payload_cap = 1024,
+                                  },
+                  }),
+                  (std::vector<std::uint8_t>{0x00, 0x00, 0x02, 0x01, 0x04, 0x00, 0x00, 0x00, 0x01, 0x20, 0x88}));
+    });
+}
+
+TEST(Http2HeadersFrameEncoderTest, SplitsHeaderBlockIntoContinuationFrames) {
+    ::fiber::test::run_in_loop([&](::fiber::mem::IoBufNodePool &) {
+        EXPECT_EQ(encode_headers_bytes({
+                          .status_code = 418,
+                          .options =
+                                  {
+                                          .stream_id = 3,
+                                          .max_frame_size = 4,
+                                          .first_frame_payload_cap = 4,
+                                  },
+                  }),
+                  (std::vector<std::uint8_t>{
+                          0x00, 0x00, 0x04, 0x01, 0x00, 0x00, 0x00, 0x00, 0x03, 0x20, 0x08, 0x03,
+                          '4',  0x00, 0x00, 0x02, 0x09, 0x04, 0x00, 0x00, 0x00, 0x03, '1',  '8',
+                  }));
+    });
+}
+
+TEST(Http2HeadersFrameEncoderTest, KeepsSingleFrameAcrossMultipleIoBufs) {
+    ::fiber::test::run_in_loop([&](::fiber::mem::IoBufNodePool &) {
+        std::vector<std::uint8_t> out = encode_headers_bytes({
+                .status_code = 418,
+                .options =
+                        {
+                                .stream_id = 7,
+                                .max_frame_size = 16,
+                                .first_frame_payload_cap = 4,
+                        },
+        });
+        EXPECT_EQ(out.size(), 15U);
+        EXPECT_EQ(out, (std::vector<std::uint8_t>{
+                               0x00,
+                               0x00,
+                               0x06,
+                               0x01,
+                               0x04,
+                               0x00,
+                               0x00,
+                               0x00,
+                               0x07,
+                               0x20,
+                               0x08,
+                               0x03,
+                               '4',
+                               '1',
+                               '8',
+                       }));
+    });
+}
+
+TEST(Http2HeadersFrameEncoderTest, EncodesHeadersFrameWithPaddingAndPriority) {
+    ::fiber::test::run_in_loop([&](::fiber::mem::IoBufNodePool &) {
+        EXPECT_EQ(encode_headers_bytes({
+                          .status_code = 200,
+                          .options =
+                                  {
+                                          .stream_id = 5,
+                                          .max_frame_size = 32,
+                                          .first_frame_payload_cap = 32,
+                                          .end_stream = true,
+                                          .pad_length = 2,
+                                          .has_priority = true,
+                                          .exclusive = true,
+                                          .stream_dependency = 3,
+                                          .weight = 10,
+                                  },
+                  }),
+                  (std::vector<std::uint8_t>{
+                          0x00, 0x00, 0x0a, 0x01, 0x2d, 0x00, 0x00, 0x00, 0x05, 0x02,
+                          0x80, 0x00, 0x00, 0x03, 0x0a, 0x20, 0x88, 0x00, 0x00,
+                  }));
+    });
+}
+
+TEST(Http2HeadersFrameEncoderTest, EncodesSmallHeaderBlockIntoOwnedBuffer) {
+    ::fiber::test::run_in_loop([&](::fiber::mem::IoBufNodePool &) {
+        EncodeCase test_case{
+                .status_code = 200,
+                .options =
+                        {
+                                .stream_id = 9,
+                                .max_frame_size = 16384,
+                        },
+        };
+
+        EXPECT_EQ(encode_headers_bytes_in_place(test_case),
+                  (std::vector<std::uint8_t>{0x00, 0x00, 0x02, 0x01, 0x04, 0x00, 0x00, 0x00, 0x09, 0x20, 0x88}));
+        EXPECT_EQ(test_case.total_bytes, 11U);
+        EXPECT_EQ(test_case.first_buffer_capacity, 1033U);
+    });
+}
+
+TEST(Http2HeadersFrameEncoderTest, GrowsOutputBufferForLargeHuffmanValueWithinFrame) {
+    ::fiber::test::run_in_loop([&](::fiber::mem::IoBufNodePool &) {
+        std::string value(std::size_t{16} * 1024, 'x');
+        EncodeCase test_case{
+                .status_code = 200,
+                .options =
+                        {
+                                .stream_id = 11,
+                                .max_frame_size = 16384,
+                        },
+                .headers = {{"grpc-message", value}},
+        };
+
+        const std::vector<std::uint8_t> out = encode_headers_bytes_in_place(test_case);
+        ASSERT_GE(out.size(), 9U);
+        const std::size_t payload_size = (static_cast<std::size_t>(out[0]) << 16U) |
+                                         (static_cast<std::size_t>(out[1]) << 8U) | static_cast<std::size_t>(out[2]);
+        EXPECT_EQ(out.size(), payload_size + 9U);
+        EXPECT_EQ(out[3], 0x01U);
+        EXPECT_EQ(out[4] & 0x04U, 0x04U);
+        EXPECT_LT(payload_size, 16384U);
+        EXPECT_EQ(test_case.first_buffer_capacity, 1033U);
+    });
+}
+
+} // namespace

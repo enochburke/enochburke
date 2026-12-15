@@ -1,0 +1,13 @@
+/.idea
+/.openidea
+/cmake-build-debug
+/temp
+/build
+/build-*
+/.vscode
+/.codex
+/.claude
+/ai-server.env
+/fuzz/corpus
+/work
+__pycache__/
