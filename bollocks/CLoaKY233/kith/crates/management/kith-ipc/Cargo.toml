@@ -1,0 +1,29 @@
+[package]
+name = "kith-ipc"
+description = "Protocol between the kith command line and the daemon"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+kith-types.workspace = true
+kith-wire.workspace = true
+serde = { workspace = true, features = ["alloc", "derive", "std"] }
+thiserror = { workspace = true, features = ["std"] }
+tokio = { workspace = true, features = ["io-util", "net", "rt", "sync", "time"] }
+ts-rs = { workspace = true, optional = true }
+
+[features]
+# TypeScript declarations of the types the kith page reads, for `kith-ui-core`.
+ts = ["dep:ts-rs"]
+
+[dev-dependencies]
+proptest.workspace = true
+tokio = { workspace = true, features = ["macros", "rt", "time"] }
+
+[lints]
+workspace = true

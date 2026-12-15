@@ -1,0 +1,29 @@
+[package]
+name = "kith-relay"
+description = "Relay server and client drivers"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+kith-transport-udp.workspace = true
+kith-crypto = { workspace = true, features = ["getrandom"] }
+kith-relay-proto.workspace = true
+kith-types.workspace = true
+rustls.workspace = true
+rustls-pki-types.workspace = true
+thiserror = { workspace = true, features = ["std"] }
+tokio = { workspace = true, features = ["io-util", "macros", "net", "rt", "sync", "time"] }
+tokio-rustls.workspace = true
+tracing.workspace = true
+webpki-roots.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt", "sync", "time"] }
+
+[lints]
+workspace = true
