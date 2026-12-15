@@ -1,0 +1,26 @@
+      *****************************************************************
+      * AE15C003 : THE MIRROR CHAMBER OF THE ARCHIVE STAIR.           *
+      * A REFLECTION IS PERMITTED; A REVISION IS NOT.                 *
+      *****************************************************************
+       01  AE15C003-CHAMBER-RECORD.
+           05  AE15C003-CHAMBER-SEAL      PIC X(8) VALUE 'AE15C003'.
+           05  AE15C003-CHAMBER-FRONT     PIC X(120) VALUE SPACES.
+           05  AE15C003-CHAMBER-BACK      PIC X(120) VALUE SPACES.
+           05  AE15C003-CHAMBER-ANGLE     PIC 9(3) VALUE ZERO.
+           05  AE15C003-CHAMBER-LIGHT     PIC X VALUE 'N'.
+               88  AE15C003-LIGHT-LIT     VALUE 'Y'.
+       01  AE15C003-CHAMBER-PANES.
+           05  AE15C003-PANE-COUNT        PIC 9(4) VALUE 6.
+           05  AE15C003-PANE OCCURS 6 TIMES PIC X(32).
+           05  AE15C003-PANE-GLAZE OCCURS 6 TIMES PIC X.
+       01  AE15C003-CHAMBER-ALIAS.
+           05  AE15C003-ALIAS-ROOT        PIC X(60).
+           05  AE15C003-ALIAS-VIEW REDEFINES AE15C003-ALIAS-ROOT.
+               10  AE15C003-ALIAS-NORTH   PIC X(20).
+               10  AE15C003-ALIAS-SOUTH   PIC X(20).
+               10  AE15C003-ALIAS-DEEP    PIC X(20).
+       01  AE15C003-CHAMBER-FILLERS.
+           05  AE15C003-FILLER-ONE        PIC X(12) VALUE SPACES.
+           05  AE15C003-FILLER-TWO        PIC X(12) VALUE SPACES.
+           05  AE15C003-FILLER-THREE      PIC X(12) VALUE SPACES.
+           05  AE15C003-FILLER-FOUR       PIC X(12) VALUE SPACES.
