@@ -36,5 +36,5 @@ github.com:gradiated/grad | 2026-12-15 | HN front page | a9864b8a02bb98ceb71729f
 github.com:longbridge/gpui-kit | 2026-12-15 | HN front page | 18cbaf6b64be0cc9d06115526bec6abb172bd21d | Apache-2.0 | MERGED-PR#198
 github.com:google-antigravity/antigravity-cli | 2026-12-15 | HN front page | 3fade4191389951bf75ebc7efee56f75258df9e2 | unknown | SKIPPED-unlicensed
 github.com:gnawbit/tabretake | 2026-12-15 | HN show | e6f448e1f473d763ceb0012f03217005217be210 | MIT | MERGED-PR#202
-github.com:kingscrosslabs/ledachat | 2026-12-15 | Show HN | unknown | unknown | MERGED-PR#206
+github.com:kingscrosslabs/ledachat | 2026-12-15 | Show HN | 184063fe19c2cb2fbb6099e0476e3292be11c984 | MIT | MERGED-PR#206
 github.com:agentjams/agentjam | 2026-12-15 | HN front page | unknown | unknown | PENDING
