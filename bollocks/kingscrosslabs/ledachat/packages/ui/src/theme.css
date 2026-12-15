@@ -1,0 +1,247 @@
+/*
+ * Shared theme for apps/web and apps/landing-page. Each app's globals.css
+ * imports Tailwind, adds this package to @source and imports this file.
+ *
+ * LedaChat's own tokens (docs/design.md). Started from Adeli's theme, now
+ * independent of it. Light is the default; light values live on :root, dark
+ * values on .dark, which next-themes sets on <html>.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-link: var(--link);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-code-background: var(--code-background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-highlight-text: var(--highlight-text);
+  --color-warning-wash: color-mix(in srgb, var(--warning) 14%, transparent);
+  --color-success-wash: color-mix(in srgb, var(--success) 14%, transparent);
+  --color-highlight-wash: color-mix(in srgb, var(--highlight) 12%, transparent);
+  /* Brand scales (docs/design.md section 3). Prefer the semantic tokens
+     above; reach for a step only when no token fits. */
+  --color-leda-purple-50: #f6f2fc;
+  --color-leda-purple-100: #ece4f8;
+  --color-leda-purple-200: #d7c4ef;
+  --color-leda-purple-300: #b896e3;
+  --color-leda-purple-400: #9462d5;
+  --color-leda-purple-500: #702ec7;
+  --color-leda-purple-600: #5e27a7;
+  --color-leda-purple-700: #4c1f87;
+  --color-leda-purple-800: #381764;
+  --color-leda-purple-900: #240f40;
+  --color-leda-purple-950: #160928;
+  --color-leda-pink-50: #fff1fe;
+  --color-leda-pink-100: #fee0fe;
+  --color-leda-pink-200: #fdbcfc;
+  --color-leda-pink-300: #fc86fa;
+  --color-leda-pink-400: #fa4af8;
+  --color-leda-pink-500: #f90ef5;
+  --color-leda-pink-600: #d10cce;
+  --color-leda-pink-700: #a90aa7;
+  --color-leda-pink-800: #7c077a;
+  --color-leda-pink-900: #50044e;
+  --color-leda-pink-950: #320331;
+  --color-leda-violet: #9226d3;
+  --color-leda-orchid: #b41ede;
+  --color-leda-fuchsia: #d716ea;
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-geist-mono);
+  /* Satoshi where the app loads it (landing page), Inter everywhere else. */
+  --font-heading: var(--font-satoshi, var(--font-sans));
+  /* The shared sharp scale (DESIGN.md): explicit, not derived from
+     --radius, so no surface rounds past 6px. rounded-lg is buttons and
+     inputs (3px), rounded-xl is cards (4px). */
+  --radius-xs: 2px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+  --radius-2xl: 6px;
+  --radius-3xl: 6px;
+  --radius-4xl: 6px;
+  /* Flat everywhere (DESIGN.md): every shadow-* utility resolves to
+     nothing, so surfaces separate with borders. Focus rings use ring-*,
+     which is unaffected. */
+  --shadow-2xs: 0 0 #0000;
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
+  --shadow-xl: 0 0 #0000;
+  --shadow-2xl: 0 0 #0000;
+}
+
+/* Light (default): Lilac Paper. White working areas, lilac frames, Leda Purple fills. */
+:root {
+  --background: #ffffff;
+  --foreground: #1c1426;
+  --card: #ffffff;
+  --card-foreground: #1c1426;
+  --popover: #ffffff;
+  --popover-foreground: #1c1426;
+  --primary: #702ec7;
+  --primary-foreground: #ffffff;
+  --secondary: #ece4f8;
+  --secondary-foreground: #1c1426;
+  --muted: #f7f3fd;
+  --muted-foreground: #625a70;
+  --accent: #f6f2fc;
+  --accent-foreground: #1c1426;
+  --destructive: #a63b35;
+  --success: #1d7a4c;
+  --warning: #8a5a00;
+  --link: #702ec7;
+  --highlight: #f90ef5;
+  --highlight-foreground: #1c1426;
+  --highlight-text: #a90aa7;
+  --border: #e6ddf3;
+  --input: #d0c0ea;
+  --ring: #702ec7;
+  --code-background: #160928;
+  --chart-1: #702ec7;
+  --chart-2: #f90ef5;
+  --chart-3: #b41ede;
+  --chart-4: #1c1426;
+  --chart-5: #b896e3;
+  --radius: 3px;
+  --sidebar: #f6f2fc;
+  --sidebar-foreground: #1c1426;
+  --sidebar-primary: #702ec7;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #ffffff;
+  --sidebar-accent-foreground: #1c1426;
+  --sidebar-border: #e6ddf3;
+  --sidebar-ring: #702ec7;
+}
+
+/* Dark: Night Plum. Deep plum ground, plum panels, same Leda Purple fills. */
+.dark {
+  --background: #130c1f;
+  --foreground: #ece6f5;
+  --card: #1b1329;
+  --card-foreground: #ece6f5;
+  --popover: #1b1329;
+  --popover-foreground: #ece6f5;
+  --primary: #702ec7;
+  --primary-foreground: #ffffff;
+  --secondary: #241935;
+  --secondary-foreground: #ece6f5;
+  --muted: #20172f;
+  --muted-foreground: #9c93ad;
+  --accent: #2a1d3f;
+  --accent-foreground: #ece6f5;
+  --destructive: #f08a7e;
+  --success: #5fd39b;
+  --warning: #f0c25e;
+  --link: #b896e3;
+  --highlight: #f90ef5;
+  --highlight-foreground: #1c1426;
+  --highlight-text: #fc86fa;
+  --border: #2e2242;
+  --input: #3c2d55;
+  --ring: #9462d5;
+  --code-background: #0c0714;
+  --chart-1: #9462d5;
+  --chart-2: #fa4af8;
+  --chart-3: #b41ede;
+  --chart-4: #ece6f5;
+  --chart-5: #9c93ad;
+  --sidebar: #160e24;
+  --sidebar-foreground: #ece6f5;
+  --sidebar-primary: #702ec7;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #2a1d3f;
+  --sidebar-accent-foreground: #ece6f5;
+  --sidebar-border: #2e2242;
+  --sidebar-ring: #9462d5;
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
+  }
+  /* Tailwind v4 leaves buttons on the default arrow; anything clickable gets the hand. */
+  a[href],
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="option"]:not([data-disabled]),
+  [role="menuitem"]:not([data-disabled]),
+  label[for],
+  summary,
+  select,
+  input[type="checkbox"],
+  input[type="radio"] {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+/* Phone preview tokens (docs/design.md section 7). Scoped so they never leak into the app. */
+.phone-preview {
+  --pv-bg: #FFFFFF;
+  --pv-text: #0F0F0F;
+  --pv-subtle: #737373;
+  --pv-divider: #EFEFEF;
+  --pv-bubble-in: #EFEFEF;     /* their messages */
+  --pv-bubble-out: #3B5BDB;    /* your messages, generic blue, not Instagram's gradient */
+  --pv-bubble-out-text: #FFFFFF;
+  --pv-button: #FFFFFF;        /* DM buttons render as white pills inside the bubble */
+  --pv-frame: #1c1426;         /* the phone bezel uses Leda Ink */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse,
+  .animate-spin {
+    animation: none;
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "adeli-chat",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Open-source Instagram Comment to DM automations, built on the Adeli API.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.22.1 <25"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "yarn workspace @adeli-chat/web dev",
+    "dev:web": "yarn workspace @adeli-chat/web dev",
+    "dev:landing": "yarn workspace @adeli-chat/landing-page dev",
+    "build": "yarn workspaces foreach -Apt --exclude adeli-chat run build",
+    "lint": "yarn workspaces foreach -Apt --exclude adeli-chat run lint",
+    "typecheck": "yarn workspaces foreach -Apt --exclude adeli-chat run typecheck",
+    "test": "yarn workspaces foreach -Apt --exclude adeli-chat run test",
+    "check:self-host": "node scripts/check-self-host.mjs",
+    "db:generate": "yarn workspace @adeli-chat/web db:generate",
+    "db:migrate": "yarn workspace @adeli-chat/web db:migrate"
+  },
+  "packageManager": "yarn@4.12.0"
+}
