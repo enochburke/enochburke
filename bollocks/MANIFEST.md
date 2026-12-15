@@ -35,4 +35,4 @@ github.com:ds-kimi/keytremor | 2026-12-15 | HN front page | 36585660ad044f26b695
 github.com:gradiated/grad | 2026-12-15 | HN front page | a9864b8a02bb98ceb71729f9a451b025d39a7304 | MIT | MERGED-PR#201
 github.com:longbridge/gpui-kit | 2026-12-15 | HN front page | 18cbaf6b64be0cc9d06115526bec6abb172bd21d | Apache-2.0 | MERGED-PR#198
 github.com:google-antigravity/antigravity-cli | 2026-12-15 | HN front page | 3fade4191389951bf75ebc7efee56f75258df9e2 | unknown | SKIPPED-unlicensed
-github.com:gnawbit/tabretake | 2026-12-15 | HN show | unknown | unknown | MERGED-PR#202
+github.com:gnawbit/tabretake | 2026-12-15 | HN show | e6f448e1f473d763ceb0012f03217005217be210 | MIT | MERGED-PR#202
