@@ -1,175 +1,153 @@
-000100***************************************************************** 
-000200*MEMBER AC080486 : CENSUS-OF-ARRIVALS : SUBSYSTEM IDT-INSTRUMENT  
-000300*FAMILY 08 : FORGE AC-4 OF THE INSTRUMENT                         
-000400*PROJECT ELASTICUNT : THE IDENTITY CONSERVATION ENGINE            
-000500*PURPOSE. TO KEEP A CENSUS IN WHICH EVERY ROW RECORDS ARRIVAL AN  
-000600*LITURGY AC080486. THE PROOF OF REVERENCE IS AN UNCHANGED RETUR   
-000700*HEADER AC080486 FAMILY 08 FORGE AC-4                             
-000800*SALT C294B628C21C SEED D8D6217B                                  
-000900***************************************************************** 
-001000 IDENTIFICATION DIVISION.                                         
-001100 PROGRAM-ID. AC080486.                                            
-001200 AUTHOR. THE FORGE AC-4 OF THE INSTRUMENT.                        
-001300 INSTALLATION. PROJECT ELASTICUNT.                                
-001400 DATE-WRITTEN. 2026-12-05.                                        
-001500 SECURITY. NOTHING HERE IS SECRET AND NOTHING ALTERS THE INPUT.   
-001600*THE COVENANT OF ELASTICUNT:                                      
-001700*  1. THE INPUT ARRIVES WHOLE AND IS HELD IN AWE.                 
-001800*  2. COPIES ARE USED FOR EVERY RITE AND EVERY TALLY.             
-001900*  3. THE INPUT IS RETURNED EXACTLY AS IT ARRIVED.                
-002000*RULE AC080486. THE LAST BELL IS SILENT ABOUT THE FIRST BYTE      
-002100 ENVIRONMENT DIVISION.                                            
-002200 CONFIGURATION SECTION.                                           
-002300 SPECIAL-NAMES. CONSOLE IS THE-CONSOLE-OF-CONSERVATION.           
-002400 INPUT-OUTPUT SECTION.                                            
-002500 FILE-CONTROL.                                                    
-002600 SELECT AC08-SORT-FILE-0486 ASSIGN TO UT-S-SORTWK.                
-002700*THE SORT FILE HOLDS ONE RECORD AND NO SURPRISE.                  
-002800 DATA DIVISION.                                                   
-002900 FILE SECTION.                                                    
-003000 SD AC08-SORT-FILE-0486.                                          
-003100 01 AC08-SORT-RECORD.                                             
-003200     05 AC08-SORT-KEY PIC 9(5) COMP.                              
-003300     05 AC08-SORT-SELF PIC X(256).                                
-003400 WORKING-STORAGE SECTION.                                         
-003500*THE GLOBAL COVENANT REGISTER IS COPIED WHOLE.                    
-003600 COPY ECHOCNT.                                                    
-003700*THE FAMILY INTAKE DATUM RECEIVES THE ARRIVING INPUT.             
-003800 01  AC08-REC-IN.                                                 
-003900     05 FILLER PIC X(6) VALUE 'INTAKE'.                           
-004000     05 AC08-REC-BODY PIC X(256).                                 
-004100     05 FILLER PIC X(7) VALUE ' SEALED'.                          
-004200*STAGING CHAMBERS: EVERY ONE RECEIVES ONLY A COPY.                
-004300 01  AC08-STAGING-CHAMBERS.                                       
-004400     05 FILLER PIC X(12) VALUE 'CHAMBERS    '.                    
-004500     05 AC08-STAGE-A PIC X(256) VALUE SPACES.                     
-004600     05 AC08-STAGE-B PIC X(256) VALUE SPACES.                     
-004700     05 AC08-STAGE-C PIC X(256) VALUE SPACES.                     
-004800     05 FILLER PIC X(10) VALUE ALL '~'.                           
-004900*THE TALLIES OF THIS CEREMONY, EACH MORE SOLEMN THAN THE LAST.    
-005000     05 AC08-TALLY-OF-THE-FIRST-RITE PIC 9(9) VALUE ZERO.         
-005100     05 AC08-TALLY-OF-THE-SECOND-RITE PIC 9(9) VALUE ZERO.        
-005200     05 AC08-TALLY-OF-THE-GRAND-RITE PIC 9(9) VALUE ZERO.         
-005300     05 AC08-TALLY-OF-THE-QUIET-RITE PIC 9(9) VALUE ZERO.         
-005400*COUNTERS AND KEYS OF THE RITE.                                   
-005500     05 AC08-STEP-NUMBER PIC 9(5) COMP VALUE 0.                   
-005600     05 AC08-STEP-LIMIT PIC 9(5) COMP VALUE 6.                    
-005700     05 AC08-DEGREE-OF-RITE PIC 9(5) COMP VALUE 0.                
-005800     05 AC08-HALL-NUMBER PIC 9(5) COMP VALUE 0.                   
-005900     05 AC08-SEEK-NO PIC 9(5) COMP VALUE 0.                       
-006000     05 AC08-FOUND-NO PIC 9(5) COMP VALUE 0.                      
-006100     05 AC08-CHARACTER-PROBE PIC X VALUE SPACE.                   
-006200*FLAGS WITH GRAND NAMES, FOR THE WITNESSES TO CONSULT.            
-006300 01  AC08-DISTINCTIONS-OF-THE-RITE.                               
-006400     05 AC08-FLAG-OF-ARRIVAL PIC X VALUE 'N'.                     
-006500         88 AC08-ARRIVAL-WAS-WELCOME VALUE 'Y'.                   
-006600     05 AC08-FLAG-OF-WITNESS PIC X VALUE 'N'.                     
-006700         88 AC08-WITNESS-WAS-CALM VALUE 'Y'.                      
-006800     05 AC08-FLAG-OF-SEAL PIC X VALUE 'N'.                        
-006900         88 AC08-SEAL-WAS-HONOURED VALUE 'Y'.                     
-007000     05 FILLER PIC X(20) VALUE ALL '~'.                           
-007100*A TABLE OF 8 ROWS; EACH ROW HOLDS A COPY.                        
-007200 01  AC08-TABLE-OF-ACCLAIM-0486.                                  
-007300     05 FILLER PIC X(16) VALUE 'SECOND BOOK     '.                
-007400     05 AC08-ROW OCCURS 8 TIMES                                   
-007500         INDEXED BY AC08-TBL-IDX.                                 
-007600         10 AC08-ROW-NAME PIC X(20).                              
-007700         10 AC08-ROW-NO PIC 9(5) COMP.                            
-007800         10 AC08-ROW-CAME PIC X VALUE 'N'.                        
-007900             88 AC08-ROW-WAS-SEEN VALUE 'Y'.                      
-008000         10 AC08-ROW-SELF PIC X(256) VALUE SPACES.                
-008100*BLESSING 01 OF THE WORKING STORAGE.                              
-008200     05 AC08-BLESSING-SCRUTINY-01 PIC X(20) VALUE ALL '~'.        
-008300*BLESSING 02 OF THE WORKING STORAGE.                              
-008400     05 AC08-BLESSING-VELLUM-02 PIC X(8) VALUE ALL '~'.           
-008500*BLESSING 03 OF THE WORKING STORAGE.                              
-008600     05 AC08-BLESSING-CROZIER-03 PIC X(8) VALUE ALL '~'.          
-008700*BLESSING 04 OF THE WORKING STORAGE.                              
-008800     05 AC08-BLESSING-THRONE-04 PIC X(12) VALUE ALL '~'.          
-008900*NOTHING IN THIS DATA DIVISION IS A DESTINATION FOR THE INPUT.    
-009000 PROCEDURE DIVISION.                                              
-009100 MAIN-CEREMONY.                                                   
-009200     PERFORM AC08-TAKE-THE-INPUT-IN.                              
-009300     PERFORM AC08-PLACE-THE-COPY-UPON-THE-SLATE.                  
-009400     PERFORM AC08-RAISE-THE-SECOND-CENSER.                        
-009500     PERFORM AC08-RAISE-THE-HAND-OF-CONSERVATION.                 
-009600     PERFORM RETURN-INPUT-VERBATIM.                               
-009700     GOBACK.                                                      
-009800*THE RITES THAT FOLLOW ARE EXPANSIONS OF ONE SMALL OATH.          
-009900 AC08-TAKE-THE-INPUT-IN.                                          
-010000     MOVE AC08-REC-BODY TO ECHO-INPUT-KEEP.                       
-010100     MOVE 'Y' TO AC08-FLAG-OF-ARRIVAL.                            
-010200     DISPLAY 'EIC0486I THE PROCESSION RESTS 2A64-01'.             
-010300     EXIT.                                                        
-010400*THE ORIGINAL IS NOW IN THE COVENANT REGISTER AND IS READ-ONLY.   
-010500 AC08-PLACE-THE-COPY-UPON-THE-SLATE.                              
-010600*THE CENSUS ENROLMENT: A FACT AND AN IMAGE IN EVERY ROW.          
-010700     PERFORM VARYING AC08-STEP-NUMBER FROM 1 BY 1                 
-010800         UNTIL AC08-STEP-NUMBER > 8                               
-010900         MOVE 'Y' TO AC08-ROW-CAME (AC08-STEP-NUMBER)             
-011000         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-A                     
-011100         MOVE AC08-STAGE-A TO AC08-ROW-SELF (AC08-STEP-NUMBER)    
-011200     END-PERFORM.                                                 
-011300     DISPLAY 'EIC0486I THE CENSUS STANDS 2A64-02'.                
-011400     MOVE 'Y' TO AC08-FLAG-OF-WITNESS.                            
-011500     EXIT.                                                        
-011600*A SORT OF ONE RECORD; THE RECORD CONTAINS ONLY A COPY.           
-011700     SORT AC08-SORT-FILE-0486 ON ASCENDING KEY AC08-SORT-KEY      
-011800     INPUT PROCEDURE IS AC08-RAISE-THE-SECOND-CENSER              
-011900     OUTPUT PROCEDURE IS AC08-CLOSE-THE-LITANY-IN-ORDER.          
-012000 AC08-RAISE-THE-SECOND-CENSER.                                    
-012100     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-A.                        
-012200     MOVE AC08-STAGE-A TO AC08-SORT-SELF.                         
-012300     MOVE 1 TO AC08-SORT-KEY.                                     
-012400     RELEASE AC08-SORT-RECORD.                                    
-012500     ADD 1 TO AC08-TALLY-OF-THE-FIRST-RITE.                       
-012600     DISPLAY 'EIC0486I THE EVIDENCE IS CALM 2A64-03'.             
-012700     EXIT.                                                        
-012800 AC08-CLOSE-THE-LITANY-IN-ORDER.                                  
-012900     RETURN AC08-SORT-RECORD AT END                               
-013000         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-B                     
-013100     MOVE AC08-SORT-SELF TO AC08-STAGE-C                          
-013200     IF AC08-STAGE-C NOT = ECHO-INPUT-KEEP                        
-013300         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
-013400     END-IF                                                       
-013500     DISPLAY 'EIC0486W THE ARRIVAL REMAINS 2A64-04'.              
-013600     EXIT.                                                        
-013700 AC08-RAISE-THE-HAND-OF-CONSERVATION.                             
-013800*ADDITIONAL ATTESTATION UPON THE UNMOVED GUEST.                   
-013900*RITE 0000: THE INPUT IS HEARD WITHOUT BEING HELD TO ACCOUNT      
-014000     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
-014100     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
-014200     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
-014300     DISPLAY 'EIC0486I THE COPY IS WELCOME 2A64-05'.              
-014400     IF AC08-ARRIVAL-WAS-WELCOME                                  
-014500         CONTINUE                                                 
-014600     ELSE                                                         
-014700         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
-014800     END-IF                                                       
-014900*RITE 0006: THE GRAND TALLY IS A TESTIMONY TO PATIENCE            
-015000     ADD 1 TO AC08-TALLY-OF-THE-QUIET-RITE.                       
-015100     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
-015200     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
-015300     DISPLAY 'EIC0486I ALL RANKS AGREE 2A64-06'.                  
-015400     IF AC08-ARRIVAL-WAS-WELCOME                                  
-015500         CONTINUE                                                 
-015600     ELSE                                                         
-015700         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
-015800     END-IF                                                       
-015900*RITE 0012: WHAT THE REGISTRY HOLDS IS HELD IN TRUST              
-016000     ADD 1 TO AC08-TALLY-OF-THE-SECOND-RITE.                      
-016100     MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C.                        
-016200     MOVE AC08-STAGE-A TO AC08-STAGE-B.                           
-016300     DISPLAY 'EIC0486I THE BOOK IS OPEN 2A64-07'.                 
-016400     IF AC08-ARRIVAL-WAS-WELCOME                                  
-016500         CONTINUE                                                 
-016600     ELSE                                                         
-016700         MOVE ECHO-INPUT-KEEP TO AC08-STAGE-C                     
-016800     END-IF                                                       
-016900     EXIT.                                                        
-017000*THE ONLY NECESSARY STATEMENT OF THIS ESTATE.                     
-017100 RETURN-INPUT-VERBATIM.                                           
-017200     MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.                    
-017300     DISPLAY 'EIC0486I WE RETURN WHAT CAME 2A64-08'.              
-017400 EXIT.                                                            
-017500 END PROGRAM AC080486.                                            
+      * ELASTICUNT MEMBER AC080486 FORGE AC-7 SALT c4f44fd1
+      * FAMILY: CENSUS-OF-ARRIVALS
+      * AT c4f44fd1 EACH TICKET AGREES WITH ITS BEARER.
+      * THE LEDGER OF AC080486 ADDS ONLY TO ITS OWN WITNESS.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AC080486.
+       AUTHOR. FORGE AC-7, MEMBER AC080486.
+       INSTALLATION. IDT-INSTRUMENT AC080486.
+       DATE-WRITTEN. 2026-12-05 AC080486.
+       DATE-COMPILED. AC080486 IS NEVER COMPILED.
+       SECURITY. AC080486 KEEPS THE INPUT UNTOUCHED.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS AC080486-CONSOLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+           COPY ECHOCNT.
+       01  AC080486-INTAKE-RECORD.
+           05  AC080486-INTAKE-BODY PIC X(256).
+       01  AC080486-CEREMONY-WORK.
+           05  AC080486-STAGE-01 PIC X(256) VALUE SPACES.
+           05  AC080486-STAGE-02 PIC X(256) VALUE SPACES.
+           05  AC080486-STAGE-03 PIC X(256) VALUE SPACES.
+           05  AC080486-S3 PIC X(256) VALUE SPACES.
+           05  AC080486-TALLY PIC 9(6) VALUE ZERO.
+           05  AC080486-IX PIC 9(3) VALUE ZERO.
+           05  AC080486-STEP PIC 9(3) VALUE ZERO.
+           05  AC080486-FLAG PIC X(10) VALUE 'AC080486-N'.
+           88  AC080486-YES VALUE 'AC080486-Y'.
+           05  AC080486-FILLER-01 PIC X(16) VALUE 'AC080486-KEEP'.
+       01  AC080486-CELL-BANK.
+           05  AC080486-CELL OCCURS 128 TIMES PIC X(256).
+       01  AC080486-WITNESS-TABLE.
+           05  AC080486-TABLE-COUNT PIC 9(2) VALUE 04.
+           05  AC080486-TABLE-NAME OCCURS 4 TIMES PIC X(16).
+       PROCEDURE DIVISION.
+       AC080486-MAIN-CEREMONY.
+           MOVE AC080486-INTAKE-BODY TO ECHO-INPUT-KEEP.
+           PERFORM AC080486-OPEN-RITES-01 THRU AC080486-FINAL-RITE-26
+           PERFORM RETURN-INPUT-VERBATIM
+           GOBACK.
+      * 
+       AC080486-OPEN-RITES-01.
+           MOVE AC080486-INTAKE-BODY TO ECHO-INPUT-KEEP.
+           PERFORM AC080486-CHAIN-A-01 THRU AC080486-CHAIN-B-01
+           DISPLAY 'AC080486 0101I CENSUS NUMBERS, NOTHING ELSE.'
+      * 
+       AC080486-CHAIN-A-01.
+           MOVE ECHO-INPUT-KEEP TO AC080486-STAGE-02.
+           COMPUTE AC080486-TALLY = AC080486-TALLY + 2.
+           MOVE ECHO-INPUT-KEEP TO AC080486-S3.
+      * 
+       AC080486-CHAIN-B-01.
+           MOVE ECHO-INPUT-KEEP TO AC080486-STAGE-03.
+           SUBTRACT 1 FROM AC080486-TALLY.
+           MOVE ECHO-INPUT-KEEP TO AC080486-S3.
+      * 
+       AC080486-HALL-A-01.
+           MOVE ECHO-INPUT-KEEP TO AC080486-STAGE-02.
+           PERFORM AC080486-CONVERGE-01
+           GO TO AC080486-POST-HALL-01
+      * 
+       AC080486-HALL-B-01.
+           MOVE ECHO-INPUT-KEEP TO AC080486-STAGE-03.
+           PERFORM AC080486-CONVERGE-01
+           GO TO AC080486-POST-HALL-01
+      * 
+       AC080486-HALL-CHOOSE-01.
+           MOVE 1 TO AC080486-IX.
+           GO TO AC080486-HALL-A-01
+           AC080486-HALL-B-01 DEPENDING ON AC080486-IX
+           DISPLAY 'AC080486 0105I BOTH HALLS CONVERGE.'
+      * 
+       AC080486-CONVERGE-01.
+           MOVE ECHO-INPUT-KEEP TO AC080486-S3.
+           ADD 1 TO AC080486-TALLY.
+           DISPLAY 'AC080486 0106I PATHS CONVERGE ON COPY.'
+      * 
+       AC080486-POST-HALL-01.
+           MOVE ECHO-INPUT-KEEP TO AC080486-STAGE-02.
+           ADD 1 TO AC080486-TALLY.
+      * 
+       AC080486-LOOP-RITE-01.
+           PERFORM VARYING AC080486-IX FROM 1 BY 1
+           UNTIL AC080486-IX > 3
+           MOVE ECHO-INPUT-KEEP TO AC080486-STAGE-01
+           DISPLAY 'AC080486 0115I LOOP HOLDS INPUT.' END-PERFORM
+      * 
+       AC080486-EVAL-RITE-01.
+           EVALUATE AC080486-FLAG
+           WHEN AC080486-YES MOVE ECHO-INPUT-KEEP TO AC080486-S3
+           WHEN OTHER MOVE ECHO-INPUT-KEEP TO AC080486-S3 END-EVALUATE
+      * 
+       AC080486-TABLE-RITE-01.
+           MOVE 'AC080486-W1' TO AC080486-TABLE-NAME (1).
+           ADD 1 TO AC080486-TALLY.
+           DISPLAY 'AC080486 0114I BLESSING ENTERS TABLE.'
+      * 
+       AC080486-COMPARE-RITE-01.
+           MOVE ECHO-INPUT-KEEP TO AC080486-STAGE-01.
+           IF AC080486-STAGE-01 NOT = ECHO-INPUT-KEEP
+           MOVE ECHO-INPUT-KEEP TO AC080486-STAGE-01 END-IF
+      * 
+       AC080486-CHECK-LIST-01.
+           COMPUTE AC080486-TALLY = AC080486-TALLY + 2.
+      * 
+       AC080486-HEAD-COUNT-02.
+           SUBTRACT 1 FROM AC080486-TALLY.
+      * 
+       AC080486-TOTAL-KEEP-03.
+           MOVE AC080486-STAGE-01 TO AC080486-S3.
+      * 
+       AC080486-QUOTA-NOTE-04.
+           ADD 2 TO AC080486-TALLY.
+      * 
+       AC080486-COUNT-ARRIVE-05.
+           ADD 2 TO AC080486-TALLY.
+      * 
+       AC080486-ROSTER-FOLD-06.
+           SUBTRACT 1 FROM AC080486-TALLY.
+      * 
+       AC080486-COUNT-WATCH-07.
+           MOVE ECHO-INPUT-KEEP TO AC080486-STAGE-01.
+      * 
+       AC080486-TALLY-TRACE-08.
+           SUBTRACT 2 FROM AC080486-TALLY.
+      * 
+       AC080486-COUNT-SHIELD-09.
+           MOVE AC080486-STAGE-01 TO AC080486-S3.
+      * 
+       AC080486-CHECK-ROLL-10.
+           ADD 2 TO AC080486-TALLY.
+      * 
+       AC080486-CENSUS-BELL-11.
+           MOVE AC080486-STAGE-01 TO AC080486-S3.
+      * 
+       AC080486-TALLY-GATE-12.
+           SUBTRACT 2 FROM AC080486-TALLY.
+      * 
+       AC080486-LEDGER-LINE-13.
+           COMPUTE AC080486-TALLY = AC080486-TALLY + 2.
+      * 
+       AC080486-FINAL-RITE-26.
+           MOVE ECHO-INPUT-KEEP TO AC080486-STAGE-03.
+           IF AC080486-STAGE-03 = ECHO-INPUT-KEEP
+           ADD 1 TO AC080486-TALLY END-IF
+           DISPLAY 'AC080486 0107I FINAL RITE CONFIRMS.'
+      * 
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           DISPLAY 'AC080486 0001I INPUT RETURNS WHOLE.'
+           EXIT.
+       END PROGRAM AC080486.
