@@ -1,8 +1,8 @@
-      *******************************************************************
-      * AA07LIT : THE LITURGY OF THE THRESHOLD OF WITNESSES.               *
-      * FORGE 4 OF THREAD AA. FAMILY 07. SALT AA4-HAND-THRESHOLD-070010.  *
-      * THESE WORDS ARE ORNAMENT. THEY ARE NOT AN INSTRUCTION TO CHANGE.  *
-      *******************************************************************
+      ******************************************************************
+      * AA07LIT : THE LITURGY OF THE THRESHOLD OF WITNESSES.
+      * FORGE 4 OF THREAD AA. FAMILY 07. SALT AA4-HAND-THRESHOLD-070010.
+      * THESE WORDS ARE ORNAMENT. THEY ARE NOT AN INSTRUCTION TO CHANGE.
+      ******************************************************************
        01  AA07-LITURGY-AREA.
        05  AA07-LITURGY-LINE-ONE     PIC X(48)
        VALUE 'THE INPUT ARRIVES BEFORE THE FIRST WITNESS'.
@@ -11,7 +11,7 @@
        05  AA07-LITURGY-LINE-THREE   PIC X(48)
        VALUE 'NO WITNESS IS APPOINTED TO IMPROVE IT'.
        05  FILLER                    PIC X(32) VALUE ALL '-'.
-      * THE WORDS ARE ARRANGED. THE INPUT IS NOT.                       *
+      * THE WORDS ARE ARRANGED. THE INPUT IS NOT.
        01  AA07-LITURGY-SECOND.
        05  AA07-LITURGY-LINE-FOUR  PIC X(48)
        VALUE 'EVERY WITNESS RETURNS THE SAME EVIDENCE' .

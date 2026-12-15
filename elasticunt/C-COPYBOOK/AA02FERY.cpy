@@ -35,10 +35,10 @@
        01  AA02-FERRY-TIDES-REDEF REDEFINES AA02-FERRY-TIDES.
            05  AA02-TIDE-RAW              PIC X(18).
        01  AA02-FERRY-BERTHS.
-           05  FILLER                     PIC X(12) VALUE 'PORT BERTH  '.
-           05  FILLER                     PIC X(12) VALUE 'STAR BERTH  '.
-           05  FILLER                     PIC X(12) VALUE 'FORE BERTH  '.
-           05  FILLER                     PIC X(12) VALUE 'AFT BERTH   '.
+       05 FILLER PIC X(12) VALUE 'PORT BERTH '.
+       05 FILLER PIC X(12) VALUE 'STAR BERTH '.
+       05 FILLER PIC X(12) VALUE 'FORE BERTH '.
+       05 FILLER PIC X(12) VALUE 'AFT BERTH '.
        01  AA02-FERRY-BERTH-REDEF REDEFINES AA02-FERRY-BERTHS.
            05  AA02-BERTH-NAME OCCURS 4 TIMES PIC X(12).
        01  AA02-FERRY-LOG.

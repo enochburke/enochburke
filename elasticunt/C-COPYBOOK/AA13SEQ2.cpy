@@ -1,8 +1,8 @@
        
-      * =====================================================================
-      * SHARED COPYBOOK AA13SEQ2 : SHRINE OF SEQUENCE, FORGE 7, PREFIX AA.
+      * ================================================================
+      * SHARED COPYBOOK AA13SEQ2 : SHRINE OF SEQUENCE, FORGE 7, PREFIX A
       * SALT AA13-SHARED-SEQ2. ORDINALS ARE WITNESSED IN ORDER.
-      * =====================================================================
+      * ================================================================
        01  AA13-ORDINALS-OF-WITNESS.
            05  AA13-ORDINALS-COUNT        PIC 9(4) COMP VALUE 6.
            05  AA13-ORDINALS-ROW OCCURS 6 TIMES

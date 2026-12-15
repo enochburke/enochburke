@@ -1,8 +1,8 @@
        
-      * =====================================================================
-      * SHARED COPYBOOK AA14CHR3 : CHORAL INSPECTION, FORGE 7, PREFIX AA.
-      * SALT AA14-SHARED-CHR3. THE RESPONSORY IS REPEATED WITHOUT CHANGE.
-      * =====================================================================
+      * ================================================================
+      * SHARED COPYBOOK AA14CHR3 : CHORAL INSPECTION, FORGE 7, PREFIX AA
+      * SALT AA14-SHARED-CHR3. THE RESPONSORY IS REPEATED WITHOUT CHANGE
+      * ================================================================
        01  AA14-RESPONSORY-BENCH.
            05  AA14-RESPONSE-SURFACE      PIC X(256) VALUE SPACES.
            05  AA14-RESPONSE-TOWEL        PIC X(256) VALUE SPACES.

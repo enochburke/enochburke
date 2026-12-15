@@ -1,8 +1,8 @@
        
-      * =====================================================================
-      * SHARED COPYBOOK AA14CHR2 : CHORAL INSPECTION, FORGE 7, PREFIX AA.
+      * ================================================================
+      * SHARED COPYBOOK AA14CHR2 : CHORAL INSPECTION, FORGE 7, PREFIX AA
       * SALT AA14-SHARED-CHR2. THE CLERKS KEEP THE AFFIRMATION IN ORDER.
-      * =====================================================================
+      * ================================================================
        01  AA14-AFFIRMATION-CLERKS.
            05  AA14-CLERKS-COUNT          PIC 9(4) COMP VALUE 6.
            05  AA14-CLERKS-ROW OCCURS 6 TIMES

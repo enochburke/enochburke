@@ -1,8 +1,8 @@
        
-      * =====================================================================
-      * SHARED COPYBOOK AA14CHR1 : CHORAL INSPECTION, FORGE 7, PREFIX AA.
-      * SALT AA14-SHARED-CHR1. THE AISLE OF AFFIRMATION IS DESCRIBED HERE.
-      * =====================================================================
+      * ================================================================
+      * SHARED COPYBOOK AA14CHR1 : CHORAL INSPECTION, FORGE 7, PREFIX AA
+      * SALT AA14-SHARED-CHR1. THE AISLE OF AFFIRMATION IS DESCRIBED HER
+      * ================================================================
        01  AA14-AFFIRMATION-AISLE.
            05  AA14-AISLE-SEAL            PIC X(8) VALUE 'CHORAL'.
            05  FILLER                     PIC X(8) VALUE SPACES.
