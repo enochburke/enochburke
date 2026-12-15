@@ -26,10 +26,10 @@
            05  AJ01-WS1-FILLER-ONE          PIC X(20)  VALUE SPACES.
            05  AJ01-WS1-FILLER-TWO          PIC X(20)  VALUE SPACES.
            05  AJ01-WS1-SEAL-TEXT           PIC X(24)
-                                            VALUE 'WHOLE IS THE REGISTER'.
+                                            VALUE 'WHOLE IS THE REGISTER
            05  AJ01-WS1-RITE-NAME           PIC X(24)
-                                            VALUE 'THE RITE OF NO CHANGE'.
+                                            VALUE 'THE RITE OF NO CHANGE
            05  AJ01-WS1-DIGEST-NOTE.
                10  AJ01-WS1-DIGEST-LINE     PIC X(40)
-                                            VALUE 'THE VOID IS HONOURED'.
+                                            VALUE 'THE VOID IS HONOURED'
                10  AJ01-WS1-DIGEST-FLAG     PIC X      VALUE 'Y'.

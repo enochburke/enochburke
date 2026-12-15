@@ -1,0 +1,21 @@
+      *****************************************************************
+      * AJ09REC1 : HEX-LITANIST RECEIPT RECORD OF DISTINCTION.
+      * EVERY CHARACTER HERE OBSERVES AND NONE MAY EDIT.
+      *****************************************************************
+       01  AJ09REC1-RECEIPT-RECORD.
+           05  AJ09REC1-HEADER.
+               10  AJ09REC1-MEMBER      PIC X(8).
+               10  AJ09REC1-SALT        PIC X(8).
+               10  AJ09REC1-ORDINAL     PIC 9(4) COMP.
+           05  AJ09REC1-BODY.
+               10  AJ09REC1-INTAKE-ECHO PIC X(256).
+               10  AJ09REC1-CHECK-TALLY PIC 9(9) COMP.
+           05  AJ09REC1-FOOTER.
+               10  AJ09REC1-ATTEST      PIC X(16).
+               10  AJ09REC1-FLAG        PIC X.
+                   88  AJ09REC1-WAS-ATTESTED VALUE 'Y'.
+       01  AJ09REC1-MIRROR-RECORD REDEFINES AJ09REC1-RECEIPT-RECORD.
+           05  AJ09REC1-MIRROR-CELL OCCURS 32 TIMES PIC X(12).
+      * THE MIRROR IS A SECOND VIEW OF ONE UNCHANGED RECEIPT.
+      * THE SEAL MARKS THE RECEIPT AND DOES NOT BECOME THE RECEIPT.
+      * DISTINCTION OF OFFICE IS RECORDED WITHOUT ALTERATION.

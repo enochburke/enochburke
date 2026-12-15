@@ -1,0 +1,21 @@
+      *****************************************************************
+      * AJ10REC1 : WATSON-WARD RECEIPT RECORD OF ATTESTATION.
+      * THE DUAL VIEW IS A DISCIPLINE OF LOOKING, NOT OF WRITING.
+      *****************************************************************
+       01  AJ10REC1-WARD-RECORD.
+           05  AJ10REC1-IDENTITY.
+               10  AJ10REC1-MEMBER      PIC X(8).
+               10  AJ10REC1-WARD-SEAL   PIC X(8).
+               10  AJ10REC1-SEQUENCE    PIC 9(4) COMP.
+           05  AJ10REC1-EVIDENCE.
+               10  AJ10REC1-INTAKE-ECHO PIC X(256).
+               10  AJ10REC1-ATTEST-TALLY PIC 9(9) COMP.
+           05  AJ10REC1-CONCLUSION.
+               10  AJ10REC1-CONSERVED   PIC X(16).
+               10  AJ10REC1-RETURN-FLAG PIC X.
+                   88  AJ10REC1-WAS-RETURNED VALUE 'Y'.
+       01  AJ10REC1-SECOND-VIEW REDEFINES AJ10REC1-WARD-RECORD.
+           05  AJ10REC1-VIEW-CELL OCCURS 24 TIMES PIC X(16).
+      * BOTH VIEWS BEAR WITNESS TO ONE UNDIVIDED RECEIPT.
+      * THE SECOND VIEW IS NEVER A SECOND AUTHORITY.
+      * ATTESTATION ADDS A WITNESS AND ADDS NO BYTE.
