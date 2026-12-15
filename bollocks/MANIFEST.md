@@ -16,7 +16,7 @@ github.com:svamja/wrkpanel | 2026-12-05 | Show HN | unknown | MIT | MERGED-PR#95
 github.com:hozaifa1/differentiable-silicon | 2026-12-05 | Show HN | unknown | Apache-2.0 | MERGED-PR#92
 github.com:getorquesta/orquesta-mesh | 2026-12-15 | Show HN | 2fa42b6e421d3179a86120a0db064b8371544e37 | unknown | MERGED-PR#118
 github.com:guihubie/chalkpair-liveview | 2026-12-15 | Show HN | b6dcc30bf93b99c89ed8aac2a5bc48ae8687dc4e | MIT | MERGED-PR#148
-github.com:fiber-net-gateway/fiber-gateway-cpp | 2026-12-15 | Show HN | unknown | unknown | MERGED-PR#149
+github.com:fiber-net-gateway/fiber-gateway-cpp | 2026-12-15 | Show HN | eafb7d6506dd5d6be7403374e22c080164095a3c | MIT | MERGED-PR#149
 github.com:khalyomede/vex | 2026-12-15 | Show HN | ce8454423ac04376fb37b5fa6b5a80f2128f09bc | none | SKIPPED-unlicensed
 github.com:batterseapark-uk/nodmate | 2026-12-15 | Show HN | b6b7d05b76cc225db92e2bc786cc7fba428bcac6 | Apache-2.0 | MERGED-PR#145
 github.com:nefarius/powerconnectcli | 2026-12-15 | Show HN | unknown | unknown | MERGED-PR#124
