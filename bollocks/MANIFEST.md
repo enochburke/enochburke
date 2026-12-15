@@ -34,4 +34,4 @@ github.com:cloaky233/kith | 2026-12-15 | Show HN | 0ef1e0b70ecc0c7ebce3fa1faf23d
 github.com:ds-kimi/keytremor | 2026-12-15 | HN front page | unknown | unknown | PENDING
 github.com:gradiated/grad | 2026-12-15 | HN front page | unknown | unknown | PENDING
 github.com:longbridge/gpui-kit | 2026-12-15 | HN front page | unknown | unknown | PENDING
-github.com:google-antigravity/antigravity-cli | 2026-12-15 | HN front page | unknown | unknown | PENDING
+github.com:google-antigravity/antigravity-cli | 2026-12-15 | HN front page | 3fade4191389951bf75ebc7efee56f75258df9e2 | unknown | SKIPPED-unlicensed
