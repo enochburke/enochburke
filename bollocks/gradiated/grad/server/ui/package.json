@@ -1,0 +1,40 @@
+{
+  "name": "@gradiated/grad-ui",
+  "version": "0.2.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "check": "tsc --noEmit && tsc --noEmit -p tsconfig.stories.json && vitest run --coverage",
+    "test": "vitest run",
+    "test:live": "vitest run --config vitest.live.config.ts",
+    "storybook": "storybook dev -p 6006 --host 127.0.0.1 --disable-telemetry",
+    "build-storybook": "storybook build --disable-telemetry --output-dir storybook-static",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "uplot": "1.6.32"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@storybook/react-vite": "10.6.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitest/coverage-v8": "4.1.12",
+    "axe-core": "4.14.1",
+    "happy-dom": "21.0.4",
+    "storybook": "10.6.2",
+    "typescript": "5.9.3",
+    "vite": "8.3.8",
+    "vitest": "4.1.12"
+  },
+  "pnpm": {
+    "overrides": {
+      "minimatch": "11.0.5"
+    }
+  }
+}

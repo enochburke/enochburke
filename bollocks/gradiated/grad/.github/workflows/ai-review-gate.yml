@@ -1,0 +1,86 @@
+# Parallel Claude Code + Codex AI review gate via Gradiated/ai-review.
+# See https://github.com/Gradiated/ai-review for full behavior and rules.
+name: AI review gate
+
+on:
+  workflow_run:
+    workflows: ["AI review trigger"]
+    types: [completed]
+  issue_comment:
+    types: [created]
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number
+        required: true
+      mode:
+        description: Execution mode
+        type: choice
+        default: review
+        options:
+          - review
+          - gate-only
+      force:
+        description: Force re-running Claude and Codex even if already reviewed on head
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  # Isolate issue_comment and cancelled/fork/Dependabot/non-main workflow_run
+  # events so unauthorized or skipped runs never collide with or cancel an
+  # in-flight PR review. Trust can't be checked in a concurrency key, so this is
+  # deliberate even though it allows rare overlaps:
+  # - An `@gradiated-review` run can run alongside another run for the same PR
+  #   and review a head a second time. It skips replies the other run already
+  #   answered on that commit, though two finishing together can both answer.
+  # - In the per-PR group, a newer dispatch (a push, a reply) replaces a queued
+  #   one, even a manual `force` dispatch. Every run re-checks open replies, and
+  #   a `/review --force` comment runs in its own group, so it can't be replaced.
+  group: >-
+    ${{
+      github.event_name == 'schedule' && 'ai-review-sweep' ||
+      (github.event_name == 'issue_comment' && format('ai-review-comment-{0}', github.event.comment.id) ||
+        (github.event_name == 'workflow_run' &&
+          !(github.event.workflow_run.conclusion == 'success' &&
+            github.event.workflow_run.event == 'pull_request' &&
+            github.event.workflow_run.head_repository.full_name == github.repository &&
+            github.event.workflow_run.actor.login != 'dependabot[bot]' &&
+            github.event.workflow_run.pull_requests[0] != null &&
+            github.event.workflow_run.pull_requests[0].base.ref == 'main') &&
+          format('ai-review-run-{0}', github.event.workflow_run.id) ||
+          format('ai-review-gate-{0}', github.event.workflow_run.pull_requests[0].number || inputs.pr)))
+    }}
+  cancel-in-progress: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.actor.login != 'dependabot[bot]' && github.event.workflow_run.pull_requests[0] != null && github.event.workflow_run.pull_requests[0].base.ref == 'main' }}
+
+jobs:
+  ai-review:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'pull_request' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.actor.login != 'dependabot[bot]' &&
+        github.event.workflow_run.pull_requests[0] != null &&
+        github.event.workflow_run.pull_requests[0].base.ref == 'main')
+    uses: Gradiated/ai-review/.github/workflows/review.yml@af3d8e5c17f0e8153e28528b87964742fa10e135 # v1.6.0
+    # Exactly the permissions review.yml's jobs request. ai-review's CI calls
+    # review.yml with this same grant, so a release that needed more would fail
+    # there before any caller pins it. As in v1.2.1, reviews, approvals and
+    # replies are posted with the GitHub App token review.yml mints from this
+    # repo's existing AI_REVIEW_APP_* settings, not with GITHUB_TOKEN, so
+    # `pull-requests: read` is enough here.
+    permissions:
+      actions: write
+      contents: read
+      id-token: write
+      pull-requests: read
+      statuses: write
+    with:
+      pr: ${{ inputs.pr || github.event.workflow_run.pull_requests[0].number || '' }}
+      mode: ${{ inputs.mode || 'review' }}
+      force: ${{ inputs.force || false }}
+    secrets: inherit

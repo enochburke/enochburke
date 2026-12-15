@@ -1,0 +1,14 @@
+# The build context is the repo root and the Dockerfile copies explicit paths; keep local
+# state and credentials out of the context anyway.
+.git
+**/.env
+**/.env.*
+**/.grad-data
+**/node_modules
+**/dist
+# @gradiated/auth's committed build, which the image ships as is.
+!auth/typescript/dist
+**/target
+**/.venv*
+**/__pycache__
+.agents

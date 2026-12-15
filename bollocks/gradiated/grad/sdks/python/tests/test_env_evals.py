@@ -1,0 +1,821 @@
+"""Agent evals (mode=env), gates, resume and the ``grad.cli env-eval`` runner."""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+import os
+import tempfile
+import threading
+import time
+import unittest
+from pathlib import Path
+from typing import Any
+from unittest import mock
+
+import _fakes  # noqa: F401
+from _fakes import Sent, json_reply, make_client, problem
+from test_rollouts import CalcPolicy, TASKS, calc_env, calculator, correct
+
+import grad
+from grad import Environment, Gate, GateResult, Judge, Observation, Rubric, Scorer, Task, Trajectory, environments
+from grad import cli as grad_cli
+from grad._env_evals import EXIT_ERROR_RATE, EXIT_REGRESSION
+from grad.policies import TurnRequest, TurnResult
+
+
+class FakeEnvEvalServer:
+    """In-memory server implementing the mode=env eval protocol, idempotency, resume, judges and gates."""
+
+    def __init__(self, *, datasets: dict[str, list[dict[str, Any]]] | None = None, judge_transition: bool = False) -> None:
+        self.datasets: dict[str, list[dict[str, Any]]] = dict(datasets or {})
+        self.evals: dict[str, dict[str, Any]] = {}
+        self.by_key: dict[str, str] = {}
+        self.outputs: dict[str, dict[tuple[str, int, int], dict[str, Any]]] = {}
+        self.judge_transition = judge_transition
+        self.create_bodies: list[dict[str, Any]] = []
+        self.post_batches: list[list[dict[str, Any]]] = []
+        self.completes: list[str] = []
+        self.gate_override: dict[str, Any] | None = None
+        self.named_baselines: list[dict[str, Any]] = []
+        self._polls: dict[str, int] = {}
+
+    def _eval_view(self, ev: dict[str, Any]) -> dict[str, Any]:
+        return json.loads(json.dumps(ev))
+
+    def _finalize(self, ev: dict[str, Any]) -> None:
+        ev_id = ev["id"]
+        outs = list(self.outputs.get(ev_id, {}).values())
+        rubric = ev["rubric"]
+        samples = ev["samples"]
+        by_model: dict[str, list[dict[str, Any]]] = {m: [] for m in ev["models"]}
+        for o in outs:
+            by_model.setdefault(o["model"], []).append(o)
+        summary = []
+        means: dict[str, float] = {}
+        for m in ev["models"]:
+            rows = by_model.get(m, [])
+            errors = sum(1 for r in rows if r.get("error"))
+            scores = []
+            for r in rows:
+                if r.get("error"):
+                    scores.append(0.0)
+                else:
+                    sc = dict(r.get("scores") or {})
+                    for item in rubric:
+                        if item.get("kind") == "judge" and item["name"] not in sc:
+                            sc[item["name"]] = 1.0
+                    scores.append(grad.combine(rubric, sc))
+            mean = sum(scores) / len(scores) if scores else 0.0
+            means[m] = mean
+            tasks_n = max(1, len(rows) // max(1, samples))
+            summary.append(
+                {
+                    "model": m,
+                    "overall": mean,
+                    "ci_low": max(0.0, mean - 0.05),
+                    "ci_high": min(1.0, mean + 0.05),
+                    "tasks": tasks_n,
+                    "errors": errors,
+                    "pass_at_k": {},
+                }
+            )
+        base = ev.get("baseline")
+        if base and base in means:
+            for s in summary:
+                if s["model"] != base:
+                    d = s["overall"] - means[base]
+                    s["vs_baseline"] = {"delta": d, "ci_low": d - 0.02, "ci_high": d + 0.02}
+        ev["summary"] = summary
+        if self.gate_override is not None:
+            ev["gate"] = dict(self.gate_override)
+        elif ev.get("gate_spec"):
+            spec = ev["gate_spec"]
+            regressed = []
+            for s in summary:
+                vs = s.get("vs_baseline")
+                if not vs:
+                    continue
+                val = vs["delta"] if spec["rule"] == "delta" else vs["ci_high"]
+                if val < -spec["max_drop"]:
+                    regressed.append(s["model"])
+            ev["gate"] = {
+                "max_drop": spec["max_drop"],
+                "rule": spec["rule"],
+                "passed": not regressed,
+                "regressed": regressed,
+                "paired_tasks": summary[0]["tasks"] if summary else 0,
+                "min_detectable_drop": 0.02,
+            }
+        ev["status"] = "completed"
+
+    def handle(self, req: Sent) -> Any:
+        p = req.path
+        if req.method == "POST" and p == "/v1/datasets":
+            name = req.json["name"]
+            self.datasets.setdefault(name, [])
+            return json_reply({"id": f"ds_{name}", "name": name, "latest_version": 1, "record_count": len(self.datasets[name])}, 201)
+        if req.method == "POST" and p.startswith("/v1/datasets/") and p.endswith("/records"):
+            name = p.split("/")[3]
+            self.datasets[name] = list(req.json.get("records") or [])
+            return json_reply({"version": 1, "added": len(self.datasets[name]), "record_count": len(self.datasets[name])}, 201)
+        if req.method == "GET" and p.startswith("/v1/datasets/") and p.endswith("/records"):
+            name = p.split("/")[3]
+            recs = self.datasets.get(name, [])
+            limit = int(req.query.get("limit", [len(recs) or 100])[0])
+            return json_reply({"data": recs[:limit], "next_cursor": None})
+        if req.method == "GET" and p == "/v1/evals":
+            q = (req.query.get("q") or [""])[0]
+            items = [e for e in self.named_baselines + list(self.evals.values()) if not q or q in e["name"]]
+            return json_reply({"data": items, "next_cursor": None})
+        if req.method == "POST" and p == "/v1/evals":
+            body = req.json
+            self.create_bodies.append(body)
+            key = req.header("idempotency-key")
+            if key and key in self.by_key:
+                return json_reply(self._eval_view(self.evals[self.by_key[key]]), 200)
+            ev_id = f"ev_{len(self.evals) + 1}"
+            ds_len = len(self.datasets.get(body["dataset"], []))
+            req_limit = body.get("limit")
+            task_count = min(ds_len, req_limit) if isinstance(req_limit, int) else ds_len
+            samples = int(body.get("samples") or 1)
+            ev: dict[str, Any] = {
+                "id": ev_id,
+                "workspace_id": "ws_test",
+                "name": body.get("name") or f"eval-{len(self.evals) + 1}",
+                "mode": "env" if body.get("env") else "eval",
+                "status": "awaiting_outputs" if body.get("env") else "completed",
+                "models": list(body["models"]),
+                "baseline": body.get("baseline"),
+                "baseline_eval": body.get("baseline_eval"),
+                "samples": samples,
+                "temperature": body.get("temperature", 0.7),
+                "max_tokens": body.get("max_tokens", 256),
+                "rubric": body.get("rubric") or [],
+                "env": body.get("env"),
+                "gate_spec": body.get("gate"),
+                "gate": None,
+                "task_source": {"kind": "dataset", "dataset": body["dataset"], "version": body.get("dataset_version") or 1},
+                "progress": {"generated": 0, "total_outputs": task_count * len(body["models"]) * samples, "pending_local_scores": 0},
+                "summary": [],
+                "total_cost_usd": 0.0,
+            }
+            self.evals[ev_id] = ev
+            self.outputs[ev_id] = {}
+            if key:
+                self.by_key[key] = ev_id
+            return json_reply(self._eval_view(ev), 201)
+        if req.method == "GET" and p.startswith("/v1/evals/") and p.count("/") == 3:
+            ev_id = p.split("/")[3]
+            ev = self.evals.get(ev_id) or next((e for e in self.named_baselines if e["id"] == ev_id), None)
+            if ev is None:
+                return problem(404, "not_found")
+            if ev["status"] == "running":
+                self._polls[ev_id] = self._polls.get(ev_id, 0) + 1
+                if self._polls[ev_id] >= 2:
+                    self._finalize(ev)
+            return json_reply(self._eval_view(ev))
+        if req.method == "GET" and p.endswith("/outputs"):
+            ev_id = p.split("/")[3]
+            fields = (req.query.get("fields") or [None])[0]
+            model_filter = (req.query.get("model") or [None])[0]
+            stored = self.outputs.get(ev_id, {})
+            items = []
+            for (m, t, s) in sorted(stored):
+                if model_filter and m != model_filter:
+                    continue
+                if fields == "key":
+                    items.append({"model": m, "task_index": t, "sample_index": s})
+                else:
+                    items.append(dict(stored[(m, t, s)]))
+            return json_reply({"data": items, "next_cursor": None})
+        if req.method == "POST" and p.endswith("/outputs"):
+            ev_id = p.split("/")[3]
+            batch = list(req.json.get("outputs") or [])
+            self.post_batches.append(batch)
+            store = self.outputs.setdefault(ev_id, {})
+            for o in batch:
+                store[(o["model"], int(o["task_index"]), int(o["sample_index"]))] = o
+            return json_reply({"accepted": len(batch), "generated": len(store)})
+        if req.method == "POST" and p.endswith("/complete"):
+            ev_id = p.split("/")[3]
+            self.completes.append(ev_id)
+            ev = self.evals[ev_id]
+            if self.judge_transition:
+                ev["status"] = "running"
+            else:
+                self._finalize(ev)
+            return json_reply(self._eval_view(ev))
+        return problem(404, "not_found", f"unhandled {req.method} {p}")
+
+
+def wire_env_eval_client(server: FakeEnvEvalServer) -> tuple[grad.Grad, Any]:
+    """Build a Grad client backed by ``server`` using the real generated eval wire methods."""
+    client, sender, _ = make_client(handler=server.handle)
+    return client, sender
+
+
+class Gates(unittest.TestCase):
+    def test_gate_validation_and_exit_codes(self) -> None:
+        self.assertEqual(Gate().to_wire(), {"max_drop": 0.0, "rule": "significant"})
+        self.assertEqual(Gate(max_drop=0.05, rule="delta", max_error_rate=0.1).to_wire(), {"max_drop": 0.05, "rule": "delta"})
+        for bad in (
+            {"max_drop": -0.1},
+            {"max_drop": 1.1},
+            {"max_drop": True},
+            {"max_drop": float("nan")},
+            {"rule": "other"},
+            {"max_error_rate": -0.01},
+            {"max_error_rate": 2.0},
+            {"max_error_rate": False},
+            {"max_error_rate": float("inf")},
+        ):
+            with self.assertRaises(ValueError):
+                Gate(**bad)  # type: ignore[arg-type]
+
+        passed = GateResult(passed=True, regressed=[], errored=[], error_rates={"a": 0.0})
+        self.assertEqual(passed.exit_code, 0)
+        regressed = GateResult(passed=False, regressed=["cand"], errored=[], error_rates={"cand": 0.0})
+        self.assertEqual(regressed.exit_code, EXIT_REGRESSION)
+        both = GateResult(passed=False, regressed=["cand"], errored=["cand"], error_rates={"cand": 0.2})
+        # Error rate (exit 9) wins over regression (exit 8): a broken env is not a regression.
+        self.assertEqual(both.exit_code, EXIT_ERROR_RATE)
+
+
+class EnvEvalClient(unittest.TestCase):
+    def test_create_runs_rollouts_posts_outputs_and_evaluates_gate(self) -> None:
+        records = [{"id": t.id, "prompt": t.prompt, "expected_output": t.expected_output} for t in TASKS]
+        server = FakeEnvEvalServer(datasets={"calc": records})
+        client, _ = wire_env_eval_client(server)
+        env = calc_env()
+        good = CalcPolicy()
+        good.label = "base"
+        bad = CalcPolicy(wrong={"all"})
+        bad.label = "cand"
+
+        seen: list[tuple[int, int]] = []
+        ev = client.evals.create(
+            env=env,
+            dataset="calc",
+            models=[good, bad],
+            baseline="base",
+            samples=2,
+            gate=Gate(max_drop=0.02, rule="delta", max_error_rate=0.05),
+            seed=1,
+        )
+        self.assertEqual(ev.status, "awaiting_outputs")
+        ev.wait(on_progress=lambda d, tot: seen.append((d, tot)))
+        self.assertEqual(ev.status, "completed")
+        self.assertEqual(len(server.outputs[ev.id]), 2 * len(TASKS) * 2)
+        self.assertEqual(server.completes, [ev.id])
+        self.assertEqual(seen[0][1], 12)
+        self.assertEqual(seen[-1], (12, 12))
+        self.assertIs(ev.gate.passed, False)
+        self.assertEqual(ev.gate.regressed, ["cand"])
+        self.assertEqual(ev.gate.exit_code, EXIT_REGRESSION)
+        self.assertEqual(ev.gate.errored, [])
+        # Verify trajectory & usage payload shape posted to server
+        sample_out = next(iter(server.outputs[ev.id].values()))
+        self.assertIn("trajectory", sample_out)
+        self.assertEqual(sample_out["trajectory"]["finish_reason"], "done")
+        self.assertGreater(sample_out["usage"]["completion_tokens"], 0)
+
+    def test_judge_rubric_waits_for_server_scoring_after_complete(self) -> None:
+        records = [{"id": t.id, "prompt": t.prompt, "expected_output": t.expected_output} for t in TASKS[:2]]
+        server = FakeEnvEvalServer(datasets={"calc": records}, judge_transition=True)
+        client, _ = wire_env_eval_client(server)
+        env = environments.Tools([calculator], rubric=Rubric([Scorer("correct", fn=correct), Judge(model="qwen/qwen3-32b")]), max_turns=4)
+        p = CalcPolicy()
+        p.label = "m1"
+        ev = client.evals.create(env=env, dataset="calc", models=[p], samples=1).wait()
+        self.assertEqual(ev.status, "completed")
+        out = next(iter(server.outputs[ev.id].values()))
+        self.assertEqual(out["scores"], {"correct": 1.0})  # judge left to server
+        self.assertAlmostEqual(ev.summary[0].overall, 1.0)
+
+    def test_idempotency_key_and_resume_skip_already_posted_cells(self) -> None:
+        records = [{"id": t.id, "prompt": t.prompt, "expected_output": t.expected_output} for t in TASKS]
+        server = FakeEnvEvalServer(datasets={"calc": records})
+        client, _ = wire_env_eval_client(server)
+        env = calc_env()
+        p = CalcPolicy()
+        p.label = "m1"
+
+        # First run creates the eval and posts 2 of 3 outputs, then "crashes" before complete.
+        ev1 = client.evals.create(env=env, dataset="calc", models=[p], samples=1, idempotency_key="ci-run-42")
+        server.outputs[ev1.id][("m1", 0, 0)] = {
+            "model": "m1",
+            "task_index": 0,
+            "task_id": "t0",
+            "sample_index": 0,
+            "scores": {"correct": 1.0},
+            "error": None,
+        }
+        server.outputs[ev1.id][("m1", 1, 0)] = {
+            "model": "m1",
+            "task_index": 1,
+            "task_id": "t1",
+            "sample_index": 0,
+            "scores": {"correct": 1.0},
+            "error": None,
+        }
+
+        # Re-running with the same idempotency_key gets the same eval and runs ONLY task 2.
+        p_resume = CalcPolicy()
+        p_resume.label = "m1"
+        ev2 = client.evals.create(env=env, dataset="calc", models=[p_resume], samples=1, idempotency_key="ci-run-42")
+        self.assertEqual(ev2.id, ev1.id)
+        ev2.wait()
+        self.assertEqual(ev2.status, "completed")
+        self.assertEqual(p_resume.calls, 2)  # 1 task * 2 turns (tool + answer)
+        self.assertEqual(len(server.outputs[ev1.id]), 3)
+
+        # Explicit evals.resume(id, ...) also works for an awaiting_outputs eval.
+        ev3 = client.evals.create(env=env, dataset="calc", models=[p], samples=1)
+        server.outputs[ev3.id][("m1", 0, 0)] = {"model": "m1", "task_index": 0, "task_id": "t0", "sample_index": 0, "scores": {"correct": 1.0}, "error": None}
+        p3 = CalcPolicy()
+        p3.label = "m1"
+        resumed = client.evals.resume(ev3.id, env=env, models=[p3]).wait()
+        self.assertEqual(resumed.status, "completed")
+        self.assertEqual(p3.calls, 4)  # 2 remaining tasks * 2 turns
+
+    def test_thinking_and_preserve_thinking_forwarded_in_env_evals(self) -> None:
+        from grad.policies import TurnRequest, TurnResult
+
+        records = [{"id": t.id, "prompt": t.prompt, "expected_output": t.expected_output} for t in TASKS[:1]]
+        server = FakeEnvEvalServer(datasets={"calc": records})
+        client, _ = wire_env_eval_client(server)
+        seen: list[tuple[str | None, bool | None]] = []
+
+        class RecordingPolicy(CalcPolicy):
+            def turn(self, request: TurnRequest) -> TurnResult:
+                seen.append((request.thinking, request.preserve_thinking))
+                return super().turn(request)
+
+        p = RecordingPolicy()
+        p.label = "m1"
+        ev = client.evals.create(env=calc_env(), dataset="calc", models=[p], samples=1, thinking="off", preserve_thinking=False).wait()
+        self.assertEqual(ev.status, "completed")
+        self.assertTrue(seen and all(x == ("off", False) for x in seen))
+
+        # Resume forwards thinking/preserve_thinking too, and invalid values or non-env evals raise.
+        ev2 = client.evals.create(env=calc_env(), dataset="calc", models=[p], samples=1)
+        seen.clear()
+        client.evals.resume(ev2.id, env=calc_env(), models=[p], thinking=True, preserve_thinking=True).wait()
+        self.assertTrue(seen and all(x == ("on", True) for x in seen))
+        with self.assertRaises(ValueError):
+            client.evals.create(env=calc_env(), dataset="calc", models=[p], preserve_thinking="bad")  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            client.evals.resume(ev2.id, env=calc_env(), models=[p], preserve_thinking="bad")  # type: ignore[arg-type]
+        with self.assertRaisesRegex(ValueError, "agent evals"):
+            client.evals.create(models=["m1"], dataset="calc", thinking="off")
+
+    def test_group_scorer_in_env_evals(self) -> None:
+        records = [
+            {"id": t.id, "prompt": t.prompt, "expected_output": t.expected_output, "category": "arith"}
+            for t in TASKS[:2]
+        ]
+        server = FakeEnvEvalServer(datasets={"calc": records})
+        client, _ = wire_env_eval_client(server)
+
+        seen_groups: list[tuple[str, int, str]] = []
+
+        async def group_bonus(task: Any, trajs: list[Trajectory]) -> list[float | None]:
+            seen_groups.append((str(task["id"]), len(trajs), str(task["category"])))
+            return [0.5 if i == 0 else None for i in range(len(trajs))]
+
+        rubric = Rubric([Scorer("correct", fn=correct, weight=1.0), grad.GroupScorer(group_bonus, weight=1.0)])
+        env = environments.Tools([calculator], rubric=rubric, max_turns=4)
+        p1 = CalcPolicy()
+        p1.label = "m1"
+        p2 = CalcPolicy(wrong={"all"})
+        p2.label = "m2"
+
+        seen_progress: list[tuple[int, int]] = []
+        ev = client.evals.create(env=env, dataset="calc", models=[p1, p2], samples=2, seed=1).wait(
+            on_progress=lambda d, tot: seen_progress.append((d, tot))
+        )
+        self.assertEqual(ev.status, "completed")
+        self.assertEqual(seen_progress[-1], (8, 8))
+        self.assertEqual(
+            server.create_bodies[-1]["rubric"],
+            [
+                {"name": "correct", "kind": "code", "runtime": "local", "weight": 1.0},
+                {"name": "group_bonus", "kind": "code", "runtime": "local", "weight": 1.0},
+            ],
+        )
+        self.assertEqual(len(seen_groups), 4)
+        self.assertTrue(all(cnt == 2 and cat == "arith" for _, cnt, cat in seen_groups))
+        self.assertEqual(server.outputs[ev.id][("m1", 0, 0)]["scores"], {"correct": 1.0, "group_bonus": 0.5})
+        self.assertEqual(server.outputs[ev.id][("m1", 0, 1)]["scores"], {"correct": 1.0})
+        self.assertEqual(server.outputs[ev.id][("m2", 0, 0)]["scores"], {"correct": 0.0, "group_bonus": 0.5})
+        self.assertEqual(server.outputs[ev.id][("m2", 0, 1)]["scores"], {"correct": 1.0})
+
+        # samples=1 invokes GroupScorer cleanly, and Judge + GroupScorer works together.
+        server_j = FakeEnvEvalServer(datasets={"calc": records[:1]}, judge_transition=True)
+        client_j, _ = wire_env_eval_client(server_j)
+        env_j = environments.Tools(
+            [calculator],
+            rubric=Rubric(
+                [Scorer("correct", fn=correct), grad.GroupScorer(lambda ts: [0.6] * len(ts), name="grp"), Judge(model="qwen/qwen3-32b")]
+            ),
+            max_turns=4,
+        )
+        ev_j = client_j.evals.create(env=env_j, dataset="calc", models=[p1], samples=1).wait()
+        self.assertEqual(ev_j.status, "completed")
+        self.assertEqual(server_j.outputs[ev_j.id][("m1", 0, 0)]["scores"], {"correct": 1.0, "grp": 0.6})
+
+        # Error in a GroupScorer during env eval raises ScorerError and tears down live handles.
+        torn: list[str] = []
+
+        class ErrGroupEnv(Environment[str]):
+            def __init__(self) -> None:
+                super().__init__(rubric=Rubric([grad.GroupScorer(lambda ts: [float("nan")] * len(ts), name="bad_grp")]))
+
+            def setup(self, task: Task, rollout_id: str) -> str:
+                return rollout_id
+
+            def teardown(self, handle: str) -> None:
+                torn.append(handle)
+
+        server_e = FakeEnvEvalServer(datasets={"calc": records[:1]})
+        client_e, _ = wire_env_eval_client(server_e)
+        ev_e = client_e.evals.create(env=ErrGroupEnv(), dataset="calc", models=[p1], samples=2)
+        torn.clear()
+        with self.assertRaisesRegex(grad.ScorerError, "bad_grp"):
+            ev_e.wait()
+        self.assertEqual(len(torn), 2)
+
+    def test_group_scorer_resume_reconstructs_partially_posted_group(self) -> None:
+        records = [{"id": t.id, "prompt": t.prompt, "expected_output": t.expected_output} for t in TASKS[:1]]
+        server = FakeEnvEvalServer(datasets={"calc": records})
+        client, _ = wire_env_eval_client(server)
+
+        seen_groups: list[list[tuple[int | None, str]]] = []
+
+        def consensus(trajs: list[Trajectory]) -> list[float]:
+            seen_groups.append([(t.sample_index, t.text) for t in trajs])
+            texts = [t.text for t in trajs]
+            return [texts.count(t.text) / len(trajs) for t in trajs]
+
+        rubric = Rubric([Scorer("correct", fn=correct, weight=1.0), grad.GroupScorer(consensus, weight=1.0)])
+        env = environments.Tools([calculator], rubric=rubric, max_turns=4)
+        p = CalcPolicy()
+        p.label = "m1"
+
+        # Create the eval, then simulate a crash that left sample 0 of 3 already posted on the server.
+        ev = client.evals.create(env=env, dataset="calc", models=[p], samples=3, seed=1, idempotency_key="grp-resume-1")
+        server.outputs[ev.id][("m1", 0, 0)] = {
+            "model": "m1",
+            "task_index": 0,
+            "task_id": records[0]["id"],
+            "sample_index": 0,
+            "record": records[0],
+            "input": [{"role": "user", "content": records[0]["prompt"]}],
+            "output": "prior-answer",
+            "expected_output": records[0]["expected_output"],
+            "scores": {"correct": 0.0, "consensus": 0.3333},
+            "error": None,
+            "trajectory": {
+                "messages": [
+                    {"role": "user", "content": records[0]["prompt"]},
+                    {"role": "assistant", "content": "prior-answer"},
+                ],
+                "turns": 1,
+                "finish_reason": "done",
+                "error": None,
+            },
+            "usage": {"prompt_tokens": 10, "completion_tokens": 5, "cost_usd": 0.0},
+        }
+
+        resumed = client.evals.create(env=env, dataset="calc", models=[p], samples=3, seed=1, idempotency_key="grp-resume-1").wait()
+        self.assertEqual(resumed.status, "completed")
+        # GroupScorer must have seen ALL 3 samples (including reconstructed sample 0!) in order [0, 1, 2].
+        self.assertEqual(len(seen_groups), 1)
+        self.assertEqual([idx for idx, _ in seen_groups[0]], [0, 1, 2])
+        self.assertEqual(seen_groups[0][0][1], "prior-answer")
+        # Only the 2 missing cells (samples 1 and 2) were posted, with consensus computed over all 3 (2/3 each).
+        posted_indices = sorted(o["sample_index"] for b in server.post_batches for o in b)
+        self.assertEqual(posted_indices, [1, 2])
+        self.assertAlmostEqual(server.outputs[ev.id][("m1", 0, 1)]["scores"]["consensus"], 2.0 / 3.0, places=4)
+        self.assertAlmostEqual(server.outputs[ev.id][("m1", 0, 2)]["scores"]["consensus"], 2.0 / 3.0, places=4)
+
+    def test_baseline_eval_with_at_in_model_label_and_name_lookup(self) -> None:
+        records = [{"id": t.id, "prompt": t.prompt, "expected_output": t.expected_output} for t in TASKS[:1]]
+        server = FakeEnvEvalServer(datasets={"calc": records})
+        server.named_baselines.append({"id": "ev_base99", "name": "nightly", "status": "completed", "models": ["calc-agent@3"]})
+        client, _ = wire_env_eval_client(server)
+        p = CalcPolicy()
+        p.label = "calc-agent@4"
+        client.evals.create(
+            env=calc_env(),
+            dataset="calc",
+            models=[p],
+            baseline_eval="name:nightly@calc-agent@3",
+            gate=Gate(max_drop=0.02),
+        )
+        self.assertEqual(server.create_bodies[-1]["baseline_eval"], {"id": "ev_base99", "model": "calc-agent@3"})
+        # Mapping form with name: also resolves the baseline eval id.
+        client.evals.create(
+            env=calc_env(),
+            dataset="calc",
+            models=[p],
+            baseline_eval={"id": "name:nightly", "model": "calc-agent@3"},
+            gate=Gate(max_drop=0.02),
+        )
+        self.assertEqual(server.create_bodies[-1]["baseline_eval"], {"id": "ev_base99", "model": "calc-agent@3"})
+
+    def test_dry_run_failure_prevents_create_and_releases_owned_snapshot(self) -> None:
+        records = [{"id": "t0", "prompt": "hi"}]
+        server = FakeEnvEvalServer(datasets={"calc": records})
+        client, _ = wire_env_eval_client(server)
+
+        class BrokenEnv(Environment[None]):
+            def setup(self, task: Task, rollout_id: str) -> None:
+                raise RuntimeError("missing sandbox binary")
+
+        released = []
+
+        class FakeSnap:
+            step = 1
+            label = "trn_1@1"
+
+            def turn(self, req: TurnRequest) -> TurnResult:
+                raise AssertionError("not called")
+
+            def release(self) -> None:
+                released.append(True)
+
+        class FakeTrainer(grad.Trainer):
+            def __init__(self) -> None:
+                pass
+
+            def snapshot(self) -> Any:
+                return FakeSnap()
+
+        with self.assertRaisesRegex(RuntimeError, "missing sandbox binary"):
+            client.evals.create(env=BrokenEnv(rubric=Rubric([Scorer("ok", fn=lambda _t: 1.0)])), dataset="calc", models=[FakeTrainer()])
+        self.assertEqual(server.create_bodies, [])
+        self.assertEqual(released, [True])
+
+    def test_error_rate_exceeding_max_error_rate_exits_9(self) -> None:
+        records = [{"id": t.id, "prompt": t.prompt, "expected_output": t.expected_output} for t in TASKS]
+        server = FakeEnvEvalServer(datasets={"calc": records})
+        client, _ = wire_env_eval_client(server)
+        release = threading.Event()
+
+        class HungOne(Environment[str]):
+            def setup(self, task: Task, rollout_id: str) -> str:
+                return str(task.id)
+
+            def step(self, handle: str, action: grad.Action) -> Observation:
+                if handle == "t1":
+                    release.wait(5)
+                return Observation(done=True)
+
+            def evaluate(self, handle: str, trajectory: Trajectory) -> dict[str, float]:
+                return {"ok": 1.0}
+
+        env = HungOne(rubric=Rubric([Scorer("ok", fn=lambda _t: 1.0)]))
+        p = CalcPolicy()
+        p.label = "m1"
+        ev = client.evals.create(
+            env=env,
+            dataset="calc",
+            models=[p],
+            samples=1,
+            timeout_s=0.15,
+            max_concurrency=3,
+        )
+        ev._gate = Gate(max_error_rate=0.05)
+        ev.wait()
+        release.set()
+        self.assertEqual(ev.gate.errored, ["m1"])
+        self.assertAlmostEqual(ev.gate.error_rates["m1"], 1 / 3)
+        self.assertEqual(ev.gate.exit_code, EXIT_ERROR_RATE)
+        err_out = server.outputs[ev.id][("m1", 1, 0)]
+        self.assertEqual(err_out["scores"], {})
+        self.assertIn("timeout", err_out["error"] or "")
+
+    def test_multi_model_eval_runs_policies_concurrently(self) -> None:
+        records = [{"id": "t0", "prompt": "1+1", "expected_output": "2"}]
+        server = FakeEnvEvalServer(datasets={"calc": records})
+        client, _ = wire_env_eval_client(server)
+        barrier = threading.Barrier(2, timeout=2.0)
+
+        class BarrierPolicy:
+            def __init__(self, label: str) -> None:
+                self.label = label
+
+            def turn(self, req: TurnRequest) -> TurnResult:
+                barrier.wait()
+                return TurnResult(message={"role": "assistant", "content": "2"}, text="2")
+
+        env: Environment[None] = Environment(rubric=Rubric([Scorer("ok", fn=lambda _t: 1.0)]))
+        ev = client.evals.create(
+            env=env,
+            dataset="calc",
+            models=[BarrierPolicy("a"), BarrierPolicy("b")],
+            samples=1,
+            max_concurrency=2,
+        )
+        ev.wait()
+        self.assertEqual(len(server.outputs[ev.id]), 2)
+
+    def test_done_cells_uses_api_max_limit_and_detects_cursor_loops(self) -> None:
+        records = [{"id": t.id, "prompt": t.prompt, "expected_output": t.expected_output} for t in TASKS[:1]]
+        seen_limits: list[int] = []
+        loop_mode = [False]
+
+        class CheckingServer(FakeEnvEvalServer):
+            def handle(self, req: Sent) -> Any:
+                if req.method == "GET" and req.path.endswith("/outputs"):
+                    lim = int(req.query.get("limit", ["0"])[0])
+                    seen_limits.append(lim)
+                    if lim > 200:
+                        return problem(422, "validation_error", "limit must be <= 200")
+                    if loop_mode[0]:
+                        return json_reply({"data": [{"model": "m1", "task_index": 0, "sample_index": 0}], "next_cursor": "same-cursor"})
+                return super().handle(req)
+
+        server = CheckingServer(datasets={"calc": records})
+        client, _ = wire_env_eval_client(server)
+        p = CalcPolicy()
+        p.label = "m1"
+        ev = client.evals.create(env=calc_env(), dataset="calc", models=[p], samples=1).wait()
+        self.assertEqual(ev.status, "completed")
+        self.assertEqual(seen_limits, [200])
+
+        loop_mode[0] = True
+        ev2 = client.evals.create(env=calc_env(), dataset="calc", models=[p], samples=1)
+        with self.assertRaises(grad.PaginationLoopError):
+            ev2.wait()
+
+    def test_duplicate_snapshot_labels_and_invalid_max_turns_are_rejected(self) -> None:
+        from grad.trainers import Snapshot
+
+        records = [{"id": "t0", "prompt": "hi"}]
+        server = FakeEnvEvalServer(datasets={"calc": records})
+        client, _ = wire_env_eval_client(server)
+        env: Environment[None] = Environment(rubric=Rubric([Scorer("ok", fn=lambda _t: 1.0)]))
+
+        class FakeSameStepSnap(Snapshot):
+            def __init__(self, seq: int) -> None:
+                self.seq = seq
+                self._resolved: int | None = None
+
+            @property
+            def step(self) -> int:
+                self._resolved = 5
+                return 5
+
+            @property
+            def label(self) -> str:
+                return f"trn_1@{self._resolved}" if self._resolved is not None else f"trn_1@snapshot:{self.seq}"
+
+            def turn(self, req: TurnRequest) -> TurnResult:
+                raise AssertionError("not called")
+
+        with self.assertRaisesRegex(ValueError, "unique"):
+            client.evals.create(env=env, dataset="calc", models=[FakeSameStepSnap(1), FakeSameStepSnap(2)])
+
+        p = CalcPolicy()
+        p.label = "m1"
+        with self.assertRaises(ValueError):
+            client.evals.create(env=env, dataset="calc", models=[p], max_turns=0)
+        with self.assertRaises(ValueError):
+            client.evals.create(env=env, dataset="calc", models=[p], baseline="m1", baseline_eval="ev_1@m1")
+
+
+class EnvEvalCLI(unittest.TestCase):
+    def test_cli_step_summary_json_github_run_id_and_exit_codes(self) -> None:
+        records = [{"id": t.id, "prompt": t.prompt, "expected_output": t.expected_output} for t in TASKS]
+        server = FakeEnvEvalServer(datasets={"calc": records})
+        client, _ = wire_env_eval_client(server)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            env_file = Path(tmp) / "my_env.py"
+            env_file.write_text(
+                "import grad\n"
+                "def calculator(expression: str) -> str:\n"
+                "    return str(eval(expression, {'__builtins__': {}}))\n"
+                "def ok(t):\n"
+                "    return t.text.rsplit(' ', 1)[-1] == t.expected_output\n"
+                "env = grad.environments.Tools([calculator], rubric=grad.Rubric([grad.Scorer('ok', fn=ok)]), max_turns=4)\n",
+                encoding="utf-8",
+            )
+            summary_file = Path(tmp) / "summary.md"
+
+            def fake_openai(model: str, **_kw: Any) -> CalcPolicy:
+                pol = CalcPolicy(wrong={"all"} if model == "cand" else None)
+                pol.label = model
+                return pol
+
+            out_buf = io.StringIO()
+            err_buf = io.StringIO()
+            env_vars = {
+                "GITHUB_RUN_ID": "gh-run-999",
+                "GITHUB_STEP_SUMMARY": str(summary_file),
+                "INFERENCE_KEY": "sk-test",
+            }
+            with (
+                mock.patch.dict(os.environ, env_vars, clear=False),
+                mock.patch("grad.client.Grad", return_value=client),
+                mock.patch("grad.policies.OpenAI", side_effect=fake_openai),
+                contextlib.redirect_stdout(out_buf),
+                contextlib.redirect_stderr(err_buf),
+            ):
+                code = grad_cli.main(
+                    [
+                        "env-eval",
+                        "--env",
+                        f"{env_file}:env",
+                        "--models",
+                        "base,cand",
+                        "--dataset",
+                        "calc",
+                        "--inference-url",
+                        "http://inf.test/v1",
+                        "--inference-key-env",
+                        "INFERENCE_KEY",
+                        "--baseline",
+                        "base",
+                        "--max-drop",
+                        "0.02",
+                        "--gate-rule",
+                        "delta",
+                        "--samples",
+                        "2",
+                        "--seed",
+                        "1",
+                        "--json",
+                    ]
+                )
+            self.assertEqual(code, EXIT_REGRESSION, err_buf.getvalue())
+            doc = json.loads(out_buf.getvalue())
+            self.assertEqual(doc["error"]["code"], "eval_regressed")
+            self.assertEqual(doc["error"]["regressed"], ["cand"])
+            self.assertEqual(doc["gate"]["exit_code"], EXIT_REGRESSION)
+            self.assertIn("gh-run-999", server.by_key)
+            md = summary_file.read_text(encoding="utf-8")
+            self.assertIn("**regressed**", md)
+            self.assertIn("| cand ✗ |", md)
+
+            # Usage error in --json mode emits JSON envelope on stderr and exits 2.
+            err_buf2 = io.StringIO()
+            with contextlib.redirect_stderr(err_buf2):
+                code2 = grad_cli.main(["env-eval", "--env", "badref", "--models", "a", "--inference-url", "http://x/v1", "--json"])
+            self.assertEqual(code2, 2)
+            self.assertEqual(json.loads(err_buf2.getvalue())["error"]["code"], "usage_error")
+
+            # Invalid flag values / argparse errors in --json mode also exit 2 with clean JSON (not tracebacks).
+            for bad_argv in (
+                ["env-eval", "--unknown-flag", "--json"],
+                ["env-eval", "--env", f"{env_file}:env", "--models", "a", "--inference-url", "http://x/v1", "--baseline", "a", "--max-drop", "2.0", "--json"],
+                ["env-eval", "--env", f"{env_file}:env", "--models", "a", "--inference-url", "http://x/v1", "--max-error-rate", "1.5", "--json"],
+                ["env-eval", "--env", f"{env_file}:env", "--models", "a", "--inference-url", "http://x/v1", "--timeout-s", "0", "--json"],
+                ["env-eval", "--env", f"{env_file}:env", "--models", "a", "--inference-url", "http://x/v1", "--baseline", "a", "--baseline-eval", "ev_1@a", "--json"],
+                ["env-eval", "--env", f"{env_file}:env", "--models", "a", "--inference-url", "http://x/v1", "--baseline", "a", "--gate-rule", "delta", "--json"],
+                ["env-eval", "--env", f"{env_file}:env", "--models", "a", "--inference-url", "http://x/v1", "--baseline-eval", "ev_1@", "--json"],
+            ):
+                eb = io.StringIO()
+                ob = io.StringIO()
+                with mock.patch("grad.client.Grad", return_value=client), contextlib.redirect_stdout(ob), contextlib.redirect_stderr(eb):
+                    rc = grad_cli.main(bad_argv)
+                self.assertEqual(rc, 2, f"{bad_argv} -> {rc}: {eb.getvalue()}")
+                self.assertEqual(ob.getvalue(), "", f"unexpected stdout for {bad_argv}")
+                self.assertEqual(json.loads(eb.getvalue())["error"]["code"], "usage_error")
+
+            # GradAPIError subclasses map to standard CLI exit codes (e.g. NotFound -> 4, Auth -> 3).
+            for exc, want_rc in (
+                (grad.AuthenticationError(method="POST", url="/v1/evals", status=401, code="unauthorized", title="Unauthorized", detail="bad key", request_id=None, errors=[]), 3),
+                (grad.NotFoundError(method="GET", url="/v1/evals/ev_1", status=404, code="not_found", title="Not Found", detail="missing", request_id=None, errors=[]), 4),
+                (grad.ValidationError(method="POST", url="/v1/evals", status=422, code="validation_error", title="Unprocessable", detail="bad", request_id=None, errors=[]), 5),
+                (grad.GradConfigError("no key"), 2),
+            ):
+                eb = io.StringIO()
+                with mock.patch("grad.client.Grad", side_effect=exc), contextlib.redirect_stderr(eb):
+                    rc = grad_cli.main(["env-eval", "--env", f"{env_file}:env", "--models", "a", "--inference-url", "http://x/v1", "--json"])
+                self.assertEqual(rc, want_rc)
+                self.assertEqual(json.loads(eb.getvalue())["error"]["exit_code"], want_rc)
+
+            # step_summary escapes markdown pipes, backticks, and newlines in names/models.
+            fake_ev = mock.Mock(
+                name="ev",
+                id="ev_1",
+                summary=[mock.Mock(model="a|b\nc`d", overall=0.5, ci_low=0.4, ci_high=0.6, vs_baseline=None, tasks=10)],
+            )
+            fake_ev.name = "eval`name\ninject"
+            fake_gate = GateResult(passed=True, regressed=[], errored=[], error_rates={"a|b\nc`d": 0.0})
+            md_safe = grad_cli.step_summary(fake_ev, fake_gate)
+            self.assertNotIn("a|b", md_safe)
+            self.assertIn(r"a\|b", md_safe)
+            self.assertNotIn("\ninject", md_safe)
+            for line in md_safe.splitlines():
+                if line.startswith("| ") and "a\\|b" in line:
+                    self.assertEqual(line.count("|") - line.count(r"\|"), 7)
+
+
+if __name__ == "__main__":
+    unittest.main()

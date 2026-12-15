@@ -1,0 +1,40 @@
+[package]
+name = "grad-sdk"
+version = "0.4.2"
+edition = "2021"
+license = "MIT"
+description = "Rust SDK for the Gradiated training platform"
+rust-version = "1.82"
+repository = "https://github.com/Gradiated/grad"
+homepage = "https://gradiated.com/docs/training/"
+documentation = "https://docs.rs/grad-sdk"
+readme = "README.md"
+keywords = ["llm", "fine-tuning", "lora", "sdk", "gradiated"]
+categories = ["api-bindings"]
+
+# Published as `grad-sdk` (the `grad` crate name is taken); imported as `grad`.
+[lib]
+name = "grad"
+
+[dependencies]
+flate2 = "1.0"
+futures-core = "0.3"
+getrandom = "0.2"
+hex = "0.4"
+# Already in the tree under reqwest: read its errors to tell a lost connection apart.
+hyper = { version = "1", default-features = false }
+log = "0.4"
+reqwest = { version = "0.12.28", default-features = false, features = ["json", "rustls-tls", "stream"] }
+serde = { version = "1", features = ["derive"] }
+schemars = { version = "1", features = ["preserve_order"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+tar = { version = "0.4", default-features = false }
+tokio = { version = "1", features = ["time", "fs", "rt", "sync"] }
+tokio-util = { version = "0.7", features = ["io"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "io-util", "time", "fs"] }

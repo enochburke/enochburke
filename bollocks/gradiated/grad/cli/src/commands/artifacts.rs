@@ -1,0 +1,316 @@
+//! `grad artifacts`: list, get, download, upload and import.
+
+use std::time::Duration;
+
+use grad_sdk::{
+    Artifact, ArtifactFilter, ArtifactHfOptions, ArtifactImport, ArtifactUploadOptions,
+    DownloadOptions, WaitOptions,
+};
+
+use super::{page, Ctx};
+use crate::cli::{ArtifactsCmd, ImportWaitArgs};
+use crate::output::{bytes, thousands, when, CliError, CliResult, Out};
+
+/// `run run_…`, `upload by key_…` or `import hf://owner/name@<commit>`.
+fn provenance(a: &Artifact) -> String {
+    let p = &a.provenance;
+    let detail = match p.source.as_str() {
+        "run" => p.run_id.clone(),
+        "upload" => p.uploader.as_ref().map(|u| format!("by {}", u)),
+        _ => p.uri.clone(),
+    };
+    match detail {
+        Some(d) => format!("{} {}", p.source, d),
+        None => p.source.to_string(),
+    }
+}
+
+fn print_artifact(out: &Out, a: &Artifact) {
+    let mut rows = vec![("artifact", a.reference())];
+    if a.id != a.reference() {
+        rows.push(("id", a.id.clone()));
+    }
+    rows.extend([
+        ("format", a.format.to_string()),
+        ("base model", a.base_model.clone()),
+        ("recipe", a.recipe_kind.to_string()),
+        ("source", provenance(a)),
+        (
+            "size",
+            format!(
+                "{} ({} bytes)",
+                bytes(a.size_bytes),
+                thousands(a.size_bytes)
+            ),
+        ),
+        ("sha256", a.sha256.clone()),
+        ("created", when(&a.created_at)),
+    ]);
+    out.kv(&rows);
+}
+
+pub async fn artifacts(ctx: &Ctx, action: ArtifactsCmd) -> CliResult {
+    let c = ctx.client().await?;
+    let out = &ctx.out;
+    match action {
+        ArtifactsCmd::View { reference, open } => {
+            crate::commands::ui::view_artifact(ctx, &c, &reference, &open).await
+        }
+        ArtifactsCmd::List {
+            name,
+            search,
+            page: p,
+        } => {
+            let res = c
+                .artifacts()
+                .list(&ArtifactFilter { name, search }, &page(&p))
+                .await?;
+            out.table(
+                &["artifact", "format", "base model", "size", "created"],
+                res.data
+                    .iter()
+                    .map(|a| {
+                        vec![
+                            a.reference(),
+                            a.format.to_string(),
+                            a.base_model.clone(),
+                            bytes(a.size_bytes),
+                            when(&a.created_at),
+                        ]
+                    })
+                    .collect(),
+            );
+            out.done(&res)
+        }
+        ArtifactsCmd::Get { reference } => {
+            let a = c.artifacts().get(&reference).await?;
+            print_artifact(out, &a);
+            out.done(&a)
+        }
+        ArtifactsCmd::Download {
+            reference,
+            url: true,
+            ..
+        } => {
+            let link = c.artifacts().download_url(&reference).await?;
+            out.line(&link.url);
+            out.note(format!(
+                "Valid until {}; verify sha256 {}",
+                link.expires_at, link.sha256
+            ));
+            out.done(&link)
+        }
+        ArtifactsCmd::Download {
+            reference,
+            output,
+            archive,
+            force,
+            ..
+        } => {
+            if output.is_none() && archive.is_none() {
+                return Err(CliError::usage(
+                    "pass --output DIR (extracted PEFT directory) and/or --archive FILE",
+                ));
+            }
+            let opts = DownloadOptions {
+                extract_to: output.clone(),
+                archive_to: archive.clone(),
+                overwrite: force,
+                limits: Default::default(),
+            };
+            out.note(format!("Downloading {}", reference));
+            let res = c.artifacts().download(&reference, &opts).await?;
+            if let Some(dir) = &res.directory {
+                out.line(format!(
+                    "✓ Verified {} ({} bytes, sha256 {}) and extracted it to {} ({} file{} checked against its manifest)",
+                    reference,
+                    thousands(res.size_bytes as i64),
+                    &res.sha256[..12],
+                    dir.display(),
+                    res.files.len(),
+                    if res.files.len() == 1 { "" } else { "s" }
+                ));
+                let fmt = res
+                    .manifest
+                    .get("format")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("");
+                let peft = fmt == "peft_lora"
+                    || (fmt.is_empty() && res.files.contains_key("adapter_config.json"));
+                if peft {
+                    let base = res
+                        .manifest
+                        .get("base_model_ref")
+                        .or_else(|| res.manifest.get("base_model"))
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("<base-model>");
+                    let name = reference.split('@').next().unwrap_or("adapter");
+                    out.line(format!(
+                        "  Serve it: vllm serve {} --enable-lora --max-lora-rank {} --lora-modules {}={}",
+                        base,
+                        vllm_max_lora_rank(dir),
+                        name,
+                        dir.display()
+                    ));
+                }
+            }
+            if let Some(a) = &res.archive {
+                out.line(format!(
+                    "✓ Saved verified bundle to {} ({} bytes)",
+                    a.display(),
+                    thousands(res.size_bytes as i64)
+                ));
+            }
+            out.done(&res)
+        }
+        ArtifactsCmd::Upload { path, import } => {
+            out.note(format!("Uploading {}", path.display()));
+            let job = c
+                .artifacts()
+                .upload(
+                    &path,
+                    &ArtifactUploadOptions {
+                        base: import.base.clone(),
+                        format: Some(import.format.clone()),
+                        name: import.name.clone(),
+                        idempotency_key: import.idempotency_key.clone(),
+                    },
+                )
+                .await?;
+            finish_import(ctx, &c, job, &import.wait).await
+        }
+        ArtifactsCmd::Import {
+            uri,
+            import,
+            integration,
+        } => {
+            let job = c
+                .artifacts()
+                .from_hf(
+                    &uri,
+                    &ArtifactHfOptions {
+                        base: import.base.clone(),
+                        format: Some(import.format.clone()),
+                        name: import.name.clone(),
+                        revision: None,
+                        integration,
+                        idempotency_key: import.idempotency_key.clone(),
+                    },
+                )
+                .await?;
+            finish_import(ctx, &c, job, &import.wait).await
+        }
+        ArtifactsCmd::ListImports { status, page: p } => {
+            let res = c
+                .artifacts()
+                .list_imports(status.as_deref(), &page(&p))
+                .await?;
+            out.table(
+                &["id", "name", "status", "base model", "artifact", "created"],
+                res.data
+                    .iter()
+                    .map(|j| {
+                        vec![
+                            j.id.clone(),
+                            j.name.clone(),
+                            j.status.to_string(),
+                            j.base_model.clone(),
+                            j.artifact_id.clone().unwrap_or_else(|| "-".into()),
+                            when(&j.created_at),
+                        ]
+                    })
+                    .collect(),
+            );
+            out.done(&res)
+        }
+        ArtifactsCmd::GetImport { id } => {
+            let j = c.artifacts().get_import(&id).await?;
+            out.kv(&[
+                ("id", j.id.clone()),
+                ("name", j.name.clone()),
+                ("status", j.status.to_string()),
+                ("base model", j.base_model.clone()),
+                ("format", j.format.to_string()),
+                (
+                    "artifact",
+                    j.artifact_id.clone().unwrap_or_else(|| "-".into()),
+                ),
+                ("error", j.error.clone().unwrap_or_else(|| "-".into())),
+            ]);
+            out.done(&j)
+        }
+        ArtifactsCmd::WaitImport { id, timeout } => {
+            let opts = WaitOptions::default().timeout(Duration::from_secs(timeout));
+            let a = c.artifacts().wait_import(&id, &opts).await?;
+            out.line(format!("✓ Registered artifact {}", a.reference()));
+            print_artifact(out, &a);
+            out.done(&a)
+        }
+    }
+}
+
+async fn finish_import(
+    ctx: &Ctx,
+    c: &grad_sdk::Client,
+    job: ArtifactImport,
+    wait: &ImportWaitArgs,
+) -> CliResult {
+    let out = &ctx.out;
+    if wait.no_wait {
+        out.line(format!(
+            "✓ Queued artifact import {} ({})",
+            job.id, job.name
+        ));
+        out.line(format!(
+            "  Check it with: grad artifacts get-import {}",
+            job.id
+        ));
+        return out.done(&job);
+    }
+    out.note(format!("Validating {} ({})", job.name, job.id));
+    let opts = WaitOptions::default().timeout(Duration::from_secs(wait.timeout));
+    let a = c.artifacts().wait_import(&job.id, &opts).await?;
+    out.line(format!("✓ Registered artifact {}", a.reference()));
+    print_artifact(out, &a);
+    out.done(&a)
+}
+
+/// The `--max-lora-rank` vLLM needs for the adapter in `dir`: its largest rank
+/// (`r`, or a `rank_pattern` override) rounded up to a value vLLM accepts.
+/// vLLM's default (16) refuses grad's default rank-32 adapters.
+fn vllm_max_lora_rank(dir: &std::path::Path) -> u32 {
+    const VLLM_RANKS: [u64; 9] = [1, 8, 16, 32, 64, 128, 256, 320, 512];
+    let config: serde_json::Value = std::fs::read(dir.join("adapter_config.json"))
+        .ok()
+        .and_then(|b| serde_json::from_slice(&b).ok())
+        .unwrap_or_default();
+    let pattern = config["rank_pattern"].as_object().into_iter().flatten();
+    let rank = std::iter::once(&config["r"])
+        .chain(pattern.map(|(_, r)| r))
+        .filter_map(|r| r.as_u64())
+        .max()
+        .unwrap_or(32);
+    VLLM_RANKS.into_iter().find(|&r| r >= rank).unwrap_or(rank) as u32
+}
+
+#[cfg(test)]
+mod tests {
+    use super::vllm_max_lora_rank;
+
+    #[test]
+    fn max_lora_rank_is_the_adapters_rank_rounded_up_to_one_vllm_accepts() {
+        let dir = std::env::temp_dir().join(format!("grad-rank-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let rank = |config: &str| {
+            std::fs::write(dir.join("adapter_config.json"), config).unwrap();
+            vllm_max_lora_rank(&dir)
+        };
+        assert_eq!(rank(r#"{"r": 32}"#), 32);
+        assert_eq!(rank(r#"{"r": 24}"#), 32);
+        assert_eq!(rank(r#"{"r": 4}"#), 8);
+        assert_eq!(rank(r#"{"r": 16, "rank_pattern": {"q_proj": 128}}"#), 128);
+        assert_eq!(rank("not json"), 32);
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(vllm_max_lora_rank(&dir), 32);
+    }
+}

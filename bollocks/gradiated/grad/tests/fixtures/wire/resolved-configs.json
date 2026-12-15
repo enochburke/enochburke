@@ -1,0 +1,500 @@
+{
+  "sft": {
+    "rule_version": "auto@2",
+    "dataset": "ds",
+    "dataset_version": 1,
+    "name": "run",
+    "recipe_kind": "sft",
+    "model": "test/tiny-qwen3",
+    "template_revision": "qwen3@3",
+    "adapter": {
+      "kind": "lora",
+      "rank": 32,
+      "alpha": 32,
+      "merge_on_export": false,
+      "train_multimodal_projector": false
+    },
+    "lr": 0.000177,
+    "lr_source": "auto@2: calibrated for test/tiny-qwen3 at batch 128, sqrt batch scaling",
+    "batch_size": 4,
+    "epochs": 1,
+    "schedule": "linear",
+    "warmup": 0.03,
+    "train_on": "last",
+    "thinking": "auto",
+    "preserve_thinking": false,
+    "reduction": "per_token",
+    "select": "best",
+    "checkpoint_every_steps": 1,
+    "eval_every_steps": 2,
+    "optimizer": {
+      "kind": "adamw",
+      "betas": [
+        0.8,
+        0.9
+      ],
+      "weight_decay": 0.1,
+      "grad_clip": 0.5
+    },
+    "checkpoint_ttl_days": 30,
+    "split": {
+      "strategy": "by_session",
+      "eval_fraction": 0.1,
+      "seed": 42,
+      "train_records": 20,
+      "eval_records": 4
+    },
+    "label_eval_id": null,
+    "base_artifact": null,
+    "recipe_params": {}
+  },
+  "dpo": {
+    "rule_version": "auto@2",
+    "dataset": "ds",
+    "dataset_version": 1,
+    "name": "run",
+    "recipe_kind": "dpo",
+    "model": "test/tiny-qwen3",
+    "template_revision": "qwen3@3",
+    "adapter": {
+      "kind": "lora",
+      "rank": 32,
+      "alpha": 32,
+      "merge_on_export": false,
+      "train_multimodal_projector": false
+    },
+    "lr": 0.0000177,
+    "lr_source": "auto@2: calibrated for test/tiny-qwen3 at batch 128, sqrt batch scaling",
+    "batch_size": 4,
+    "epochs": 1,
+    "schedule": "linear",
+    "warmup": 0.03,
+    "train_on": "last",
+    "thinking": "auto",
+    "preserve_thinking": false,
+    "reduction": "per_example",
+    "select": "best",
+    "checkpoint_every_steps": 1,
+    "eval_every_steps": 5,
+    "optimizer": {
+      "kind": "adamw",
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "weight_decay": 0,
+      "grad_clip": 1
+    },
+    "checkpoint_ttl_days": 30,
+    "split": {
+      "strategy": "by_group",
+      "eval_fraction": 0.1,
+      "seed": 42,
+      "train_records": 20,
+      "eval_records": 4
+    },
+    "label_eval_id": null,
+    "base_artifact": null,
+    "recipe_params": {
+      "loss": {
+        "kind": "dpo",
+        "beta": 0.3
+      }
+    }
+  },
+  "router": {
+    "rule_version": "auto@2",
+    "dataset": "ds",
+    "dataset_version": 1,
+    "name": "run",
+    "recipe_kind": "router",
+    "model": "test/tiny-qwen3",
+    "template_revision": "qwen3@3",
+    "adapter": {
+      "kind": "frozen_head"
+    },
+    "lr": 0.000177,
+    "lr_source": "unused: the router's MLP head trains at its own learning rates (3e-4 and 1e-3, early-stopped)",
+    "batch_size": 4,
+    "epochs": 1,
+    "schedule": "linear",
+    "warmup": 0.03,
+    "train_on": "last",
+    "thinking": "auto",
+    "preserve_thinking": false,
+    "reduction": "per_example",
+    "select": "best",
+    "checkpoint_every_steps": 1,
+    "eval_every_steps": 1,
+    "optimizer": {
+      "kind": "adamw",
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "weight_decay": 0,
+      "grad_clip": 1
+    },
+    "checkpoint_ttl_days": 30,
+    "split": {
+      "strategy": "by_session",
+      "eval_fraction": 0.15,
+      "seed": 42,
+      "train_records": 38,
+      "eval_records": 10
+    },
+    "label_eval_id": null,
+    "base_artifact": null,
+    "recipe_params": {
+      "pricing": {
+        "cheap/m": 0.001,
+        "strong/m": 0.01
+      },
+      "fallback": "strong/m",
+      "max_quality_drop": 0.05,
+      "max_seq_len": 2048,
+      "rubric": "ok",
+      "models": [
+        "cheap/m",
+        "strong/m"
+      ]
+    }
+  },
+  "cartridge": {
+    "rule_version": "auto@2",
+    "dataset": "ds",
+    "dataset_version": 1,
+    "name": "run",
+    "recipe_kind": "cartridge",
+    "model": "test/tiny-qwen3",
+    "template_revision": "qwen3@3",
+    "adapter": {
+      "kind": "prefix_kv",
+      "num_tokens": 16
+    },
+    "lr": 0.00177,
+    "lr_source": "auto@2: calibrated for test/tiny-qwen3 at batch 128, sqrt batch scaling",
+    "batch_size": 4,
+    "epochs": 1,
+    "schedule": "linear",
+    "warmup": 0.03,
+    "train_on": "last",
+    "thinking": "auto",
+    "preserve_thinking": false,
+    "reduction": "per_example",
+    "select": "best",
+    "checkpoint_every_steps": 1,
+    "eval_every_steps": 5,
+    "optimizer": {
+      "kind": "adamw",
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "weight_decay": 0,
+      "grad_clip": 1
+    },
+    "checkpoint_ttl_days": 30,
+    "split": {
+      "strategy": "by_session",
+      "eval_fraction": 0.1,
+      "seed": 42,
+      "train_records": 20,
+      "eval_records": 4
+    },
+    "label_eval_id": null,
+    "base_artifact": null,
+    "recipe_params": {
+      "context_text": "The capital of Testland is Tinytown.",
+      "num_tokens": 16,
+      "teacher": "test/tiny-qwen3-teacher",
+      "max_new_tokens": 5,
+      "slot_token": "<|fim_pad|>",
+      "loss": {
+        "kind": "top_k_kl_distill",
+        "top_k": 7
+      }
+    }
+  },
+  "distill": {
+    "rule_version": "auto@2",
+    "dataset": "ds",
+    "dataset_version": 1,
+    "name": "run",
+    "recipe_kind": "distill",
+    "model": "test/tiny-qwen3",
+    "template_revision": "qwen3@3",
+    "adapter": {
+      "kind": "lora",
+      "rank": 32,
+      "alpha": 32,
+      "merge_on_export": false,
+      "train_multimodal_projector": false
+    },
+    "lr": 0.000177,
+    "lr_source": "auto@2: calibrated for test/tiny-qwen3 at batch 128, sqrt batch scaling",
+    "batch_size": 4,
+    "epochs": 1,
+    "schedule": "linear",
+    "warmup": 0.03,
+    "train_on": "last",
+    "thinking": "auto",
+    "preserve_thinking": false,
+    "reduction": "per_example",
+    "select": "best",
+    "checkpoint_every_steps": 1,
+    "eval_every_steps": 5,
+    "optimizer": {
+      "kind": "adamw",
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "weight_decay": 0,
+      "grad_clip": 1
+    },
+    "checkpoint_ttl_days": 30,
+    "split": {
+      "strategy": "by_session",
+      "eval_fraction": 0.1,
+      "seed": 42,
+      "train_records": 20,
+      "eval_records": 4
+    },
+    "label_eval_id": null,
+    "base_artifact": null,
+    "recipe_params": {
+      "teacher": "test/tiny-qwen3-teacher",
+      "context_text": "The capital of Testland is Tinytown.",
+      "rollout": {
+        "kind": "on_policy",
+        "max_new_tokens": 6
+      },
+      "loss": {
+        "kind": "top_k_kl_distill",
+        "top_k": 5
+      },
+      "teacher_token_weight": 2
+    }
+  },
+  "reward": {
+    "rule_version": "auto@2",
+    "dataset": "ds",
+    "dataset_version": 1,
+    "name": "run",
+    "recipe_kind": "reward",
+    "model": "test/tiny-qwen3",
+    "template_revision": "qwen3@3",
+    "adapter": {
+      "kind": "lora",
+      "rank": 8,
+      "alpha": 16,
+      "merge_on_export": false,
+      "train_multimodal_projector": false
+    },
+    "lr": 0.000177,
+    "lr_source": "auto@2: calibrated for test/tiny-qwen3 at batch 128, sqrt batch scaling",
+    "batch_size": 4,
+    "epochs": 1,
+    "schedule": "linear",
+    "warmup": 0.03,
+    "train_on": "last",
+    "thinking": "auto",
+    "preserve_thinking": false,
+    "reduction": "per_example",
+    "select": "best",
+    "checkpoint_every_steps": 1,
+    "eval_every_steps": 6,
+    "optimizer": {
+      "kind": "adamw",
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "weight_decay": 0,
+      "grad_clip": 1
+    },
+    "checkpoint_ttl_days": 30,
+    "split": {
+      "strategy": "by_group",
+      "eval_fraction": 0.1,
+      "seed": 42,
+      "train_records": 22,
+      "eval_records": 2
+    },
+    "label_eval_id": null,
+    "base_artifact": null,
+    "recipe_params": {
+      "rubric": "ok"
+    }
+  },
+  "decision": {
+    "rule_version": "auto@2",
+    "dataset": "ds",
+    "dataset_version": 1,
+    "name": "run",
+    "recipe_kind": "decision",
+    "model": "test/tiny-linden",
+    "template_revision": "systemone@1",
+    "adapter": {
+      "kind": "frozen_head"
+    },
+    "lr": 0.000053,
+    "lr_source": "auto@2: calibrated for test/tiny-linden at batch 128, sqrt batch scaling",
+    "batch_size": 4,
+    "epochs": 1,
+    "schedule": "linear",
+    "warmup": 0.03,
+    "train_on": "last",
+    "thinking": "auto",
+    "preserve_thinking": false,
+    "reduction": "per_example",
+    "select": "best",
+    "checkpoint_every_steps": 1,
+    "eval_every_steps": 1,
+    "optimizer": {
+      "kind": "adamw",
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "weight_decay": 0,
+      "grad_clip": 1
+    },
+    "checkpoint_ttl_days": 30,
+    "split": {
+      "strategy": "by_session",
+      "eval_fraction": 0.15,
+      "seed": 42,
+      "train_records": 18,
+      "eval_records": 6
+    },
+    "label_eval_id": null,
+    "base_artifact": null,
+    "recipe_params": {
+      "max_seq_len": 2048
+    }
+  },
+  "embedding": {
+    "rule_version": "auto@2",
+    "dataset": "ds",
+    "dataset_version": 1,
+    "name": "run",
+    "recipe_kind": "embedding",
+    "model": "test/tiny-bert",
+    "template_revision": "bge@1",
+    "adapter": {
+      "kind": "encoder_full"
+    },
+    "lr": 0.0000177,
+    "lr_source": "auto@2: calibrated for test/tiny-bert at batch 128, sqrt batch scaling",
+    "batch_size": 4,
+    "epochs": 1,
+    "schedule": "linear",
+    "warmup": 0.03,
+    "train_on": "last",
+    "thinking": "auto",
+    "preserve_thinking": false,
+    "reduction": "per_example",
+    "select": "best",
+    "checkpoint_every_steps": 5,
+    "eval_every_steps": 5,
+    "optimizer": {
+      "kind": "adamw",
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "weight_decay": 0,
+      "grad_clip": 1
+    },
+    "checkpoint_ttl_days": 30,
+    "split": {
+      "strategy": "by_session",
+      "eval_fraction": 0.1,
+      "seed": 42,
+      "train_records": 20,
+      "eval_records": 4
+    },
+    "label_eval_id": null,
+    "base_artifact": null,
+    "recipe_params": {
+      "loss": {
+        "kind": "infonce",
+        "temp": 0.1
+      },
+      "pool": "cls",
+      "matryoshka_dims": [
+        16,
+        32
+      ],
+      "query_prefix": "query: ",
+      "doc_prefix": "doc: ",
+      "max_seq_len": 128
+    }
+  },
+  "grpo": {
+    "rule_version": "auto@2",
+    "dataset": "ds",
+    "dataset_version": 1,
+    "name": "run",
+    "recipe_kind": "grpo",
+    "model": "test/tiny-qwen3",
+    "template_revision": "qwen3@3",
+    "adapter": {
+      "kind": "lora",
+      "rank": 32,
+      "alpha": 32,
+      "merge_on_export": false,
+      "train_multimodal_projector": false
+    },
+    "lr": 0.0000177,
+    "lr_source": "auto@2: calibrated for test/tiny-qwen3 at batch 128, sqrt batch scaling",
+    "batch_size": 4,
+    "epochs": 1,
+    "schedule": "linear",
+    "warmup": 0.03,
+    "train_on": "last",
+    "thinking": "auto",
+    "preserve_thinking": false,
+    "reduction": "per_example",
+    "select": "best",
+    "checkpoint_every_steps": 1,
+    "eval_every_steps": 2,
+    "optimizer": {
+      "kind": "adamw",
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "weight_decay": 0,
+      "grad_clip": 1
+    },
+    "checkpoint_ttl_days": 30,
+    "split": {
+      "strategy": "by_session",
+      "eval_fraction": 0.1,
+      "seed": 42,
+      "train_records": 22,
+      "eval_records": 2
+    },
+    "label_eval_id": null,
+    "base_artifact": null,
+    "recipe_params": {
+      "validator": "math_equivalence",
+      "system_prompt": "Solve step by step.",
+      "group_size": 4,
+      "max_tokens": 16,
+      "temperature": 0.8,
+      "advantage": "dr_grpo",
+      "kl_coef": 0.05,
+      "skip_zero_var": false,
+      "max_steps": 2,
+      "loss": {
+        "kind": "grpo",
+        "clip_low": 0.15,
+        "clip_high": 0.28
+      }
+    }
+  }
+}
