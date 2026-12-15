@@ -1,0 +1,104 @@
+{
+  "texel_size": 16,
+  "atlas_width": 128,
+  "atlas_height": 32,
+  "interpolation": "nearest",
+  "blocks": [
+    {
+      "name": "martina_grass",
+      "texture": "martina_grass.png",
+      "atlas_x": 0,
+      "atlas_y": 0
+    },
+    {
+      "name": "martina_stone",
+      "texture": "martina_stone.png",
+      "atlas_x": 16,
+      "atlas_y": 0
+    },
+    {
+      "name": "martina_dirt",
+      "texture": "martina_dirt.png",
+      "atlas_x": 32,
+      "atlas_y": 0
+    },
+    {
+      "name": "martina_wood",
+      "texture": "martina_wood.png",
+      "atlas_x": 48,
+      "atlas_y": 0
+    },
+    {
+      "name": "martina_leaves",
+      "texture": "martina_leaves.png",
+      "atlas_x": 64,
+      "atlas_y": 0
+    },
+    {
+      "name": "martina_sand",
+      "texture": "martina_sand.png",
+      "atlas_x": 80,
+      "atlas_y": 0
+    },
+    {
+      "name": "martina_water",
+      "texture": "martina_water.png",
+      "atlas_x": 96,
+      "atlas_y": 0
+    },
+    {
+      "name": "martina_bedrock",
+      "texture": "martina_bedrock.png",
+      "atlas_x": 112,
+      "atlas_y": 0
+    },
+    {
+      "name": "martina_coal_ore",
+      "texture": "martina_coal_ore.png",
+      "atlas_x": 0,
+      "atlas_y": 16
+    },
+    {
+      "name": "martina_iron_ore",
+      "texture": "martina_iron_ore.png",
+      "atlas_x": 16,
+      "atlas_y": 16
+    },
+    {
+      "name": "martina_gold_ore",
+      "texture": "martina_gold_ore.png",
+      "atlas_x": 32,
+      "atlas_y": 16
+    },
+    {
+      "name": "martina_diamond_ore",
+      "texture": "martina_diamond_ore.png",
+      "atlas_x": 48,
+      "atlas_y": 16
+    },
+    {
+      "name": "martina_planks",
+      "texture": "martina_planks.png",
+      "atlas_x": 64,
+      "atlas_y": 16
+    },
+    {
+      "name": "martina_glass",
+      "texture": "martina_glass.png",
+      "atlas_x": 80,
+      "atlas_y": 16
+    },
+    {
+      "name": "martina_bricks",
+      "texture": "martina_bricks.png",
+      "atlas_x": 96,
+      "atlas_y": 16
+    },
+    {
+      "name": "martina_glowstone",
+      "texture": "martina_glowstone.png",
+      "atlas_x": 112,
+      "atlas_y": 16
+    }
+  ]
+}
