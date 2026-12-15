@@ -1,0 +1,49 @@
+//AD01J0001 JOB (ELASTIC,AD01,0001),'LEDGER OF ARRIVALS',
+//             CLASS=A,MSGCLASS=X,MSGLEVEL=(1,1),REGION=0M,
+//             NOTIFY=&SYSUID
+//*******************************************************************
+//* AD01J0001 : THE RECORDING DECK OF THE LEDGER OF ARRIVALS.       *
+//* THE ARRIVAL IS COMPILED, LINKED AND RUN ONCE. THE LEDGER READS  *
+//* THE ARRIVAL, WRITES IT IN THE BOOK, READS IT BACK AND WRITES IT *
+//* AGAIN. THE RUN ENDS WHEN THE INPUT IS RETURNED WHOLE.           *
+//*******************************************************************
+//JOBLIB   DD DSN=ELASTIC.PROD.LOADLIB,DISP=SHR
+//STEP010  EXEC PGM=IKJEFT01,REGION=0M
+//SYSTSPRT DD SYSOUT=*
+//SYSPRINT DD SYSOUT=*
+//SYSOUT   DD SYSOUT=*
+//SYSTSIN  DD *
+  DSN SYSTEM(DB2P)
+  RUN PROGRAM(AD010000) PLAN(AD01PLAN)
+  END
+/*
+//*******************************************************************
+//* STEP020 : THE COMPILE OF THE MASTERPIECE, FIXED FORMAT.         *
+//*******************************************************************
+//STEP020  EXEC PGM=IGYCRCTL,PARM='LIB,NOSEQ',REGION=0M
+//STEPLIB  DD DSN=IGY.SIGYCOMP,DISP=SHR
+//SYSIN    DD DSN=ELASTIC.SRC.D.IDTLEDGR(AD010000),DISP=SHR
+//SYSLIB   DD DSN=ELASTIC.SRC.C.COPYBOOK,DISP=SHR
+//SYSLIN   DD DSN=&&OBJ,DISP=(NEW,PASS),UNIT=SYSDA,
+//            SPACE=(TRK,(3,3))
+//SYSPRINT DD SYSOUT=*
+//SYSUT1   DD UNIT=SYSDA,SPACE=(CYL,(1,1))
+//SYSUT2   DD UNIT=SYSDA,SPACE=(CYL,(1,1))
+//*******************************************************************
+//* STEP030 : THE LINK. THE OBJECT DECK IS BOUND AND THE COVENANT   *
+//* IS SEALED WITH THE ENTRY POINT NAMED AFTER THE PROGRAM.         *
+//*******************************************************************
+//STEP030  EXEC PGM=IEWL,PARM='LIST,MAP',REGION=0M
+//SYSLIN   DD DSN=&&OBJ,DISP=(OLD,DELETE)
+//SYSLMOD  DD DSN=ELASTIC.PROD.LOADLIB(AD010000),DISP=SHR
+//SYSPRINT DD SYSOUT=*
+//SYSUT1   DD UNIT=SYSDA,SPACE=(CYL,(1,1))
+//*******************************************************************
+//* STEP040 : THE RECORD OF THE RUN. THE SYSOUT IS KEPT FOR THE     *
+//* LEDGER, WHICH WILL READ IT BACK AND WRITE IT AGAIN.             *
+//*******************************************************************
+//STEP040  EXEC PGM=IEBGENER
+//SYSUT1   DD DSN=ELASTIC.PROD.SYSOUT.AD01,DISP=SHR
+//SYSUT2   DD SYSOUT=*
+//SYSPRINT DD SYSOUT=*
+//SYSIN    DD DUMMY
