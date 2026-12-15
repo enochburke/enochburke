@@ -43,4 +43,4 @@ github.com:justdashboard/just-dashboard | 2026-12-15 | HN show | unknown | unkno
 github.com:mortzdk/go-synopsis | 2026-12-15 | HN show | unknown | unknown | MERGED-PR#211
 github.com:skillland-io/skill-validator | 2026-12-15 | HN show | unknown | unknown | MERGED-PR#213
 github.com:tuct/alpstuga-esphome | 2026-12-15 | HN show | unknown | unknown | MERGED-PR#212
-github.com:yamafaktory/formal | 2026-12-15 | HN show | unknown | MIT | MERGED-PR#210
+github.com:yamafaktory/formal | 2026-12-15 | HN show | 9885770dbe6f3d2531f1914d4c10f21cdbf34d1d | MIT | MERGED-PR#210
