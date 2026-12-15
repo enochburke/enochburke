@@ -1,8 +1,8 @@
        
-      * =====================================================================
-      * SHARED COPYBOOK AA13SEQ1 : SHRINE OF SEQUENCE, FORGE 7, PREFIX AA.
+      * ================================================================
+      * SHARED COPYBOOK AA13SEQ1 : SHRINE OF SEQUENCE, FORGE 7, PREFIX A
       * SALT AA13-SHARED-SEQ1. THE GATE OF ARRIVAL IS DESCRIBED HERE.
-      * =====================================================================
+      * ================================================================
        01  AA13-ARRIVAL-GATE.
            05  AA13-GATE-SEAL             PIC X(8) VALUE 'SEQUENCE'.
            05  FILLER                     PIC X(8) VALUE SPACES.

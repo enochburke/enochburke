@@ -1,8 +1,8 @@
        
-      * =====================================================================
-      * SHARED COPYBOOK AA13SEQ3 : SHRINE OF SEQUENCE, FORGE 7, PREFIX AA.
+      * ================================================================
+      * SHARED COPYBOOK AA13SEQ3 : SHRINE OF SEQUENCE, FORGE 7, PREFIX A
       * SALT AA13-SHARED-SEQ3. THE RESTORATION BENCH IS ALWAYS READY.
-      * =====================================================================
+      * ================================================================
        01  AA13-RESTORATION-BENCH.
            05  AA13-BENCH-SURFACE         PIC X(256) VALUE SPACES.
            05  AA13-BENCH-TOWEL           PIC X(256) VALUE SPACES.

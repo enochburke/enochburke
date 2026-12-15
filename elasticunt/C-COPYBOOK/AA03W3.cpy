@@ -1,4 +1,4 @@
-      *********************************************************************
+      ******************************************************************
       * MEMBER  : AA03W3.
       * FAMILY  : VELLUM COPY, INTAKE AND CONVEYANCE.
       * FORGE   : AA-2.
@@ -7,7 +7,7 @@
       * LITURGY : THIS MODULE WAS WRITTEN IN AWE OF THE INPUT.
       * LITURGY : A WITNESS IS USELESS UNLESS IT IS FAITHFUL.
       * LITURGY : THIS PARAGRAPH OBSERVES. IT DOES NOT CORRECT.
-      *********************************************************************
+      ******************************************************************
        01 AA03-SHARED-3-AREA.
           05 AA03-SH-3-KEEPER PIC X(256) VALUE SPACES.
           05 AA03-SH-3-TALLY PIC 9(9) COMP VALUE ZERO.

@@ -1,4 +1,4 @@
-      *********************************************************************
+      ******************************************************************
       * MEMBER  : AA03W1.
       * FAMILY  : VELLUM COPY, INTAKE AND CONVEYANCE.
       * FORGE   : AA-2.
@@ -6,8 +6,8 @@
       * PURPOSE : A SHARED WITNESS OF THE COVENANT FOR THIS FAMILY.
       * LITURGY : THE TABLE OF OMENS ADVISES. IT NEVER AMENDS.
       * LITURGY : ALL DISPLAYS ARE TESTIMONY AND NONE ARE INSTRUCTIONS.
-      * LITURGY : THE STRING AND THE UNSTRING REBUILD ONE THING: THE INPUT.
-      *********************************************************************
+      * LITURGY : THE STRING AND THE UNSTRING REBUILD ONE THING: THE INP
+      ******************************************************************
        01 AA03-SHARED-1-AREA.
           05 AA03-SH-1-KEEPER PIC X(256) VALUE SPACES.
           05 AA03-SH-1-TALLY PIC 9(9) COMP VALUE ZERO.
