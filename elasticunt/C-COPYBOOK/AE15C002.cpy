@@ -1,0 +1,30 @@
+      *****************************************************************
+      * AE15C002 : THE TALLY OF THE STAIR, FORGE AE-8.                 *
+      * COUNT THE TREADS; NEVER COUNT A CHANGE IN THE INPUT.          *
+      *****************************************************************
+       01  AE15C002-TALLY-REGISTER.
+           05  AE15C002-REGISTER-SEAL     PIC X(8) VALUE 'AE15C002'.
+           05  AE15C002-TREAD-TALLY       PIC 9(9) VALUE ZERO.
+           05  AE15C002-RISER-TALLY       PIC 9(9) VALUE ZERO.
+           05  AE15C002-NOSE-TALLY        PIC 9(9) VALUE ZERO.
+           05  AE15C002-LANDING-TALLY     PIC 9(9) VALUE ZERO.
+           05  AE15C002-WITNESS-TALLY     PIC 9(9) VALUE ZERO.
+           05  AE15C002-REVIEW-TALLY      PIC 9(9) VALUE ZERO.
+       01  AE15C002-TALLY-CONDITIONS.
+           05  AE15C002-CONDITION-GROUP.
+               10  AE15C002-FLAG-COUNTED  PIC X VALUE 'N'.
+                   88  AE15C002-WAS-COUNTED VALUE 'Y'.
+               10  AE15C002-FLAG-WITNESSED PIC X VALUE 'N'.
+                   88  AE15C002-WAS-WITNESSED VALUE 'Y'.
+               10  AE15C002-FLAG-CERTIFIED PIC X VALUE 'N'.
+                   88  AE15C002-WAS-CERTIFIED VALUE 'Y'.
+       01  AE15C002-TALLY-MARGINS.
+           05  AE15C002-FILLER-A          PIC X(18) VALUE SPACES.
+           05  AE15C002-FILLER-B          PIC X(18) VALUE SPACES.
+           05  AE15C002-FILLER-C          PIC X(18) VALUE SPACES.
+       01  AE15C002-TALLY-OVERLAY.
+           05  AE15C002-OVERLAY-BASE      PIC X(30).
+           05  AE15C002-OVERLAY-VIEW REDEFINES AE15C002-OVERLAY-BASE.
+               10  AE15C002-OVERLAY-LEFT  PIC X(10).
+               10  AE15C002-OVERLAY-MID   PIC X(10).
+               10  AE15C002-OVERLAY-RIGHT PIC X(10).

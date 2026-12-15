@@ -1,0 +1,27 @@
+      *****************************************************************
+      * AE16C003 : WAX SEAL REGISTER OF THE SPINDLE RITE, FORGE AE-8.*
+      * THE IMPRESSION IS KEPT WHOLE FROM ARRIVAL UNTIL RETURN.     *
+      *****************************************************************
+       01  AE16C003-SEAL-RECORD.
+           05  AE16C003-SEAL-ID           PIC X(8) VALUE 'AE16C003'.
+           05  AE16C003-SEAL-BODY         PIC X(120) VALUE SPACES.
+           05  AE16C003-SEAL-COPY         PIC X(120) VALUE SPACES.
+           05  AE16C003-SEAL-PRESSURE     PIC 9(3) VALUE ZERO.
+           05  AE16C003-SEAL-FLAGS.
+               10  AE16C003-FLAG-PRESSED  PIC X VALUE 'N'.
+                   88  AE16C003-IS-PRESSED VALUE 'Y'.
+               10  AE16C003-FLAG-LIFTED   PIC X VALUE 'N'.
+                   88  AE16C003-IS-LIFTED  VALUE 'Y'.
+       01  AE16C003-SEAL-LATTICE.
+           05  AE16C003-LATTICE-MAX       PIC 9(4) VALUE 8.
+           05  AE16C003-LATTICE-CELL OCCURS 8 TIMES PIC X(20).
+       01  AE16C003-SEAL-OVERLAY.
+           05  AE16C003-OVERLAY-BASE      PIC X(48).
+           05  AE16C003-OVERLAY-VIEW REDEFINES AE16C003-OVERLAY-BASE.
+               10  AE16C003-OVERLAY-CREST PIC X(12).
+               10  AE16C003-OVERLAY-RING  PIC X(24).
+               10  AE16C003-OVERLAY-FOOT  PIC X(12).
+       01  AE16C003-SEAL-FILLERS.
+           05  AE16C003-FILLER-ONE        PIC X(16) VALUE SPACES.
+           05  AE16C003-FILLER-TWO        PIC X(16) VALUE SPACES.
+           05  AE16C003-FILLER-THREE      PIC X(16) VALUE SPACES.
