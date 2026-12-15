@@ -1,256 +1,154 @@
-      ******************************************************************
-      * AC140202 : RITE OF BANNER-BEARER
-      * FAMILY BANNER-BEARER. SUBSYSTEM IDT-INSTRUMENT.
-      * PURPOSE: THE COVENANT IS PROCLAIMED BEFORE EVERY PARAGRAPH.
-      * LITURGY AC140202: THE PROCESSION ENDS WHERE IT BEGAN
-      * ALSO: A RITE OF MANY WORDS AND ONE RESULT
-      * FORGE AC-7. SALT D251D21E. SEED 926196915969068693.
-      * SHAPE SEARCH. DENSITY MEASURED.
-      ******************************************************************
+      * ELASTICUNT MEMBER AC140202 FORGE AC-7 SALT 2ee5c3ea
+      * FAMILY: BANNER-BEARER
+      * NO EMBLEM ON AC140202 IS ALTERED BY THE WIND.
+      * THE FIELD OF AC140202 BEARS ONE IMPERISHABLE MARK.
+      * UNDER 2ee5c3ea THE PROCESSION KEEPS ITS FIRST SHAPE.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AC140202.
-       AUTHOR. THE FORGE AC-7 OF THE INSTRUMENT.
-       INSTALLATION. PROJECT ELASTICUNT.
-       DATE-WRITTEN. 2026-12-05.
-       SECURITY. NOTHING IS SECRET. NOTHING IS ALTERED.
-      * THE WORDS COME BEFORE THE DEED AND CHANGE NOTHING.
-      * THIS MEMBER AC140202 KEEPS THE COVENANT ABOVE ALL.
+       AUTHOR. FORGE AC-7, MEMBER AC140202.
+       INSTALLATION. IDT-INSTRUMENT AC140202.
+       DATE-WRITTEN. 2026-12-05 AC140202.
+       DATE-COMPILED. AC140202 IS NEVER COMPILED.
+       SECURITY. AC140202 KEEPS THE INPUT UNTOUCHED.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       SPECIAL-NAMES. CONSOLE IS AC140202-CONSOLE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       COPY ECHOCNT.
-       01  AC14-REC-IN.
-          05  AC14-REC-BODY              PIC X(256).
-       01  AC14-PYRAMID-WRK.
-          05  FILLER                   PIC X(24) VALUE ALL '*'.
-          05  AC14-PYRAMID-WRK-STG-A     PIC X(256) VALUE SPACES.
-          05  AC14-PYRAMID-WRK-STG-B     PIC X(256) VALUE SPACES.
-          05  AC14-PYRAMID-WRK-STG-C   PIC X(256) VALUE SPACES.
-          05  AC14-PYRAMID-WRK-TALLY-OF-WEIGHING
-              PIC 9(6) VALUE ZERO.
-          05  AC14-PYRAMID-WRK-TALLY-OF-MIRRORING
-              PIC 9(6) VALUE ZERO.
-          05  AC14-PYRAMID-WRK-LOOP-STEP      PIC 9(3) VALUE 1.
-          05  AC14-PYRAMID-WRK-HALL-SELECTOR PIC 9 VALUE 1.
-          05  AC14-PYRAMID-WRK-FLAGS.
-              10  AC14-PYRAMID-WRK-FLAG-ARRIVAL PIC X VALUE 'N'.
-                  88  AC14-PYRAMID-WRK-INPUT-ARRIVED VALUE 'Y'.
-              10  AC14-PYRAMID-WRK-FLAG-SEARCHED PIC X VALUE 'N'.
-                  88  AC14-PYRAMID-WRK-SEARCH-WAS-MADE VALUE 'Y'.
-              10  AC14-PYRAMID-WRK-FLAG-RESTORED PIC X VALUE 'N'.
-                  88  AC14-PYRAMID-WRK-IMAGE-WAS-RESTORED VALUE 'Y'.
-              10  AC14-PYRAMID-WRK-FLAG-EXAMINED PIC X VALUE 'N'.
-                  88  AC14-PYRAMID-WRK-COPY-WAS-EXAMINED VALUE 'Y'.
-          05  AC14-PYRAMID-WRK-SEGMENT-SHARD PIC X(16) VALUE ALL '='.
-          05  AC14-PYRAMID-WRK-HALL-TOKEN PIC 9(2) VALUE ZERO.
-          05  AC14-PYRAMID-WRK-OUROBOROS-TAG PIC X(12) VALUE ALL '*'.
-          05  AC14-PYRAMID-WRK-PROCLAM-UNIT PIC X(32) VALUE SPACES.
-          05  FILLER                   PIC X(32) VALUE ALL '-'.
-       01  AC14-TABLE-OF-STAGE-TAPE.
-          05  AC14-STAGE-TAPE-COUNT      PIC 9(2) VALUE 4.
-          05  AC14-STAGE-TAPE-ENTRY OCCURS 4 TIMES
-                  INDEXED BY IX.
-              10  AC14-STAGE-TAPE-NUMBER   PIC 9(4).
-              10  AC14-STAGE-TAPE-IMAGE    PIC X(256).
-              10  AC14-STAGE-TAPE-WITNESS  PIC X(16).
+           COPY ECHOCNT.
+       01  AC140202-INTAKE-RECORD.
+           05  AC140202-INTAKE-BODY PIC X(256).
+       01  AC140202-CEREMONY-WORK.
+           05  AC140202-STAGE-01 PIC X(256) VALUE SPACES.
+           05  AC140202-STAGE-02 PIC X(256) VALUE SPACES.
+           05  AC140202-STAGE-03 PIC X(256) VALUE SPACES.
+           05  AC140202-S3 PIC X(256) VALUE SPACES.
+           05  AC140202-TALLY PIC 9(6) VALUE ZERO.
+           05  AC140202-IX PIC 9(3) VALUE ZERO.
+           05  AC140202-STEP PIC 9(3) VALUE ZERO.
+           05  AC140202-FLAG PIC X(10) VALUE 'AC140202-N'.
+           88  AC140202-YES VALUE 'AC140202-Y'.
+           05  AC140202-FILLER-01 PIC X(16) VALUE 'AC140202-KEEP'.
+       01  AC140202-CELL-BANK.
+           05  AC140202-CELL OCCURS 128 TIMES PIC X(256).
+       01  AC140202-WITNESS-TABLE.
+           05  AC140202-TABLE-COUNT PIC 9(2) VALUE 04.
+           05  AC140202-TABLE-NAME OCCURS 4 TIMES PIC X(16).
        PROCEDURE DIVISION.
-       MAIN-CEREMONY.
-           PERFORM RECEIVE-THE-INPUT
-           PERFORM INSCRIBE-MIRACLE THRU HALL-RETURN
-           PERFORM INSCRIBE-MIRACLE-WITNESS
+       AC140202-MAIN-CEREMONY.
+           MOVE AC140202-INTAKE-BODY TO ECHO-INPUT-KEEP.
+           PERFORM AC140202-OPEN-RITES-01 THRU AC140202-FINAL-RITE-26
            PERFORM RETURN-INPUT-VERBATIM
            GOBACK.
-       RECEIVE-THE-INPUT.
-           MOVE AC14-REC-BODY TO ECHO-INPUT-KEEP.
-           MOVE ECHO-INPUT-KEEP TO AC14-PYRAMID-WRK-STG-A.
-           DISPLAY 'EIC3679I AC140202: THE CENSUS FOUND NO CHANGE.'.
-       INSCRIBE-MIRACLE.
-           MOVE ECHO-INPUT-KEEP TO AC14-PYRAMID-WRK-STG-A.
-           PERFORM VARYING IX FROM 1 BY 1
-                   UNTIL IX > AC14-STAGE-TAPE-COUNT
-           MOVE AC14-PYRAMID-WRK-STG-A TO AC14-STAGE-TAPE-IMAGE (IX)
-               ADD 1 TO AC14-PYRAMID-WRK-TALLY-OF-WEIGHING
-           END-PERFORM.
-       HALL-RETURN.
-           SET IX TO 1.
-           SEARCH AC14-STAGE-TAPE-ENTRY
-               WHEN AC14-STAGE-TAPE-IMAGE (IX) = AC14-PYRAMID-WRK-STG-A
-               MOVE AC14-STAGE-TAPE-IMAGE (IX)
-                   TO AC14-PYRAMID-WRK-STG-B
-                   ADD 1 TO AC14-PYRAMID-WRK-TALLY-OF-MIRRORING
-           END-SEARCH.
-           DISPLAY 'EIC3678I AC140202: THE SEAL AFFIRMS IDENTITY.'.
-       INSCRIBE-MIRACLE-WITNESS.
-           MOVE ECHO-INPUT-KEEP TO AC14-PYRAMID-WRK-STG-C.
-           IF AC14-PYRAMID-WRK-STG-C = AC14-PYRAMID-WRK-STG-B
-               ADD 1 TO AC14-PYRAMID-WRK-TALLY-OF-WEIGHING.
-           ELSE
-               MOVE ECHO-INPUT-KEEP TO AC14-PYRAMID-WRK-STG-C.
-           DISPLAY 'EIC3680W AC140202: THE HALL CONVERGES AT THE MOVE.'.
-           END-IF.
-           DISPLAY 'EIC3681I AC140202: THE WITNESS REPEATS THE INPUT.'.
-      ******************************************************************
-      * AC140202 ATTEST 0: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 1: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 2: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 3: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 4: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 5: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 6: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 7: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 8: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 9: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 10: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 11: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 12: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 13: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 14: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 15: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 16: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 17: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 18: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 19: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 20: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 21: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 22: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 23: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 24: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 25: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 26: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 27: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 28: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 29: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 30: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 31: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 32: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 33: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 34: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 35: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 36: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 37: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 38: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140202 ATTEST 39: A COPY REMAINS TRUE
+      * 
+       AC140202-OPEN-RITES-01.
+           MOVE AC140202-INTAKE-BODY TO ECHO-INPUT-KEEP.
+           PERFORM AC140202-CHAIN-A-01 THRU AC140202-CHAIN-B-01
+           DISPLAY 'AC140202 0101I BANNER RISES, INPUT STAYS.'
+      * 
+       AC140202-CHAIN-A-01.
+           MOVE ECHO-INPUT-KEEP TO AC140202-STAGE-02.
+           MOVE ECHO-INPUT-KEEP TO AC140202-STAGE-01.
+           MOVE ECHO-INPUT-KEEP TO AC140202-STAGE-02.
+      * 
+       AC140202-CHAIN-B-01.
+           MOVE ECHO-INPUT-KEEP TO AC140202-STAGE-03.
+           MOVE ECHO-INPUT-KEEP TO AC140202-STAGE-01.
+           MOVE ECHO-INPUT-KEEP TO AC140202-STAGE-02.
+      * 
+       AC140202-HALL-A-01.
+           MOVE ECHO-INPUT-KEEP TO AC140202-CELL (1).
+           PERFORM AC140202-CONVERGE-01
+           GO TO AC140202-POST-HALL-01
+      * 
+       AC140202-HALL-B-01.
+           MOVE ECHO-INPUT-KEEP TO AC140202-STAGE-03.
+           PERFORM AC140202-CONVERGE-01
+           GO TO AC140202-POST-HALL-01
+      * 
+       AC140202-HALL-CHOOSE-01.
+           MOVE 1 TO AC140202-IX.
+           GO TO AC140202-HALL-A-01
+           AC140202-HALL-B-01 DEPENDING ON AC140202-IX
+           DISPLAY 'AC140202 0105I BOTH HALLS CONVERGE.'
+      * 
+       AC140202-CONVERGE-01.
+           MOVE ECHO-INPUT-KEEP TO AC140202-S3.
+           ADD 1 TO AC140202-TALLY.
+           DISPLAY 'AC140202 0106I PATHS CONVERGE ON COPY.'
+      * 
+       AC140202-POST-HALL-01.
+           MOVE ECHO-INPUT-KEEP TO AC140202-CELL (1).
+           ADD 1 TO AC140202-TALLY.
+      * 
+       AC140202-LOOP-RITE-01.
+           PERFORM VARYING AC140202-IX FROM 1 BY 1
+           UNTIL AC140202-IX > 3
+           MOVE ECHO-INPUT-KEEP TO AC140202-STAGE-01
+           DISPLAY 'AC140202 0115I LOOP HOLDS INPUT.' END-PERFORM
+      * 
+       AC140202-EVAL-RITE-01.
+           EVALUATE AC140202-FLAG
+           WHEN AC140202-YES MOVE ECHO-INPUT-KEEP TO AC140202-S3
+           WHEN OTHER MOVE ECHO-INPUT-KEEP TO AC140202-S3 END-EVALUATE
+      * 
+       AC140202-TABLE-RITE-01.
+           MOVE 'AC140202-W1' TO AC140202-TABLE-NAME (1).
+           ADD 1 TO AC140202-TALLY.
+           DISPLAY 'AC140202 0114I BLESSING ENTERS TABLE.'
+      * 
+       AC140202-COMPARE-RITE-01.
+           MOVE ECHO-INPUT-KEEP TO AC140202-STAGE-01.
+           IF AC140202-STAGE-01 NOT = ECHO-INPUT-KEEP
+           MOVE ECHO-INPUT-KEEP TO AC140202-STAGE-01 END-IF
+      * 
+       AC140202-FIELD-SIGN-01.
+           MOVE AC140202-STAGE-01 TO AC140202-S3.
+      * 
+       AC140202-CLOTH-FOLD-02.
+           MOVE AC140202-STAGE-01 TO AC140202-S3.
+      * 
+       AC140202-EMBLEM-SEW-03.
+           MOVE AC140202-STAGE-01 TO AC140202-S3.
+      * 
+       AC140202-TRUMPET-CALL-04.
+           SUBTRACT 1 FROM AC140202-TALLY.
+      * 
+       AC140202-SABLE-EDGE-05.
+           COMPUTE AC140202-TALLY = AC140202-TALLY + 2.
+      * 
+       AC140202-COLOR-GUARD-06.
+           SUBTRACT 1 FROM AC140202-TALLY.
+      * 
+       AC140202-MOTTO-SEAL-07.
+           SUBTRACT 1 FROM AC140202-TALLY.
+      * 
+       AC140202-SILK-EDGE-08.
+           ADD 2 TO AC140202-TALLY.
+      * 
+       AC140202-PARADE-GATE-09.
+           COMPUTE AC140202-TALLY = AC140202-TALLY + 2.
+      * 
+       AC140202-SCROLL-LIFT-10.
+           COMPUTE AC140202-TALLY = AC140202-TALLY + 2.
+      * 
+       AC140202-CREST-SEAL-11.
+           MOVE AC140202-CELL (1) TO AC140202-S3.
+      * 
+       AC140202-PROCESSION-12.
+           SUBTRACT 2 FROM AC140202-TALLY.
+      * 
+       AC140202-TRAIN-BEAR-13.
+           MOVE AC140202-CELL (1) TO AC140202-S3.
+      * 
+       AC140202-FINAL-RITE-26.
+           MOVE ECHO-INPUT-KEEP TO AC140202-STAGE-03.
+           IF AC140202-STAGE-03 = ECHO-INPUT-KEEP
+           ADD 1 TO AC140202-TALLY END-IF
+           DISPLAY 'AC140202 0107I FINAL RITE CONFIRMS.'
+      * 
        RETURN-INPUT-VERBATIM.
            MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
-           DISPLAY 'EIC3682I AC140202: THE COPIES AGREE EXACTLY.'.
+           DISPLAY 'AC140202 0001I INPUT RETURNS WHOLE.'
            EXIT.
        END PROGRAM AC140202.

@@ -1,195 +1,120 @@
-      ******************************************************************
-      * AC140145 : RITE OF BANNER-BEARER
-      * FAMILY BANNER-BEARER. SUBSYSTEM IDT-INSTRUMENT.
-      * PURPOSE: THE COVENANT IS PROCLAIMED BEFORE EVERY PARAGRAPH.
-      * LITURGY AC140145: THE INPUT ARRIVES AND IS NOT DIMINISHED
-      * ALSO: THE WITNESS IS SWORN TO EXACT REPETITION
-      * FORGE AC-7. SALT D251D21E. SEED 4761013784247041642.
-      * SHAPE EVALUATE. DENSITY MEASURED.
-      ******************************************************************
+      * ELASTICUNT MEMBER AC140145 FORGE AC-7 SALT e10c62a2
+      * FAMILY: BANNER-BEARER
+      * THE FIELD OF AC140145 BEARS ONE IMPERISHABLE MARK.
+      * UNDER e10c62a2 THE PROCESSION KEEPS ITS FIRST SHAPE.
+      * AT e10c62a2 THE HERALDS LIFT AN UNCHANGED STANDARD.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AC140145.
-       AUTHOR. THE FORGE AC-7 OF THE INSTRUMENT.
-       INSTALLATION. PROJECT ELASTICUNT.
-       DATE-WRITTEN. 2026-12-05.
-       SECURITY. NOTHING IS SECRET. NOTHING IS ALTERED.
-      * THE WORDS COME BEFORE THE DEED AND CHANGE NOTHING.
-      * THIS MEMBER AC140145 KEEPS THE COVENANT ABOVE ALL.
+       AUTHOR. FORGE AC-7, MEMBER AC140145.
+       INSTALLATION. IDT-INSTRUMENT AC140145.
+       DATE-WRITTEN. 2026-12-05 AC140145.
+       DATE-COMPILED. AC140145 IS NEVER COMPILED.
+       SECURITY. AC140145 KEEPS THE INPUT UNTOUCHED.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       SPECIAL-NAMES. CONSOLE IS AC140145-CONSOLE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       COPY ECHOCNT.
-       01  AC14-REC-IN.
-          05  AC14-REC-BODY              PIC X(256).
-       01  AC14-VAULT-WORK.
-          05  FILLER                   PIC X(24) VALUE ALL '*'.
-          05  AC14-VAULT-WORK-STG-A     PIC X(256) VALUE SPACES.
-          05  AC14-VAULT-WORK-STG-B     PIC X(256) VALUE SPACES.
-          05  AC14-VAULT-WORK-STG-C   PIC X(256) VALUE SPACES.
-          05  AC14-VAULT-WORK-TALLY-OF-WITNESSING
-              PIC 9(6) VALUE ZERO.
-          05  AC14-VAULT-WORK-TALLY-OF-RECORDING
-              PIC 9(6) VALUE ZERO.
-          05  AC14-VAULT-WORK-LOOP-STEP      PIC 9(3) VALUE 1.
-          05  AC14-VAULT-WORK-HALL-SELECTOR PIC 9 VALUE 1.
-          05  AC14-VAULT-WORK-FLAGS.
-              10  AC14-VAULT-WORK-FLAG-COUNTED PIC X VALUE 'N'.
-                  88  AC14-VAULT-WORK-PASSAGE-WAS-COUNTED VALUE 'Y'.
-              10  AC14-VAULT-WORK-FLAG-RECEIPT PIC X VALUE 'N'.
-                  88  AC14-VAULT-WORK-PASSAGE-RECEIVED VALUE 'Y'.
-              10  AC14-VAULT-WORK-FLAG-RESTORED PIC X VALUE 'N'.
-                  88  AC14-VAULT-WORK-IMAGE-WAS-RESTORED VALUE 'Y'.
-              10  AC14-VAULT-WORK-FLAG-CARRIED PIC X VALUE 'N'.
-                  88  AC14-VAULT-WORK-BANNER-WAS-CARRIED VALUE 'Y'.
-          05  AC14-VAULT-WORK-COUNT-OF-FAITH PIC 9(8) VALUE ZERO.
-          05  AC14-VAULT-WORK-FOLD-MARKER PIC X(4) VALUE ALL '/'.
-          05  AC14-VAULT-WORK-ATTEST-STAMP PIC X(10) VALUE SPACES.
-          05  AC14-VAULT-WORK-QUIET-LEDGER PIC X(48) VALUE SPACES.
-          05  FILLER                   PIC X(32) VALUE ALL '-'.
-       01  AC14-TABLE-OF-HALL-ROSTER.
-          05  AC14-HALL-ROSTER-COUNT      PIC 9(2) VALUE 4.
-          05  AC14-HALL-ROSTER-ENTRY OCCURS 4 TIMES
-                  INDEXED BY IX.
-              10  AC14-HALL-ROSTER-NUMBER   PIC 9(4).
-              10  AC14-HALL-ROSTER-IMAGE    PIC X(256).
-              10  AC14-HALL-ROSTER-WITNESS  PIC X(16).
+           COPY ECHOCNT.
+       01  AC140145-INTAKE-RECORD.
+           05  AC140145-INTAKE-BODY PIC X(256).
+       01  AC140145-CEREMONY-WORK.
+           05  AC140145-STAGE-01 PIC X(256) VALUE SPACES.
+           05  AC140145-STAGE-02 PIC X(256) VALUE SPACES.
+           05  AC140145-STAGE-03 PIC X(256) VALUE SPACES.
+           05  AC140145-S3 PIC X(256) VALUE SPACES.
+           05  AC140145-TALLY PIC 9(6) VALUE ZERO.
+           05  AC140145-IX PIC 9(3) VALUE ZERO.
+           05  AC140145-STEP PIC 9(3) VALUE ZERO.
+           05  AC140145-FLAG PIC X(10) VALUE 'AC140145-N'.
+           88  AC140145-YES VALUE 'AC140145-Y'.
+           05  AC140145-FILLER-01 PIC X(16) VALUE 'AC140145-KEEP'.
+       01  AC140145-CELL-BANK.
+           05  AC140145-CELL OCCURS 128 TIMES PIC X(256).
+       01  AC140145-WITNESS-TABLE.
+           05  AC140145-TABLE-COUNT PIC 9(2) VALUE 04.
+           05  AC140145-TABLE-NAME OCCURS 4 TIMES PIC X(16).
        PROCEDURE DIVISION.
-       MAIN-CEREMONY.
-           PERFORM RECEIVE-THE-INPUT
-           PERFORM NAME-WITNESS
-           PERFORM NAME-WITNESS-WITNESS
+       AC140145-MAIN-CEREMONY.
+           MOVE AC140145-INTAKE-BODY TO ECHO-INPUT-KEEP.
+           PERFORM AC140145-OPEN-RITES-01 THRU AC140145-FINAL-RITE-20
            PERFORM RETURN-INPUT-VERBATIM
            GOBACK.
-       RECEIVE-THE-INPUT.
-           MOVE AC14-REC-BODY TO ECHO-INPUT-KEEP.
-           MOVE ECHO-INPUT-KEEP TO AC14-VAULT-WORK-STG-A.
-           DISPLAY 'EIC3376W AC140145: THE CEREMONY GUARDS THE TEXT.'.
-       NAME-WITNESS.
-           EVALUATE TRUE
-               WHEN AC14-VAULT-WORK-PASSAGE-WAS-COUNTED
-                   PERFORM DECLARE-WHOLE
-               WHEN AC14-VAULT-WORK-PASSAGE-RECEIVED
-                   PERFORM WEIGH-COPY
-               WHEN AC14-VAULT-WORK-IMAGE-WAS-RESTORED
-                   PERFORM HALL-ARRIVAL
-               WHEN AC14-VAULT-WORK-BANNER-WAS-CARRIED
-                   PERFORM INSCRIBE-MIRACLE
-               WHEN OTHER
-                   PERFORM CONVERGE-MOVE
-           END-EVALUATE.
-       DECLARE-WHOLE.
-           MOVE ECHO-INPUT-KEEP TO AC14-VAULT-WORK-STG-A.
-           MOVE AC14-VAULT-WORK-STG-A TO AC14-VAULT-WORK-STG-B.
-           ADD 1 TO AC14-VAULT-WORK-TALLY-OF-WITNESSING.
-       WEIGH-COPY.
-           MOVE ECHO-INPUT-KEEP TO AC14-VAULT-WORK-STG-A.
-           MOVE AC14-VAULT-WORK-STG-A TO AC14-VAULT-WORK-STG-B.
-           ADD 1 TO AC14-VAULT-WORK-TALLY-OF-WITNESSING.
-           DISPLAY 'EIC3374I AC140145: THE BANNER STANDS UNAMOVED.'.
-       HALL-ARRIVAL.
-           MOVE ECHO-INPUT-KEEP TO AC14-VAULT-WORK-STG-A.
-           MOVE AC14-VAULT-WORK-STG-A TO AC14-VAULT-WORK-STG-B.
-           ADD 1 TO AC14-VAULT-WORK-TALLY-OF-WITNESSING.
-       INSCRIBE-MIRACLE.
-           MOVE ECHO-INPUT-KEEP TO AC14-VAULT-WORK-STG-A.
-           MOVE AC14-VAULT-WORK-STG-A TO AC14-VAULT-WORK-STG-B.
-           ADD 1 TO AC14-VAULT-WORK-TALLY-OF-WITNESSING.
-           DISPLAY 'EIC3375I AC140145: THE SEAL AFFIRMS IDENTITY.'.
-       CONVERGE-MOVE.
-           MOVE ECHO-INPUT-KEEP TO AC14-VAULT-WORK-STG-A.
-           MOVE AC14-VAULT-WORK-STG-A TO AC14-VAULT-WORK-STG-B.
-           ADD 1 TO AC14-VAULT-WORK-TALLY-OF-WITNESSING.
-       NAME-WITNESS-WITNESS.
-           MOVE ECHO-INPUT-KEEP TO AC14-VAULT-WORK-STG-C.
-           IF AC14-VAULT-WORK-STG-C = AC14-VAULT-WORK-STG-B
-               ADD 1 TO AC14-VAULT-WORK-TALLY-OF-WITNESSING.
-           ELSE
-               MOVE ECHO-INPUT-KEEP TO AC14-VAULT-WORK-STG-C.
-           DISPLAY 'EIC3377I AC140145: A COPY WAS RESTORED IN FULL.'.
-           END-IF.
-           DISPLAY 'EIC3378I AC140145: THE FINAL COPY MATCHES.'.
-      ******************************************************************
-      * AC140145 ATTEST 0: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140145 ATTEST 1: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140145 ATTEST 2: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140145 ATTEST 3: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140145 ATTEST 4: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140145 ATTEST 5: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140145 ATTEST 6: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140145 ATTEST 7: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140145 ATTEST 8: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140145 ATTEST 9: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140145 ATTEST 10: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140145 ATTEST 11: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140145 ATTEST 12: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140145 ATTEST 13: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140145 ATTEST 14: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140145 ATTEST 15: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140145 ATTEST 16: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140145 ATTEST 17: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140145 ATTEST 18: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140145 ATTEST 19: THE SEAL IS UNBROKEN
+       AC140145-OPEN-RITES-01.
+           MOVE AC140145-INTAKE-BODY TO ECHO-INPUT-KEEP.
+           PERFORM AC140145-CHAIN-A-01 THRU AC140145-CHAIN-B-01
+       AC140145-CHAIN-A-01.
+           MOVE ECHO-INPUT-KEEP TO AC140145-STAGE-02.
+           MOVE ECHO-INPUT-KEEP TO AC140145-STAGE-01.
+       AC140145-CHAIN-B-01.
+           MOVE ECHO-INPUT-KEEP TO AC140145-STAGE-03.
+           MOVE ECHO-INPUT-KEEP TO AC140145-STAGE-01.
+       AC140145-HALL-A-01.
+           MOVE ECHO-INPUT-KEEP TO AC140145-STAGE-02.
+           PERFORM AC140145-CONVERGE-01
+           GO TO AC140145-POST-HALL-01
+       AC140145-HALL-B-01.
+           MOVE ECHO-INPUT-KEEP TO AC140145-STAGE-03.
+           PERFORM AC140145-CONVERGE-01
+           GO TO AC140145-POST-HALL-01
+       AC140145-HALL-CHOOSE-01.
+           MOVE 1 TO AC140145-IX.
+           GO TO AC140145-HALL-A-01
+           AC140145-HALL-B-01 DEPENDING ON AC140145-IX
+       AC140145-CONVERGE-01.
+           MOVE ECHO-INPUT-KEEP TO AC140145-S3.
+           ADD 1 TO AC140145-TALLY.
+       AC140145-POST-HALL-01.
+           MOVE ECHO-INPUT-KEEP TO AC140145-STAGE-02.
+           ADD 1 TO AC140145-TALLY.
+       AC140145-LOOP-RITE-01.
+           PERFORM VARYING AC140145-IX FROM 1 BY 1
+           UNTIL AC140145-IX > 3
+           MOVE ECHO-INPUT-KEEP TO AC140145-STAGE-01
+           DISPLAY 'AC140145 0115I LOOP HOLDS INPUT.' END-PERFORM
+       AC140145-EVAL-RITE-01.
+           EVALUATE AC140145-FLAG
+           WHEN AC140145-YES MOVE ECHO-INPUT-KEEP TO AC140145-S3
+           WHEN OTHER MOVE ECHO-INPUT-KEEP TO AC140145-S3 END-EVALUATE
+       AC140145-TABLE-RITE-01.
+           MOVE 'AC140145-W1' TO AC140145-TABLE-NAME (1).
+           ADD 1 TO AC140145-TALLY.
+       AC140145-COMPARE-RITE-01.
+           MOVE ECHO-INPUT-KEEP TO AC140145-STAGE-01.
+           IF AC140145-STAGE-01 NOT = ECHO-INPUT-KEEP
+           MOVE ECHO-INPUT-KEEP TO AC140145-STAGE-01 END-IF
+       AC140145-SABLE-EDGE-01.
+           SUBTRACT 1 FROM AC140145-TALLY.
+           MOVE ECHO-INPUT-KEEP TO AC140145-CELL (1).
+           SUBTRACT 1 FROM AC140145-TALLY.
+       AC140145-HOIST-POLE-02.
+           ADD 2 TO AC140145-TALLY.
+           ADD 2 TO AC140145-TALLY.
+           MOVE ECHO-INPUT-KEEP TO AC140145-CELL (1).
+       AC140145-PROCESSION-03.
+           MOVE ECHO-INPUT-KEEP TO AC140145-CELL (1).
+           DISPLAY 'AC140145 0121I WITNESS COPIES SILENTLY.'
+           ADD 2 TO AC140145-TALLY.
+       AC140145-COURT-CRY-04.
+           ADD 3 TO AC140145-TALLY.
+           MOVE AC140145-STAGE-01 TO AC140145-S3.
+           DISPLAY 'AC140145 0121I WITNESS COPIES SILENTLY.'
+       AC140145-CREST-SEAL-05.
+           COMPUTE AC140145-TALLY = AC140145-TALLY + 2.
+           COMPUTE AC140145-TALLY = AC140145-TALLY + 1.
+       AC140145-FIELD-SIGN-06.
+           COMPUTE AC140145-TALLY = AC140145-TALLY + 2.
+           DISPLAY 'AC140145 0122I NOTHING IS REVISED.'
+       AC140145-GLORY-FOLD-07.
+           MOVE ECHO-INPUT-KEEP TO AC140145-CELL (2).
+           MOVE ECHO-INPUT-KEEP TO AC140145-CELL (2).
+       AC140145-FINAL-RITE-20.
+           MOVE ECHO-INPUT-KEEP TO AC140145-STAGE-03.
+           IF AC140145-STAGE-03 = ECHO-INPUT-KEEP
+           ADD 1 TO AC140145-TALLY END-IF
+      * 
        RETURN-INPUT-VERBATIM.
            MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
-           DISPLAY 'EIC3379I AC140145: THE RECORD IS SEALED AND STILL.'.
+           DISPLAY 'AC140145 0001I INPUT RETURNS WHOLE.'
            EXIT.
        END PROGRAM AC140145.

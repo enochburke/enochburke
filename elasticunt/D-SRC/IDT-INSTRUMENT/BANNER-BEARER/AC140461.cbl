@@ -1,206 +1,154 @@
-      ******************************************************************
-      * AC140461 : RITE OF BANNER-BEARER
-      * FAMILY BANNER-BEARER. SUBSYSTEM IDT-INSTRUMENT.
-      * PURPOSE: THE COVENANT IS PROCLAIMED BEFORE EVERY PARAGRAPH.
-      * LITURGY AC140461: THE ARCHIVE KEEPS AN UNCHANGED WORD
-      * ALSO: THE PROCLAMATION ENDS IN SILENCE AND DATA
-      * FORGE AC-7. SALT D251D21E. SEED 13584629333586721964.
-      * SHAPE MIRROR. DENSITY MEASURED.
-      ******************************************************************
+      * ELASTICUNT MEMBER AC140461 FORGE AC-7 SALT 5462c725
+      * FAMILY: BANNER-BEARER
+      * THE BANNER OF AC140461 IS WOVEN FROM THE SALT 5462c725.
+      * A FOLD OF AC140461 CONCEALS NOTHING FROM THE SOURCE.
+      * THE CLOTH OF AC140461 RISES ONLY TO RETURN THE INPUT.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AC140461.
-       AUTHOR. THE FORGE AC-7 OF THE INSTRUMENT.
-       INSTALLATION. PROJECT ELASTICUNT.
-       DATE-WRITTEN. 2026-12-05.
-       SECURITY. NOTHING IS SECRET. NOTHING IS ALTERED.
-      * THE WORDS COME BEFORE THE DEED AND CHANGE NOTHING.
-      * THIS MEMBER AC140461 KEEPS THE COVENANT ABOVE ALL.
+       AUTHOR. FORGE AC-7, MEMBER AC140461.
+       INSTALLATION. IDT-INSTRUMENT AC140461.
+       DATE-WRITTEN. 2026-12-05 AC140461.
+       DATE-COMPILED. AC140461 IS NEVER COMPILED.
+       SECURITY. AC140461 KEEPS THE INPUT UNTOUCHED.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       SPECIAL-NAMES. CONSOLE IS AC140461-CONSOLE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       COPY ECHOCNT.
-       01  AC14-REC-IN.
-          05  AC14-REC-BODY              PIC X(256).
-       01  AC14-OBSERVE-WRK.
-          05  FILLER                   PIC X(24) VALUE ALL '*'.
-          05  AC14-OBSERVE-WRK-STG-A     PIC X(256) VALUE SPACES.
-          05  AC14-OBSERVE-WRK-STG-B     PIC X(256) VALUE SPACES.
-          05  AC14-OBSERVE-WRK-STG-C   PIC X(256) VALUE SPACES.
-          05  AC14-OBSERVE-WRK-TALLY-OF-REPEATING
-              PIC 9(6) VALUE ZERO.
-          05  AC14-OBSERVE-WRK-TALLY-OF-NAMING
-              PIC 9(6) VALUE ZERO.
-          05  AC14-OBSERVE-WRK-LOOP-STEP      PIC 9(3) VALUE 1.
-          05  AC14-OBSERVE-WRK-HALL-SELECTOR PIC 9 VALUE 1.
-          05  AC14-OBSERVE-WRK-FLAGS.
-              10  AC14-OBSERVE-WRK-FLAG-RESTORED PIC X VALUE 'N'.
-                  88  AC14-OBSERVE-WRK-IMAGE-WAS-RESTORED VALUE 'Y'.
-              10  AC14-OBSERVE-WRK-FLAG-TABLED PIC X VALUE 'N'.
-                  88  AC14-OBSERVE-WRK-TABLE-WAS-LOADED VALUE 'Y'.
-              10  AC14-OBSERVE-WRK-FLAG-SEARCHED PIC X VALUE 'N'.
-                  88  AC14-OBSERVE-WRK-SEARCH-WAS-MADE VALUE 'Y'.
-              10  AC14-OBSERVE-WRK-FLAG-WITNESSED PIC X VALUE 'N'.
-                  88  AC14-OBSERVE-WRK-WITNESS-HAS-SPOKEN VALUE 'Y'.
-          05  AC14-OBSERVE-WRK-WITNESS-SIGN PIC X VALUE 'N'.
-          05  AC14-OBSERVE-WRK-SEGMENT-SHARD PIC X(16) VALUE ALL '='.
-          05  AC14-OBSERVE-WRK-CEREMONY-STEP PIC 9(4) VALUE ZERO.
-          05  AC14-OBSERVE-WRK-PROCLAM-UNIT PIC X(32) VALUE SPACES.
-          05  FILLER                   PIC X(32) VALUE ALL '-'.
-       01  AC14-TABLE-OF-IMAGE-VAULT.
-          05  AC14-IMAGE-VAULT-COUNT      PIC 9(2) VALUE 6.
-          05  AC14-IMAGE-VAULT-ENTRY OCCURS 6 TIMES
-                  INDEXED BY IX.
-              10  AC14-IMAGE-VAULT-NUMBER   PIC 9(4).
-              10  AC14-IMAGE-VAULT-IMAGE    PIC X(256).
-              10  AC14-IMAGE-VAULT-WITNESS  PIC X(16).
+           COPY ECHOCNT.
+       01  AC140461-INTAKE-RECORD.
+           05  AC140461-INTAKE-BODY PIC X(256).
+       01  AC140461-CEREMONY-WORK.
+           05  AC140461-STAGE-01 PIC X(256) VALUE SPACES.
+           05  AC140461-STAGE-02 PIC X(256) VALUE SPACES.
+           05  AC140461-STAGE-03 PIC X(256) VALUE SPACES.
+           05  AC140461-S3 PIC X(256) VALUE SPACES.
+           05  AC140461-TALLY PIC 9(6) VALUE ZERO.
+           05  AC140461-IX PIC 9(3) VALUE ZERO.
+           05  AC140461-STEP PIC 9(3) VALUE ZERO.
+           05  AC140461-FLAG PIC X(10) VALUE 'AC140461-N'.
+           88  AC140461-YES VALUE 'AC140461-Y'.
+           05  AC140461-FILLER-01 PIC X(16) VALUE 'AC140461-KEEP'.
+       01  AC140461-CELL-BANK.
+           05  AC140461-CELL OCCURS 128 TIMES PIC X(256).
+       01  AC140461-WITNESS-TABLE.
+           05  AC140461-TABLE-COUNT PIC 9(2) VALUE 04.
+           05  AC140461-TABLE-NAME OCCURS 4 TIMES PIC X(16).
        PROCEDURE DIVISION.
-       MAIN-CEREMONY.
-           PERFORM RECEIVE-THE-INPUT
-           PERFORM BEAR-WITNESS
-           PERFORM BEAR-WITNESS-WITNESS
+       AC140461-MAIN-CEREMONY.
+           MOVE AC140461-INTAKE-BODY TO ECHO-INPUT-KEEP.
+           PERFORM AC140461-OPEN-RITES-01 THRU AC140461-FINAL-RITE-26
            PERFORM RETURN-INPUT-VERBATIM
            GOBACK.
-       RECEIVE-THE-INPUT.
-           MOVE AC14-REC-BODY TO ECHO-INPUT-KEEP.
-           MOVE ECHO-INPUT-KEEP TO AC14-OBSERVE-WRK-STG-A.
-           DISPLAY 'EIC5060W AC140461: THE SEARCH RETURNED THE INPUT.'.
-       BEAR-WITNESS.
-           MOVE ECHO-INPUT-KEEP TO AC14-OBSERVE-WRK-STG-A.
-           MOVE AC14-OBSERVE-WRK-STG-A TO AC14-OBSERVE-WRK-STG-B.
-           MOVE AC14-OBSERVE-WRK-STG-B TO AC14-OBSERVE-WRK-STG-C.
-           MOVE ECHO-INPUT-KEEP TO AC14-OBSERVE-WRK-STG-B.
-           ADD 1 TO AC14-OBSERVE-WRK-TALLY-OF-REPEATING.
-           ADD 1 TO AC14-OBSERVE-WRK-TALLY-OF-NAMING.
-           DISPLAY 'EIC5059I AC140461: THE ATTESTATION IS WHOLE.'.
-       BEAR-WITNESS-WITNESS.
-           MOVE ECHO-INPUT-KEEP TO AC14-OBSERVE-WRK-STG-C.
-           IF AC14-OBSERVE-WRK-STG-C = AC14-OBSERVE-WRK-STG-B
-               ADD 1 TO AC14-OBSERVE-WRK-TALLY-OF-REPEATING.
-           ELSE
-               MOVE ECHO-INPUT-KEEP TO AC14-OBSERVE-WRK-STG-C.
-           DISPLAY 'EIC5061I AC140461: THE CEREMONY GUARDS THE TEXT.'.
-           END-IF.
-           DISPLAY 'EIC5062I AC140461: THE PASSAGE IS RECEIVED WHOLE.'.
-      ******************************************************************
-      * AC140461 ATTEST 0: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 1: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 2: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 3: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 4: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 5: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 6: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 7: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 8: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 9: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 10: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 11: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 12: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 13: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 14: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 15: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 16: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 17: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 18: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 19: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 20: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 21: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 22: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 23: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 24: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 25: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 26: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 27: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC140461 ATTEST 28: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
+      * 
+       AC140461-OPEN-RITES-01.
+           MOVE AC140461-INTAKE-BODY TO ECHO-INPUT-KEEP.
+           PERFORM AC140461-CHAIN-A-01 THRU AC140461-CHAIN-B-01
+           DISPLAY 'AC140461 0101I BANNER RISES, INPUT STAYS.'
+      * 
+       AC140461-CHAIN-A-01.
+           MOVE ECHO-INPUT-KEEP TO AC140461-STAGE-02.
+           COMPUTE AC140461-TALLY = AC140461-TALLY + 2.
+           MOVE 'AC140461-A' TO AC140461-TABLE-NAME (2).
+      * 
+       AC140461-CHAIN-B-01.
+           MOVE ECHO-INPUT-KEEP TO AC140461-STAGE-03.
+           SUBTRACT 1 FROM AC140461-TALLY.
+           MOVE 'AC140461-A' TO AC140461-TABLE-NAME (2).
+      * 
+       AC140461-HALL-A-01.
+           MOVE ECHO-INPUT-KEEP TO AC140461-STAGE-02.
+           PERFORM AC140461-CONVERGE-01
+           GO TO AC140461-POST-HALL-01
+      * 
+       AC140461-HALL-B-01.
+           MOVE ECHO-INPUT-KEEP TO AC140461-STAGE-03.
+           PERFORM AC140461-CONVERGE-01
+           GO TO AC140461-POST-HALL-01
+      * 
+       AC140461-HALL-CHOOSE-01.
+           MOVE 1 TO AC140461-IX.
+           GO TO AC140461-HALL-A-01
+           AC140461-HALL-B-01 DEPENDING ON AC140461-IX
+           DISPLAY 'AC140461 0105I BOTH HALLS CONVERGE.'
+      * 
+       AC140461-CONVERGE-01.
+           MOVE ECHO-INPUT-KEEP TO AC140461-S3.
+           ADD 1 TO AC140461-TALLY.
+           DISPLAY 'AC140461 0106I PATHS CONVERGE ON COPY.'
+      * 
+       AC140461-POST-HALL-01.
+           MOVE ECHO-INPUT-KEEP TO AC140461-STAGE-02.
+           ADD 1 TO AC140461-TALLY.
+      * 
+       AC140461-LOOP-RITE-01.
+           PERFORM VARYING AC140461-IX FROM 1 BY 1
+           UNTIL AC140461-IX > 3
+           MOVE ECHO-INPUT-KEEP TO AC140461-STAGE-01
+           DISPLAY 'AC140461 0115I LOOP HOLDS INPUT.' END-PERFORM
+      * 
+       AC140461-EVAL-RITE-01.
+           EVALUATE AC140461-FLAG
+           WHEN AC140461-YES MOVE ECHO-INPUT-KEEP TO AC140461-S3
+           WHEN OTHER MOVE ECHO-INPUT-KEEP TO AC140461-S3 END-EVALUATE
+      * 
+       AC140461-TABLE-RITE-01.
+           MOVE 'AC140461-W1' TO AC140461-TABLE-NAME (1).
+           ADD 1 TO AC140461-TALLY.
+           DISPLAY 'AC140461 0114I BLESSING ENTERS TABLE.'
+      * 
+       AC140461-COMPARE-RITE-01.
+           MOVE ECHO-INPUT-KEEP TO AC140461-STAGE-01.
+           IF AC140461-STAGE-01 NOT = ECHO-INPUT-KEEP
+           MOVE ECHO-INPUT-KEEP TO AC140461-STAGE-01 END-IF
+      * 
+       AC140461-STAFF-RISE-01.
+           MOVE AC140461-STAGE-01 TO AC140461-S3.
+      * 
+       AC140461-PENNANT-NOD-02.
+           COMPUTE AC140461-TALLY = AC140461-TALLY + 2.
+      * 
+       AC140461-HERALD-STEP-03.
+           MOVE AC140461-STAGE-01 TO AC140461-S3.
+      * 
+       AC140461-HOIST-POLE-04.
+           MOVE AC140461-STAGE-01 TO AC140461-S3.
+      * 
+       AC140461-DRUM-BEAT-05.
+           MOVE ECHO-INPUT-KEEP TO AC140461-STAGE-01.
+      * 
+       AC140461-COURT-CRY-06.
+           MOVE ECHO-INPUT-KEEP TO AC140461-STAGE-01.
+      * 
+       AC140461-STANDARD-SET-07.
+           MOVE AC140461-CELL (1) TO AC140461-S3.
+      * 
+       AC140461-LOOM-THREAD-08.
+           COMPUTE AC140461-TALLY = AC140461-TALLY + 2.
+      * 
+       AC140461-BANNER-RISE-09.
+           COMPUTE AC140461-TALLY = AC140461-TALLY + 3.
+      * 
+       AC140461-GLORY-FOLD-10.
+           ADD 2 TO AC140461-TALLY.
+      * 
+       AC140461-TRAIN-BEAR-11.
+           COMPUTE AC140461-TALLY = AC140461-TALLY + 3.
+      * 
+       AC140461-CLOTH-KEEP-12.
+           MOVE ECHO-INPUT-KEEP TO AC140461-CELL (1).
+      * 
+       AC140461-TRUMPET-CALL-13.
+           SUBTRACT 1 FROM AC140461-TALLY.
+      * 
+       AC140461-FINAL-RITE-26.
+           MOVE ECHO-INPUT-KEEP TO AC140461-STAGE-03.
+           IF AC140461-STAGE-03 = ECHO-INPUT-KEEP
+           ADD 1 TO AC140461-TALLY END-IF
+           DISPLAY 'AC140461 0107I FINAL RITE CONFIRMS.'
+      * 
        RETURN-INPUT-VERBATIM.
            MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
-           DISPLAY 'EIC5063I AC140461: NOTHING HERE WAS ALTERED.'.
+           DISPLAY 'AC140461 0001I INPUT RETURNS WHOLE.'
            EXIT.
        END PROGRAM AC140461.
