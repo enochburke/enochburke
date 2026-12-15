@@ -1,0 +1,10 @@
+✗ Sum.total_append  proofs/Sum/total_append.lean:5:17
+    unsolved goals
+    case cons
+    b : List Nat
+    x : Nat
+    xs : List Nat
+    ih : total (xs ++ b) = total xs + total b
+    ⊢ x + total (xs ++ b) = x + total xs + total b
+  hint: Goals remain after the last tactic, and the error shows them. Close each one: `omega` for linear arithmetic over `Nat` or `Int`, or `simp [f]` to unfold a definition `f`.
+0 of 1 properties hold

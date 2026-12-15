@@ -1,0 +1,423 @@
+{
+ "check_on_unknown_session": {
+  "body": {
+   "detail": "No such session: 0000000000000000"
+  },
+  "status": 404
+ },
+ "check_relative_proof_file": {
+  "body": {
+   "detail": "proof file for reverse/involutive path must be absolute, got proof.lean — it is resolved by the server, whose working directory is not the caller's, so a relative path may find a different file or none at all"
+  },
+  "status": 400
+ },
+ "check_unknown_property": {
+  "body": {
+   "detail": "Not registered in this session: not/registered"
+  },
+  "status": 400
+ },
+ "check_with_both": {
+  "body": {
+   "detail": "Provide either 'proofs' or 'proof_files', not both"
+  },
+  "status": 400
+ },
+ "check_with_neither": {
+  "body": {
+   "detail": "Provide either 'proofs' or 'proof_files', not both"
+  },
+  "status": 400
+ },
+ "compare_on_unknown_session": {
+  "body": {
+   "detail": "No such session: 0000000000000000"
+  },
+  "status": 404
+ },
+ "compare_unknown_function": {
+  "body": {
+   "detail": "Not compared in this session: Demo.double"
+  },
+  "status": 400
+ },
+ "guide_extract": {
+  "body": {
+   "instructions": {
+    "chars": 6981,
+    "sha256": "481007c38d75dc8ac55395f2bd6a229bfc83422165e25612391f2e72133a5150"
+   },
+   "topic": "extract"
+  },
+  "status": 200
+ },
+ "guide_formalize": {
+  "body": {
+   "instructions": {
+    "chars": 12866,
+    "sha256": "37df009d1e0062b11f0063c374c48637febc0a43cb66d7123f1132426f0c5c3d"
+   },
+   "topic": "formalize"
+  },
+  "status": 200
+ },
+ "guide_index": {
+  "body": {
+   "lean_spec": [
+    "POST /session with {\"spec\": \"/abs/path/Spec.lean\"} instead of a spec file. A Lean spec defines the model of the code inside one namespace, and states each property as `def <name> : Prop := ...`.",
+    "Each property is registered as <Namespace>.<name>. Its proof declares `theorem <Namespace>.<name>.holds : <Namespace>.<name>` and leaves the spec out: formal puts the spec before the proof, and holds the proof to the spec's own statement. A proof that redefines a name of the spec is rejected.",
+    "The cache key covers the whole spec and every spec it imports, so an edit to any of them sends every property back as work.",
+    "A spec cannot run code. formal refuses #eval, run_cmd and the rest in a spec, as it does in a proof.",
+    "A function of the spec names the code it describes with a `code: <path> <name>` line in its doc comment. `def <name>.inputs` then lists the inputs to compare the two on. The session lists each such function under compare, with its inputs.",
+    "Run the code on each input. Then POST /session/{session_id}/compare with {\"answers\": {\"<Namespace>.<name>\": [...]}}, one answer per input, in the order of the inputs. A List Char crosses as a JSON string.",
+    "When the session opens, formal searches each property for a counterexample. A property it finds one for comes back under refuted, with the value of each variable and what does not hold. It stays under work: fix the spec and open the session again.",
+    "Random values rarely hit a rare input. A spec can list values for a type as `def <Type>.samples : List <Type>`. The search then draws half of the values of that type from that list.",
+    "A spec can reuse another spec's definitions with `import Spec.<Name>` in its header. formal reads `<Name>.lean` from the directory of the spec the session opens on, for nested imports too, and a dotted name from a subdirectory. Properties come only from that spec.",
+    "A spec that describes a state machine has its own rules: GET /guide/machines."
+   ],
+   "openapi": "GET /openapi.json is the full schema of every endpoint and response, including field types. Read it rather than guessing at a shape.",
+   "sessions": "A session is in-memory and expires after an idle period (SESSION_TTL_MINUTES, one hour by default), and it is lost if the server restarts. Once it is gone, POST /session again with the same spec file: anything already proved comes straight back as a cache hit, so you never reprove it. A 404 from /session/{id}/check means expired, not wrong — reopen and carry on.",
+   "spec_file": {
+    "filename": "formal.properties.json (conventional; any path works)",
+    "notes": [
+     "id, function, kind and formal identify the property. The cache key is derived from the function source, the kind and the formal statement, so those three must stay stable across runs for a proof to be reused; prose may change freely.",
+     "Prose is not in the key, so a cache hit reports the description and assumptions recorded when the proof was accepted. Read them — if that modelling is not yours, the hit is not the property you meant."
+    ],
+    "schema": {
+     "properties": [
+      {
+       "assumptions": "optional — list of modelling choices made",
+       "description": "optional — one line of prose for a human reviewer",
+       "formal": "required — the mathematical statement, e.g. 'forall x, f x <= x'",
+       "function": "required — the function this is about",
+       "function_code": "optional but recommended — the function's source, so formal can tell you when it has changed underneath the property",
+       "id": "required — how a human reads the diff, e.g. 'fmt_elapsed/monotonicity'. Not part of the cache key: renaming keeps the cached proof.",
+       "kind": "required — one of: bound, identity, monotonicity, commutativity, idempotency, invariant, counterexample",
+       "preconditions": "optional — list of what must hold on inputs",
+       "source_file": "optional but recommended — path, relative to the spec file, that function_code came from"
+      }
+     ],
+     "version": 1
+    }
+   },
+   "stale": "A stale id means the function changed since the property was written against it, so the property may no longer describe anything. Re-read that function, rewrite the property, and update its function_code in the spec file. Stale properties are never proved.",
+   "topics": {
+    "extract": "how to identify pure functions and the properties worth proving",
+    "formalize": "Lean 4 conventions for stating and proving a property",
+    "machines": "Lean specs of state machines: invariants, the bounded walk, replayed traces, reachability and liveness",
+    "tactics": "tactic rules that prevent the common failures, and what to do when Lean rejects a proof"
+   },
+   "verified": {
+    "chars": 634,
+    "sha256": "dd41ec870247418e635383b114bb7594381c056e06064db0b8a8e95af288135a"
+   },
+   "workflow": [
+    "Read the source file you intend to check.",
+    "When you still have to choose what to prove, GET /guide/extract. It says how to find the pure functions and the properties worth proving. Skip it when the function and the property are given.",
+    "To check the code and not only your model of it, write a Lean spec (lean_spec below) rather than a spec file. A proof about a model says nothing about the code where the two differ. Name the code in a `code:` line, list the inputs, run the code on them, and send its answers to POST /session/{session_id}/compare.",
+    "Otherwise, write the properties to a spec file (see spec_file below), adding source_file and function_code to each. Commit it: it is reviewable, and identical bytes each run are what let the proof cache work at all.",
+    "If a spec file already exists, use it as it stands rather than regenerating it — its ids and wordings are what the cached proofs are keyed on, and rewriting them throws every hit away. Add to it; do not replace it.",
+    "POST /session with {'spec_file': '<absolute path>'}. The reply says which properties are already cached, which need proving, and which are stale. The path must be absolute: the server resolves it, and its working directory is not yours.",
+    "GET /guide/formalize, then write a Lean 4 theorem and proof for each id under 'work' — that field is a list of bare id strings, while 'cached' is a list of objects. GET /guide/tactics too — most first-attempt failures are one of the rules it lists.",
+    "POST /session/{session_id}/check with {'proof_files': {'<id>': '<absolute path to .lean>'}} — the server reads them, so you do not have to load and escape each file into JSON. {'proofs': {'<id>': '<lean>'}} still works when the proof is not on the server's disk.",
+    "For each failure, read its error and hint, fix that proof, and resubmit only the ids that failed — the first submission carries everything, a retry carries only what broke. Repeat until 'complete' is true."
+   ]
+  },
+  "status": 200
+ },
+ "guide_machines": {
+  "body": {
+   "instructions": {
+    "chars": 7710,
+    "sha256": "7ee77c2295db26df964314dc7acf9c3a75b97c9de412cdb271a3c066dce2a163"
+   },
+   "topic": "machines"
+  },
+  "status": 200
+ },
+ "guide_tactics": {
+  "body": {
+   "instructions": {
+    "chars": 16107,
+    "sha256": "aa23beed92695c389b557c12c8477521d162e35d61b647e2380c01944362c299"
+   },
+   "topic": "tactics"
+  },
+  "status": 200
+ },
+ "guide_unknown_topic": {
+  "body": {
+   "detail": "No such topic: no-such-topic. Try: extract, formalize, tactics, machines"
+  },
+  "status": 404
+ },
+ "health": {
+  "body": {
+   "status": "ok"
+  },
+  "status": 200
+ },
+ "proof_not_yet_accepted": {
+  "body": {
+   "detail": "Nothing accepted yet for reverse/involutive"
+  },
+  "status": 404
+ },
+ "proof_on_unknown_session": {
+  "body": {
+   "detail": "No such session: 0000000000000000"
+  },
+  "status": 404
+ },
+ "proof_unregistered": {
+  "body": {
+   "detail": "Not registered in this session: not/registered"
+  },
+  "status": 404
+ },
+ "session_close": {
+  "body": {
+   "status": "closed"
+  },
+  "status": 200
+ },
+ "session_close_again": {
+  "body": {
+   "detail": "No such session: <session>"
+  },
+  "status": 404
+ },
+ "session_close_spec_session": {
+  "body": {
+   "status": "closed"
+  },
+  "status": 200
+ },
+ "session_open": {
+  "body": {
+   "bounded": [],
+   "cached": [],
+   "compare": [],
+   "complete": false,
+   "idle": [],
+   "inductive_together": [],
+   "not_inductive": [],
+   "reached": [],
+   "refuted": [],
+   "session_id": "<session>",
+   "stale": [],
+   "unreached": [],
+   "vacuous": [],
+   "work": [
+    "reverse/involutive",
+    "reverse/length"
+   ]
+  },
+  "status": 200
+ },
+ "session_open_absent_spec": {
+  "body": {
+   "detail": "no spec file at <workspace>/absent.properties.json"
+  },
+  "status": 400
+ },
+ "session_open_duplicate_ids": {
+  "body": {
+   "detail": "Duplicate property ids: reverse/involutive"
+  },
+  "status": 400
+ },
+ "session_open_from_lean_spec": {
+  "body": {
+   "bounded": [],
+   "cached": [],
+   "compare": [],
+   "complete": false,
+   "idle": [],
+   "inductive_together": [],
+   "not_inductive": [],
+   "reached": [],
+   "refuted": [],
+   "session_id": "<lean-spec-session>",
+   "stale": [],
+   "unreached": [],
+   "vacuous": [],
+   "work": [
+    "Demo.double_even",
+    "Demo.double_mono"
+   ]
+  },
+  "status": 200
+ },
+ "session_open_from_lean_spec_that_imports_a_spec": {
+  "body": {
+   "bounded": [],
+   "cached": [],
+   "compare": [],
+   "complete": false,
+   "idle": [],
+   "inductive_together": [],
+   "not_inductive": [],
+   "reached": [],
+   "refuted": [],
+   "session_id": "<importing-session>",
+   "stale": [],
+   "unreached": [],
+   "vacuous": [],
+   "work": [
+    "Uses.twice_even"
+   ]
+  },
+  "status": 200
+ },
+ "session_open_from_lean_spec_with_a_machine": {
+  "body": {
+   "bounded": [],
+   "cached": [],
+   "compare": [],
+   "complete": false,
+   "idle": [],
+   "inductive_together": [],
+   "not_inductive": [],
+   "reached": [],
+   "refuted": [],
+   "session_id": "<machine-session>",
+   "stale": [],
+   "unreached": [],
+   "vacuous": [],
+   "work": [
+    "Bounded.count_at_most_two.always"
+   ]
+  },
+  "status": 200
+ },
+ "session_open_from_spec": {
+  "body": {
+   "bounded": [],
+   "cached": [],
+   "compare": [],
+   "complete": false,
+   "idle": [],
+   "inductive_together": [],
+   "not_inductive": [],
+   "reached": [],
+   "refuted": [],
+   "session_id": "<spec-session>",
+   "stale": [
+    "gone/stale"
+   ],
+   "unreached": [],
+   "vacuous": [],
+   "work": [
+    "identity/fixed"
+   ]
+  },
+  "status": 200
+ },
+ "session_open_lean_spec_that_runs_code": {
+  "body": {
+   "detail": "<workspace>/Loud.lean contains `#eval`, which can run code while Lean checks it, and formal does not check a spec that can"
+  },
+  "status": 400
+ },
+ "session_open_lean_spec_with_a_machine_that_defines_run": {
+  "body": {
+   "detail": "<workspace>/OwnRun.lean describes a state machine with `init` and `step`, and defines `run`, which formal defines for that machine"
+  },
+  "status": 400
+ },
+ "session_open_lean_spec_with_a_missing_import": {
+  "body": {
+   "detail": "<workspace>/Missing.lean imports `Spec.Absent`, and there is no spec at <workspace>/Absent.lean"
+  },
+  "status": 400
+ },
+ "session_open_lean_spec_without_inputs": {
+  "body": {
+   "detail": "<workspace>/Uncompared.lean names the code of `Demo.double`, and defines no `Demo.double.inputs` to compare the two on"
+  },
+  "status": 400
+ },
+ "session_open_lean_spec_without_property": {
+  "body": {
+   "detail": "<workspace>/Empty.lean states no property, which formal finds as `def <name> : Prop :=`, or as an invariant `def <name> : <State> → Prop :=` of a machine with `init : <State>` and `step`"
+  },
+  "status": 400
+ },
+ "session_open_relative_lean_spec": {
+  "body": {
+   "detail": "spec path must be absolute, got Demo.lean — it is resolved by the server, whose working directory is not the caller's, so a relative path may find a different file or none at all"
+  },
+  "status": 400
+ },
+ "session_open_relative_spec": {
+  "body": {
+   "detail": "spec file path must be absolute, got relative.properties.json — it is resolved by the server, whose working directory is not the caller's, so a relative path may find a different file or none at all"
+  },
+  "status": 400
+ },
+ "session_open_with_both": {
+  "body": {
+   "detail": "Provide exactly one of 'properties', 'spec_file' or 'spec'"
+  },
+  "status": 400
+ },
+ "session_open_with_neither": {
+  "body": {
+   "detail": "Provide exactly one of 'properties', 'spec_file' or 'spec'"
+  },
+  "status": 400
+ },
+ "session_open_with_spec_and_spec_file": {
+  "body": {
+   "detail": "Provide exactly one of 'properties', 'spec_file' or 'spec'"
+  },
+  "status": 400
+ },
+ "session_read": {
+  "body": {
+   "bounded": [],
+   "cached": [],
+   "compare": [],
+   "complete": false,
+   "idle": [],
+   "inductive_together": [],
+   "not_inductive": [],
+   "reached": [],
+   "refuted": [],
+   "session_id": "<session>",
+   "stale": [],
+   "unreached": [],
+   "vacuous": [],
+   "work": [
+    "reverse/involutive",
+    "reverse/length"
+   ]
+  },
+  "status": 200
+ },
+ "session_read_after_close": {
+  "body": {
+   "detail": "No such session: <session>"
+  },
+  "status": 404
+ },
+ "session_read_unknown": {
+  "body": {
+   "detail": "No such session: 0000000000000000"
+  },
+  "status": 404
+ },
+ "trace_on_unknown_session": {
+  "body": {
+   "detail": "No such session: 0000000000000000"
+  },
+  "status": 404
+ },
+ "trace_without_machine": {
+  "body": {
+   "detail": "The spec has no machine to check a trace against: it needs `init`, a computable `step` over a named action type, and an invariant or a temporal property"
+  },
+  "status": 400
+ }
+}

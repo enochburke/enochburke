@@ -1,0 +1,435 @@
+# formal
+
+## Rust
+
+The workspace is `rust/`, in four crates:
+
+- `formal-core` — what can be held to a fixture: the cache key, the spec file,
+  the hint table, the guide. No files, no Lean, no requests.
+- `formal-lean` — where Lean is, how it is confined, and how it is run.
+- `formal-service` — what formal does with a proof: screen, check, remember.
+- `formal-server` / `formal-cli` — the HTTP surface, and the binary named `formal`.
+
+After every change, from `rust/`:
+
+```sh
+cargo fmt --all
+cargo clippy --all-targets
+cargo test
+```
+
+Edition 2024, `clippy::pedantic` denied, lint table in the workspace manifest.
+`rustfmt.toml` uses nightly-only options, so formatting needs a nightly rustfmt.
+
+The Lean files formal ships keep to 100 columns and end no line in a space:
+the modules in `rust/formal-lean/lean/` and `rust/formal-core/lean/`, `spec/`, `proofs/`
+and `lean_project/Warmup.lean`. `scripts/check-lean-format.sh` checks it in the `fmt` job.
+The fixtures under `tests/` stay out, because recorded outputs pin their text. Any edit to
+`FormalAudit.lean` or `FormalCheck.lean` changes the digest the cache stamps, and any edit to
+`Temporal.lean` moves the keys of the specs that import it. So keep their lines short when
+you first write them. Then no edit for the format alone moves the cache later.
+
+`formal-lean::env::Env` is where configuration comes from. Read it from there
+rather than calling `std::env::var`: setting a variable in a live process is
+unsafe in Rust 2024, and every constructor already takes a `resolve(&Env)`.
+
+`formal_core::pystr` exists because the frozen fixtures were recorded from
+Python. Its idea of whitespace and of a line boundary is the specification for
+anything the cache key touches — reaching for `str::lines` or
+`char::is_whitespace` instead is how the keys move. A key of a Lean spec
+follows Lean's blanks instead (`lean_text::key_text`): Lean reads a tab, a form feed or a
+Unicode space as text, so dropping one would keep a key that must move.
+
+## The files that judge changes
+
+Five things decide whether a change is allowed to land. All are data, and none of
+them mention an implementation.
+
+- `tests/conformance/golden/responses.json` — the HTTP surface. 42 steps, status
+  codes everywhere including the refusals, bodies where formal writes them.
+  Driven by `formal-server/tests/conformance.rs`, which can also judge an
+  already-running server:
+
+  ```sh
+  FORMAL_CONFORMANCE_URL=http://127.0.0.1:1337 cargo test -p formal-server --test conformance
+  ```
+
+  Re-record only deliberately, and read the diff — a line moving in that file is
+  a decision, not a detail.
+
+- `tests/fixtures/cache_keys.toml` — the exact digests. Get these wrong and every
+  cached proof is silently unreachable: the answers stay correct, they just cost
+  a Lean run each, forever.
+
+- `tests/fixtures/hint_corpus.toml` — every hint pinned to its text, and every
+  rule in the table reached by a sample.
+
+- `tests/fixtures/check/` — what `formal check` prints. Each case is a spec with a
+  wrong proof, a wrong model, a false property or a missing proof, and its output is
+  recorded from a real Lean run. `budget.toml` holds the bytes of all the outputs
+  together, and the test fails unless they match. A shorter answer lowers it. Raise it
+  only with a reason, because an agent pays for every byte.
+
+- `rust/formal-core/guidance/` — the text formal serves. Its four topic bodies
+  are pinned by digest inside `responses.json`, so an edit there moves a golden
+  entry and has to be re-recorded on purpose.
+
+## The agent skill
+
+`skills/formal/SKILL.md` is the one text that teaches an agent to use formal, for any
+agent that reads the Agent Skills format. `formal guide` prints it, and the binary embeds
+it. `formal-cli/tests/budget.rs` holds its spec to `tests/fixtures/check/ring_omega/` and
+checks its example with Lean. Keep it neutral: name no agent in it. Check it with
+`gh skill publish --dry-run .`.
+
+## Hints
+
+The advice for a failing proof lives in `rust/formal-core/guidance/hints.toml`,
+not in Rust. `hints.rs` is only the matcher. When adding a rule:
+
+- Order is the semantics — a general rule placed above a specific one swallows it.
+- Add a sample to `tests/fixtures/hint_corpus.toml` that reaches it. A rule with
+  no sample fails `every_rule_answers_at_least_one_sample`, which is the only
+  thing standing between the table and a rule nobody can ever trigger.
+- A rule marked `spec = true` answers only a spec that Lean rejects: `rejection` adds
+  its hint to the refusal, and a failed proof never gets it. Its corpus samples say
+  `spec = true` too. A refusal that no such rule claims gets no hint.
+
+Lean words a tactic failure differently from tactic to tactic and from version to
+version. `[handler.tactic_failed] patterns` lists the wordings it recognises, and
+the first match names the tactic. A wording missing from that list sends the
+failure to the generic fallback without any test failing. When Lean rewords a
+failure, add the new wording there, and record the corpus sample from a real Lean
+run, never from memory.
+
+## Specs
+
+A Lean spec says what code must do. `spec/` holds one spec per module of formal's
+code, named after it: `spec/Pystr.lean` for `formal_core::pystr`,
+`spec/ProofCache.lean` for `formal_core::proof_cache`, and so on. Each
+`def <name> : Prop :=` in a spec is a property, and its proof is
+`proofs/<Namespace>/<name>.lean`, which declares `theorem <Namespace>.<name>.holds`.
+
+formal checks a spec itself: `POST /session` with `{"spec": path}`.
+`formal-core/src/lean_spec.rs` reads the spec and composes each proof after it. A
+header line `import Spec.<Name>` reads `<Name>.lean` from the directory of the spec the
+session opens on, for nested imports too.
+`LeanSpec::source` is what Lean reads: the imported specs in dependency order, then
+the spec, under one header of their real imports. Every cache key digests
+`LeanSpec::key_source`: the source without its comments, its trailing spaces and its blank
+lines, except inside a string (`lean_text::key_text`). A key that digests a file formal built
+from the spec digests it through `key_text` too. The
+composed file ends with `#formal_holds "<id>"`, which finds `<id>.holds` by name and
+requires its type to be the property. Like `#formal_audit`, it is defined in the
+`FormalAudit` module (`formal-lean/lean/FormalAudit.lean`). Every check imports it through
+`FormalCheck` before the proof, so no notation or variable in the proof can change what it does.
+`Checker::check_against` composes at the Lean boundary, so the screen, the recovery
+chain and the cache all see the proof alone. Each proof of a spec costs its own Lean
+run: one file cannot hold the spec once per proof, so spec proofs are never batched.
+On a spec property the recovery chain starts with `LeanSpec::opening`, which unfolds the
+property and the spec's definitions. A Mathlib tactic in a file without Mathlib fails the
+whole chain, so the chain holds one only when the composed file imports Mathlib.
+`formal check` runs the chain on each property that has no proof file.
+
+A check can print any verdict, because the screen is a list of words. So `Checker::check_batch`
+hands each pass of a proof someone sent to `Verifier::recheck`, or a whole batch to
+`Verifier::recheck_batch`. `Verifier::check` ends the file with `#formal_export`, which writes the
+declarations of the file through Lean's exporter, and `Verifier::verify` does not. `Runner::recheck` gives that text to a second
+Lean, which reads the spec alone and runs `#formal_recheck`. Both commands are in
+`formal-lean/lean/FormalCheck.lean`. The second Lean takes each name the spec defines from the spec,
+replays the rest through the kernel, and requires `<id>.holds` to state the property on the
+standard axioms. It never runs proof code, so its warm pool is apart from the one that checks
+proofs. Without a spec it replays, reads axioms and prints each confirmed theorem's statement
+with the proof's own constants it names (`uses`), which `Outcome::proved` and the `proved` field
+of the check answer carry. A printed statement pins nothing when `uses` is not empty. `check_batch` fails a
+proof that declares a theorem the second Lean did not confirm. In a batch it answers once for each
+`Batch<n>`, with a replay of its own. When the second Lean confirms a scope, it prints the full
+export of what it confirmed, down to the prelude (`fullExport`). `Runner::independent` replays
+that text in con-ron, from the `bin` of Lean's toolchain, and a proof passes only when con-ron
+accepts it too. The warm REPL keeps each export it printed, so the recheck Lean starts again
+after 20 checks. A batch gets one second check timeout for each `Batch<n>`. A proof that formal writes from the spec alone holds no
+code from anyone else and is not checked again. The cache keeps a verified proof under
+`ProofCache::save_trusted`, stamped with the digest of `FormalCheck`, and a proof without that
+stamp is checked again. `FormalCheck` declares no keyword but its two commands, because every
+check imports it. Every entry is also stamped with the audit module, what `lean --version` says
+and the project's `lake-manifest.json`, so an answer holds only under the Lean and the packages
+that gave it. A `Runner` keeps the Lean the project pinned when it first asked. The cache asks
+`Runner::lean_identity` on its first load or save, and keeps nothing until Lean gives a version.
+
+`formal approve <spec>` writes `<Spec>.lock` next to the spec: the digest of each file in
+`LeanSpec::files`, byte for byte, and of each named declaration in them (`formal_core::spec_lock`).
+formal's own library and the definitions it adds to a machine stay out, so a new formal moves no
+lock. When a lock exists, `formal check`
+compares the spec with it before it runs Lean, and a spec that differs exits with code 3 and the
+declarations that changed. `scripts/check-specs.sh` stops at any exit code from 2 up.
+
+A spec function that names its code in a `code:` line of its doc comment is compared
+with that code. `def <name>.inputs` lists the inputs, and a spec without it is refused.
+`LeanSpec::evaluation` builds one file that prints the inputs and the spec's answers.
+formal runs it when the session opens and caches the answers per spec text. The caller
+runs its code and sends the answers to `POST /session/{id}/compare`. The evaluation
+prints JSON through `Lean.ToJson`, with a `List Char` as a string.
+
+`formal check` calls `Session::weigh`, and an HTTP session does not. `LeanSpec::mutation` builds
+one more file, which imports `FormalMutate` (`formal-lean/lean/FormalMutate.lean`) and runs
+`#formal_mutate` on each compared function but a machine's `run`. The command changes one operation or numeral of the elaborated definition at
+a time, defines each change as `<f>.formal_mutant_<k>`, and prints its answers on the inputs. It
+also prints the lints: `/` or `%` on `Nat` or `Int` with an unguarded divisor, and Nat
+subtraction. A divisor known to be positive gets no floor mutant, because floor and Euclidean
+division agree on it. A mutant with the spec's answers is `inputs too few`. `LeanSpec::weak_search`
+searches each property that is not an invariant again with a mutant the inputs tell apart, through
+`#formal_weak`, and a property that passes is `too weak`. A search line where Lean reports an
+error counts as no search. All three are advice in `Session` and fail nothing. The kernel rejects
+most mutants of a recursive function, and those print nothing.
+
+A spec with `def init : <State>`, `def step`, and at least one invariant, liveness or
+reachability property in its namespace describes a state machine. When the machine has an invariant,
+`LeanSpec::source` ends with what formal defines for it: `run`, the fold of
+`step` from `init`, and `<name>.always : Prop := ∀ actions, <name> (run actions)` for each
+`def <name> : <State> → Prop` or `def <name> (s : <State>) : Prop`. Each
+`<name>.always` is a property, written from the root, so an unclosed namespace changes
+nothing. The search derives
+`Repr`, `Arbitrary` and `Shrinkable` for the spec's types, so a broken invariant comes back
+as a trace. formal derives no class that the spec derives for the type itself: Lean declares
+`<Type>.ofNat` once for each `DecidableEq` on an enum, so a second one fails.
+
+`LeanSpec::exploration` builds one file that walks the machine breadth first from
+`init`, up to the spec's `depth` (10 by default), once per invariant, and visits each state
+once. The actions are the constructors of the action type, or `<Action>.samples`. formal
+runs it when the session opens. A violation becomes a refutation with a shortest trace,
+an invariant that held becomes a bound, and each answer Lean gave is cached. The walk stops
+after 2,000,000 states in a native program, or after the numeral in the spec's
+`def states : Nat`, and after 100,000 in the interpreter. It reports the depth it finished.
+The native walk gets 2 minutes for each 2,000,000 states, and never less than 2 minutes.
+After each depth, the native walk of an invariant writes a `bounded` line to stderr. When the
+walk runs out of time, the last line becomes the bound, and the cache keeps no such answer.
+`Session::stopped` says why a walk stopped, or why no walk answered, and `formal check`
+prints it under the property.
+`LeanSpec::native_budget` is the limit, and the exploration key holds it. Lean proves a list of
+constructors complete before the walk uses it. A `code:` line on `step` makes `<Namespace>.run` a
+compared function: its inputs are one trace per reached state, from the same walk, and
+the evaluation derives `Lean.ToJson` for the spec's types.
+
+`LeanSpec::trace_check` builds one file that runs `step` from `init` along the actions of each
+trace and prints the states. `check_traces` compares them with the states the trace records,
+and caches the states of each trace.
+
+`LeanSpec::exploration_program` is the same walk as a program. `Runner::compute` compiles and
+runs it, and the session runs the interpreter file only when there is no program or the program
+fails. Each walk caches its answers under a key of its own.
+
+`LeanSpec::induction` builds one file that draws states with Plausible, keeps those where
+an invariant holds, and steps each one by every action. It tests each invariant the
+checks did not refute, then all of them together. A broken step becomes a `not_inductive`
+entry, and a conjunction that holds while one of its parts does not becomes
+`inductive_together`. Each answer Lean gave is cached.
+
+`import Formal.Temporal` resolves to `rust/formal-core/lean/Temporal.lean`, which formal
+puts before the spec as it does a spec import. It is part of formal's trusted base: core
+Lean, with its rules proved in the file, and every proof that uses it is checked against it.
+A `Formal.` import formal does not ship is refused.
+
+A liveness property is a `def <name> : Prop` written as `Temporal.leadsTo init step A p q`
+or `Temporal.eventually init step A q`, where `A` is `Temporal.fair a`, several of them
+joined with `∧`, or `fun _ => True`. `LeanSpec::exploration` checks each one on the graph
+of the same walk: a reachable loop that takes every fair action and never reaches `q`
+becomes a refutation, with the actions to the loop and then the loop. A property that held
+becomes a bound only when the walk reached every state. On a walk cut at its depth, or with
+a fair action the actions leave out, it gets no answer, and `Session::stopped` says `not settled`.
+Any other shape is left to its proof.
+
+When such a walk reached at most `RANKED_STATES` states, `formal check` tries a proof first.
+`LeanSpec::ranking` builds one file that walks the machine again and ranks each state. No
+action raises the rank before `q` holds, and one fair action lowers it or reaches `q`.
+`LeanSpec::ranked_proof` writes the reached states and their ranks as a `Temporal.Table`, and
+proves the property with `Temporal.leadsTo_of_ranks` and `decide +kernel`. When no ranks work
+from `p`, the file ranks from every state, and the proof narrows them with
+`Temporal.leadsTo_of_everywhere`. The check of that proof gets 30 ms for each state and 10 ms
+for each state and action.
+
+A reachability property is a `def <name> : Prop` written as `Temporal.reachable init step p`,
+which states `∃ actions, p (actions.foldl step init)`. The same exploration looks for `p` on
+the graph of the walk. A trace it finds becomes the first proof `formal check` tries for the
+property (`LeanSpec::witness`). Lean must accept that the goal formal copied is the
+property, by `rfl`, and states merge only when `DecidableEq` says they are equal. It refutes the property only when the walk reached every state with
+every constructor as an action. The exploration also answers for `<Namespace>.step`: the
+actions that change no reached state, which are advice and fail nothing.
+
+A stable property is a `def <name> : Prop` written as `Temporal.stable initial step p`. It
+states that `p` holds for good after some point, on each run from a state where `initial`
+holds, when the run moves while some action can move it (`Temporal.progress`). Such a machine
+needs no `init`, and formal reads its state type from `step`. `LeanSpec::exploration` walks it
+from each state of that type where `initial` holds. `FormalAll` lists those states, for `Bool`,
+`Fin n` and `Fin n → β`. A state where `p` fails refutes the property when it sits on a loop
+of steps that change the state, or when no step changes it. The refutation gives the start,
+the actions to the loop and the loop. The walk needs a complete list of actions, so Lean proves
+`<Action>.samples` complete before the walk uses it. A property that held becomes a bound only
+when the walk reached every state.
+
+`formal check` proves invariants by induction. `LeanSpec::steps` builds two theorems per
+invariant, for `init` and for a step. `Checker::kept` drops the invariants whose theorems Lean
+rejects until the rest hold together. `LeanSpec::inductive_proof` is one proof of all of them,
+checked in one run with a `#formal_holds` for each. `formal_ground`, in
+`formal-lean/lean/FormalGround.lean`, instantiates quantified hypotheses with terms that appear
+in the same argument position. `formal_negate` turns a goal with `∃` into a hypothesis that
+`formal_ground` instantiates with the variables in scope. The closing chain tries its branches
+through `formal_first`, which logs a hash of each goal's target and branch count with the branch
+that closed it. Like `first`, it runs each branch without error recovery.
+`Session::prove` keeps those per namespace in the cache (`Checker::memory`), and the next run
+fills the file's `set_option formal.memory ""` line with them (`lean_spec::remembering`), so each
+goal tries its branch first. The keys digest the file with the line empty, and a stale entry costs
+time, never a verdict. That module is compiled beside `FormalAudit`, and only the proofs
+that use it import it, so an edit to the tactic drops no cached proof. `FormalFinite` and `FormalLearn`,
+the search and the learner, are compiled there too. A module on Lean's path never holds an axiom: the
+audit trusts each imported module, so a proof could reach the axiom through it.
+For an invariant left unproved and unexplored, `LeanSpec::finite` searches a softened copy of
+the spec, where a quantifier over `Nat` ranges over 2 and then 4 values. In that copy each `def` is an
+`abbrev`, so that Lean can decide a guard that uses a helper predicate. The search file assumes
+those instances with an axiom of its own, so the search is only a guess: `LeanSpec::refuted_by` states the
+negation over the real spec, and the trace counts only when Lean proves it. The learner runs at
+the same time, as if the search refutes nothing. When the search refutes an invariant, it stops
+the learner at its next Lean run (`Checker::stop_learning`). `Session::settle` then drops what
+the learner found and learns again without that invariant. A stopped learner caches nothing,
+and a learner past its budget leaves its cache entries to `settle`, which writes those of the
+result it keeps. When the search refutes none, formal keeps what the learner found. Before the learner, `LeanSpec::history` reads `step` through
+`#formal_history` in `FormalLearn`. It proposes that a field holds what a step wrote only when the
+step's guard held, and that a step guarded by a flag it sets writes once. `Checker::learned` keeps
+the ones Lean proves by induction together with the invariant, and stops when the invariant holds.
+Otherwise the learner runs on a copy of the spec that defines the kept ones and must keep them too.
+Each set of clauses it chooses is checked with them. Like the learned clauses, they go into the
+proof and never into the spec.
+`FormalGround.majorities_meet`
+states that two majorities of distinct nodes meet, and the closing chain hands it to `grind`.
+`FormalLearn` infers the sorts of the positions from `step` and the
+helpers it calls. A clause ranges over distinct values of a sort, or over ordered ones when the spec
+compares the sort with `<`. A helper predicate without a quantifier is an atom too,
+and `LeanSpec::candidates`, `surviving` and `choosing` build the three files that learn clauses,
+check them on a larger instance and pick those that block bad steps. `Clauses::Existential` adds
+facts such as `∃ w, s.no w = true`, and runs only after the plain clauses fail for every group. `Checker::learned` keeps the
+ones Lean proves together with the invariant, and `LeanSpec::with_learned` puts them in the proof
+and never in the spec. The learner
+runs as a native program when it can: `LeanSpec::program` is compiled once with Lean's `leanc`, and
+`Runner::compute` runs each stage in the sandbox. When there is no program, each stage runs in
+the interpreter, as the files of `candidates`, `surviving` and `choosing`. When that fails too, `LeanSpec::layered` proves the invariant for each list
+of at most 10 actions, one layer of clauses from the one before, and `LeanSpec::symbolic` unrolls
+a fixed number of actions as the fallback.
+`tests/fixtures/machines/results.toml` pins what `formal check` finds on each machine. A
+property moves from `open` to `proved` as the tactics improve, and never the other way without
+a reason.
+
+`LeanSpec::search` builds one file that searches each property for a counterexample
+with Plausible, one property per line, and reads Lean's answer on that line. The file
+defines a `Testable` instance for `∀ x ∈ l`, and draws half of the values of each type
+the spec lists `<Type>.samples` for from that list. formal runs it when the session
+opens and caches each answer Lean gave. A refuted property stays work.
+
+`formal check` also searches the goals a failed proof leaves. Lean's text of a goal drops the types
+of its coercions and numerals, so `LeanSpec::typed_goals` runs the proof again with both printed.
+`formal_core::goals` reads the goals from that `unsolved goals` error and binds each hypothesis in
+front of the goal. `LeanSpec::goal_search` searches them all in one file, with `autoImplicit` off,
+so a name the proof defines makes the line fail rather than become a variable. A goal that Plausible refutes becomes a
+`DeadEnd` on `Session::dead_ends`, and `formal check` prints it in place of the hint. A goal whose
+text the screen flags is not searched.
+
+`formal-service/tests/spec_sessions.rs` checks every proof of every spec in `spec/`
+through a session, and holds the check to proofs that try to cheat.
+`formal-lean/tests/spec.rs` runs that evaluation on each spec and compares the Rust with
+each answer. A new `code:` line needs a row in the `answer` table of
+`formal-lean/tests/support/answer.rs`. The specs use core Lean only.
+
+## Lean
+
+The tests that need Lean do nothing when there is none, so `cargo test` is safe
+without it and much slower with it. `formal setup --mathlib` installs what they need:
+plain `formal setup` installs Lean and Plausible only, and the tests that import Mathlib
+then fail. These tests are the only thing that says formal still checks proofs:
+
+```sh
+cargo test -p formal-lean --test lean          # a true theorem, a false one, a hole, a batch
+cargo test -p formal-lean --test audit         # the false theorems Lean accepts and formal must not
+cargo test -p formal-lean --test warm          # a warm Lean gives the verdict a cold one gives
+cargo test -p formal-lean --test confinement   # the sandbox confines what it claims to
+cargo test -p formal-lean --test guide_lemmas  # every lemma the guide names still exists
+cargo test -p formal-lean --test spec          # the Rust answers what the spec answers
+cargo test -p formal-service --test spec_sessions  # every proof of the spec holds, and no cheat does
+cargo test -p formal-cli --test budget             # formal check prints what was recorded
+```
+
+CI runs all eight sandboxed, in the four parallel jobs of `lean-suite`: the six `formal-lean`
+suites, `spec_sessions`, `budget` and the GitHub Action. Each job fails before its tests if Lean
+or the REPL is missing, so none of them can pass by skipping. The `lean` job, which the ruleset
+requires, passes only when all four passed.
+
+A pull request that changes only `site/` and the version line skips the `lean-suite`, `lean`,
+`setup` and `action` jobs, and the `test-macos` and `setup-macos` jobs of `macos.yml`.
+`scripts/touches-core.sh` decides, and `scripts/touches-core.test.sh` tests it in the
+`installer` job. A push to `main`, a release and a failed script run every job.
+
+macOS runs in workflows of its own, so a macOS runner that never comes blocks nothing.
+`macos.yml` holds `test-macos` and `setup-macos`. `release.yml` publishes the Linux binaries
+and `install.sh`. When it succeeds, `macos-release.yml` builds both macOS binaries from the
+tag and attaches them to the same release. When it fails, run it again by hand with the tag.
+Until it succeeds, `install.sh` on a Mac fails its download and says that the macOS binary
+comes after the Linux ones. `scripts/install.test.sh` tests that message in the `installer` job.
+
+The `lean (action)` job runs the GitHub Action in `action.yml` on `spec/`, with a formal
+built from the checkout. The `action` job runs it the way another repository would: it
+installs the latest release, sets up Lean through the action's cache, and checks
+`tests/fixtures/lean_spec/Demo.lean`, whose properties formal proves on its own. The
+`setup` job runs the `formal setup` of the checkout on a fresh machine, then checks
+`Demo.lean` and a refuted spec without Mathlib. The action calls
+`scripts/check-specs.sh`, which `scripts/check-specs.test.sh` tests with a stub
+formal in the `installer` job. Its `answers` command is
+`rust/formal-lean/examples/answers.rs`, which shares the answer table with
+`formal-lean/tests/spec.rs`.
+
+## Benchmark
+
+`bench/` measures whether formal reduces wrong "verified" claims (#24). It is outside
+CI and outside the Rust workspace. `bench/README.md` says how to run it.
+
+- `bench/tasks.toml` lists the tasks, and `bench/vendor/` holds their upstream code.
+  Copy a new function from its project at a pinned commit, never write one.
+- `bench/hidden/` is what the agent never sees: the seeds and the property tests.
+  `uv run bench/bench.py check` must pass after any change there.
+- `uv run --with pytest pytest bench/test_bench.py` tests the script.
+
+## Releases
+
+Every pull request is a release. It bumps `version` in `rust/Cargo.toml` (and
+so `Cargo.lock`) as one of its own commits, following semver:
+
+- major — something that worked stops working: a route, a body field or a
+  status code in `responses.json`, a CLI command or flag, or a configuration
+  variable is removed or changes meaning.
+- minor — something new: a route, a command, a flag, a variable, a hint rule.
+- patch — everything else: fixes, docs, CI, refactors.
+
+Two pull requests open at once both bump from the same base; whichever merges
+second rebases and bumps again. Once a pull request merges, run
+`scripts/release.sh <version>` on `main` to tag it.
+
+The script runs from a clean `main` that matches `origin/main`, refuses a
+version `rust/Cargo.toml` does not already carry, then tags `v<version>` and
+pushes the tag. It asks before pushing; `--yes` does not, which a shell with no
+input needs. The tag runs `release.yml`, which builds the Linux binaries `install.sh`
+downloads and refuses a tag that does not match `rust/Cargo.toml`. `macos-release.yml`
+then attaches the macOS binaries.
+
+## Sources
+
+Cite every paper that a change draws on, with its arXiv link. Give the authors, the title, the
+venue when there is one, and the link. Write the citation where the work lands: the README of the
+fixtures it shapes, the pull request description, and the page of the site that shows it. A paper
+with no arXiv version gets its DOI or its venue page, and the citation says that no arXiv version
+exists. `tests/fixtures/machines/README.md` lists the papers behind the machines and the learner.
+
+## Commits and pull requests
+
+No `Co-Authored-By` trailer on commits, and no "Generated with Claude Code" line
+in pull request descriptions.
+
+Work starts from a GitHub issue. A pull request names the issue it closes with
+`Closes #<n>` in its description. Each issue belongs to a milestone, and a milestone
+groups the issues of one theme, such as spec handling or the sandbox. A pull request
+is still its own release, as the section on releases says.

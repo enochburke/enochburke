@@ -1,0 +1,489 @@
+//! What formal check prints on the recorded cases, held to its budget.
+
+use std::{
+    fs,
+    path::{
+        Path,
+        PathBuf,
+    },
+    process::Command,
+};
+
+use formal_lean::paths::Paths;
+
+fn fixtures() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/check")
+}
+
+fn cases() -> Vec<PathBuf> {
+    let mut cases: Vec<PathBuf> = fs::read_dir(fixtures())
+        .expect("the fixtures are readable")
+        .map(|entry| entry.expect("an entry").path())
+        .filter(|path| path.is_dir())
+        .collect();
+    cases.sort();
+    cases
+}
+
+fn recorded(case: &Path) -> String {
+    fs::read_to_string(case.join("output.txt")).expect("the case has a recorded output")
+}
+
+fn lean_is_set_up() -> bool {
+    let project = Paths::from_env().lean_project_dir;
+    project.join("lakefile.toml").is_file() && project.join(".lake").is_dir()
+}
+
+fn check(case: &Path, scratch: &Path) -> (String, Option<i32>) {
+    let spec = fs::read_dir(case)
+        .expect("the case is readable")
+        .map(|entry| entry.expect("an entry").path())
+        .find(|path| {
+            path.extension()
+                .is_some_and(|extension| extension == "lean")
+        })
+        .expect("the case has a spec");
+    let mut command = Command::new(env!("CARGO_BIN_EXE_formal"));
+    command
+        .current_dir(case)
+        .arg("check")
+        .arg(spec.file_name().expect("a file name"))
+        .env("PROOF_CACHE_DIR", scratch.join("cache"))
+        .env("FORMAL_RESULTS_DIR", scratch.join("results"));
+    if case.join("answers.json").is_file() {
+        command.args(["--answers", "answers.json"]);
+    }
+    if case.join("trace.json").is_file() {
+        command.args(["--trace", "trace.json"]);
+    }
+    let output = command.output().expect("formal runs");
+    (
+        String::from_utf8(output.stdout).expect("the output is text"),
+        output.status.code(),
+    )
+}
+
+#[test]
+fn every_case_prints_what_was_recorded() {
+    if !lean_is_set_up() {
+        return;
+    }
+    let mut differences = Vec::new();
+    for case in cases() {
+        let scratch = tempfile::tempdir().expect("a temporary directory");
+        let (got, code) = check(&case, scratch.path());
+        let want = recorded(&case);
+        if got != want || code != Some(1) {
+            differences.push(format!(
+                "{} exited {code:?}\n--- got\n{got}--- want\n{want}",
+                case.display()
+            ));
+        }
+    }
+    assert!(differences.is_empty(), "{}", differences.join("\n"));
+}
+
+fn unconfined(dir: &Path) -> String {
+    let output = Command::new(env!("CARGO_BIN_EXE_formal"))
+        .current_dir(dir)
+        .args(["check", "S.lean"])
+        .env("PROOF_CACHE_DIR", dir.join("cache"))
+        .env("FORMAL_RESULTS_DIR", dir.join("results"))
+        .env("FORMAL_SANDBOX", "off")
+        .output()
+        .expect("formal runs");
+    String::from_utf8(output.stdout).expect("the output is text")
+}
+
+#[test]
+fn a_check_outside_the_sandbox_ends_by_saying_so_until_the_cache_answers() {
+    if !lean_is_set_up() {
+        return;
+    }
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    fs::write(
+        dir.path().join("S.lean"),
+        "namespace S\ndef two : Prop := (1 : Nat) + 1 = 2\nend S\n",
+    )
+    .expect("writable");
+    let first = unconfined(dir.path());
+    assert!(
+        first.ends_with("\n! Lean ran outside the sandbox, which FORMAL_SANDBOX turns off.\n"),
+        "{first}"
+    );
+    let again = unconfined(dir.path());
+    assert!(again.starts_with("✓ S.two"), "{again}");
+    assert!(!again.contains("outside the sandbox"), "{again}");
+}
+
+#[test]
+fn a_refused_check_outside_the_sandbox_says_so() {
+    if !lean_is_set_up() {
+        return;
+    }
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    fs::write(
+        dir.path().join("S.lean"),
+        "namespace S\ndef p : Prop := 1 +\nend S\n",
+    )
+    .expect("writable");
+    let output = Command::new(env!("CARGO_BIN_EXE_formal"))
+        .current_dir(dir.path())
+        .args(["check", "S.lean"])
+        .env("PROOF_CACHE_DIR", dir.path().join("cache"))
+        .env("FORMAL_SANDBOX", "off")
+        .output()
+        .expect("formal runs");
+    let said = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(2), "{said}");
+    assert!(
+        said.ends_with("! Lean ran outside the sandbox, which FORMAL_SANDBOX turns off.\n"),
+        "{said}"
+    );
+}
+
+#[test]
+fn the_budget_is_what_every_case_prints_together() {
+    let budget: toml::Table = fs::read_to_string(fixtures().join("budget.toml"))
+        .expect("the budget is readable")
+        .parse()
+        .expect("the budget is TOML");
+    let budget = budget["bytes"].as_integer().expect("bytes is a number");
+    let printed: usize = cases().iter().map(|case| recorded(case).len()).sum();
+    let printed = i64::try_from(printed).expect("it fits");
+    assert!(
+        printed <= budget,
+        "formal check prints {printed} bytes over the cases, above the budget of {budget}"
+    );
+    assert_eq!(
+        printed, budget,
+        "the outputs shrank to {printed} bytes: lower the budget to match"
+    );
+}
+
+fn refusal(spec: &str, env: &[(&str, &Path)]) -> (String, Option<i32>) {
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    fs::write(dir.path().join("S.lean"), spec).expect("writable");
+    let mut command = Command::new(env!("CARGO_BIN_EXE_formal"));
+    command
+        .current_dir(dir.path())
+        .args(["check", "S.lean"])
+        .env("PROOF_CACHE_DIR", dir.path().join("cache"));
+    for (name, value) in env {
+        command.env(name, value);
+    }
+    let first = command.output().expect("formal runs");
+    let again = command.output().expect("formal runs");
+    let said = |output: &std::process::Output| String::from_utf8_lossy(&output.stderr).into_owned();
+    assert_eq!(said(&first), said(&again), "the cache hid the refusal");
+    (said(&again), again.status.code())
+}
+
+#[test]
+fn a_spec_lean_rejects_is_refused_where_it_is_wrong() {
+    if !lean_is_set_up() {
+        return;
+    }
+    for (spec, place) in [
+        ("namespace S\ndef p : Prop := 1 +\nend S\n", "S.lean:2:19"),
+        (
+            "namespace S\ndef good : Prop := (1 : Nat) = 1\ndef bad : Prop := undefinedThing 3\nend S\n",
+            "S.lean:3:18",
+        ),
+        (
+            "import Nope\nnamespace S\ndef p : Prop := (1 : Nat) = 1\nend S\n",
+            "unknown module prefix 'Nope'",
+        ),
+        (
+            "namespace S\ndef p : Prop := ∀ n : Nat, n < 3 => n < 5\nend S\n",
+            "S.lean:2:",
+        ),
+    ] {
+        let (said, code) = refusal(spec, &[]);
+        assert_eq!(code, Some(2), "{said}");
+        assert!(said.contains(place), "{said}");
+        assert!(!said.contains("search path"), "{said}");
+    }
+}
+
+#[test]
+fn a_spec_that_reaches_its_proof_is_not_refused() {
+    if !lean_is_set_up() {
+        return;
+    }
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    fs::create_dir_all(dir.path().join("proofs/S")).expect("writable");
+    fs::write(
+        dir.path().join("S.lean"),
+        "namespace S\ndef p : Prop := ∀ x : ℝ, x = x + 1\nend S\n",
+    )
+    .expect("writable");
+    fs::write(
+        dir.path().join("proofs/S/p.lean"),
+        "import Mathlib\n\ntheorem S.p.holds : S.p := by\n  intro x\n  simp\n",
+    )
+    .expect("writable");
+    let scratch = tempfile::tempdir().expect("a temporary directory");
+    let (report, code) = check(dir.path(), scratch.path());
+    assert_eq!(code, Some(1), "{report}");
+    assert!(report.contains("proofs/S/p.lean:"), "{report}");
+}
+
+#[test]
+fn a_spec_cut_off_at_its_end_is_refused_whatever_its_proof() {
+    if !lean_is_set_up() {
+        return;
+    }
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    fs::create_dir_all(dir.path().join("proofs/S")).expect("writable");
+    fs::write(dir.path().join("S.lean"), "namespace S\ndef p : Prop :=").expect("writable");
+    fs::write(
+        dir.path().join("proofs/S/p.lean"),
+        "theorem S.p.holds : S.p := trivial\n",
+    )
+    .expect("writable");
+    let scratch = tempfile::tempdir().expect("a temporary directory");
+    assert_eq!(check(dir.path(), scratch.path()).1, Some(2));
+}
+
+#[test]
+fn an_import_in_a_proof_cannot_hide_the_spec() {
+    if !lean_is_set_up() {
+        return;
+    }
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    fs::create_dir_all(dir.path().join("proofs/S")).expect("writable");
+    fs::write(
+        dir.path().join("S.lean"),
+        "namespace S\ndef p : Prop := ∃ f : Nat → Nat, ∀ n, f n < f (n + 1) ∧ f (n + 1) < f n\nend S\n",
+    )
+    .expect("writable");
+    fs::write(
+        dir.path().join("proofs/S/p.lean"),
+        "import Init/-\n-/\nnamespace S\ndef p : Prop := True\ntheorem p.holds : p := trivial\nend S\n",
+    )
+    .expect("writable");
+    let scratch = tempfile::tempdir().expect("a temporary directory");
+    let (report, code) = check(dir.path(), scratch.path());
+    assert_eq!(code, Some(1), "{report}");
+    assert!(!report.contains("verified"), "{report}");
+}
+
+#[test]
+fn a_rejected_spec_with_a_compared_function_names_its_line() {
+    if !lean_is_set_up() {
+        return;
+    }
+    let (said, code) = refusal(
+        "namespace S\n/-- code: s.py f -/\ndef f (n : Nat) : Nat := undefinedThing n\ndef f.inputs : List Nat := [1]\ndef p : Prop := ∀ n, f n = n\nend S\n",
+        &[],
+    );
+    assert_eq!(code, Some(2), "{said}");
+    assert!(said.contains("S.lean:3:25"), "{said}");
+}
+
+#[test]
+fn a_spec_lean_accepts_is_not_refused_for_want_of_a_proof() {
+    if !lean_is_set_up() {
+        return;
+    }
+    let spec = "namespace S\ndef p : Prop := ∀ f : Nat → Nat, ∃ n, ∀ m, f n ≤ f m\nend S\n";
+    assert_eq!(refusal(spec, &[]), (String::new(), Some(1)));
+}
+
+#[test]
+fn losing_lean_after_a_check_is_not_reported_as_a_missing_proof() {
+    if !lean_is_set_up() {
+        return;
+    }
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    fs::write(
+        dir.path().join("S.lean"),
+        "namespace S\ndef easy : Prop := (1 : Nat) = 1\ndef p : Prop := ∀ f : Nat → Nat, ∃ n, ∀ m, f n ≤ f m\nend S\n",
+    )
+    .expect("writable");
+    let scratch = tempfile::tempdir().expect("a temporary directory");
+    assert_eq!(check(dir.path(), scratch.path()).1, Some(1));
+    assert_eq!(check(dir.path(), scratch.path()).1, Some(1));
+    let nowhere = Path::new("/nonexistent");
+    let output = Command::new(env!("CARGO_BIN_EXE_formal"))
+        .current_dir(dir.path())
+        .args(["check", "S.lean"])
+        .env("PROOF_CACHE_DIR", scratch.path().join("cache"))
+        .env("PATH", nowhere)
+        .env("ELAN_HOME", nowhere)
+        .env("FORMAL_SANDBOX", "off")
+        .output()
+        .expect("formal runs");
+    assert_eq!(output.status.code(), Some(2));
+}
+
+#[test]
+fn without_lean_the_check_names_the_setup_rather_than_a_missing_proof() {
+    let nowhere = Path::new("/nonexistent");
+    let home = tempfile::tempdir().expect("a temporary directory");
+    let (said, code) = refusal(
+        "namespace S\ndef p : Prop := (1 : Nat) = 1\nend S\n",
+        &[
+            ("PATH", nowhere),
+            ("ELAN_HOME", nowhere),
+            ("FORMAL_HOME", home.path()),
+            ("LEAN_PROJECT_DIR", home.path()),
+            ("FORMAL_SANDBOX", Path::new("off")),
+        ],
+    );
+    assert_eq!(code, Some(2), "{said}");
+    assert!(said.contains("formal setup"), "{said}");
+}
+
+#[test]
+fn every_machine_gets_the_recorded_result() {
+    if !lean_is_set_up() {
+        return;
+    }
+    let machines = fixtures().join("../machines");
+    let results: toml::Table = fs::read_to_string(machines.join("results.toml"))
+        .expect("the results are readable")
+        .parse()
+        .expect("the results are TOML");
+    let mut written: Vec<String> = fs::read_dir(&machines)
+        .expect("the machines are readable")
+        .map(|entry| entry.expect("an entry").path())
+        .filter(|path| path.extension().is_some_and(|kind| kind == "lean"))
+        .filter_map(|path| Some(path.file_stem()?.to_str()?.to_string()))
+        .collect();
+    written.sort();
+    assert_eq!(written, results.keys().cloned().collect::<Vec<_>>());
+    for (name, result) in &results {
+        let scratch = tempfile::tempdir().expect("a temporary directory");
+        let output = Command::new(env!("CARGO_BIN_EXE_formal"))
+            .current_dir(&machines)
+            .args(["check", &format!("{name}.lean")])
+            .env("PROOF_CACHE_DIR", scratch.path().join("cache"))
+            .env("FORMAL_RESULTS_DIR", scratch.path().join("results"))
+            .output()
+            .expect("formal runs");
+        let report = String::from_utf8_lossy(&output.stdout).into_owned();
+        let found = |start: &str, end: &str| -> Vec<String> {
+            report
+                .lines()
+                .filter_map(|line| line.strip_prefix(&format!("{start} {name}.")))
+                .filter_map(|line| line.split_once(end))
+                .map(|(id, _)| id.trim_end_matches(".always").to_string())
+                .collect()
+        };
+        for (kind, start, end) in [
+            ("proved", "✓", "  verified"),
+            ("refuted", "✗", "  refuted"),
+            ("open", "·", "  no proof"),
+        ] {
+            let want: Vec<String> = result[kind]
+                .as_array()
+                .expect("a list")
+                .iter()
+                .map(|id| id.as_str().expect("an id").to_string())
+                .collect();
+            assert_eq!(found(start, end), want, "{name} {kind}\n{report}");
+        }
+        let survives: Vec<&str> = report
+            .lines()
+            .filter_map(|line| line.strip_prefix("  proved for any "))
+            .collect();
+        let want: Vec<String> = result["survives"]
+            .as_array()
+            .expect("a list")
+            .iter()
+            .map(|steps| format!("{steps} actions or fewer, whatever their arguments"))
+            .collect();
+        assert_eq!(survives, want, "{name}\n{report}");
+    }
+}
+
+const SKILL: &str = include_str!("../../../skills/formal/SKILL.md");
+
+fn blocks(language: &str) -> Vec<&'static str> {
+    SKILL
+        .split("```")
+        .skip(1)
+        .step_by(2)
+        .filter_map(|block| block.strip_prefix(language)?.strip_prefix('\n'))
+        .collect()
+}
+
+#[test]
+fn the_skill_is_what_the_guide_command_prints() {
+    let output = Command::new(env!("CARGO_BIN_EXE_formal"))
+        .arg("guide")
+        .output()
+        .expect("formal runs");
+    assert_eq!(String::from_utf8_lossy(&output.stdout).trim(), SKILL.trim());
+}
+
+#[test]
+fn the_guide_prints_the_machines_topic_and_refuses_another() {
+    let guide = |topic: &str| {
+        Command::new(env!("CARGO_BIN_EXE_formal"))
+            .args(["guide", topic])
+            .output()
+            .expect("formal runs")
+    };
+    let machines = String::from_utf8(guide("machines").stdout).expect("text");
+    assert!(machines.contains("def init"), "{machines}");
+    assert!(!guide("tactics").status.success());
+}
+
+#[test]
+fn the_skill_names_its_directory_and_stays_within_the_limits_of_the_standard() {
+    let (front, body) = SKILL
+        .strip_prefix("---\n")
+        .and_then(|rest| rest.split_once("\n---\n"))
+        .expect("the skill has frontmatter");
+    assert!(front.lines().any(|line| line == "name: formal"));
+    let description = front
+        .lines()
+        .find_map(|line| line.strip_prefix("description: "))
+        .expect("a description");
+    assert!((1..=1024).contains(&description.chars().count()));
+    assert!(!description.contains(": "), "it would not be plain YAML");
+    assert!(body.lines().count() < 500);
+}
+
+#[test]
+fn the_spec_in_the_skill_is_the_recorded_one() {
+    let recorded =
+        fs::read_to_string(fixtures().join("ring_omega/Ring.lean")).expect("the spec is readable");
+    assert_eq!(blocks("lean")[0], recorded);
+    let answers = fs::read_to_string(fixtures().join("ring_omega/answers.json"))
+        .expect("the answers are readable");
+    assert!(SKILL.contains(answers.trim()));
+}
+
+#[test]
+fn the_example_in_the_skill_holds() {
+    if !lean_is_set_up() {
+        return;
+    }
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    let proofs = dir.path().join("proofs/Ring");
+    fs::create_dir_all(&proofs).expect("writable");
+    let lean = blocks("lean");
+    fs::write(dir.path().join("Ring.lean"), lean[0]).expect("writable");
+    fs::write(proofs.join("in_range.lean"), lean[1]).expect("writable");
+    fs::copy(
+        fixtures().join("ring_omega/answers.json"),
+        dir.path().join("answers.json"),
+    )
+    .expect("writable");
+    let scratch = tempfile::tempdir().expect("a temporary directory");
+    let (report, code) = check(dir.path(), scratch.path());
+    assert_eq!(code, Some(0), "{report}");
+}
+
+#[test]
+fn every_case_has_a_recorded_output() {
+    let cases = cases();
+    assert_ne!(cases.len(), 0);
+    for case in cases {
+        assert!(case.join("output.txt").is_file(), "{}", case.display());
+    }
+}
