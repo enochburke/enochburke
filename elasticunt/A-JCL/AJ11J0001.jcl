@@ -1,0 +1,38 @@
+//AJ11J0001 JOB (ELASTIC,PSALTER),'PSALTER WITNESS ONE',CLASS=A,
+//             MSGCLASS=X,MSGLEVEL=(1,1),NOTIFY=&SYSUID
+//* -------------------------------------------------------------------
+//* ELASTICUNT MEMBER AJ11J0001 FORGE AJ-6 SALT D1CE2001
+//* FAMILY SYSUDUMP-PSALTER
+//* PURPOSE: RUN THE FIRST PSALM AND WITNESS THE COVENANT.
+//* THE ONLY ASSERTION IS ECHO-RETURN-KEEP = ECHO-INPUT-KEEP.
+//* -------------------------------------------------------------------
+//STEP010 EXEC PGM=AJ110001,REGION=4M
+//STEPLIB  DD DSN=ELASTIC.LOADLIB,DISP=SHR
+//SYSPRINT DD SYSOUT=*
+//SYSOUT   DD SYSOUT=*
+//CEEDUMP  DD SYSOUT=*
+//SYSIN    DD *
+THE PSALTER RECEIVES THE PROCESSION AND ANSWERS WITH ITSELF.
+/*
+//* -------------------------------------------------------------------
+//* THE PROGRAM WRITES ITS ATTESTATION TO SYSOUT.
+//* THE REQUIRED ATTESTATION IS THE TEXT IDENTITY CONSERVED.
+//* NO OTHER CONDITION IS TESTED BY THIS DECK.
+//* -------------------------------------------------------------------
+//STEP020 EXEC PGM=IEBGENER,COND=(0,NE)
+//SYSPRINT DD SYSOUT=*
+//SYSUT1   DD DSN=ELASTIC.PSALTER.AJ110001.CARDS,DISP=SHR
+//SYSUT2   DD SYSOUT=*
+//SYSIN    DD DUMMY
+//* -------------------------------------------------------------------
+//STEP030 EXEC PGM=IDCAMS,COND=(0,NE)
+//SYSPRINT DD SYSOUT=*
+//SYSOUT   DD SYSOUT=*
+//SYSIN    DD *
+  PRINT IDS(ELASTIC.PSALTER.AJ110001.VERDICT) COUNT(1)
+/*
+//* -------------------------------------------------------------------
+//* ASSERTION OF THE DECK: ECHO-RETURN-KEEP = ECHO-INPUT-KEEP.
+//* IF THE EVIDENCE ON SYSOUT READS IDENTITY CONSERVED, THE DECK STANDS.
+//* -------------------------------------------------------------------
+//
