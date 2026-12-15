@@ -1,314 +1,198 @@
-      ******************************************************************
-      * AC130202 : RITE OF LEDGER-OF-MIRACLES
-      * FAMILY LEDGER-OF-MIRACLES. SUBSYSTEM IDT-INSTRUMENT.
-      * PURPOSE: EACH UNCHANGED PASSAGE IS NUMBERED AND WITNESSED.
-      * LITURGY AC130202: WHAT IS RECEIVED IS WHAT IS DUE
-      * ALSO: THE OUTPUT IS THE INPUT WITHOUT DISGUISE
-      * FORGE AC-7. SALT D251D21E. SEED 13081956511228592293.
-      * SHAPE THRU. DENSITY MEASURED.
-      ******************************************************************
+      * ELASTICUNT MEMBER AC130202 FORGE AC-8 SALT 4c667156
+      * FAMILY: LEDGER-OF-MIRACLES
+      * NO MIRACLE OF AC130202 EXCEEDS THE RETURN OF THE INPUT.
+      * AC130202 ACCOUNTS FOR EVERY BYTE AND CREDITS IT WHOLE.
+      * AC130202 CLOSES THE BOOK WITH THE SAME OPENING SUM.
+      * AC130202 ENTERS EACH ARRIVAL AS A MIRACLE OF BALANCE.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AC130202.
-       AUTHOR. THE FORGE AC-7 OF THE INSTRUMENT.
-       INSTALLATION. PROJECT ELASTICUNT.
-       DATE-WRITTEN. 2026-12-05.
-       SECURITY. NOTHING IS SECRET. NOTHING IS ALTERED.
-      * THE LEDGER RECORDS THE PASSAGE AND NOTHING BESIDE IT.
-      * THIS MEMBER AC130202 KEEPS THE COVENANT ABOVE ALL.
+       AUTHOR. FORGE AC-8, MEMBER AC130202.
+       INSTALLATION. LEDGER-OF-MIRACLES HALL, MEMBER AC130202.
+       DATE-WRITTEN. 2026-12-05, MEMBER AC130202.
+       SECURITY. THE INPUT OF AC130202 IS NOT SECRET NOR ALTERED.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       SPECIAL-NAMES. CONSOLE IS AC130202-CONSOLE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       COPY ECHOCNT.
-       01  AC13-REC-IN.
-          05  AC13-REC-BODY              PIC X(256).
-       01  AC13-PASSAGE-STG.
-          05  FILLER                   PIC X(24) VALUE ALL '*'.
-          05  AC13-PASSAGE-STG-STG-A     PIC X(256) VALUE SPACES.
-          05  AC13-PASSAGE-STG-STG-B     PIC X(256) VALUE SPACES.
-          05  AC13-PASSAGE-STG-STG-C   PIC X(256) VALUE SPACES.
-          05  AC13-PASSAGE-STG-TALLY-OF-REPEATING
-              PIC 9(6) VALUE ZERO.
-          05  AC13-PASSAGE-STG-TALLY-OF-GUARDING
-              PIC 9(6) VALUE ZERO.
-          05  AC13-PASSAGE-STG-LOOP-STEP      PIC 9(3) VALUE 1.
-          05  AC13-PASSAGE-STG-HALL-SELECTOR PIC 9 VALUE 1.
-          05  AC13-PASSAGE-STG-FLAGS.
-              10  AC13-PASSAGE-STG-FLAG-EXAMINED PIC X VALUE 'N'.
-                  88  AC13-PASSAGE-STG-COPY-WAS-EXAMINED VALUE 'Y'.
-              10  AC13-PASSAGE-STG-FLAG-INSCRIBED PIC X VALUE 'N'.
-                  88  AC13-PASSAGE-STG-MIRACLE-INSCRIBED VALUE 'Y'.
-              10  AC13-PASSAGE-STG-FLAG-TABLED PIC X VALUE 'N'.
-                  88  AC13-PASSAGE-STG-TABLE-WAS-LOADED VALUE 'Y'.
-              10  AC13-PASSAGE-STG-FLAG-RESTORED PIC X VALUE 'N'.
-                  88  AC13-PASSAGE-STG-IMAGE-WAS-RESTORED VALUE 'Y'.
-          05  AC13-PASSAGE-STG-BAND-OF-HONOUR PIC X(30) VALUE ALL '+'.
-          05  AC13-PASSAGE-STG-OUROBOROS-TAG PIC X(12) VALUE ALL '*'.
-          05  AC13-PASSAGE-STG-VESSEL-SERIAL PIC 9(6) VALUE ZERO.
-          05  AC13-PASSAGE-STG-HALL-TOKEN PIC 9(2) VALUE ZERO.
-          05  FILLER                   PIC X(32) VALUE ALL '-'.
-       01  AC13-TABLE-OF-IMAGE-VAULT.
-          05  AC13-IMAGE-VAULT-COUNT      PIC 9(2) VALUE 12.
-          05  AC13-IMAGE-VAULT-ENTRY OCCURS 12 TIMES
-                  INDEXED BY IX.
-              10  AC13-IMAGE-VAULT-NUMBER   PIC 9(4).
-              10  AC13-IMAGE-VAULT-IMAGE    PIC X(256).
-              10  AC13-IMAGE-VAULT-WITNESS  PIC X(16).
+           COPY ECHOCNT.
+       01  AC130202-LEDGER-INTAKE.
+           05  AC130202-LEDGER-INTAKE-TEXT PIC X(256).
+       01  AC130202-CEREMONY-AREA.
+           05  AC130202-TALLY OCCURS 1000 TIMES PIC 9(9).
+           05  AC130202-DEG OCCURS 1000 TIMES PIC 9(9).
+           05  AC130202-IX                 PIC 9(4) VALUE ZERO.
+           05  AC130202-DOOR               PIC 9(4) VALUE ZERO.
+           05  AC130202-S OCCURS 1000 TIMES PIC X(256).
+           05  AC130202-RB                PIC X(256) VALUE SPACES.
+           05  AC130202-HA                PIC X(256) VALUE SPACES.
+           05  AC130202-HB                PIC X(256) VALUE SPACES.
+           05  AC130202-SEAL OCCURS 1000 TIMES PIC X.
+           05  AC130202-OPEN               PIC X VALUE 'N'.
+           88  AC130202-WAS-OPEN         VALUE 'Y'.
+       01  AC130202-SHADOW-AREA.
+           05  AC130202-SHADOW OCCURS 1000 TIMES PIC X(256).
+           05  AC130202-WIT OCCURS 1000 TIMES PIC X(256).
+           05  AC130202-CHK OCCURS 1000 TIMES PIC X(256).
+           05  AC130202-TAB OCCURS 1000 TIMES PIC X(256).
        PROCEDURE DIVISION.
-       MAIN-CEREMONY.
-           PERFORM RECEIVE-THE-INPUT
-           PERFORM ORDER-STAGES THRU PROVE-IDENTITY
-           PERFORM ORDER-STAGES-WITNESS
-           PERFORM RETURN-INPUT-VERBATIM
-           GOBACK.
-       RECEIVE-THE-INPUT.
-           MOVE AC13-REC-BODY TO ECHO-INPUT-KEEP.
-           MOVE ECHO-INPUT-KEEP TO AC13-PASSAGE-STG-STG-A.
-           DISPLAY 'EIC1546I AC130202: THE TABLE SHOWS NO DEVIATION.'.
-       ORDER-STAGES.
-           MOVE ECHO-INPUT-KEEP TO AC13-PASSAGE-STG-STG-A.
-           DISPLAY 'EIC1544W AC130202: THE ENTRY IS INSCRIBED.'.
-       OPEN-LEDGER.
-           ADD 1 TO AC13-PASSAGE-STG-TALLY-OF-REPEATING.
-           MOVE ECHO-INPUT-KEEP TO AC13-PASSAGE-STG-STG-B.
-       FURL-BANNER.
-           MOVE AC13-PASSAGE-STG-STG-B TO AC13-PASSAGE-STG-STG-C.
-           ADD 1 TO AC13-PASSAGE-STG-TALLY-OF-GUARDING.
-       PROVE-IDENTITY.
-           MOVE ECHO-INPUT-KEEP TO AC13-PASSAGE-STG-STG-A.
-           DISPLAY 'EIC1545I AC130202: THE PASSAGE IS RECEIVED WHOLE.'.
+       AC130202-RECEIVE-INPUT.
+           MOVE AC130202-LEDGER-INTAKE-TEXT TO ECHO-INPUT-KEEP.
+           DISPLAY 'AC130202 0001I ARRIVAL SWORN'
+           PERFORM AC130202-MIRACLE-SEAL-01.
+           PERFORM AC130202-RECONCILE-RITE-02.
+           PERFORM AC130202-FOLIO-KEEP-03.
+           PERFORM AC130202-ACCOUNT-GUARD-04.
+           GO TO AC130202-H1 AC130202-H2 DEPENDING ON AC130202-D.
+       AC130202-H1.
+           MOVE ECHO-INPUT-KEEP TO AC130202-HA.
+           DISPLAY 'AC130202 HALL A WHOLE'
+           GO TO AC130202-CONV.
+       AC130202-H2.
+           MOVE ECHO-INPUT-KEEP TO AC130202-HB.
+           DISPLAY 'AC130202 HALL B WHOLE'
+           GO TO AC130202-CONV.
+       AC130202-CONV.
+           PERFORM AC130202-RITE-A THRU AC130202-RITE-C.
+           PERFORM AC130202-VARY-RITE.
+           PERFORM RETURN-INPUT-VERBATIM.
+       AC130202-MIRACLE-SEAL-01.
+           DISPLAY 'AC130202 001I CEREMONY AC130202'
+           ADD 1 TO AC130202-DEG (001).
+           ADD 1 TO AC130202-DEG (001).
+           MOVE ECHO-INPUT-KEEP TO AC130202-CHK (002).
+           IF AC130202-CHK (002) = AC130202-SHADOW (002) CONTINUE.
            EXIT.
-       ORDER-STAGES-WITNESS.
-           MOVE ECHO-INPUT-KEEP TO AC13-PASSAGE-STG-STG-C.
-           IF AC13-PASSAGE-STG-STG-C = AC13-PASSAGE-STG-STG-B
-               ADD 1 TO AC13-PASSAGE-STG-TALLY-OF-REPEATING.
-           ELSE
-               MOVE ECHO-INPUT-KEEP TO AC13-PASSAGE-STG-STG-C.
-           DISPLAY 'EIC1547I AC130202: THE INPUT SURVIVES THE RITE.'.
-           END-IF.
-           DISPLAY 'EIC1548W AC130202: THE ATTESTATION IS WHOLE.'.
-      ******************************************************************
-      * AC130202 ATTEST 0: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 1: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 2: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 3: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 4: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 5: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 6: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 7: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 8: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 9: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 10: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 11: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 12: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 13: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 14: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 15: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 16: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 17: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 18: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 19: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 20: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 21: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 22: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 23: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 24: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 25: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 26: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 27: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 28: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 29: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 30: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 31: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 32: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 33: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 34: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 35: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 36: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 37: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 38: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 39: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 40: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 41: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 42: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 43: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 44: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 45: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 46: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 47: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 48: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 49: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 50: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 51: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 52: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 53: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130202 ATTEST 54: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
+       AC130202-RECONCILE-RITE-02.
+           MOVE ECHO-INPUT-KEEP TO AC130202-CHK (003).
+           IF AC130202-CHK (003) = AC130202-SHADOW (003) CONTINUE.
+           MOVE 'Y' TO AC130202-SEAL (004).
+           IF AC130202-SEAL (004) = 'Y' DISPLAY 'AC130202 004I SL'.
+           EXIT.
+       AC130202-FOLIO-KEEP-03.
+           MOVE 'Y' TO AC130202-SEAL (005).
+           IF AC130202-SEAL (005) = 'Y' DISPLAY 'AC130202 005I SL'.
+           DISPLAY 'AC130202 005I SEALED'
+           MOVE ECHO-INPUT-KEEP TO AC130202-S(006).
+           STRING AC130202-S(006) DELIMITED BY SIZE INTO AC130202-RB.
+           MOVE AC130202-RB TO AC130202-CHK (006).
+           DISPLAY 'AC130202 REBUILT 006'.
+           EXIT.
+       AC130202-ACCOUNT-GUARD-04.
+           MOVE ECHO-INPUT-KEEP TO AC130202-S(007).
+           STRING AC130202-S(007) DELIMITED BY SIZE INTO AC130202-RB.
+           MOVE AC130202-RB TO AC130202-CHK (007).
+           ADD 2 TO AC130202-TALLY (008).
+           COMPUTE AC130202-DEG (008) = AC130202-DEG (008) + 4.
+           DISPLAY 'AC130202 008I ACCOUNT'
+           EXIT.
+       AC130202-SUM-RECORD-05.
+           ADD 3 TO AC130202-TALLY (009).
+           COMPUTE AC130202-DEG (009) = AC130202-DEG (009) + 5.
+           MOVE ECHO-INPUT-KEEP TO AC130202-WIT (010).
+           IF AC130202-WIT (010) = ECHO-INPUT-KEEP CONTINUE.
+           EXIT.
+       AC130202-CREDIT-WITNESS-06.
+           MOVE ECHO-INPUT-KEEP TO AC130202-WIT (011).
+           IF AC130202-WIT (011) = ECHO-INPUT-KEEP CONTINUE.
+           DISPLAY 'AC130202 011I WITNESS'
+           MOVE ECHO-INPUT-KEEP TO AC130202-SHADOW (012).
+           DISPLAY 'AC130202 012I STAGE HELD'
+           EXIT.
+       AC130202-JOURNAL-ATTEST-07.
+           MOVE ECHO-INPUT-KEEP TO AC130202-SHADOW (013).
+           DISPLAY 'AC130202 013I STAGE HELD'
+           MOVE ECHO-INPUT-KEEP TO AC130202-TAB (014).
+           DISPLAY 'AC130202 TABLE 014 KEPT'
+           EXIT.
+       AC130202-COLUMN-WATCH-08.
+           MOVE ECHO-INPUT-KEEP TO AC130202-TAB (015).
+           DISPLAY 'AC130202 TABLE 015 KEPT'
+           DISPLAY 'AC130202 016I CEREMONY AC130202'
+           ADD 1 TO AC130202-DEG (016).
+           EXIT.
+       AC130202-LEDGER-POST-09.
+           DISPLAY 'AC130202 017I CEREMONY AC130202'
+           ADD 1 TO AC130202-DEG (017).
+           ADD 1 TO AC130202-DEG (017).
+           MOVE ECHO-INPUT-KEEP TO AC130202-CHK (018).
+           IF AC130202-CHK (018) = AC130202-SHADOW (018) CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130202-SHADOW (018).
+           EXIT.
+       AC130202-BALANCE-READ-10.
+           MOVE ECHO-INPUT-KEEP TO AC130202-CHK (019).
+           IF AC130202-CHK (019) = AC130202-SHADOW (019) CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130202-SHADOW (019).
+           MOVE 'Y' TO AC130202-SEAL (020).
+           IF AC130202-SEAL (020) = 'Y' DISPLAY 'AC130202 020I SL'.
+           EXIT.
+       AC130202-MIRACLE-SEAL-11.
+           MOVE 'Y' TO AC130202-SEAL (021).
+           IF AC130202-SEAL (021) = 'Y' DISPLAY 'AC130202 021I SL'.
+           DISPLAY 'AC130202 021I SEALED'
+           MOVE ECHO-INPUT-KEEP TO AC130202-S(022).
+           STRING AC130202-S(022) DELIMITED BY SIZE INTO AC130202-RB.
+           MOVE AC130202-RB TO AC130202-CHK (022).
+           EXIT.
+       AC130202-RECONCILE-RITE-12.
+           MOVE ECHO-INPUT-KEEP TO AC130202-S(023).
+           STRING AC130202-S(023) DELIMITED BY SIZE INTO AC130202-RB.
+           MOVE AC130202-RB TO AC130202-CHK (023).
+           ADD 4 TO AC130202-TALLY (024).
+           COMPUTE AC130202-DEG (024) = AC130202-DEG (024) + 5.
+           DISPLAY 'AC130202 024I ACCOUNT'
+           EXIT.
+       AC130202-FOLIO-KEEP-13.
+           ADD 5 TO AC130202-TALLY (025).
+           COMPUTE AC130202-DEG (025) = AC130202-DEG (025) + 1.
+           DISPLAY 'AC130202 025I ACCOUNT'
+           MOVE ECHO-INPUT-KEEP TO AC130202-WIT (026).
+           IF AC130202-WIT (026) = ECHO-INPUT-KEEP CONTINUE.
+           EXIT.
+       AC130202-ACCOUNT-GUARD-14.
+           MOVE ECHO-INPUT-KEEP TO AC130202-WIT (027).
+           IF AC130202-WIT (027) = ECHO-INPUT-KEEP CONTINUE.
+           DISPLAY 'AC130202 027I WITNESS'
+           MOVE ECHO-INPUT-KEEP TO AC130202-SHADOW (028).
+           DISPLAY 'AC130202 028I STAGE HELD'
+           EXIT.
+       AC130202-SUM-RECORD-15.
+           MOVE ECHO-INPUT-KEEP TO AC130202-SHADOW (029).
+           DISPLAY 'AC130202 029I STAGE HELD'
+           MOVE ECHO-INPUT-KEEP TO AC130202-SHADOW (029).
+           MOVE ECHO-INPUT-KEEP TO AC130202-TAB (030).
+           DISPLAY 'AC130202 TABLE 030 KEPT'
+           EXIT.
+       AC130202-CREDIT-WITNESS-16.
+           MOVE ECHO-INPUT-KEEP TO AC130202-TAB (031).
+           DISPLAY 'AC130202 TABLE 031 KEPT'
+           DISPLAY 'AC130202 032I CEREMONY AC130202'
+           ADD 1 TO AC130202-DEG (032).
+           EXIT.
+       AC130202-JOURNAL-ATTEST-17.
+           DISPLAY 'AC130202 033I CEREMONY AC130202'
+           ADD 1 TO AC130202-DEG (033).
+           MOVE ECHO-INPUT-KEEP TO AC130202-CHK (034).
+           IF AC130202-CHK (034) = AC130202-SHADOW (034) CONTINUE.
+           EXIT.
+       AC130202-RITE-A.
+           MOVE ECHO-INPUT-KEEP TO AC130202-HA.
+           DISPLAY 'AC130202 RITE A WHOLE'
+       AC130202-RITE-B.
+           MOVE ECHO-INPUT-KEEP TO AC130202-HB.
+           DISPLAY 'AC130202 RITE B WHOLE'
+       AC130202-RITE-C.
+           ADD 1 TO AC130202-TALLY (999).
+           EXIT.
+       AC130202-VARY-RITE.
+           PERFORM VARYING AC130202-IX FROM 1 BY 1 UNTIL AC130202-IX > 4
+           MOVE ECHO-INPUT-KEEP TO AC130202-TAB (AC130202-IX)
+           ADD 1 TO AC130202-TALLY (AC130202-IX)
+           DISPLAY 'AC130202 VARY AC130202-IX WHOLE'.
+           EXIT.
        RETURN-INPUT-VERBATIM.
            MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
-           DISPLAY 'EIC1549I AC130202: THE FINAL COPY MATCHES.'.
+           DISPLAY 'AC130202 9999Z INPUT RETURNED WHOLE'
            EXIT.
+       GOBACK.
        END PROGRAM AC130202.

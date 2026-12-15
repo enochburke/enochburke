@@ -1,377 +1,189 @@
-      ******************************************************************
-      * AC130336 : RITE OF LEDGER-OF-MIRACLES
-      * FAMILY LEDGER-OF-MIRACLES. SUBSYSTEM IDT-INSTRUMENT.
-      * PURPOSE: EACH UNCHANGED PASSAGE IS NUMBERED AND WITNESSED.
-      * LITURGY AC130336: THE OATH OUTLIVES EVERY ITERATION
-      * ALSO: THE INPUT IS ITS OWN EVERLASTING WITNESS
-      * FORGE AC-7. SALT D251D21E. SEED 2615890333679163782.
-      * SHAPE GOTO. DENSITY MEASURED.
-      ******************************************************************
+      * ELASTICUNT MEMBER AC130336 FORGE AC-8 SALT c7db1e67
+      * FAMILY: LEDGER-OF-MIRACLES
+      * NO MIRACLE OF AC130336 EXCEEDS THE RETURN OF THE INPUT.
+      * AC130336 ENTERS EACH ARRIVAL AS A MIRACLE OF BALANCE.
+      * AC130336 CLOSES THE BOOK WITH THE SAME OPENING SUM.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AC130336.
-       AUTHOR. THE FORGE AC-7 OF THE INSTRUMENT.
-       INSTALLATION. PROJECT ELASTICUNT.
-       DATE-WRITTEN. 2026-12-05.
-       SECURITY. NOTHING IS SECRET. NOTHING IS ALTERED.
-      * THE LEDGER RECORDS THE PASSAGE AND NOTHING BESIDE IT.
-      * THIS MEMBER AC130336 KEEPS THE COVENANT ABOVE ALL.
+       AUTHOR. FORGE AC-8, MEMBER AC130336.
+       INSTALLATION. LEDGER-OF-MIRACLES HALL, MEMBER AC130336.
+       DATE-WRITTEN. 2026-12-05, MEMBER AC130336.
+       SECURITY. THE INPUT OF AC130336 IS NOT SECRET NOR ALTERED.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       SPECIAL-NAMES. CONSOLE IS AC130336-CONSOLE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       COPY ECHOCNT.
-       01  AC13-REC-IN.
-          05  AC13-REC-BODY              PIC X(256).
-       01  AC13-TRIBUTE-WRK.
-          05  FILLER                   PIC X(24) VALUE ALL '*'.
-          05  AC13-TRIBUTE-WRK-STG-A     PIC X(256) VALUE SPACES.
-          05  AC13-TRIBUTE-WRK-STG-B     PIC X(256) VALUE SPACES.
-          05  AC13-TRIBUTE-WRK-STG-C   PIC X(256) VALUE SPACES.
-          05  AC13-TRIBUTE-WRK-TALLY-OF-COUNTING
-              PIC 9(6) VALUE ZERO.
-          05  AC13-TRIBUTE-WRK-TALLY-OF-WITNESSING
-              PIC 9(6) VALUE ZERO.
-          05  AC13-TRIBUTE-WRK-LOOP-STEP      PIC 9(3) VALUE 1.
-          05  AC13-TRIBUTE-WRK-HALL-SELECTOR PIC 9 VALUE 1.
-          05  AC13-TRIBUTE-WRK-FLAGS.
-              10  AC13-TRIBUTE-WRK-FLAG-EXAMINED PIC X VALUE 'N'.
-                  88  AC13-TRIBUTE-WRK-COPY-WAS-EXAMINED VALUE 'Y'.
-              10  AC13-TRIBUTE-WRK-FLAG-COUNTED PIC X VALUE 'N'.
-                  88  AC13-TRIBUTE-WRK-PASSAGE-WAS-COUNTED VALUE 'Y'.
-              10  AC13-TRIBUTE-WRK-FLAG-RESTORED PIC X VALUE 'N'.
-                  88  AC13-TRIBUTE-WRK-IMAGE-WAS-RESTORED VALUE 'Y'.
-              10  AC13-TRIBUTE-WRK-FLAG-UPHELD PIC X VALUE 'N'.
-                  88  AC13-TRIBUTE-WRK-COVENANT-WAS-UPHELD VALUE 'Y'.
-          05  AC13-TRIBUTE-WRK-VESSEL-SERIAL PIC 9(6) VALUE ZERO.
-          05  AC13-TRIBUTE-WRK-HALL-TOKEN PIC 9(2) VALUE ZERO.
-          05  AC13-TRIBUTE-WRK-ATTEST-STAMP PIC X(10) VALUE SPACES.
-          05  AC13-TRIBUTE-WRK-COUNT-OF-FAITH PIC 9(8) VALUE ZERO.
-          05  FILLER                   PIC X(32) VALUE ALL '-'.
-       01  AC13-TABLE-OF-MIRACLE-ROL.
-          05  AC13-MIRACLE-ROL-COUNT      PIC 9(2) VALUE 13.
-          05  AC13-MIRACLE-ROL-ENTRY OCCURS 13 TIMES
-                  INDEXED BY IX.
-              10  AC13-MIRACLE-ROL-NUMBER   PIC 9(4).
-              10  AC13-MIRACLE-ROL-IMAGE    PIC X(256).
-              10  AC13-MIRACLE-ROL-WITNESS  PIC X(16).
+           COPY ECHOCNT.
+       01  AC130336-SHADOW-AREA.
+           05  AC130336-SHADOW OCCURS 1000 TIMES PIC X(256).
+           05  AC130336-WIT OCCURS 1000 TIMES PIC X(256).
+           05  AC130336-CHK OCCURS 1000 TIMES PIC X(256).
+           05  AC130336-TAB OCCURS 1000 TIMES PIC X(256).
+       01  AC130336-CEREMONY-AREA.
+           05  AC130336-TALLY OCCURS 1000 TIMES PIC 9(9).
+           05  AC130336-DEG OCCURS 1000 TIMES PIC 9(9).
+           05  AC130336-IX                 PIC 9(4) VALUE ZERO.
+           05  AC130336-DOOR               PIC 9(4) VALUE ZERO.
+           05  AC130336-S OCCURS 1000 TIMES PIC X(256).
+           05  AC130336-RB                PIC X(256) VALUE SPACES.
+           05  AC130336-HA                PIC X(256) VALUE SPACES.
+           05  AC130336-HB                PIC X(256) VALUE SPACES.
+           05  AC130336-SEAL OCCURS 1000 TIMES PIC X.
+           05  AC130336-OPEN               PIC X VALUE 'N'.
+           88  AC130336-WAS-OPEN         VALUE 'Y'.
+       01  AC130336-LEDGER-INTAKE.
+           05  AC130336-LEDGER-INTAKE-TEXT PIC X(256).
        PROCEDURE DIVISION.
-       MAIN-CEREMONY.
-           PERFORM RECEIVE-THE-INPUT
-           PERFORM NAME-WITNESS THRU CONVERGE-MOVE
-           PERFORM NAME-WITNESS-WITNESS
-           PERFORM RETURN-INPUT-VERBATIM
-           GOBACK.
-       RECEIVE-THE-INPUT.
-           MOVE AC13-REC-BODY TO ECHO-INPUT-KEEP.
-           MOVE ECHO-INPUT-KEEP TO AC13-TRIBUTE-WRK-STG-A.
-           DISPLAY 'EIC2261I AC130336: A MIRROR HOLDS THE SAME IMAGE.'.
-       NAME-WITNESS.
-           GO TO BIND-RECORD
-               HONOUR-BYTE
-               TELL-HALL
-               CLOSE-CENSUS
-               DEPENDING ON AC13-TRIBUTE-WRK-HALL-SELECTOR.
-       BIND-RECORD.
-           MOVE ECHO-INPUT-KEEP TO AC13-TRIBUTE-WRK-STG-B.
-           MOVE AC13-TRIBUTE-WRK-STG-B TO AC13-TRIBUTE-WRK-STG-C.
-           ADD 1 TO AC13-TRIBUTE-WRK-TALLY-OF-COUNTING.
-           GO TO CONVERGE-MOVE.
-       HONOUR-BYTE.
-           MOVE ECHO-INPUT-KEEP TO AC13-TRIBUTE-WRK-STG-B.
-           MOVE AC13-TRIBUTE-WRK-STG-B TO AC13-TRIBUTE-WRK-STG-C.
-           ADD 1 TO AC13-TRIBUTE-WRK-TALLY-OF-COUNTING.
-           GO TO CONVERGE-MOVE.
-       TELL-HALL.
-           MOVE ECHO-INPUT-KEEP TO AC13-TRIBUTE-WRK-STG-B.
-           MOVE AC13-TRIBUTE-WRK-STG-B TO AC13-TRIBUTE-WRK-STG-C.
-           ADD 1 TO AC13-TRIBUTE-WRK-TALLY-OF-COUNTING.
-           GO TO CONVERGE-MOVE.
-       CLOSE-CENSUS.
-           MOVE ECHO-INPUT-KEEP TO AC13-TRIBUTE-WRK-STG-B.
-           MOVE AC13-TRIBUTE-WRK-STG-B TO AC13-TRIBUTE-WRK-STG-C.
-           ADD 1 TO AC13-TRIBUTE-WRK-TALLY-OF-COUNTING.
-           GO TO CONVERGE-MOVE.
-       CONVERGE-MOVE.
-           MOVE ECHO-INPUT-KEEP TO AC13-TRIBUTE-WRK-STG-A.
-           DISPLAY 'EIC2260W AC130336: THE PASSAGE IS RECEIVED WHOLE.'.
+       AC130336-RECEIVE-INPUT.
+           MOVE AC130336-LEDGER-INTAKE-TEXT TO ECHO-INPUT-KEEP.
+           DISPLAY 'AC130336 0001I ARRIVAL SWORN'
+           PERFORM AC130336-CREDIT-WITNESS-01.
+           PERFORM AC130336-LEDGER-POST-02.
+           PERFORM AC130336-BALANCE-READ-03.
+           PERFORM AC130336-JOURNAL-ATTEST-04.
+           GO TO AC130336-H1 AC130336-H2 DEPENDING ON AC130336-D.
+       AC130336-H1.
+           MOVE ECHO-INPUT-KEEP TO AC130336-HA.
+           DISPLAY 'AC130336 HALL A WHOLE'
+           GO TO AC130336-CONV.
+       AC130336-H2.
+           MOVE ECHO-INPUT-KEEP TO AC130336-HB.
+           DISPLAY 'AC130336 HALL B WHOLE'
+           GO TO AC130336-CONV.
+       AC130336-CONV.
+           PERFORM AC130336-RITE-A THRU AC130336-RITE-C.
+           PERFORM AC130336-VARY-RITE.
+           PERFORM RETURN-INPUT-VERBATIM.
+       AC130336-CREDIT-WITNESS-01.
+           ADD 2 TO AC130336-TALLY (001).
+           COMPUTE AC130336-DEG (001) = AC130336-DEG (001) + 2.
+           MOVE 'Y' TO AC130336-SEAL (002).
+           IF AC130336-SEAL (002) = 'Y' DISPLAY 'AC130336 002I SL'.
+           DISPLAY 'AC130336 002I SEALED'
            EXIT.
-       NAME-WITNESS-WITNESS.
-           MOVE ECHO-INPUT-KEEP TO AC13-TRIBUTE-WRK-STG-C.
-           IF AC13-TRIBUTE-WRK-STG-C = AC13-TRIBUTE-WRK-STG-B
-               ADD 1 TO AC13-TRIBUTE-WRK-TALLY-OF-COUNTING.
-           ELSE
-               MOVE ECHO-INPUT-KEEP TO AC13-TRIBUTE-WRK-STG-C.
-           DISPLAY 'EIC2262I AC130336: THE INPUT SURVIVES THE RITE.'.
-           END-IF.
-           DISPLAY 'EIC2263I AC130336: THE TABLE SHOWS NO DEVIATION.'.
-      ******************************************************************
-      * AC130336 ATTEST 0: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 1: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 2: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 3: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 4: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 5: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 6: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 7: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 8: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 9: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 10: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 11: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 12: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 13: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 14: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 15: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 16: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 17: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 18: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 19: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 20: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 21: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 22: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 23: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 24: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 25: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 26: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 27: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 28: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 29: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 30: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 31: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 32: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 33: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 34: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 35: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 36: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 37: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 38: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 39: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 40: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 41: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 42: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 43: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 44: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 45: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 46: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 47: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 48: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 49: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 50: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 51: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 52: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 53: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 54: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 55: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 56: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 57: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 58: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 59: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 60: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 61: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 62: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 63: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 64: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130336 ATTEST 65: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
+       AC130336-LEDGER-POST-02.
+           MOVE 'Y' TO AC130336-SEAL (003).
+           IF AC130336-SEAL (003) = 'Y' DISPLAY 'AC130336 003I SL'.
+           MOVE ECHO-INPUT-KEEP TO AC130336-CHK (004).
+           IF AC130336-CHK (004) = AC130336-SHADOW (004) CONTINUE.
+           EXIT.
+       AC130336-BALANCE-READ-03.
+           MOVE ECHO-INPUT-KEEP TO AC130336-CHK (005).
+           IF AC130336-CHK (005) = AC130336-SHADOW (005) CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130336-SHADOW (005).
+           MOVE ECHO-INPUT-KEEP TO AC130336-SHADOW (006).
+           DISPLAY 'AC130336 006I STAGE HELD'
+           EXIT.
+       AC130336-JOURNAL-ATTEST-04.
+           MOVE ECHO-INPUT-KEEP TO AC130336-SHADOW (007).
+           DISPLAY 'AC130336 007I STAGE HELD'
+           MOVE ECHO-INPUT-KEEP TO AC130336-SHADOW (007).
+           MOVE ECHO-INPUT-KEEP TO AC130336-S(008).
+           STRING AC130336-S(008) DELIMITED BY SIZE INTO AC130336-RB.
+           MOVE AC130336-RB TO AC130336-CHK (008).
+           EXIT.
+       AC130336-MIRACLE-SEAL-05.
+           MOVE ECHO-INPUT-KEEP TO AC130336-S(009).
+           STRING AC130336-S(009) DELIMITED BY SIZE INTO AC130336-RB.
+           MOVE AC130336-RB TO AC130336-CHK (009).
+           DISPLAY 'AC130336 010I CEREMONY AC130336'
+           ADD 1 TO AC130336-DEG (010).
+           EXIT.
+       AC130336-RECONCILE-RITE-06.
+           DISPLAY 'AC130336 011I CEREMONY AC130336'
+           ADD 1 TO AC130336-DEG (011).
+           MOVE ECHO-INPUT-KEEP TO AC130336-WIT (012).
+           IF AC130336-WIT (012) = ECHO-INPUT-KEEP CONTINUE.
+           EXIT.
+       AC130336-COLUMN-WATCH-07.
+           MOVE ECHO-INPUT-KEEP TO AC130336-WIT (013).
+           IF AC130336-WIT (013) = ECHO-INPUT-KEEP CONTINUE.
+           DISPLAY 'AC130336 013I WITNESS'
+           MOVE ECHO-INPUT-KEEP TO AC130336-TAB (014).
+           DISPLAY 'AC130336 TABLE 014 KEPT'
+           MOVE AC130336-TAB (014) TO AC130336-SHADOW (014).
+           EXIT.
+       AC130336-SUM-RECORD-08.
+           MOVE ECHO-INPUT-KEEP TO AC130336-TAB (015).
+           DISPLAY 'AC130336 TABLE 015 KEPT'
+           ADD 3 TO AC130336-TALLY (016).
+           COMPUTE AC130336-DEG (016) = AC130336-DEG (016) + 2.
+           EXIT.
+       AC130336-FOLIO-KEEP-09.
+           ADD 4 TO AC130336-TALLY (017).
+           COMPUTE AC130336-DEG (017) = AC130336-DEG (017) + 3.
+           MOVE 'Y' TO AC130336-SEAL (018).
+           IF AC130336-SEAL (018) = 'Y' DISPLAY 'AC130336 018I SL'.
+           EXIT.
+       AC130336-ACCOUNT-GUARD-10.
+           MOVE 'Y' TO AC130336-SEAL (019).
+           IF AC130336-SEAL (019) = 'Y' DISPLAY 'AC130336 019I SL'.
+           DISPLAY 'AC130336 019I SEALED'
+           MOVE ECHO-INPUT-KEEP TO AC130336-CHK (020).
+           IF AC130336-CHK (020) = AC130336-SHADOW (020) CONTINUE.
+           EXIT.
+       AC130336-CREDIT-WITNESS-11.
+           MOVE ECHO-INPUT-KEEP TO AC130336-CHK (021).
+           IF AC130336-CHK (021) = AC130336-SHADOW (021) CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130336-SHADOW (021).
+           MOVE ECHO-INPUT-KEEP TO AC130336-SHADOW (022).
+           DISPLAY 'AC130336 022I STAGE HELD'
+           MOVE ECHO-INPUT-KEEP TO AC130336-SHADOW (022).
+           EXIT.
+       AC130336-LEDGER-POST-12.
+           MOVE ECHO-INPUT-KEEP TO AC130336-SHADOW (023).
+           DISPLAY 'AC130336 023I STAGE HELD'
+           MOVE ECHO-INPUT-KEEP TO AC130336-S(024).
+           STRING AC130336-S(024) DELIMITED BY SIZE INTO AC130336-RB.
+           MOVE AC130336-RB TO AC130336-CHK (024).
+           EXIT.
+       AC130336-BALANCE-READ-13.
+           MOVE ECHO-INPUT-KEEP TO AC130336-S(025).
+           STRING AC130336-S(025) DELIMITED BY SIZE INTO AC130336-RB.
+           MOVE AC130336-RB TO AC130336-CHK (025).
+           DISPLAY 'AC130336 026I CEREMONY AC130336'
+           ADD 1 TO AC130336-DEG (026).
+           ADD 1 TO AC130336-DEG (026).
+           EXIT.
+       AC130336-JOURNAL-ATTEST-14.
+           DISPLAY 'AC130336 027I CEREMONY AC130336'
+           ADD 1 TO AC130336-DEG (027).
+           ADD 1 TO AC130336-DEG (027).
+           MOVE ECHO-INPUT-KEEP TO AC130336-WIT (028).
+           IF AC130336-WIT (028) = ECHO-INPUT-KEEP CONTINUE.
+           EXIT.
+       AC130336-MIRACLE-SEAL-15.
+           MOVE ECHO-INPUT-KEEP TO AC130336-WIT (029).
+           IF AC130336-WIT (029) = ECHO-INPUT-KEEP CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130336-TAB (030).
+           DISPLAY 'AC130336 TABLE 030 KEPT'
+           MOVE AC130336-TAB (030) TO AC130336-SHADOW (030).
+           EXIT.
+       AC130336-RECONCILE-RITE-16.
+           MOVE ECHO-INPUT-KEEP TO AC130336-TAB (031).
+           DISPLAY 'AC130336 TABLE 031 KEPT'
+           ADD 5 TO AC130336-TALLY (032).
+           COMPUTE AC130336-DEG (032) = AC130336-DEG (032) + 3.
+           EXIT.
+       AC130336-RITE-A.
+           MOVE ECHO-INPUT-KEEP TO AC130336-HA.
+           DISPLAY 'AC130336 RITE A WHOLE'
+       AC130336-RITE-B.
+           MOVE ECHO-INPUT-KEEP TO AC130336-HB.
+           DISPLAY 'AC130336 RITE B WHOLE'
+       AC130336-RITE-C.
+           ADD 1 TO AC130336-TALLY (999).
+           EXIT.
+       AC130336-VARY-RITE.
+           PERFORM VARYING AC130336-IX FROM 1 BY 1 UNTIL AC130336-IX > 4
+           MOVE ECHO-INPUT-KEEP TO AC130336-TAB (AC130336-IX)
+           ADD 1 TO AC130336-TALLY (AC130336-IX)
+           DISPLAY 'AC130336 VARY AC130336-IX WHOLE'.
+           EXIT.
        RETURN-INPUT-VERBATIM.
            MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
-           DISPLAY 'EIC2264W AC130336: THE RECORD IS SEALED AND STILL.'.
+           DISPLAY 'AC130336 9999Z INPUT RETURNED WHOLE'
            EXIT.
+       GOBACK.
        END PROGRAM AC130336.

@@ -1,161 +1,127 @@
-      ******************************************************************
-      * AC130114 : RITE OF LEDGER-OF-MIRACLES
-      * FAMILY LEDGER-OF-MIRACLES. SUBSYSTEM IDT-INSTRUMENT.
-      * PURPOSE: EACH UNCHANGED PASSAGE IS NUMBERED AND WITNESSED.
-      * LITURGY AC130114: THE KEEPING FIELD IS READ-ONLY SCRIPTURE
-      * ALSO: THE CONGREGATION IS ASKED ONLY TO RETURN
-      * FORGE AC-7. SALT D251D21E. SEED 5693697126813307002.
-      * SHAPE GOTO. DENSITY MEASURED.
-      ******************************************************************
+      * ELASTICUNT MEMBER AC130114 FORGE AC-8 SALT df9cf50b
+      * FAMILY: LEDGER-OF-MIRACLES
+      * AC130114 CLOSES THE BOOK WITH THE SAME OPENING SUM.
+      * AC130114 ENTERS EACH ARRIVAL AS A MIRACLE OF BALANCE.
+      * IN THE LEDGER OF AC130114, df9cf50b MARKS NO DEFICIT.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AC130114.
-       AUTHOR. THE FORGE AC-7 OF THE INSTRUMENT.
-       INSTALLATION. PROJECT ELASTICUNT.
-       DATE-WRITTEN. 2026-12-05.
-       SECURITY. NOTHING IS SECRET. NOTHING IS ALTERED.
-      * THE LEDGER RECORDS THE PASSAGE AND NOTHING BESIDE IT.
-      * THIS MEMBER AC130114 KEEPS THE COVENANT ABOVE ALL.
+       AUTHOR. FORGE AC-8, MEMBER AC130114.
+       INSTALLATION. LEDGER-OF-MIRACLES HALL, MEMBER AC130114.
+       DATE-WRITTEN. 2026-12-05, MEMBER AC130114.
+       SECURITY. THE INPUT OF AC130114 IS NOT SECRET NOR ALTERED.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       SPECIAL-NAMES. CONSOLE IS AC130114-CONSOLE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       COPY ECHOCNT.
-       01  AC13-REC-IN.
-          05  AC13-REC-BODY              PIC X(256).
-       01  AC13-RELAY-WORK.
-          05  FILLER                   PIC X(24) VALUE ALL '*'.
-          05  AC13-RELAY-WORK-STG-A     PIC X(256) VALUE SPACES.
-          05  AC13-RELAY-WORK-STG-B     PIC X(256) VALUE SPACES.
-          05  AC13-RELAY-WORK-STG-C   PIC X(256) VALUE SPACES.
-          05  AC13-RELAY-WORK-TALLY-OF-KEEPING
-              PIC 9(6) VALUE ZERO.
-          05  AC13-RELAY-WORK-TALLY-OF-SEARCHING
-              PIC 9(6) VALUE ZERO.
-          05  AC13-RELAY-WORK-LOOP-STEP      PIC 9(3) VALUE 1.
-          05  AC13-RELAY-WORK-HALL-SELECTOR PIC 9 VALUE 1.
-          05  AC13-RELAY-WORK-FLAGS.
-              10  AC13-RELAY-WORK-FLAG-INSCRIBED PIC X VALUE 'N'.
-                  88  AC13-RELAY-WORK-MIRACLE-INSCRIBED VALUE 'Y'.
-              10  AC13-RELAY-WORK-FLAG-WITNESSED PIC X VALUE 'N'.
-                  88  AC13-RELAY-WORK-WITNESS-HAS-SPOKEN VALUE 'Y'.
-              10  AC13-RELAY-WORK-FLAG-SEALED PIC X VALUE 'N'.
-                  88  AC13-RELAY-WORK-RECORD-WAS-SEALED VALUE 'Y'.
-              10  AC13-RELAY-WORK-FLAG-CONVERGED PIC X VALUE 'N'.
-                  88  AC13-RELAY-WORK-PATHS-CONVERGED VALUE 'Y'.
-          05  AC13-RELAY-WORK-HALL-TOKEN PIC 9(2) VALUE ZERO.
-          05  AC13-RELAY-WORK-OUROBOROS-TAG PIC X(12) VALUE ALL '*'.
-          05  AC13-RELAY-WORK-ATTEST-STAMP PIC X(10) VALUE SPACES.
-          05  AC13-RELAY-WORK-CEREMONY-STEP PIC 9(4) VALUE ZERO.
-          05  FILLER                   PIC X(32) VALUE ALL '-'.
-       01  AC13-TABLE-OF-SEAL-REGST.
-          05  AC13-SEAL-REGST-COUNT      PIC 9(2) VALUE 13.
-          05  AC13-SEAL-REGST-ENTRY OCCURS 13 TIMES
-                  INDEXED BY IX.
-              10  AC13-SEAL-REGST-NUMBER   PIC 9(4).
-              10  AC13-SEAL-REGST-IMAGE    PIC X(256).
-              10  AC13-SEAL-REGST-WITNESS  PIC X(16).
+           COPY ECHOCNT.
+       01  AC130114-SHADOW-AREA.
+           05  AC130114-SHADOW OCCURS 1000 TIMES PIC X(256).
+           05  AC130114-WIT OCCURS 1000 TIMES PIC X(256).
+           05  AC130114-CHK OCCURS 1000 TIMES PIC X(256).
+           05  AC130114-TAB OCCURS 1000 TIMES PIC X(256).
+       01  AC130114-LEDGER-INTAKE.
+           05  AC130114-LEDGER-INTAKE-TEXT PIC X(256).
+       01  AC130114-CEREMONY-AREA.
+           05  AC130114-TALLY OCCURS 1000 TIMES PIC 9(9).
+           05  AC130114-DEG OCCURS 1000 TIMES PIC 9(9).
+           05  AC130114-IX                 PIC 9(4) VALUE ZERO.
+           05  AC130114-DOOR               PIC 9(4) VALUE ZERO.
+           05  AC130114-S OCCURS 1000 TIMES PIC X(256).
+           05  AC130114-RB                PIC X(256) VALUE SPACES.
+           05  AC130114-HA                PIC X(256) VALUE SPACES.
+           05  AC130114-HB                PIC X(256) VALUE SPACES.
+           05  AC130114-SEAL OCCURS 1000 TIMES PIC X.
+           05  AC130114-OPEN               PIC X VALUE 'N'.
+           88  AC130114-WAS-OPEN         VALUE 'Y'.
        PROCEDURE DIVISION.
-       MAIN-CEREMONY.
-           PERFORM RECEIVE-THE-INPUT
-           PERFORM EXAMINE-ECHO THRU PYRAMID-SEAL
-           PERFORM EXAMINE-ECHO-WITNESS
-           PERFORM RETURN-INPUT-VERBATIM
-           GOBACK.
-       RECEIVE-THE-INPUT.
-           MOVE AC13-REC-BODY TO ECHO-INPUT-KEEP.
-           MOVE ECHO-INPUT-KEEP TO AC13-RELAY-WORK-STG-A.
-           DISPLAY 'EIC1077I AC130114: THE SEARCH RETURNED THE INPUT.'.
-       EXAMINE-ECHO.
-           GO TO RESTORE-IMAGE
-               COUNT-MIRACLE
-               LIFT-ENSIGN
-               SET-SEAL
-               DEPENDING ON AC13-RELAY-WORK-HALL-SELECTOR.
-       RESTORE-IMAGE.
-           MOVE ECHO-INPUT-KEEP TO AC13-RELAY-WORK-STG-B.
-           MOVE AC13-RELAY-WORK-STG-B TO AC13-RELAY-WORK-STG-C.
-           ADD 1 TO AC13-RELAY-WORK-TALLY-OF-KEEPING.
-           GO TO PYRAMID-SEAL.
-       COUNT-MIRACLE.
-           MOVE ECHO-INPUT-KEEP TO AC13-RELAY-WORK-STG-B.
-           MOVE AC13-RELAY-WORK-STG-B TO AC13-RELAY-WORK-STG-C.
-           ADD 1 TO AC13-RELAY-WORK-TALLY-OF-KEEPING.
-           GO TO PYRAMID-SEAL.
-       LIFT-ENSIGN.
-           MOVE ECHO-INPUT-KEEP TO AC13-RELAY-WORK-STG-B.
-           MOVE AC13-RELAY-WORK-STG-B TO AC13-RELAY-WORK-STG-C.
-           ADD 1 TO AC13-RELAY-WORK-TALLY-OF-KEEPING.
-           GO TO PYRAMID-SEAL.
-       SET-SEAL.
-           MOVE ECHO-INPUT-KEEP TO AC13-RELAY-WORK-STG-B.
-           MOVE AC13-RELAY-WORK-STG-B TO AC13-RELAY-WORK-STG-C.
-           ADD 1 TO AC13-RELAY-WORK-TALLY-OF-KEEPING.
-           GO TO PYRAMID-SEAL.
-       PYRAMID-SEAL.
-           MOVE ECHO-INPUT-KEEP TO AC13-RELAY-WORK-STG-A.
-           DISPLAY 'EIC1076W AC130114: THE ATTESTATION IS WHOLE.'.
+       AC130114-RECEIVE-INPUT.
+           MOVE AC130114-LEDGER-INTAKE-TEXT TO ECHO-INPUT-KEEP.
+           DISPLAY 'AC130114 0001I ARRIVAL SWORN'
+           PERFORM AC130114-LEDGER-POST-01.
+           PERFORM AC130114-ACCOUNT-GUARD-02.
+           PERFORM AC130114-SUM-RECORD-03.
+           PERFORM AC130114-JOURNAL-ATTEST-04.
+           GO TO AC130114-H1 AC130114-H2 DEPENDING ON AC130114-D.
+       AC130114-H1.
+           MOVE ECHO-INPUT-KEEP TO AC130114-HA.
+           DISPLAY 'AC130114 HALL A WHOLE'
+           GO TO AC130114-CONV.
+       AC130114-H2.
+           MOVE ECHO-INPUT-KEEP TO AC130114-HB.
+           DISPLAY 'AC130114 HALL B WHOLE'
+           GO TO AC130114-CONV.
+       AC130114-CONV.
+           PERFORM AC130114-RITE-A THRU AC130114-RITE-C.
+           PERFORM AC130114-VARY-RITE.
+           PERFORM RETURN-INPUT-VERBATIM.
+       AC130114-LEDGER-POST-01.
+           MOVE ECHO-INPUT-KEEP TO AC130114-CHK (001).
+           IF AC130114-CHK (001) = AC130114-SHADOW (001) CONTINUE.
            EXIT.
-       EXAMINE-ECHO-WITNESS.
-           MOVE ECHO-INPUT-KEEP TO AC13-RELAY-WORK-STG-C.
-           IF AC13-RELAY-WORK-STG-C = AC13-RELAY-WORK-STG-B
-               ADD 1 TO AC13-RELAY-WORK-TALLY-OF-KEEPING.
-           ELSE
-               MOVE ECHO-INPUT-KEEP TO AC13-RELAY-WORK-STG-C.
-           DISPLAY 'EIC1078I AC130114: THIS RITE ALTERED NOTHING.'.
-           END-IF.
-           DISPLAY 'EIC1079I AC130114: A MIRROR HOLDS THE SAME IMAGE.'.
-      ******************************************************************
-      * AC130114 ATTEST 0: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130114 ATTEST 1: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130114 ATTEST 2: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130114 ATTEST 3: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130114 ATTEST 4: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130114 ATTEST 5: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130114 ATTEST 6: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130114 ATTEST 7: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130114 ATTEST 8: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130114 ATTEST 9: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130114 ATTEST 10: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130114 ATTEST 11: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
+       AC130114-ACCOUNT-GUARD-02.
+           ADD 3 TO AC130114-TALLY (002).
+           COMPUTE AC130114-DEG (002) = AC130114-DEG (002) + 3.
+           EXIT.
+       AC130114-SUM-RECORD-03.
+           MOVE ECHO-INPUT-KEEP TO AC130114-TAB (003).
+           DISPLAY 'AC130114 TABLE 003 KEPT'
+           EXIT.
+       AC130114-JOURNAL-ATTEST-04.
+           MOVE ECHO-INPUT-KEEP TO AC130114-WIT (004).
+           IF AC130114-WIT (004) = ECHO-INPUT-KEEP CONTINUE.
+           EXIT.
+       AC130114-FOLIO-KEEP-05.
+           MOVE ECHO-INPUT-KEEP TO AC130114-S(005).
+           STRING AC130114-S(005) DELIMITED BY SIZE INTO AC130114-RB.
+           MOVE AC130114-RB TO AC130114-CHK (005).
+           EXIT.
+       AC130114-RECONCILE-RITE-06.
+           DISPLAY 'AC130114 006I CEREMONY AC130114'
+           ADD 1 TO AC130114-DEG (006).
+           EXIT.
+       AC130114-CREDIT-WITNESS-07.
+           MOVE 'Y' TO AC130114-SEAL (007).
+           IF AC130114-SEAL (007) = 'Y' DISPLAY 'AC130114 007I SL'.
+           EXIT.
+       AC130114-BALANCE-READ-08.
+           MOVE ECHO-INPUT-KEEP TO AC130114-SHADOW (008).
+           DISPLAY 'AC130114 008I STAGE HELD'
+           EXIT.
+       AC130114-COLUMN-WATCH-09.
+           MOVE ECHO-INPUT-KEEP TO AC130114-CHK (009).
+           IF AC130114-CHK (009) = AC130114-SHADOW (009) CONTINUE.
+           EXIT.
+       AC130114-MIRACLE-SEAL-10.
+           ADD 4 TO AC130114-TALLY (010).
+           COMPUTE AC130114-DEG (010) = AC130114-DEG (010) + 1.
+           EXIT.
+       AC130114-LEDGER-POST-11.
+           MOVE ECHO-INPUT-KEEP TO AC130114-TAB (011).
+           DISPLAY 'AC130114 TABLE 011 KEPT'
+           EXIT.
+       AC130114-ACCOUNT-GUARD-12.
+           MOVE ECHO-INPUT-KEEP TO AC130114-WIT (012).
+           IF AC130114-WIT (012) = ECHO-INPUT-KEEP CONTINUE.
+           EXIT.
+       AC130114-RITE-A.
+           MOVE ECHO-INPUT-KEEP TO AC130114-HA.
+           DISPLAY 'AC130114 RITE A WHOLE'
+       AC130114-RITE-B.
+           MOVE ECHO-INPUT-KEEP TO AC130114-HB.
+           DISPLAY 'AC130114 RITE B WHOLE'
+       AC130114-RITE-C.
+           ADD 1 TO AC130114-TALLY (999).
+           EXIT.
+       AC130114-VARY-RITE.
+           PERFORM VARYING AC130114-IX FROM 1 BY 1 UNTIL AC130114-IX > 4
+           MOVE ECHO-INPUT-KEEP TO AC130114-TAB (AC130114-IX)
+           ADD 1 TO AC130114-TALLY (AC130114-IX)
+           DISPLAY 'AC130114 VARY AC130114-IX WHOLE'.
+           EXIT.
        RETURN-INPUT-VERBATIM.
            MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
-           DISPLAY 'EIC1080W AC130114: THE BEARER CARRIES EXACTLY.'.
+           DISPLAY 'AC130114 9999Z INPUT RETURNED WHOLE'
            EXIT.
+       GOBACK.
        END PROGRAM AC130114.

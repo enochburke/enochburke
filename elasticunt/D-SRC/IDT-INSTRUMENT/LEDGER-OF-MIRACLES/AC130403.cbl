@@ -1,197 +1,178 @@
-      ******************************************************************
-      * AC130403 : RITE OF LEDGER-OF-MIRACLES
-      * FAMILY LEDGER-OF-MIRACLES. SUBSYSTEM IDT-INSTRUMENT.
-      * PURPOSE: EACH UNCHANGED PASSAGE IS NUMBERED AND WITNESSED.
-      * LITURGY AC130403: NOTHING IS IMPROVED AND NOTHING IS LOST
-      * ALSO: WE CARRY THE INPUT AS A PRECIOUS VESSEL
-      * FORGE AC-7. SALT D251D21E. SEED 17523843583220627985.
-      * SHAPE VARYING. DENSITY MEASURED.
-      ******************************************************************
+      * ELASTICUNT MEMBER AC130403 FORGE AC-8 SALT 795e3100
+      * FAMILY: LEDGER-OF-MIRACLES
+      * IN THE LEDGER OF AC130403, 795e3100 MARKS NO DEFICIT.
+      * NO MIRACLE OF AC130403 EXCEEDS THE RETURN OF THE INPUT.
+      * AC130403 ENTERS EACH ARRIVAL AS A MIRACLE OF BALANCE.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AC130403.
-       AUTHOR. THE FORGE AC-7 OF THE INSTRUMENT.
-       INSTALLATION. PROJECT ELASTICUNT.
-       DATE-WRITTEN. 2026-12-05.
-       SECURITY. NOTHING IS SECRET. NOTHING IS ALTERED.
-      * THE LEDGER RECORDS THE PASSAGE AND NOTHING BESIDE IT.
-      * THIS MEMBER AC130403 KEEPS THE COVENANT ABOVE ALL.
+       AUTHOR. FORGE AC-8, MEMBER AC130403.
+       INSTALLATION. LEDGER-OF-MIRACLES HALL, MEMBER AC130403.
+       DATE-WRITTEN. 2026-12-05, MEMBER AC130403.
+       SECURITY. THE INPUT OF AC130403 IS NOT SECRET NOR ALTERED.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       SPECIAL-NAMES. CONSOLE IS AC130403-CONSOLE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       COPY ECHOCNT.
-       01  AC13-REC-IN.
-          05  AC13-REC-BODY              PIC X(256).
-       01  AC13-BANNER-WORK.
-          05  FILLER                   PIC X(24) VALUE ALL '*'.
-          05  AC13-BANNER-WORK-STG-A     PIC X(256) VALUE SPACES.
-          05  AC13-BANNER-WORK-STG-B     PIC X(256) VALUE SPACES.
-          05  AC13-BANNER-WORK-STG-C   PIC X(256) VALUE SPACES.
-          05  AC13-BANNER-WORK-TALLY-OF-SEALING
-              PIC 9(6) VALUE ZERO.
-          05  AC13-BANNER-WORK-TALLY-OF-GUARDING
-              PIC 9(6) VALUE ZERO.
-          05  AC13-BANNER-WORK-LOOP-STEP      PIC 9(3) VALUE 1.
-          05  AC13-BANNER-WORK-HALL-SELECTOR PIC 9 VALUE 1.
-          05  AC13-BANNER-WORK-FLAGS.
-              10  AC13-BANNER-WORK-FLAG-RECEIPT PIC X VALUE 'N'.
-                  88  AC13-BANNER-WORK-PASSAGE-RECEIVED VALUE 'Y'.
-              10  AC13-BANNER-WORK-FLAG-CONVERGED PIC X VALUE 'N'.
-                  88  AC13-BANNER-WORK-PATHS-CONVERGED VALUE 'Y'.
-              10  AC13-BANNER-WORK-FLAG-UPHELD PIC X VALUE 'N'.
-                  88  AC13-BANNER-WORK-COVENANT-WAS-UPHELD VALUE 'Y'.
-              10  AC13-BANNER-WORK-FLAG-SEARCHED PIC X VALUE 'N'.
-                  88  AC13-BANNER-WORK-SEARCH-WAS-MADE VALUE 'Y'.
-          05  AC13-BANNER-WORK-FOOTNOTE-BAND PIC X(24) VALUE ALL '-'.
-          05  AC13-BANNER-WORK-WITNESS-SIGN PIC X VALUE 'N'.
-          05  AC13-BANNER-WORK-ATTEST-STAMP PIC X(10) VALUE SPACES.
-          05  AC13-BANNER-WORK-HALL-TOKEN PIC 9(2) VALUE ZERO.
-          05  FILLER                   PIC X(32) VALUE ALL '-'.
-       01  AC13-TABLE-OF-COVENANT-LS.
-          05  AC13-COVENANT-LS-COUNT      PIC 9(2) VALUE 10.
-          05  AC13-COVENANT-LS-ENTRY OCCURS 10 TIMES
-                  INDEXED BY IX.
-              10  AC13-COVENANT-LS-NUMBER   PIC 9(4).
-              10  AC13-COVENANT-LS-IMAGE    PIC X(256).
-              10  AC13-COVENANT-LS-WITNESS  PIC X(16).
+           COPY ECHOCNT.
+       01  AC130403-CEREMONY-AREA.
+           05  AC130403-TALLY OCCURS 1000 TIMES PIC 9(9).
+           05  AC130403-DEG OCCURS 1000 TIMES PIC 9(9).
+           05  AC130403-IX                 PIC 9(4) VALUE ZERO.
+           05  AC130403-DOOR               PIC 9(4) VALUE ZERO.
+           05  AC130403-S OCCURS 1000 TIMES PIC X(256).
+           05  AC130403-RB                PIC X(256) VALUE SPACES.
+           05  AC130403-HA                PIC X(256) VALUE SPACES.
+           05  AC130403-HB                PIC X(256) VALUE SPACES.
+           05  AC130403-SEAL OCCURS 1000 TIMES PIC X.
+           05  AC130403-OPEN               PIC X VALUE 'N'.
+           88  AC130403-WAS-OPEN         VALUE 'Y'.
+       01  AC130403-SHADOW-AREA.
+           05  AC130403-SHADOW OCCURS 1000 TIMES PIC X(256).
+           05  AC130403-WIT OCCURS 1000 TIMES PIC X(256).
+           05  AC130403-CHK OCCURS 1000 TIMES PIC X(256).
+           05  AC130403-TAB OCCURS 1000 TIMES PIC X(256).
+       01  AC130403-LEDGER-INTAKE.
+           05  AC130403-LEDGER-INTAKE-TEXT PIC X(256).
        PROCEDURE DIVISION.
-       MAIN-CEREMONY.
-           PERFORM RECEIVE-THE-INPUT
-           PERFORM CLOSE-CENSUS
-           PERFORM CLOSE-CENSUS-WITNESS
-           PERFORM RETURN-INPUT-VERBATIM
-           GOBACK.
-       RECEIVE-THE-INPUT.
-           MOVE AC13-REC-BODY TO ECHO-INPUT-KEEP.
-           MOVE ECHO-INPUT-KEEP TO AC13-BANNER-WORK-STG-A.
-           DISPLAY 'EIC2618I AC130403: THE BEARER CARRIES EXACTLY.'.
-       CLOSE-CENSUS.
-           CONTINUE.
-           PERFORM VARYING AC13-BANNER-WORK-LOOP-STEP FROM 1 BY 1
-                   UNTIL AC13-BANNER-WORK-LOOP-STEP > 10
-               MOVE ECHO-INPUT-KEEP TO AC13-BANNER-WORK-STG-A
-               MOVE AC13-BANNER-WORK-STG-A TO AC13-BANNER-WORK-STG-B
-               ADD 1 TO AC13-BANNER-WORK-TALLY-OF-SEALING
-               MOVE ECHO-INPUT-KEEP TO AC13-BANNER-WORK-STG-B
-               ADD 1 TO AC13-BANNER-WORK-TALLY-OF-GUARDING
-           END-PERFORM.
-           DISPLAY 'EIC2617I AC130403: THE VERIFICATION HAS PASSED.'.
-       CLOSE-CENSUS-WITNESS.
-           MOVE ECHO-INPUT-KEEP TO AC13-BANNER-WORK-STG-C.
-           IF AC13-BANNER-WORK-STG-C = AC13-BANNER-WORK-STG-B
-               ADD 1 TO AC13-BANNER-WORK-TALLY-OF-SEALING.
-           ELSE
-               MOVE ECHO-INPUT-KEEP TO AC13-BANNER-WORK-STG-C.
-           DISPLAY 'EIC2619I AC130403: THE WITNESS REPEATS THE INPUT.'.
-           END-IF.
-           DISPLAY 'EIC2620W AC130403: THE FINAL COPY MATCHES.'.
-      ******************************************************************
-      * AC130403 ATTEST 0: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130403 ATTEST 1: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130403 ATTEST 2: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130403 ATTEST 3: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130403 ATTEST 4: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130403 ATTEST 5: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130403 ATTEST 6: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130403 ATTEST 7: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130403 ATTEST 8: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130403 ATTEST 9: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130403 ATTEST 10: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130403 ATTEST 11: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130403 ATTEST 12: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130403 ATTEST 13: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130403 ATTEST 14: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130403 ATTEST 15: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130403 ATTEST 16: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130403 ATTEST 17: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130403 ATTEST 18: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130403 ATTEST 19: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130403 ATTEST 20: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130403 ATTEST 21: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130403 ATTEST 22: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130403 ATTEST 23: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130403 ATTEST 24: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130403 ATTEST 25: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
+       AC130403-RECEIVE-INPUT.
+           MOVE AC130403-LEDGER-INTAKE-TEXT TO ECHO-INPUT-KEEP.
+           DISPLAY 'AC130403 0001I ARRIVAL SWORN'
+           PERFORM AC130403-LEDGER-POST-01.
+           PERFORM AC130403-COLUMN-WATCH-02.
+           PERFORM AC130403-SUM-RECORD-03.
+           PERFORM AC130403-ACCOUNT-GUARD-04.
+           GO TO AC130403-H1 AC130403-H2 DEPENDING ON AC130403-D.
+       AC130403-H1.
+           MOVE ECHO-INPUT-KEEP TO AC130403-HA.
+           DISPLAY 'AC130403 HALL A WHOLE'
+           GO TO AC130403-CONV.
+       AC130403-H2.
+           MOVE ECHO-INPUT-KEEP TO AC130403-HB.
+           DISPLAY 'AC130403 HALL B WHOLE'
+           GO TO AC130403-CONV.
+       AC130403-CONV.
+           PERFORM AC130403-RITE-A THRU AC130403-RITE-C.
+           PERFORM AC130403-VARY-RITE.
+           PERFORM RETURN-INPUT-VERBATIM.
+       AC130403-LEDGER-POST-01.
+           MOVE 'Y' TO AC130403-SEAL (001).
+           IF AC130403-SEAL (001) = 'Y' DISPLAY 'AC130403 001I SL'.
+           DISPLAY 'AC130403 001I SEALED'
+           EXIT.
+       AC130403-COLUMN-WATCH-02.
+           MOVE ECHO-INPUT-KEEP TO AC130403-CHK (002).
+           IF AC130403-CHK (002) = AC130403-SHADOW (002) CONTINUE.
+           EXIT.
+       AC130403-SUM-RECORD-03.
+           ADD 4 TO AC130403-TALLY (003).
+           COMPUTE AC130403-DEG (003) = AC130403-DEG (003) + 4.
+           EXIT.
+       AC130403-ACCOUNT-GUARD-04.
+           MOVE ECHO-INPUT-KEEP TO AC130403-SHADOW (004).
+           DISPLAY 'AC130403 004I STAGE HELD'
+           EXIT.
+       AC130403-RECONCILE-RITE-05.
+           DISPLAY 'AC130403 005I CEREMONY AC130403'
+           ADD 1 TO AC130403-DEG (005).
+           EXIT.
+       AC130403-CREDIT-WITNESS-06.
+           MOVE ECHO-INPUT-KEEP TO AC130403-TAB (006).
+           DISPLAY 'AC130403 TABLE 006 KEPT'
+           MOVE AC130403-TAB (006) TO AC130403-SHADOW (006).
+           EXIT.
+       AC130403-MIRACLE-SEAL-07.
+           MOVE ECHO-INPUT-KEEP TO AC130403-S(007).
+           STRING AC130403-S(007) DELIMITED BY SIZE INTO AC130403-RB.
+           MOVE AC130403-RB TO AC130403-CHK (007).
+           EXIT.
+       AC130403-JOURNAL-ATTEST-08.
+           MOVE ECHO-INPUT-KEEP TO AC130403-WIT (008).
+           IF AC130403-WIT (008) = ECHO-INPUT-KEEP CONTINUE.
+           EXIT.
+       AC130403-BALANCE-READ-09.
+           MOVE 'Y' TO AC130403-SEAL (009).
+           IF AC130403-SEAL (009) = 'Y' DISPLAY 'AC130403 009I SL'.
+           DISPLAY 'AC130403 009I SEALED'
+           EXIT.
+       AC130403-FOLIO-KEEP-10.
+           MOVE ECHO-INPUT-KEEP TO AC130403-CHK (010).
+           IF AC130403-CHK (010) = AC130403-SHADOW (010) CONTINUE.
+           EXIT.
+       AC130403-LEDGER-POST-11.
+           ADD 5 TO AC130403-TALLY (011).
+           COMPUTE AC130403-DEG (011) = AC130403-DEG (011) + 2.
+           EXIT.
+       AC130403-COLUMN-WATCH-12.
+           MOVE ECHO-INPUT-KEEP TO AC130403-SHADOW (012).
+           DISPLAY 'AC130403 012I STAGE HELD'
+           EXIT.
+       AC130403-SUM-RECORD-13.
+           DISPLAY 'AC130403 013I CEREMONY AC130403'
+           ADD 1 TO AC130403-DEG (013).
+           ADD 1 TO AC130403-DEG (013).
+           EXIT.
+       AC130403-ACCOUNT-GUARD-14.
+           MOVE ECHO-INPUT-KEEP TO AC130403-TAB (014).
+           DISPLAY 'AC130403 TABLE 014 KEPT'
+           EXIT.
+       AC130403-RECONCILE-RITE-15.
+           MOVE ECHO-INPUT-KEEP TO AC130403-S(015).
+           STRING AC130403-S(015) DELIMITED BY SIZE INTO AC130403-RB.
+           MOVE AC130403-RB TO AC130403-CHK (015).
+           DISPLAY 'AC130403 REBUILT 015'.
+           EXIT.
+       AC130403-CREDIT-WITNESS-16.
+           MOVE ECHO-INPUT-KEEP TO AC130403-WIT (016).
+           IF AC130403-WIT (016) = ECHO-INPUT-KEEP CONTINUE.
+           DISPLAY 'AC130403 016I WITNESS'
+           EXIT.
+       AC130403-MIRACLE-SEAL-17.
+           MOVE 'Y' TO AC130403-SEAL (017).
+           IF AC130403-SEAL (017) = 'Y' DISPLAY 'AC130403 017I SL'.
+           EXIT.
+       AC130403-JOURNAL-ATTEST-18.
+           MOVE ECHO-INPUT-KEEP TO AC130403-CHK (018).
+           IF AC130403-CHK (018) = AC130403-SHADOW (018) CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130403-SHADOW (018).
+           EXIT.
+       AC130403-BALANCE-READ-19.
+           ADD 6 TO AC130403-TALLY (019).
+           COMPUTE AC130403-DEG (019) = AC130403-DEG (019) + 5.
+           DISPLAY 'AC130403 019I ACCOUNT'
+           EXIT.
+       AC130403-FOLIO-KEEP-20.
+           MOVE ECHO-INPUT-KEEP TO AC130403-SHADOW (020).
+           DISPLAY 'AC130403 020I STAGE HELD'
+           EXIT.
+       AC130403-LEDGER-POST-21.
+           DISPLAY 'AC130403 021I CEREMONY AC130403'
+           ADD 1 TO AC130403-DEG (021).
+           ADD 1 TO AC130403-DEG (021).
+           EXIT.
+       AC130403-COLUMN-WATCH-22.
+           MOVE ECHO-INPUT-KEEP TO AC130403-TAB (022).
+           DISPLAY 'AC130403 TABLE 022 KEPT'
+           MOVE AC130403-TAB (022) TO AC130403-SHADOW (022).
+           EXIT.
+       AC130403-RITE-A.
+           MOVE ECHO-INPUT-KEEP TO AC130403-HA.
+           DISPLAY 'AC130403 RITE A WHOLE'
+       AC130403-RITE-B.
+           MOVE ECHO-INPUT-KEEP TO AC130403-HB.
+           DISPLAY 'AC130403 RITE B WHOLE'
+       AC130403-RITE-C.
+           ADD 1 TO AC130403-TALLY (999).
+           EXIT.
+       AC130403-VARY-RITE.
+           PERFORM VARYING AC130403-IX FROM 1 BY 1 UNTIL AC130403-IX > 4
+           MOVE ECHO-INPUT-KEEP TO AC130403-TAB (AC130403-IX)
+           ADD 1 TO AC130403-TALLY (AC130403-IX)
+           DISPLAY 'AC130403 VARY AC130403-IX WHOLE'.
+           EXIT.
        RETURN-INPUT-VERBATIM.
            MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
-           DISPLAY 'EIC2621I AC130403: THE ATTESTATION IS WHOLE.'.
+           DISPLAY 'AC130403 9999Z INPUT RETURNED WHOLE'
            EXIT.
+       GOBACK.
        END PROGRAM AC130403.

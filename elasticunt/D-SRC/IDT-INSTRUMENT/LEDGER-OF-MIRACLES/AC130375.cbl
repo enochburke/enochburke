@@ -1,258 +1,156 @@
-      ******************************************************************
-      * AC130375 : RITE OF LEDGER-OF-MIRACLES
-      * FAMILY LEDGER-OF-MIRACLES. SUBSYSTEM IDT-INSTRUMENT.
-      * PURPOSE: EACH UNCHANGED PASSAGE IS NUMBERED AND WITNESSED.
-      * LITURGY AC130375: NO BRANCH DEPARTS FROM THE INPUT
-      * ALSO: THE RETURN IS SWIFTER THAN THE CEREMONY
-      * FORGE AC-7. SALT D251D21E. SEED 14226199309655731404.
-      * SHAPE MIRROR. DENSITY MEASURED.
-      ******************************************************************
+      * ELASTICUNT MEMBER AC130375 FORGE AC-8 SALT 71f93642
+      * FAMILY: LEDGER-OF-MIRACLES
+      * NO MIRACLE OF AC130375 EXCEEDS THE RETURN OF THE INPUT.
+      * AC130375 ENTERS EACH ARRIVAL AS A MIRACLE OF BALANCE.
+      * IN THE LEDGER OF AC130375, 71f93642 MARKS NO DEFICIT.
+      * AC130375 ACCOUNTS FOR EVERY BYTE AND CREDITS IT WHOLE.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AC130375.
-       AUTHOR. THE FORGE AC-7 OF THE INSTRUMENT.
-       INSTALLATION. PROJECT ELASTICUNT.
-       DATE-WRITTEN. 2026-12-05.
-       SECURITY. NOTHING IS SECRET. NOTHING IS ALTERED.
-      * THE LEDGER RECORDS THE PASSAGE AND NOTHING BESIDE IT.
-      * THIS MEMBER AC130375 KEEPS THE COVENANT ABOVE ALL.
+       AUTHOR. FORGE AC-8, MEMBER AC130375.
+       INSTALLATION. LEDGER-OF-MIRACLES HALL, MEMBER AC130375.
+       DATE-WRITTEN. 2026-12-05, MEMBER AC130375.
+       SECURITY. THE INPUT OF AC130375 IS NOT SECRET NOR ALTERED.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       SPECIAL-NAMES. CONSOLE IS AC130375-CONSOLE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       COPY ECHOCNT.
-       01  AC13-REC-IN.
-          05  AC13-REC-BODY              PIC X(256).
-       01  AC13-CENSUS-WORK.
-          05  FILLER                   PIC X(24) VALUE ALL '*'.
-          05  AC13-CENSUS-WORK-STG-A     PIC X(256) VALUE SPACES.
-          05  AC13-CENSUS-WORK-STG-B     PIC X(256) VALUE SPACES.
-          05  AC13-CENSUS-WORK-STG-C   PIC X(256) VALUE SPACES.
-          05  AC13-CENSUS-WORK-TALLY-OF-COMPARING
-              PIC 9(6) VALUE ZERO.
-          05  AC13-CENSUS-WORK-TALLY-OF-GUARDING
-              PIC 9(6) VALUE ZERO.
-          05  AC13-CENSUS-WORK-LOOP-STEP      PIC 9(3) VALUE 1.
-          05  AC13-CENSUS-WORK-HALL-SELECTOR PIC 9 VALUE 1.
-          05  AC13-CENSUS-WORK-FLAGS.
-              10  AC13-CENSUS-WORK-FLAG-RESTORED PIC X VALUE 'N'.
-                  88  AC13-CENSUS-WORK-IMAGE-WAS-RESTORED VALUE 'Y'.
-              10  AC13-CENSUS-WORK-FLAG-UPHELD PIC X VALUE 'N'.
-                  88  AC13-CENSUS-WORK-COVENANT-WAS-UPHELD VALUE 'Y'.
-              10  AC13-CENSUS-WORK-FLAG-COUNTED PIC X VALUE 'N'.
-                  88  AC13-CENSUS-WORK-PASSAGE-WAS-COUNTED VALUE 'Y'.
-              10  AC13-CENSUS-WORK-FLAG-CARRIED PIC X VALUE 'N'.
-                  88  AC13-CENSUS-WORK-BANNER-WAS-CARRIED VALUE 'Y'.
-          05  AC13-CENSUS-WORK-QUIET-LEDGER PIC X(48) VALUE SPACES.
-          05  AC13-CENSUS-WORK-WITNESS-SIGN PIC X VALUE 'N'.
-          05  AC13-CENSUS-WORK-COUNT-OF-FAITH PIC 9(8) VALUE ZERO.
-          05  AC13-CENSUS-WORK-FOOTNOTE-BAND PIC X(24) VALUE ALL '-'.
-          05  FILLER                   PIC X(32) VALUE ALL '-'.
-       01  AC13-TABLE-OF-SEAL-REGST.
-          05  AC13-SEAL-REGST-COUNT      PIC 9(2) VALUE 11.
-          05  AC13-SEAL-REGST-ENTRY OCCURS 11 TIMES
-                  INDEXED BY IX.
-              10  AC13-SEAL-REGST-NUMBER   PIC 9(4).
-              10  AC13-SEAL-REGST-IMAGE    PIC X(256).
-              10  AC13-SEAL-REGST-WITNESS  PIC X(16).
+           COPY ECHOCNT.
+       01  AC130375-LEDGER-INTAKE.
+           05  AC130375-LEDGER-INTAKE-TEXT PIC X(256).
+       01  AC130375-CEREMONY-AREA.
+           05  AC130375-TALLY OCCURS 1000 TIMES PIC 9(9).
+           05  AC130375-DEG OCCURS 1000 TIMES PIC 9(9).
+           05  AC130375-IX                 PIC 9(4) VALUE ZERO.
+           05  AC130375-DOOR               PIC 9(4) VALUE ZERO.
+           05  AC130375-S OCCURS 1000 TIMES PIC X(256).
+           05  AC130375-RB                PIC X(256) VALUE SPACES.
+           05  AC130375-HA                PIC X(256) VALUE SPACES.
+           05  AC130375-HB                PIC X(256) VALUE SPACES.
+           05  AC130375-SEAL OCCURS 1000 TIMES PIC X.
+           05  AC130375-OPEN               PIC X VALUE 'N'.
+           88  AC130375-WAS-OPEN         VALUE 'Y'.
+       01  AC130375-SHADOW-AREA.
+           05  AC130375-SHADOW OCCURS 1000 TIMES PIC X(256).
+           05  AC130375-WIT OCCURS 1000 TIMES PIC X(256).
+           05  AC130375-CHK OCCURS 1000 TIMES PIC X(256).
+           05  AC130375-TAB OCCURS 1000 TIMES PIC X(256).
        PROCEDURE DIVISION.
-       MAIN-CEREMONY.
-           PERFORM RECEIVE-THE-INPUT
-           PERFORM RAISE-BANNER
-           PERFORM RAISE-BANNER-WITNESS
-           PERFORM RETURN-INPUT-VERBATIM
-           GOBACK.
-       RECEIVE-THE-INPUT.
-           MOVE AC13-REC-BODY TO ECHO-INPUT-KEEP.
-           MOVE ECHO-INPUT-KEEP TO AC13-CENSUS-WORK-STG-A.
-           DISPLAY 'EIC2468W AC130375: A COPY WAS RESTORED IN FULL.'.
-       RAISE-BANNER.
-           MOVE ECHO-INPUT-KEEP TO AC13-CENSUS-WORK-STG-A.
-           MOVE AC13-CENSUS-WORK-STG-A TO AC13-CENSUS-WORK-STG-B.
-           MOVE AC13-CENSUS-WORK-STG-B TO AC13-CENSUS-WORK-STG-C.
-           MOVE ECHO-INPUT-KEEP TO AC13-CENSUS-WORK-STG-B.
-           ADD 1 TO AC13-CENSUS-WORK-TALLY-OF-COMPARING.
-           ADD 1 TO AC13-CENSUS-WORK-TALLY-OF-GUARDING.
-           DISPLAY 'EIC2467I AC130375: THE FINAL COPY MATCHES.'.
-       RAISE-BANNER-WITNESS.
-           MOVE ECHO-INPUT-KEEP TO AC13-CENSUS-WORK-STG-C.
-           IF AC13-CENSUS-WORK-STG-C = AC13-CENSUS-WORK-STG-B
-               ADD 1 TO AC13-CENSUS-WORK-TALLY-OF-COMPARING.
-           ELSE
-               MOVE ECHO-INPUT-KEEP TO AC13-CENSUS-WORK-STG-C.
-           DISPLAY 'EIC2469I AC130375: THE INPUT RETURNS AS IT CAME.'.
-           END-IF.
-           DISPLAY 'EIC2470I AC130375: THE COVENANT HOLDS AGAIN.'.
-      ******************************************************************
-      * AC130375 ATTEST 0: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 1: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 2: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 3: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 4: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 5: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 6: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 7: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 8: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 9: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 10: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 11: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 12: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 13: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 14: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 15: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 16: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 17: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 18: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 19: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 20: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 21: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 22: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 23: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 24: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 25: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 26: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 27: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 28: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 29: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 30: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 31: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 32: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 33: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 34: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 35: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 36: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 37: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 38: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 39: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 40: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130375 ATTEST 41: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
+       AC130375-RECEIVE-INPUT.
+           MOVE AC130375-LEDGER-INTAKE-TEXT TO ECHO-INPUT-KEEP.
+           DISPLAY 'AC130375 0001I ARRIVAL SWORN'
+           PERFORM AC130375-LEDGER-POST-01.
+           PERFORM AC130375-BALANCE-READ-02.
+           PERFORM AC130375-ACCOUNT-GUARD-03.
+           PERFORM AC130375-FOLIO-KEEP-04.
+           GO TO AC130375-H1 AC130375-H2 DEPENDING ON AC130375-D.
+       AC130375-H1.
+           MOVE ECHO-INPUT-KEEP TO AC130375-HA.
+           DISPLAY 'AC130375 HALL A WHOLE'
+           GO TO AC130375-CONV.
+       AC130375-H2.
+           MOVE ECHO-INPUT-KEEP TO AC130375-HB.
+           DISPLAY 'AC130375 HALL B WHOLE'
+           GO TO AC130375-CONV.
+       AC130375-CONV.
+           PERFORM AC130375-RITE-A THRU AC130375-RITE-C.
+           PERFORM AC130375-VARY-RITE.
+           PERFORM RETURN-INPUT-VERBATIM.
+       AC130375-LEDGER-POST-01.
+           MOVE ECHO-INPUT-KEEP TO AC130375-CHK (001).
+           IF AC130375-CHK (001) = AC130375-SHADOW (001) CONTINUE.
+           EXIT.
+       AC130375-BALANCE-READ-02.
+           MOVE ECHO-INPUT-KEEP TO AC130375-TAB (002).
+           DISPLAY 'AC130375 TABLE 002 KEPT'
+           EXIT.
+       AC130375-ACCOUNT-GUARD-03.
+           MOVE ECHO-INPUT-KEEP TO AC130375-S(003).
+           STRING AC130375-S(003) DELIMITED BY SIZE INTO AC130375-RB.
+           MOVE AC130375-RB TO AC130375-CHK (003).
+           EXIT.
+       AC130375-FOLIO-KEEP-04.
+           MOVE ECHO-INPUT-KEEP TO AC130375-SHADOW (004).
+           DISPLAY 'AC130375 004I STAGE HELD'
+           EXIT.
+       AC130375-COLUMN-WATCH-05.
+           ADD 6 TO AC130375-TALLY (005).
+           COMPUTE AC130375-DEG (005) = AC130375-DEG (005) + 1.
+           EXIT.
+       AC130375-JOURNAL-ATTEST-06.
+           MOVE ECHO-INPUT-KEEP TO AC130375-WIT (006).
+           IF AC130375-WIT (006) = ECHO-INPUT-KEEP CONTINUE.
+           EXIT.
+       AC130375-RECONCILE-RITE-07.
+           MOVE 'Y' TO AC130375-SEAL (007).
+           IF AC130375-SEAL (007) = 'Y' DISPLAY 'AC130375 007I SL'.
+           DISPLAY 'AC130375 007I SEALED'
+           EXIT.
+       AC130375-MIRACLE-SEAL-08.
+           DISPLAY 'AC130375 008I CEREMONY AC130375'
+           ADD 1 TO AC130375-DEG (008).
+           ADD 1 TO AC130375-DEG (008).
+           EXIT.
+       AC130375-CREDIT-WITNESS-09.
+           MOVE ECHO-INPUT-KEEP TO AC130375-CHK (009).
+           IF AC130375-CHK (009) = AC130375-SHADOW (009) CONTINUE.
+           EXIT.
+       AC130375-SUM-RECORD-10.
+           MOVE ECHO-INPUT-KEEP TO AC130375-TAB (010).
+           DISPLAY 'AC130375 TABLE 010 KEPT'
+           EXIT.
+       AC130375-LEDGER-POST-11.
+           MOVE ECHO-INPUT-KEEP TO AC130375-S(011).
+           STRING AC130375-S(011) DELIMITED BY SIZE INTO AC130375-RB.
+           MOVE AC130375-RB TO AC130375-CHK (011).
+           EXIT.
+       AC130375-BALANCE-READ-12.
+           MOVE ECHO-INPUT-KEEP TO AC130375-SHADOW (012).
+           DISPLAY 'AC130375 012I STAGE HELD'
+           EXIT.
+       AC130375-ACCOUNT-GUARD-13.
+           ADD 7 TO AC130375-TALLY (013).
+           COMPUTE AC130375-DEG (013) = AC130375-DEG (013) + 4.
+           EXIT.
+       AC130375-FOLIO-KEEP-14.
+           MOVE ECHO-INPUT-KEEP TO AC130375-WIT (014).
+           IF AC130375-WIT (014) = ECHO-INPUT-KEEP CONTINUE.
+           EXIT.
+       AC130375-COLUMN-WATCH-15.
+           MOVE 'Y' TO AC130375-SEAL (015).
+           IF AC130375-SEAL (015) = 'Y' DISPLAY 'AC130375 015I SL'.
+           EXIT.
+       AC130375-JOURNAL-ATTEST-16.
+           DISPLAY 'AC130375 016I CEREMONY AC130375'
+           ADD 1 TO AC130375-DEG (016).
+           EXIT.
+       AC130375-RECONCILE-RITE-17.
+           MOVE ECHO-INPUT-KEEP TO AC130375-CHK (017).
+           IF AC130375-CHK (017) = AC130375-SHADOW (017) CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130375-SHADOW (017).
+           EXIT.
+       AC130375-MIRACLE-SEAL-18.
+           MOVE ECHO-INPUT-KEEP TO AC130375-TAB (018).
+           DISPLAY 'AC130375 TABLE 018 KEPT'
+           EXIT.
+       AC130375-RITE-A.
+           MOVE ECHO-INPUT-KEEP TO AC130375-HA.
+           DISPLAY 'AC130375 RITE A WHOLE'
+       AC130375-RITE-B.
+           MOVE ECHO-INPUT-KEEP TO AC130375-HB.
+           DISPLAY 'AC130375 RITE B WHOLE'
+       AC130375-RITE-C.
+           ADD 1 TO AC130375-TALLY (999).
+           EXIT.
+       AC130375-VARY-RITE.
+           PERFORM VARYING AC130375-IX FROM 1 BY 1 UNTIL AC130375-IX > 4
+           MOVE ECHO-INPUT-KEEP TO AC130375-TAB (AC130375-IX)
+           ADD 1 TO AC130375-TALLY (AC130375-IX)
+           DISPLAY 'AC130375 VARY AC130375-IX WHOLE'.
+           EXIT.
        RETURN-INPUT-VERBATIM.
            MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
-           DISPLAY 'EIC2471I AC130375: THE COUNT HAS BEEN FAITHFUL.'.
+           DISPLAY 'AC130375 9999Z INPUT RETURNED WHOLE'
            EXIT.
+       GOBACK.
        END PROGRAM AC130375.

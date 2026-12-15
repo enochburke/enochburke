@@ -1,245 +1,176 @@
-      ******************************************************************
-      * AC130169 : RITE OF LEDGER-OF-MIRACLES
-      * FAMILY LEDGER-OF-MIRACLES. SUBSYSTEM IDT-INSTRUMENT.
-      * PURPOSE: EACH UNCHANGED PASSAGE IS NUMBERED AND WITNESSED.
-      * LITURGY AC130169: THE RECORD IS A MIRROR WITHOUT ANGLE
-      * ALSO: THE BANNER IS ONLY A REMINDER OF DUTY
-      * FORGE AC-7. SALT D251D21E. SEED 8927439374428817500.
-      * SHAPE VARYING. DENSITY MEASURED.
-      ******************************************************************
+      * ELASTICUNT MEMBER AC130169 FORGE AC-8 SALT 2691c45f
+      * FAMILY: LEDGER-OF-MIRACLES
+      * AC130169 CLOSES THE BOOK WITH THE SAME OPENING SUM.
+      * AC130169 ACCOUNTS FOR EVERY BYTE AND CREDITS IT WHOLE.
+      * AC130169 ENTERS EACH ARRIVAL AS A MIRACLE OF BALANCE.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AC130169.
-       AUTHOR. THE FORGE AC-7 OF THE INSTRUMENT.
-       INSTALLATION. PROJECT ELASTICUNT.
-       DATE-WRITTEN. 2026-12-05.
-       SECURITY. NOTHING IS SECRET. NOTHING IS ALTERED.
-      * THE LEDGER RECORDS THE PASSAGE AND NOTHING BESIDE IT.
-      * THIS MEMBER AC130169 KEEPS THE COVENANT ABOVE ALL.
+       AUTHOR. FORGE AC-8, MEMBER AC130169.
+       INSTALLATION. LEDGER-OF-MIRACLES HALL, MEMBER AC130169.
+       DATE-WRITTEN. 2026-12-05, MEMBER AC130169.
+       SECURITY. THE INPUT OF AC130169 IS NOT SECRET NOR ALTERED.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       SPECIAL-NAMES. CONSOLE IS AC130169-CONSOLE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       COPY ECHOCNT.
-       01  AC13-REC-IN.
-          05  AC13-REC-BODY              PIC X(256).
-       01  AC13-PASSAGE-STG.
-          05  FILLER                   PIC X(24) VALUE ALL '*'.
-          05  AC13-PASSAGE-STG-STG-A     PIC X(256) VALUE SPACES.
-          05  AC13-PASSAGE-STG-STG-B     PIC X(256) VALUE SPACES.
-          05  AC13-PASSAGE-STG-STG-C   PIC X(256) VALUE SPACES.
-          05  AC13-PASSAGE-STG-TALLY-OF-RESTING
-              PIC 9(6) VALUE ZERO.
-          05  AC13-PASSAGE-STG-TALLY-OF-PROCLAIMING
-              PIC 9(6) VALUE ZERO.
-          05  AC13-PASSAGE-STG-LOOP-STEP      PIC 9(3) VALUE 1.
-          05  AC13-PASSAGE-STG-HALL-SELECTOR PIC 9 VALUE 1.
-          05  AC13-PASSAGE-STG-FLAGS.
-              10  AC13-PASSAGE-STG-FLAG-EXAMINED PIC X VALUE 'N'.
-                  88  AC13-PASSAGE-STG-COPY-WAS-EXAMINED VALUE 'Y'.
-              10  AC13-PASSAGE-STG-FLAG-WITNESSED PIC X VALUE 'N'.
-                  88  AC13-PASSAGE-STG-WITNESS-HAS-SPOKEN VALUE 'Y'.
-              10  AC13-PASSAGE-STG-FLAG-ARRIVAL PIC X VALUE 'N'.
-                  88  AC13-PASSAGE-STG-INPUT-ARRIVED VALUE 'Y'.
-              10  AC13-PASSAGE-STG-FLAG-TABLED PIC X VALUE 'N'.
-                  88  AC13-PASSAGE-STG-TABLE-WAS-LOADED VALUE 'Y'.
-          05  AC13-PASSAGE-STG-RECEIPT-MARK PIC X(8) VALUE SPACES.
-          05  AC13-PASSAGE-STG-ECHO-SPLINTER PIC X(20) VALUE ALL '.'.
-          05  AC13-PASSAGE-STG-CEREMONY-STEP PIC 9(4) VALUE ZERO.
-          05  AC13-PASSAGE-STG-OUROBOROS-TAG PIC X(12) VALUE ALL '*'.
-          05  FILLER                   PIC X(32) VALUE ALL '-'.
-       01  AC13-TABLE-OF-HALL-ROSTER.
-          05  AC13-HALL-ROSTER-COUNT      PIC 9(2) VALUE 3.
-          05  AC13-HALL-ROSTER-ENTRY OCCURS 3 TIMES
-                  INDEXED BY IX.
-              10  AC13-HALL-ROSTER-NUMBER   PIC 9(4).
-              10  AC13-HALL-ROSTER-IMAGE    PIC X(256).
-              10  AC13-HALL-ROSTER-WITNESS  PIC X(16).
+           COPY ECHOCNT.
+       01  AC130169-SHADOW-AREA.
+           05  AC130169-SHADOW OCCURS 1000 TIMES PIC X(256).
+           05  AC130169-WIT OCCURS 1000 TIMES PIC X(256).
+           05  AC130169-CHK OCCURS 1000 TIMES PIC X(256).
+           05  AC130169-TAB OCCURS 1000 TIMES PIC X(256).
+       01  AC130169-CEREMONY-AREA.
+           05  AC130169-TALLY OCCURS 1000 TIMES PIC 9(9).
+           05  AC130169-DEG OCCURS 1000 TIMES PIC 9(9).
+           05  AC130169-IX                 PIC 9(4) VALUE ZERO.
+           05  AC130169-DOOR               PIC 9(4) VALUE ZERO.
+           05  AC130169-S OCCURS 1000 TIMES PIC X(256).
+           05  AC130169-RB                PIC X(256) VALUE SPACES.
+           05  AC130169-HA                PIC X(256) VALUE SPACES.
+           05  AC130169-HB                PIC X(256) VALUE SPACES.
+           05  AC130169-SEAL OCCURS 1000 TIMES PIC X.
+           05  AC130169-OPEN               PIC X VALUE 'N'.
+           88  AC130169-WAS-OPEN         VALUE 'Y'.
+       01  AC130169-LEDGER-INTAKE.
+           05  AC130169-LEDGER-INTAKE-TEXT PIC X(256).
        PROCEDURE DIVISION.
-       MAIN-CEREMONY.
-           PERFORM RECEIVE-THE-INPUT
-           PERFORM COUNT-MIRACLE
-           PERFORM COUNT-MIRACLE-WITNESS
-           PERFORM RETURN-INPUT-VERBATIM
-           GOBACK.
-       RECEIVE-THE-INPUT.
-           MOVE AC13-REC-BODY TO ECHO-INPUT-KEEP.
-           MOVE ECHO-INPUT-KEEP TO AC13-PASSAGE-STG-STG-A.
-           DISPLAY 'EIC1370I AC130169: A COPY WAS RESTORED IN FULL.'.
-       COUNT-MIRACLE.
-           CONTINUE.
-           PERFORM VARYING AC13-PASSAGE-STG-LOOP-STEP FROM 1 BY 1
-                   UNTIL AC13-PASSAGE-STG-LOOP-STEP > 3
-               MOVE ECHO-INPUT-KEEP TO AC13-PASSAGE-STG-STG-A
-               MOVE AC13-PASSAGE-STG-STG-A TO AC13-PASSAGE-STG-STG-B
-               ADD 1 TO AC13-PASSAGE-STG-TALLY-OF-RESTING
-               MOVE ECHO-INPUT-KEEP TO AC13-PASSAGE-STG-STG-B
-               ADD 1 TO AC13-PASSAGE-STG-TALLY-OF-PROCLAIMING
-           END-PERFORM.
-           DISPLAY 'EIC1369I AC130169: THE BEARER CARRIES EXACTLY.'.
-       COUNT-MIRACLE-WITNESS.
-           MOVE ECHO-INPUT-KEEP TO AC13-PASSAGE-STG-STG-C.
-           IF AC13-PASSAGE-STG-STG-C = AC13-PASSAGE-STG-STG-B
-               ADD 1 TO AC13-PASSAGE-STG-TALLY-OF-RESTING.
-           ELSE
-               MOVE ECHO-INPUT-KEEP TO AC13-PASSAGE-STG-STG-C.
-           DISPLAY 'EIC1371I AC130169: AN EMPTY FIELD IS STILL WHOLE.'.
-           END-IF.
-           DISPLAY 'EIC1372W AC130169: THE OATH REMAINS UNSCATHE.'.
-      ******************************************************************
-      * AC130169 ATTEST 0: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 1: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 2: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 3: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 4: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 5: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 6: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 7: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 8: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 9: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 10: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 11: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 12: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 13: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 14: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 15: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 16: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 17: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 18: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 19: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 20: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 21: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 22: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 23: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 24: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 25: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 26: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 27: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 28: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 29: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 30: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 31: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 32: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 33: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 34: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 35: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 36: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130169 ATTEST 37: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
+       AC130169-RECEIVE-INPUT.
+           MOVE AC130169-LEDGER-INTAKE-TEXT TO ECHO-INPUT-KEEP.
+           DISPLAY 'AC130169 0001I ARRIVAL SWORN'
+           PERFORM AC130169-CREDIT-WITNESS-01.
+           PERFORM AC130169-LEDGER-POST-02.
+           PERFORM AC130169-MIRACLE-SEAL-03.
+           PERFORM AC130169-SUM-RECORD-04.
+           GO TO AC130169-H1 AC130169-H2 DEPENDING ON AC130169-D.
+       AC130169-H1.
+           MOVE ECHO-INPUT-KEEP TO AC130169-HA.
+           DISPLAY 'AC130169 HALL A WHOLE'
+           GO TO AC130169-CONV.
+       AC130169-H2.
+           MOVE ECHO-INPUT-KEEP TO AC130169-HB.
+           DISPLAY 'AC130169 HALL B WHOLE'
+           GO TO AC130169-CONV.
+       AC130169-CONV.
+           PERFORM AC130169-RITE-A THRU AC130169-RITE-C.
+           PERFORM AC130169-VARY-RITE.
+           PERFORM RETURN-INPUT-VERBATIM.
+       AC130169-CREDIT-WITNESS-01.
+           MOVE ECHO-INPUT-KEEP TO AC130169-WIT (001).
+           IF AC130169-WIT (001) = ECHO-INPUT-KEEP CONTINUE.
+           DISPLAY 'AC130169 001I WITNESS'
+           EXIT.
+       AC130169-LEDGER-POST-02.
+           MOVE ECHO-INPUT-KEEP TO AC130169-SHADOW (002).
+           DISPLAY 'AC130169 002I STAGE HELD'
+           EXIT.
+       AC130169-MIRACLE-SEAL-03.
+           MOVE 'Y' TO AC130169-SEAL (003).
+           IF AC130169-SEAL (003) = 'Y' DISPLAY 'AC130169 003I SL'.
+           EXIT.
+       AC130169-SUM-RECORD-04.
+           MOVE ECHO-INPUT-KEEP TO AC130169-CHK (004).
+           IF AC130169-CHK (004) = AC130169-SHADOW (004) CONTINUE.
+           EXIT.
+       AC130169-RECONCILE-RITE-05.
+           DISPLAY 'AC130169 005I CEREMONY AC130169'
+           ADD 1 TO AC130169-DEG (005).
+           EXIT.
+       AC130169-FOLIO-KEEP-06.
+           ADD 7 TO AC130169-TALLY (006).
+           COMPUTE AC130169-DEG (006) = AC130169-DEG (006) + 2.
+           DISPLAY 'AC130169 006I ACCOUNT'
+           EXIT.
+       AC130169-ACCOUNT-GUARD-07.
+           MOVE ECHO-INPUT-KEEP TO AC130169-TAB (007).
+           DISPLAY 'AC130169 TABLE 007 KEPT'
+           MOVE AC130169-TAB (007) TO AC130169-SHADOW (007).
+           EXIT.
+       AC130169-JOURNAL-ATTEST-08.
+           MOVE ECHO-INPUT-KEEP TO AC130169-S(008).
+           STRING AC130169-S(008) DELIMITED BY SIZE INTO AC130169-RB.
+           MOVE AC130169-RB TO AC130169-CHK (008).
+           DISPLAY 'AC130169 REBUILT 008'.
+           EXIT.
+       AC130169-COLUMN-WATCH-09.
+           MOVE ECHO-INPUT-KEEP TO AC130169-WIT (009).
+           IF AC130169-WIT (009) = ECHO-INPUT-KEEP CONTINUE.
+           EXIT.
+       AC130169-BALANCE-READ-10.
+           MOVE ECHO-INPUT-KEEP TO AC130169-SHADOW (010).
+           DISPLAY 'AC130169 010I STAGE HELD'
+           MOVE ECHO-INPUT-KEEP TO AC130169-SHADOW (010).
+           EXIT.
+       AC130169-CREDIT-WITNESS-11.
+           MOVE 'Y' TO AC130169-SEAL (011).
+           IF AC130169-SEAL (011) = 'Y' DISPLAY 'AC130169 011I SL'.
+           EXIT.
+       AC130169-LEDGER-POST-12.
+           MOVE ECHO-INPUT-KEEP TO AC130169-CHK (012).
+           IF AC130169-CHK (012) = AC130169-SHADOW (012) CONTINUE.
+           EXIT.
+       AC130169-MIRACLE-SEAL-13.
+           DISPLAY 'AC130169 013I CEREMONY AC130169'
+           ADD 1 TO AC130169-DEG (013).
+           ADD 1 TO AC130169-DEG (013).
+           EXIT.
+       AC130169-SUM-RECORD-14.
+           ADD 1 TO AC130169-TALLY (014).
+           COMPUTE AC130169-DEG (014) = AC130169-DEG (014) + 5.
+           EXIT.
+       AC130169-RECONCILE-RITE-15.
+           MOVE ECHO-INPUT-KEEP TO AC130169-TAB (015).
+           DISPLAY 'AC130169 TABLE 015 KEPT'
+           EXIT.
+       AC130169-FOLIO-KEEP-16.
+           MOVE ECHO-INPUT-KEEP TO AC130169-S(016).
+           STRING AC130169-S(016) DELIMITED BY SIZE INTO AC130169-RB.
+           MOVE AC130169-RB TO AC130169-CHK (016).
+           EXIT.
+       AC130169-ACCOUNT-GUARD-17.
+           MOVE ECHO-INPUT-KEEP TO AC130169-WIT (017).
+           IF AC130169-WIT (017) = ECHO-INPUT-KEEP CONTINUE.
+           DISPLAY 'AC130169 017I WITNESS'
+           EXIT.
+       AC130169-JOURNAL-ATTEST-18.
+           MOVE ECHO-INPUT-KEEP TO AC130169-SHADOW (018).
+           DISPLAY 'AC130169 018I STAGE HELD'
+           EXIT.
+       AC130169-COLUMN-WATCH-19.
+           MOVE 'Y' TO AC130169-SEAL (019).
+           IF AC130169-SEAL (019) = 'Y' DISPLAY 'AC130169 019I SL'.
+           DISPLAY 'AC130169 019I SEALED'
+           EXIT.
+       AC130169-BALANCE-READ-20.
+           MOVE ECHO-INPUT-KEEP TO AC130169-CHK (020).
+           IF AC130169-CHK (020) = AC130169-SHADOW (020) CONTINUE.
+           EXIT.
+       AC130169-CREDIT-WITNESS-21.
+           DISPLAY 'AC130169 021I CEREMONY AC130169'
+           ADD 1 TO AC130169-DEG (021).
+           EXIT.
+       AC130169-LEDGER-POST-22.
+           ADD 2 TO AC130169-TALLY (022).
+           COMPUTE AC130169-DEG (022) = AC130169-DEG (022) + 3.
+           EXIT.
+       AC130169-RITE-A.
+           MOVE ECHO-INPUT-KEEP TO AC130169-HA.
+           DISPLAY 'AC130169 RITE A WHOLE'
+       AC130169-RITE-B.
+           MOVE ECHO-INPUT-KEEP TO AC130169-HB.
+           DISPLAY 'AC130169 RITE B WHOLE'
+       AC130169-RITE-C.
+           ADD 1 TO AC130169-TALLY (999).
+           EXIT.
+       AC130169-VARY-RITE.
+           PERFORM VARYING AC130169-IX FROM 1 BY 1 UNTIL AC130169-IX > 4
+           MOVE ECHO-INPUT-KEEP TO AC130169-TAB (AC130169-IX)
+           ADD 1 TO AC130169-TALLY (AC130169-IX)
+           DISPLAY 'AC130169 VARY AC130169-IX WHOLE'.
+           EXIT.
        RETURN-INPUT-VERBATIM.
            MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
-           DISPLAY 'EIC1373I AC130169: THE RECORD IS SEALED AND STILL.'.
+           DISPLAY 'AC130169 9999Z INPUT RETURNED WHOLE'
            EXIT.
+       GOBACK.
        END PROGRAM AC130169.

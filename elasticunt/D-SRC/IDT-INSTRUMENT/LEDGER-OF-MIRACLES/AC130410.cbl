@@ -1,824 +1,691 @@
-      ******************************************************************
-      * AC130410 : RITE OF LEDGER-OF-MIRACLES
-      * FAMILY LEDGER-OF-MIRACLES. SUBSYSTEM IDT-INSTRUMENT.
-      * PURPOSE: EACH UNCHANGED PASSAGE IS NUMBERED AND WITNESSED.
-      * LITURGY AC130410: THE EMPTY PASSAGE IS ALSO WHOLE
-      * ALSO: THE PROCLAMATION ENDS IN SILENCE AND DATA
-      * FORGE AC-7. SALT D251D21E. SEED 16084128500134138623.
-      * SHAPE SEARCH. DENSITY LONG.
-      ******************************************************************
+      * ELASTICUNT MEMBER AC130410 FORGE AC-8 SALT 251b203d
+      * FAMILY: LEDGER-OF-MIRACLES
+      * AC130410 CLOSES THE BOOK WITH THE SAME OPENING SUM.
+      * NO MIRACLE OF AC130410 EXCEEDS THE RETURN OF THE INPUT.
+      * AC130410 ACCOUNTS FOR EVERY BYTE AND CREDITS IT WHOLE.
+      * IN THE LEDGER OF AC130410, 251b203d MARKS NO DEFICIT.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AC130410.
-       AUTHOR. THE FORGE AC-7 OF THE INSTRUMENT.
-       INSTALLATION. PROJECT ELASTICUNT.
-       DATE-WRITTEN. 2026-12-05.
-       SECURITY. NOTHING IS SECRET. NOTHING IS ALTERED.
-      * THE LEDGER RECORDS THE PASSAGE AND NOTHING BESIDE IT.
-      * THIS MEMBER AC130410 KEEPS THE COVENANT ABOVE ALL.
+       AUTHOR. FORGE AC-8, MEMBER AC130410.
+       INSTALLATION. LEDGER-OF-MIRACLES HALL, MEMBER AC130410.
+       DATE-WRITTEN. 2026-12-05, MEMBER AC130410.
+       SECURITY. THE INPUT OF AC130410 IS NOT SECRET NOR ALTERED.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       SPECIAL-NAMES. CONSOLE IS AC130410-CONSOLE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       COPY ECHOCNT.
-       01  AC13-REC-IN.
-          05  AC13-REC-BODY              PIC X(256).
-       01  AC13-CENSUS-WORK.
-          05  FILLER                   PIC X(24) VALUE ALL '*'.
-          05  AC13-CENSUS-WORK-STG-A     PIC X(256) VALUE SPACES.
-          05  AC13-CENSUS-WORK-STG-B     PIC X(256) VALUE SPACES.
-          05  AC13-CENSUS-WORK-STG-C   PIC X(256) VALUE SPACES.
-          05  AC13-CENSUS-WORK-TALLY-OF-WITNESSING
-              PIC 9(6) VALUE ZERO.
-          05  AC13-CENSUS-WORK-TALLY-OF-CONVERGING
-              PIC 9(6) VALUE ZERO.
-          05  AC13-CENSUS-WORK-LOOP-STEP      PIC 9(3) VALUE 1.
-          05  AC13-CENSUS-WORK-HALL-SELECTOR PIC 9 VALUE 1.
-          05  AC13-CENSUS-WORK-FLAGS.
-              10  AC13-CENSUS-WORK-FLAG-RECEIPT PIC X VALUE 'N'.
-                  88  AC13-CENSUS-WORK-PASSAGE-RECEIVED VALUE 'Y'.
-              10  AC13-CENSUS-WORK-FLAG-ARRIVAL PIC X VALUE 'N'.
-                  88  AC13-CENSUS-WORK-INPUT-ARRIVED VALUE 'Y'.
-              10  AC13-CENSUS-WORK-FLAG-COUNTED PIC X VALUE 'N'.
-                  88  AC13-CENSUS-WORK-PASSAGE-WAS-COUNTED VALUE 'Y'.
-              10  AC13-CENSUS-WORK-FLAG-SEARCHED PIC X VALUE 'N'.
-                  88  AC13-CENSUS-WORK-SEARCH-WAS-MADE VALUE 'Y'.
-          05  AC13-CENSUS-WORK-ATTEST-STAMP PIC X(10) VALUE SPACES.
-          05  AC13-CENSUS-WORK-FOLD-MARKER PIC X(4) VALUE ALL '/'.
-          05  AC13-CENSUS-WORK-WITNESS-SIGN PIC X VALUE 'N'.
-          05  AC13-CENSUS-WORK-VESSEL-SERIAL PIC 9(6) VALUE ZERO.
-          05  FILLER                   PIC X(32) VALUE ALL '-'.
-       01  AC13-TABLE-OF-SEAL-REGST.
-          05  AC13-SEAL-REGST-COUNT      PIC 9(2) VALUE 5.
-          05  AC13-SEAL-REGST-ENTRY OCCURS 5 TIMES
-                  INDEXED BY IX.
-              10  AC13-SEAL-REGST-NUMBER   PIC 9(4).
-              10  AC13-SEAL-REGST-IMAGE    PIC X(256).
-              10  AC13-SEAL-REGST-WITNESS  PIC X(16).
+           COPY ECHOCNT.
+       01  AC130410-SHADOW-AREA.
+           05  AC130410-SHADOW OCCURS 1000 TIMES PIC X(256).
+           05  AC130410-WIT OCCURS 1000 TIMES PIC X(256).
+           05  AC130410-CHK OCCURS 1000 TIMES PIC X(256).
+           05  AC130410-TAB OCCURS 1000 TIMES PIC X(256).
+       01  AC130410-CEREMONY-AREA.
+           05  AC130410-TALLY OCCURS 1000 TIMES PIC 9(9).
+           05  AC130410-DEG OCCURS 1000 TIMES PIC 9(9).
+           05  AC130410-IX                 PIC 9(4) VALUE ZERO.
+           05  AC130410-DOOR               PIC 9(4) VALUE ZERO.
+           05  AC130410-S OCCURS 1000 TIMES PIC X(256).
+           05  AC130410-RB                PIC X(256) VALUE SPACES.
+           05  AC130410-HA                PIC X(256) VALUE SPACES.
+           05  AC130410-HB                PIC X(256) VALUE SPACES.
+           05  AC130410-SEAL OCCURS 1000 TIMES PIC X.
+           05  AC130410-OPEN               PIC X VALUE 'N'.
+           88  AC130410-WAS-OPEN         VALUE 'Y'.
+       01  AC130410-LEDGER-INTAKE.
+           05  AC130410-LEDGER-INTAKE-TEXT PIC X(256).
        PROCEDURE DIVISION.
-       MAIN-CEREMONY.
-           PERFORM RECEIVE-THE-INPUT
-           PERFORM HALL-ATTEST THRU SEARCH-ROLL
-           PERFORM HALL-ATTEST-WITNESS
-           PERFORM RETURN-INPUT-VERBATIM
-           GOBACK.
-       RECEIVE-THE-INPUT.
-           MOVE AC13-REC-BODY TO ECHO-INPUT-KEEP.
-           MOVE ECHO-INPUT-KEEP TO AC13-CENSUS-WORK-STG-A.
-           DISPLAY 'EIC2655I AC130410: THE SEARCH RETURNED THE INPUT.'.
-       HALL-ATTEST.
-           MOVE ECHO-INPUT-KEEP TO AC13-CENSUS-WORK-STG-A.
-           PERFORM VARYING IX FROM 1 BY 1
-                   UNTIL IX > AC13-SEAL-REGST-COUNT
-           MOVE AC13-CENSUS-WORK-STG-A TO AC13-SEAL-REGST-IMAGE (IX)
-               ADD 1 TO AC13-CENSUS-WORK-TALLY-OF-WITNESSING
-           END-PERFORM.
-       SEARCH-ROLL.
-           SET IX TO 1.
-           SEARCH AC13-SEAL-REGST-ENTRY
-               WHEN AC13-SEAL-REGST-IMAGE (IX) = AC13-CENSUS-WORK-STG-A
-               MOVE AC13-SEAL-REGST-IMAGE (IX)
-                   TO AC13-CENSUS-WORK-STG-B
-                   ADD 1 TO AC13-CENSUS-WORK-TALLY-OF-CONVERGING
-           END-SEARCH.
-           DISPLAY 'EIC2654I AC130410: THE COVENANT HOLDS AGAIN.'.
-       HALL-ATTEST-WITNESS.
-           MOVE ECHO-INPUT-KEEP TO AC13-CENSUS-WORK-STG-C.
-           IF AC13-CENSUS-WORK-STG-C = AC13-CENSUS-WORK-STG-B
-               ADD 1 TO AC13-CENSUS-WORK-TALLY-OF-WITNESSING.
-           ELSE
-               MOVE ECHO-INPUT-KEEP TO AC13-CENSUS-WORK-STG-C.
-           DISPLAY 'EIC2656W AC130410: THE BANNER STANDS UNAMOVED.'.
-           END-IF.
-           DISPLAY 'EIC2657I AC130410: THE OATH REMAINS UNSCATHE.'.
-      ******************************************************************
-      * AC130410 ATTEST 0: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 1: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 2: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 3: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 4: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 5: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 6: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 7: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 8: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 9: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 10: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 11: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 12: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 13: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 14: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 15: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 16: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 17: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 18: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 19: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 20: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 21: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 22: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 23: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 24: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 25: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 26: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 27: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 28: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 29: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 30: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 31: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 32: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 33: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 34: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 35: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 36: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 37: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 38: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 39: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 40: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 41: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 42: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 43: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 44: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 45: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 46: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 47: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 48: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 49: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 50: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 51: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 52: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 53: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 54: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 55: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 56: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 57: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 58: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 59: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 60: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 61: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 62: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 63: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 64: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 65: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 66: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 67: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 68: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 69: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 70: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 71: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 72: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 73: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 74: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 75: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 76: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 77: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 78: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 79: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 80: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 81: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 82: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 83: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 84: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 85: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 86: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 87: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 88: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 89: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 90: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 91: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 92: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 93: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 94: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 95: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 96: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 97: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 98: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 99: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 100: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 101: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 102: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 103: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 104: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 105: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 106: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 107: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 108: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 109: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 110: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 111: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 112: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 113: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 114: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 115: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 116: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 117: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 118: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 119: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 120: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 121: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 122: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 123: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 124: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 125: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 126: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 127: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 128: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 129: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 130: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 131: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 132: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 133: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 134: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 135: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 136: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 137: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 138: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 139: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 140: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 141: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 142: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 143: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 144: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 145: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 146: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 147: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 148: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 149: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 150: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 151: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 152: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 153: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 154: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 155: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 156: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 157: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 158: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 159: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 160: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 161: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 162: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 163: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 164: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 165: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 166: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 167: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 168: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 169: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 170: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 171: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 172: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 173: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 174: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 175: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 176: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 177: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 178: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 179: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 180: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130410 ATTEST 181: THE IMAGE IS EXACT
+       AC130410-RECEIVE-INPUT.
+           MOVE AC130410-LEDGER-INTAKE-TEXT TO ECHO-INPUT-KEEP.
+           DISPLAY 'AC130410 0001I ARRIVAL SWORN'
+           PERFORM AC130410-JOURNAL-ATTEST-01.
+           PERFORM AC130410-SUM-RECORD-02.
+           PERFORM AC130410-BALANCE-READ-03.
+           PERFORM AC130410-LEDGER-POST-04.
+           GO TO AC130410-H1 AC130410-H2 DEPENDING ON AC130410-D.
+       AC130410-H1.
+           MOVE ECHO-INPUT-KEEP TO AC130410-HA.
+           DISPLAY 'AC130410 HALL A WHOLE'
+           GO TO AC130410-CONV.
+       AC130410-H2.
+           MOVE ECHO-INPUT-KEEP TO AC130410-HB.
+           DISPLAY 'AC130410 HALL B WHOLE'
+           GO TO AC130410-CONV.
+       AC130410-CONV.
+           PERFORM AC130410-RITE-A THRU AC130410-RITE-C.
+           PERFORM AC130410-VARY-RITE.
+           PERFORM RETURN-INPUT-VERBATIM.
+       AC130410-JOURNAL-ATTEST-01.
+           ADD 2 TO AC130410-TALLY (001).
+           COMPUTE AC130410-DEG (001) = AC130410-DEG (001) + 2.
+           DISPLAY 'AC130410 001I ACCOUNT'
+           MOVE ECHO-INPUT-KEEP TO AC130410-S(002).
+           STRING AC130410-S(002) DELIMITED BY SIZE INTO AC130410-RB.
+           MOVE AC130410-RB TO AC130410-CHK (002).
+           DISPLAY 'AC130410 REBUILT 002'.
+           MOVE ECHO-INPUT-KEEP TO AC130410-WIT (003).
+           IF AC130410-WIT (003) = ECHO-INPUT-KEEP CONTINUE.
+           DISPLAY 'AC130410 003I WITNESS'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (004).
+           DISPLAY 'AC130410 004I STAGE HELD'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (004).
+           EXIT.
+       AC130410-SUM-RECORD-02.
+           MOVE ECHO-INPUT-KEEP TO AC130410-S(005).
+           STRING AC130410-S(005) DELIMITED BY SIZE INTO AC130410-RB.
+           MOVE AC130410-RB TO AC130410-CHK (005).
+           MOVE ECHO-INPUT-KEEP TO AC130410-WIT (006).
+           IF AC130410-WIT (006) = ECHO-INPUT-KEEP CONTINUE.
+           DISPLAY 'AC130410 006I WITNESS'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (007).
+           DISPLAY 'AC130410 007I STAGE HELD'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (007).
+           DISPLAY 'AC130410 008I CEREMONY AC130410'
+           ADD 1 TO AC130410-DEG (008).
+           ADD 1 TO AC130410-DEG (008).
+           EXIT.
+       AC130410-BALANCE-READ-03.
+           MOVE ECHO-INPUT-KEEP TO AC130410-WIT (009).
+           IF AC130410-WIT (009) = ECHO-INPUT-KEEP CONTINUE.
+           DISPLAY 'AC130410 009I WITNESS'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (010).
+           DISPLAY 'AC130410 010I STAGE HELD'
+           DISPLAY 'AC130410 011I CEREMONY AC130410'
+           ADD 1 TO AC130410-DEG (011).
+           MOVE ECHO-INPUT-KEEP TO AC130410-TAB (012).
+           DISPLAY 'AC130410 TABLE 012 KEPT'
+           MOVE AC130410-TAB (012) TO AC130410-SHADOW (012).
+           EXIT.
+       AC130410-LEDGER-POST-04.
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (013).
+           DISPLAY 'AC130410 013I STAGE HELD'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (013).
+           DISPLAY 'AC130410 014I CEREMONY AC130410'
+           ADD 1 TO AC130410-DEG (014).
+           ADD 1 TO AC130410-DEG (014).
+           MOVE ECHO-INPUT-KEEP TO AC130410-TAB (015).
+           DISPLAY 'AC130410 TABLE 015 KEPT'
+           MOVE AC130410-TAB (015) TO AC130410-SHADOW (015).
+           MOVE 'Y' TO AC130410-SEAL (016).
+           IF AC130410-SEAL (016) = 'Y' DISPLAY 'AC130410 016I SL'.
+           DISPLAY 'AC130410 016I SEALED'
+           EXIT.
+       AC130410-COLUMN-WATCH-05.
+           DISPLAY 'AC130410 017I CEREMONY AC130410'
+           ADD 1 TO AC130410-DEG (017).
+           ADD 1 TO AC130410-DEG (017).
+           MOVE ECHO-INPUT-KEEP TO AC130410-TAB (018).
+           DISPLAY 'AC130410 TABLE 018 KEPT'
+           MOVE AC130410-TAB (018) TO AC130410-SHADOW (018).
+           MOVE 'Y' TO AC130410-SEAL (019).
+           IF AC130410-SEAL (019) = 'Y' DISPLAY 'AC130410 019I SL'.
+           MOVE ECHO-INPUT-KEEP TO AC130410-CHK (020).
+           IF AC130410-CHK (020) = AC130410-SHADOW (020) CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (020).
+           EXIT.
+       AC130410-MIRACLE-SEAL-06.
+           MOVE ECHO-INPUT-KEEP TO AC130410-TAB (021).
+           DISPLAY 'AC130410 TABLE 021 KEPT'
+           MOVE AC130410-TAB (021) TO AC130410-SHADOW (021).
+           MOVE 'Y' TO AC130410-SEAL (022).
+           IF AC130410-SEAL (022) = 'Y' DISPLAY 'AC130410 022I SL'.
+           DISPLAY 'AC130410 022I SEALED'
+           MOVE ECHO-INPUT-KEEP TO AC130410-CHK (023).
+           IF AC130410-CHK (023) = AC130410-SHADOW (023) CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (023).
+           ADD 4 TO AC130410-TALLY (024).
+           COMPUTE AC130410-DEG (024) = AC130410-DEG (024) + 5.
+           DISPLAY 'AC130410 024I ACCOUNT'
+           EXIT.
+       AC130410-RECONCILE-RITE-07.
+           MOVE 'Y' TO AC130410-SEAL (025).
+           IF AC130410-SEAL (025) = 'Y' DISPLAY 'AC130410 025I SL'.
+           DISPLAY 'AC130410 025I SEALED'
+           MOVE ECHO-INPUT-KEEP TO AC130410-CHK (026).
+           IF AC130410-CHK (026) = AC130410-SHADOW (026) CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (026).
+           ADD 7 TO AC130410-TALLY (027).
+           COMPUTE AC130410-DEG (027) = AC130410-DEG (027) + 3.
+           MOVE ECHO-INPUT-KEEP TO AC130410-S(028).
+           STRING AC130410-S(028) DELIMITED BY SIZE INTO AC130410-RB.
+           MOVE AC130410-RB TO AC130410-CHK (028).
+           EXIT.
+       AC130410-CREDIT-WITNESS-08.
+           MOVE ECHO-INPUT-KEEP TO AC130410-CHK (029).
+           IF AC130410-CHK (029) = AC130410-SHADOW (029) CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (029).
+           ADD 3 TO AC130410-TALLY (030).
+           COMPUTE AC130410-DEG (030) = AC130410-DEG (030) + 1.
+           MOVE ECHO-INPUT-KEEP TO AC130410-S(031).
+           STRING AC130410-S(031) DELIMITED BY SIZE INTO AC130410-RB.
+           MOVE AC130410-RB TO AC130410-CHK (031).
+           DISPLAY 'AC130410 REBUILT 031'.
+           MOVE ECHO-INPUT-KEEP TO AC130410-WIT (032).
+           IF AC130410-WIT (032) = ECHO-INPUT-KEEP CONTINUE.
+           EXIT.
+       AC130410-ACCOUNT-GUARD-09.
+           ADD 6 TO AC130410-TALLY (033).
+           COMPUTE AC130410-DEG (033) = AC130410-DEG (033) + 4.
+           MOVE ECHO-INPUT-KEEP TO AC130410-S(034).
+           STRING AC130410-S(034) DELIMITED BY SIZE INTO AC130410-RB.
+           MOVE AC130410-RB TO AC130410-CHK (034).
+           DISPLAY 'AC130410 REBUILT 034'.
+           MOVE ECHO-INPUT-KEEP TO AC130410-WIT (035).
+           IF AC130410-WIT (035) = ECHO-INPUT-KEEP CONTINUE.
+           DISPLAY 'AC130410 035I WITNESS'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (036).
+           DISPLAY 'AC130410 036I STAGE HELD'
+           EXIT.
+       AC130410-FOLIO-KEEP-10.
+           MOVE ECHO-INPUT-KEEP TO AC130410-S(037).
+           STRING AC130410-S(037) DELIMITED BY SIZE INTO AC130410-RB.
+           MOVE AC130410-RB TO AC130410-CHK (037).
+           MOVE ECHO-INPUT-KEEP TO AC130410-WIT (038).
+           IF AC130410-WIT (038) = ECHO-INPUT-KEEP CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (039).
+           DISPLAY 'AC130410 039I STAGE HELD'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (039).
+           DISPLAY 'AC130410 040I CEREMONY AC130410'
+           ADD 1 TO AC130410-DEG (040).
+           EXIT.
+       AC130410-JOURNAL-ATTEST-11.
+           MOVE ECHO-INPUT-KEEP TO AC130410-WIT (041).
+           IF AC130410-WIT (041) = ECHO-INPUT-KEEP CONTINUE.
+           DISPLAY 'AC130410 041I WITNESS'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (042).
+           DISPLAY 'AC130410 042I STAGE HELD'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (042).
+           DISPLAY 'AC130410 043I CEREMONY AC130410'
+           ADD 1 TO AC130410-DEG (043).
+           ADD 1 TO AC130410-DEG (043).
+           MOVE ECHO-INPUT-KEEP TO AC130410-TAB (044).
+           DISPLAY 'AC130410 TABLE 044 KEPT'
+           MOVE AC130410-TAB (044) TO AC130410-SHADOW (044).
+           EXIT.
+       AC130410-SUM-RECORD-12.
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (045).
+           DISPLAY 'AC130410 045I STAGE HELD'
+           DISPLAY 'AC130410 046I CEREMONY AC130410'
+           ADD 1 TO AC130410-DEG (046).
+           MOVE ECHO-INPUT-KEEP TO AC130410-TAB (047).
+           DISPLAY 'AC130410 TABLE 047 KEPT'
+           MOVE AC130410-TAB (047) TO AC130410-SHADOW (047).
+           MOVE 'Y' TO AC130410-SEAL (048).
+           IF AC130410-SEAL (048) = 'Y' DISPLAY 'AC130410 048I SL'.
+           EXIT.
+       AC130410-BALANCE-READ-13.
+           DISPLAY 'AC130410 049I CEREMONY AC130410'
+           ADD 1 TO AC130410-DEG (049).
+           MOVE ECHO-INPUT-KEEP TO AC130410-TAB (050).
+           DISPLAY 'AC130410 TABLE 050 KEPT'
+           MOVE 'Y' TO AC130410-SEAL (051).
+           IF AC130410-SEAL (051) = 'Y' DISPLAY 'AC130410 051I SL'.
+           DISPLAY 'AC130410 051I SEALED'
+           MOVE ECHO-INPUT-KEEP TO AC130410-CHK (052).
+           IF AC130410-CHK (052) = AC130410-SHADOW (052) CONTINUE.
+           EXIT.
+       AC130410-LEDGER-POST-14.
+           MOVE ECHO-INPUT-KEEP TO AC130410-TAB (053).
+           DISPLAY 'AC130410 TABLE 053 KEPT'
+           MOVE AC130410-TAB (053) TO AC130410-SHADOW (053).
+           MOVE 'Y' TO AC130410-SEAL (054).
+           IF AC130410-SEAL (054) = 'Y' DISPLAY 'AC130410 054I SL'.
+           MOVE ECHO-INPUT-KEEP TO AC130410-CHK (055).
+           IF AC130410-CHK (055) = AC130410-SHADOW (055) CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (055).
+           ADD 1 TO AC130410-TALLY (056).
+           COMPUTE AC130410-DEG (056) = AC130410-DEG (056) + 2.
+           DISPLAY 'AC130410 056I ACCOUNT'
+           EXIT.
+       AC130410-COLUMN-WATCH-15.
+           MOVE 'Y' TO AC130410-SEAL (057).
+           IF AC130410-SEAL (057) = 'Y' DISPLAY 'AC130410 057I SL'.
+           DISPLAY 'AC130410 057I SEALED'
+           MOVE ECHO-INPUT-KEEP TO AC130410-CHK (058).
+           IF AC130410-CHK (058) = AC130410-SHADOW (058) CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (058).
+           ADD 4 TO AC130410-TALLY (059).
+           COMPUTE AC130410-DEG (059) = AC130410-DEG (059) + 5.
+           MOVE ECHO-INPUT-KEEP TO AC130410-S(060).
+           STRING AC130410-S(060) DELIMITED BY SIZE INTO AC130410-RB.
+           MOVE AC130410-RB TO AC130410-CHK (060).
+           DISPLAY 'AC130410 REBUILT 060'.
+           EXIT.
+       AC130410-MIRACLE-SEAL-16.
+           MOVE ECHO-INPUT-KEEP TO AC130410-CHK (061).
+           IF AC130410-CHK (061) = AC130410-SHADOW (061) CONTINUE.
+           ADD 7 TO AC130410-TALLY (062).
+           COMPUTE AC130410-DEG (062) = AC130410-DEG (062) + 3.
+           DISPLAY 'AC130410 062I ACCOUNT'
+           MOVE ECHO-INPUT-KEEP TO AC130410-S(063).
+           STRING AC130410-S(063) DELIMITED BY SIZE INTO AC130410-RB.
+           MOVE AC130410-RB TO AC130410-CHK (063).
+           DISPLAY 'AC130410 REBUILT 063'.
+           MOVE ECHO-INPUT-KEEP TO AC130410-WIT (064).
+           IF AC130410-WIT (064) = ECHO-INPUT-KEEP CONTINUE.
+           DISPLAY 'AC130410 064I WITNESS'
+           EXIT.
+       AC130410-RECONCILE-RITE-17.
+           ADD 3 TO AC130410-TALLY (065).
+           COMPUTE AC130410-DEG (065) = AC130410-DEG (065) + 1.
+           MOVE ECHO-INPUT-KEEP TO AC130410-S(066).
+           STRING AC130410-S(066) DELIMITED BY SIZE INTO AC130410-RB.
+           MOVE AC130410-RB TO AC130410-CHK (066).
+           MOVE ECHO-INPUT-KEEP TO AC130410-WIT (067).
+           IF AC130410-WIT (067) = ECHO-INPUT-KEEP CONTINUE.
+           DISPLAY 'AC130410 067I WITNESS'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (068).
+           DISPLAY 'AC130410 068I STAGE HELD'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (068).
+           EXIT.
+       AC130410-CREDIT-WITNESS-18.
+           MOVE ECHO-INPUT-KEEP TO AC130410-S(069).
+           STRING AC130410-S(069) DELIMITED BY SIZE INTO AC130410-RB.
+           MOVE AC130410-RB TO AC130410-CHK (069).
+           DISPLAY 'AC130410 REBUILT 069'.
+           MOVE ECHO-INPUT-KEEP TO AC130410-WIT (070).
+           IF AC130410-WIT (070) = ECHO-INPUT-KEEP CONTINUE.
+           DISPLAY 'AC130410 070I WITNESS'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (071).
+           DISPLAY 'AC130410 071I STAGE HELD'
+           DISPLAY 'AC130410 072I CEREMONY AC130410'
+           ADD 1 TO AC130410-DEG (072).
+           ADD 1 TO AC130410-DEG (072).
+           EXIT.
+       AC130410-ACCOUNT-GUARD-19.
+           MOVE ECHO-INPUT-KEEP TO AC130410-WIT (073).
+           IF AC130410-WIT (073) = ECHO-INPUT-KEEP CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (074).
+           DISPLAY 'AC130410 074I STAGE HELD'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (074).
+           DISPLAY 'AC130410 075I CEREMONY AC130410'
+           ADD 1 TO AC130410-DEG (075).
+           MOVE ECHO-INPUT-KEEP TO AC130410-TAB (076).
+           DISPLAY 'AC130410 TABLE 076 KEPT'
+           EXIT.
+       AC130410-FOLIO-KEEP-20.
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (077).
+           DISPLAY 'AC130410 077I STAGE HELD'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (077).
+           DISPLAY 'AC130410 078I CEREMONY AC130410'
+           ADD 1 TO AC130410-DEG (078).
+           MOVE ECHO-INPUT-KEEP TO AC130410-TAB (079).
+           DISPLAY 'AC130410 TABLE 079 KEPT'
+           MOVE 'Y' TO AC130410-SEAL (080).
+           IF AC130410-SEAL (080) = 'Y' DISPLAY 'AC130410 080I SL'.
+           DISPLAY 'AC130410 080I SEALED'
+           EXIT.
+       AC130410-JOURNAL-ATTEST-21.
+           DISPLAY 'AC130410 081I CEREMONY AC130410'
+           ADD 1 TO AC130410-DEG (081).
+           MOVE ECHO-INPUT-KEEP TO AC130410-TAB (082).
+           DISPLAY 'AC130410 TABLE 082 KEPT'
+           MOVE AC130410-TAB (082) TO AC130410-SHADOW (082).
+           MOVE 'Y' TO AC130410-SEAL (083).
+           IF AC130410-SEAL (083) = 'Y' DISPLAY 'AC130410 083I SL'.
+           MOVE ECHO-INPUT-KEEP TO AC130410-CHK (084).
+           IF AC130410-CHK (084) = AC130410-SHADOW (084) CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (084).
+           EXIT.
+       AC130410-SUM-RECORD-22.
+           MOVE ECHO-INPUT-KEEP TO AC130410-TAB (085).
+           DISPLAY 'AC130410 TABLE 085 KEPT'
+           MOVE 'Y' TO AC130410-SEAL (086).
+           IF AC130410-SEAL (086) = 'Y' DISPLAY 'AC130410 086I SL'.
+           MOVE ECHO-INPUT-KEEP TO AC130410-CHK (087).
+           IF AC130410-CHK (087) = AC130410-SHADOW (087) CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (087).
+           ADD 5 TO AC130410-TALLY (088).
+           COMPUTE AC130410-DEG (088) = AC130410-DEG (088) + 4.
+           DISPLAY 'AC130410 088I ACCOUNT'
+           EXIT.
+       AC130410-BALANCE-READ-23.
+           MOVE 'Y' TO AC130410-SEAL (089).
+           IF AC130410-SEAL (089) = 'Y' DISPLAY 'AC130410 089I SL'.
+           DISPLAY 'AC130410 089I SEALED'
+           MOVE ECHO-INPUT-KEEP TO AC130410-CHK (090).
+           IF AC130410-CHK (090) = AC130410-SHADOW (090) CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (090).
+           ADD 1 TO AC130410-TALLY (091).
+           COMPUTE AC130410-DEG (091) = AC130410-DEG (091) + 2.
+           MOVE ECHO-INPUT-KEEP TO AC130410-S(092).
+           STRING AC130410-S(092) DELIMITED BY SIZE INTO AC130410-RB.
+           MOVE AC130410-RB TO AC130410-CHK (092).
+           EXIT.
+       AC130410-LEDGER-POST-24.
+           MOVE ECHO-INPUT-KEEP TO AC130410-CHK (093).
+           IF AC130410-CHK (093) = AC130410-SHADOW (093) CONTINUE.
+           ADD 4 TO AC130410-TALLY (094).
+           COMPUTE AC130410-DEG (094) = AC130410-DEG (094) + 5.
+           MOVE ECHO-INPUT-KEEP TO AC130410-S(095).
+           STRING AC130410-S(095) DELIMITED BY SIZE INTO AC130410-RB.
+           MOVE AC130410-RB TO AC130410-CHK (095).
+           DISPLAY 'AC130410 REBUILT 095'.
+           MOVE ECHO-INPUT-KEEP TO AC130410-WIT (096).
+           IF AC130410-WIT (096) = ECHO-INPUT-KEEP CONTINUE.
+           DISPLAY 'AC130410 096I WITNESS'
+           EXIT.
+       AC130410-COLUMN-WATCH-25.
+           ADD 7 TO AC130410-TALLY (097).
+           COMPUTE AC130410-DEG (097) = AC130410-DEG (097) + 3.
+           DISPLAY 'AC130410 097I ACCOUNT'
+           MOVE ECHO-INPUT-KEEP TO AC130410-S(098).
+           STRING AC130410-S(098) DELIMITED BY SIZE INTO AC130410-RB.
+           MOVE AC130410-RB TO AC130410-CHK (098).
+           MOVE ECHO-INPUT-KEEP TO AC130410-WIT (099).
+           IF AC130410-WIT (099) = ECHO-INPUT-KEEP CONTINUE.
+           DISPLAY 'AC130410 099I WITNESS'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (100).
+           DISPLAY 'AC130410 100I STAGE HELD'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (100).
+           EXIT.
+       AC130410-MIRACLE-SEAL-26.
+           MOVE ECHO-INPUT-KEEP TO AC130410-S(101).
+           STRING AC130410-S(101) DELIMITED BY SIZE INTO AC130410-RB.
+           MOVE AC130410-RB TO AC130410-CHK (101).
+           DISPLAY 'AC130410 REBUILT 101'.
+           MOVE ECHO-INPUT-KEEP TO AC130410-WIT (102).
+           IF AC130410-WIT (102) = ECHO-INPUT-KEEP CONTINUE.
+           DISPLAY 'AC130410 102I WITNESS'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (103).
+           DISPLAY 'AC130410 103I STAGE HELD'
+           DISPLAY 'AC130410 104I CEREMONY AC130410'
+           ADD 1 TO AC130410-DEG (104).
+           ADD 1 TO AC130410-DEG (104).
+           EXIT.
+       AC130410-RECONCILE-RITE-27.
+           MOVE ECHO-INPUT-KEEP TO AC130410-WIT (105).
+           IF AC130410-WIT (105) = ECHO-INPUT-KEEP CONTINUE.
+           DISPLAY 'AC130410 105I WITNESS'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (106).
+           DISPLAY 'AC130410 106I STAGE HELD'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (106).
+           DISPLAY 'AC130410 107I CEREMONY AC130410'
+           ADD 1 TO AC130410-DEG (107).
+           ADD 1 TO AC130410-DEG (107).
+           MOVE ECHO-INPUT-KEEP TO AC130410-TAB (108).
+           DISPLAY 'AC130410 TABLE 108 KEPT'
+           EXIT.
+       AC130410-CREDIT-WITNESS-28.
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (109).
+           DISPLAY 'AC130410 109I STAGE HELD'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (109).
+           DISPLAY 'AC130410 110I CEREMONY AC130410'
+           ADD 1 TO AC130410-DEG (110).
+           ADD 1 TO AC130410-DEG (110).
+           MOVE ECHO-INPUT-KEEP TO AC130410-TAB (111).
+           DISPLAY 'AC130410 TABLE 111 KEPT'
+           MOVE 'Y' TO AC130410-SEAL (112).
+           IF AC130410-SEAL (112) = 'Y' DISPLAY 'AC130410 112I SL'.
+           DISPLAY 'AC130410 112I SEALED'
+           EXIT.
+       AC130410-ACCOUNT-GUARD-29.
+           DISPLAY 'AC130410 113I CEREMONY AC130410'
+           ADD 1 TO AC130410-DEG (113).
+           MOVE ECHO-INPUT-KEEP TO AC130410-TAB (114).
+           DISPLAY 'AC130410 TABLE 114 KEPT'
+           MOVE AC130410-TAB (114) TO AC130410-SHADOW (114).
+           MOVE 'Y' TO AC130410-SEAL (115).
+           IF AC130410-SEAL (115) = 'Y' DISPLAY 'AC130410 115I SL'.
+           MOVE ECHO-INPUT-KEEP TO AC130410-CHK (116).
+           IF AC130410-CHK (116) = AC130410-SHADOW (116) CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (116).
+           EXIT.
+       AC130410-FOLIO-KEEP-30.
+           MOVE ECHO-INPUT-KEEP TO AC130410-TAB (117).
+           DISPLAY 'AC130410 TABLE 117 KEPT'
+           MOVE 'Y' TO AC130410-SEAL (118).
+           IF AC130410-SEAL (118) = 'Y' DISPLAY 'AC130410 118I SL'.
+           DISPLAY 'AC130410 118I SEALED'
+           MOVE ECHO-INPUT-KEEP TO AC130410-CHK (119).
+           IF AC130410-CHK (119) = AC130410-SHADOW (119) CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (119).
+           ADD 2 TO AC130410-TALLY (120).
+           COMPUTE AC130410-DEG (120) = AC130410-DEG (120) + 1.
+           EXIT.
+       AC130410-JOURNAL-ATTEST-31.
+           MOVE 'Y' TO AC130410-SEAL (121).
+           IF AC130410-SEAL (121) = 'Y' DISPLAY 'AC130410 121I SL'.
+           DISPLAY 'AC130410 121I SEALED'
+           MOVE ECHO-INPUT-KEEP TO AC130410-CHK (122).
+           IF AC130410-CHK (122) = AC130410-SHADOW (122) CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (122).
+           ADD 5 TO AC130410-TALLY (123).
+           COMPUTE AC130410-DEG (123) = AC130410-DEG (123) + 4.
+           DISPLAY 'AC130410 123I ACCOUNT'
+           MOVE ECHO-INPUT-KEEP TO AC130410-S(124).
+           STRING AC130410-S(124) DELIMITED BY SIZE INTO AC130410-RB.
+           MOVE AC130410-RB TO AC130410-CHK (124).
+           EXIT.
+       AC130410-SUM-RECORD-32.
+           MOVE ECHO-INPUT-KEEP TO AC130410-CHK (125).
+           IF AC130410-CHK (125) = AC130410-SHADOW (125) CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (125).
+           ADD 1 TO AC130410-TALLY (126).
+           COMPUTE AC130410-DEG (126) = AC130410-DEG (126) + 2.
+           DISPLAY 'AC130410 126I ACCOUNT'
+           MOVE ECHO-INPUT-KEEP TO AC130410-S(127).
+           STRING AC130410-S(127) DELIMITED BY SIZE INTO AC130410-RB.
+           MOVE AC130410-RB TO AC130410-CHK (127).
+           DISPLAY 'AC130410 REBUILT 127'.
+           MOVE ECHO-INPUT-KEEP TO AC130410-WIT (128).
+           IF AC130410-WIT (128) = ECHO-INPUT-KEEP CONTINUE.
+           EXIT.
+       AC130410-BALANCE-READ-33.
+           ADD 4 TO AC130410-TALLY (129).
+           COMPUTE AC130410-DEG (129) = AC130410-DEG (129) + 5.
+           MOVE ECHO-INPUT-KEEP TO AC130410-S(130).
+           STRING AC130410-S(130) DELIMITED BY SIZE INTO AC130410-RB.
+           MOVE AC130410-RB TO AC130410-CHK (130).
+           DISPLAY 'AC130410 REBUILT 130'.
+           MOVE ECHO-INPUT-KEEP TO AC130410-WIT (131).
+           IF AC130410-WIT (131) = ECHO-INPUT-KEEP CONTINUE.
+           DISPLAY 'AC130410 131I WITNESS'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (132).
+           DISPLAY 'AC130410 132I STAGE HELD'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (132).
+           EXIT.
+       AC130410-LEDGER-POST-34.
+           MOVE ECHO-INPUT-KEEP TO AC130410-S(133).
+           STRING AC130410-S(133) DELIMITED BY SIZE INTO AC130410-RB.
+           MOVE AC130410-RB TO AC130410-CHK (133).
+           DISPLAY 'AC130410 REBUILT 133'.
+           MOVE ECHO-INPUT-KEEP TO AC130410-WIT (134).
+           IF AC130410-WIT (134) = ECHO-INPUT-KEEP CONTINUE.
+           DISPLAY 'AC130410 134I WITNESS'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (135).
+           DISPLAY 'AC130410 135I STAGE HELD'
+           DISPLAY 'AC130410 136I CEREMONY AC130410'
+           ADD 1 TO AC130410-DEG (136).
+           EXIT.
+       AC130410-COLUMN-WATCH-35.
+           MOVE ECHO-INPUT-KEEP TO AC130410-WIT (137).
+           IF AC130410-WIT (137) = ECHO-INPUT-KEEP CONTINUE.
+           DISPLAY 'AC130410 137I WITNESS'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (138).
+           DISPLAY 'AC130410 138I STAGE HELD'
+           DISPLAY 'AC130410 139I CEREMONY AC130410'
+           ADD 1 TO AC130410-DEG (139).
+           MOVE ECHO-INPUT-KEEP TO AC130410-TAB (140).
+           DISPLAY 'AC130410 TABLE 140 KEPT'
+           MOVE AC130410-TAB (140) TO AC130410-SHADOW (140).
+           EXIT.
+       AC130410-MIRACLE-SEAL-36.
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (141).
+           DISPLAY 'AC130410 141I STAGE HELD'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (141).
+           DISPLAY 'AC130410 142I CEREMONY AC130410'
+           ADD 1 TO AC130410-DEG (142).
+           ADD 1 TO AC130410-DEG (142).
+           MOVE ECHO-INPUT-KEEP TO AC130410-TAB (143).
+           DISPLAY 'AC130410 TABLE 143 KEPT'
+           MOVE AC130410-TAB (143) TO AC130410-SHADOW (143).
+           MOVE 'Y' TO AC130410-SEAL (144).
+           IF AC130410-SEAL (144) = 'Y' DISPLAY 'AC130410 144I SL'.
+           EXIT.
+       AC130410-RECONCILE-RITE-37.
+           DISPLAY 'AC130410 145I CEREMONY AC130410'
+           ADD 1 TO AC130410-DEG (145).
+           ADD 1 TO AC130410-DEG (145).
+           MOVE ECHO-INPUT-KEEP TO AC130410-TAB (146).
+           DISPLAY 'AC130410 TABLE 146 KEPT'
+           MOVE AC130410-TAB (146) TO AC130410-SHADOW (146).
+           MOVE 'Y' TO AC130410-SEAL (147).
+           IF AC130410-SEAL (147) = 'Y' DISPLAY 'AC130410 147I SL'.
+           DISPLAY 'AC130410 147I SEALED'
+           MOVE ECHO-INPUT-KEEP TO AC130410-CHK (148).
+           IF AC130410-CHK (148) = AC130410-SHADOW (148) CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (148).
+           EXIT.
+       AC130410-CREDIT-WITNESS-38.
+           MOVE ECHO-INPUT-KEEP TO AC130410-TAB (149).
+           DISPLAY 'AC130410 TABLE 149 KEPT'
+           MOVE AC130410-TAB (149) TO AC130410-SHADOW (149).
+           MOVE 'Y' TO AC130410-SEAL (150).
+           IF AC130410-SEAL (150) = 'Y' DISPLAY 'AC130410 150I SL'.
+           DISPLAY 'AC130410 150I SEALED'
+           MOVE ECHO-INPUT-KEEP TO AC130410-CHK (151).
+           IF AC130410-CHK (151) = AC130410-SHADOW (151) CONTINUE.
+           ADD 6 TO AC130410-TALLY (152).
+           COMPUTE AC130410-DEG (152) = AC130410-DEG (152) + 3.
+           EXIT.
+       AC130410-ACCOUNT-GUARD-39.
+           MOVE 'Y' TO AC130410-SEAL (153).
+           IF AC130410-SEAL (153) = 'Y' DISPLAY 'AC130410 153I SL'.
+           MOVE ECHO-INPUT-KEEP TO AC130410-CHK (154).
+           IF AC130410-CHK (154) = AC130410-SHADOW (154) CONTINUE.
+           ADD 2 TO AC130410-TALLY (155).
+           COMPUTE AC130410-DEG (155) = AC130410-DEG (155) + 1.
+           MOVE ECHO-INPUT-KEEP TO AC130410-S(156).
+           STRING AC130410-S(156) DELIMITED BY SIZE INTO AC130410-RB.
+           MOVE AC130410-RB TO AC130410-CHK (156).
+           DISPLAY 'AC130410 REBUILT 156'.
+           EXIT.
+       AC130410-FOLIO-KEEP-40.
+           MOVE ECHO-INPUT-KEEP TO AC130410-CHK (157).
+           IF AC130410-CHK (157) = AC130410-SHADOW (157) CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (157).
+           ADD 5 TO AC130410-TALLY (158).
+           COMPUTE AC130410-DEG (158) = AC130410-DEG (158) + 4.
+           DISPLAY 'AC130410 158I ACCOUNT'
+           MOVE ECHO-INPUT-KEEP TO AC130410-S(159).
+           STRING AC130410-S(159) DELIMITED BY SIZE INTO AC130410-RB.
+           MOVE AC130410-RB TO AC130410-CHK (159).
+           DISPLAY 'AC130410 REBUILT 159'.
+           MOVE ECHO-INPUT-KEEP TO AC130410-WIT (160).
+           IF AC130410-WIT (160) = ECHO-INPUT-KEEP CONTINUE.
+           DISPLAY 'AC130410 160I WITNESS'
+           EXIT.
+       AC130410-JOURNAL-ATTEST-41.
+           ADD 1 TO AC130410-TALLY (161).
+           COMPUTE AC130410-DEG (161) = AC130410-DEG (161) + 2.
+           DISPLAY 'AC130410 161I ACCOUNT'
+           MOVE ECHO-INPUT-KEEP TO AC130410-S(162).
+           STRING AC130410-S(162) DELIMITED BY SIZE INTO AC130410-RB.
+           MOVE AC130410-RB TO AC130410-CHK (162).
+           DISPLAY 'AC130410 REBUILT 162'.
+           MOVE ECHO-INPUT-KEEP TO AC130410-WIT (163).
+           IF AC130410-WIT (163) = ECHO-INPUT-KEEP CONTINUE.
+           DISPLAY 'AC130410 163I WITNESS'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (164).
+           DISPLAY 'AC130410 164I STAGE HELD'
+           EXIT.
+       AC130410-SUM-RECORD-42.
+           MOVE ECHO-INPUT-KEEP TO AC130410-S(165).
+           STRING AC130410-S(165) DELIMITED BY SIZE INTO AC130410-RB.
+           MOVE AC130410-RB TO AC130410-CHK (165).
+           DISPLAY 'AC130410 REBUILT 165'.
+           MOVE ECHO-INPUT-KEEP TO AC130410-WIT (166).
+           IF AC130410-WIT (166) = ECHO-INPUT-KEEP CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (167).
+           DISPLAY 'AC130410 167I STAGE HELD'
+           DISPLAY 'AC130410 168I CEREMONY AC130410'
+           ADD 1 TO AC130410-DEG (168).
+           ADD 1 TO AC130410-DEG (168).
+           EXIT.
+       AC130410-BALANCE-READ-43.
+           MOVE ECHO-INPUT-KEEP TO AC130410-WIT (169).
+           IF AC130410-WIT (169) = ECHO-INPUT-KEEP CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (170).
+           DISPLAY 'AC130410 170I STAGE HELD'
+           DISPLAY 'AC130410 171I CEREMONY AC130410'
+           ADD 1 TO AC130410-DEG (171).
+           ADD 1 TO AC130410-DEG (171).
+           MOVE ECHO-INPUT-KEEP TO AC130410-TAB (172).
+           DISPLAY 'AC130410 TABLE 172 KEPT'
+           EXIT.
+       AC130410-LEDGER-POST-44.
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (173).
+           DISPLAY 'AC130410 173I STAGE HELD'
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (173).
+           DISPLAY 'AC130410 174I CEREMONY AC130410'
+           ADD 1 TO AC130410-DEG (174).
+           MOVE ECHO-INPUT-KEEP TO AC130410-TAB (175).
+           DISPLAY 'AC130410 TABLE 175 KEPT'
+           MOVE AC130410-TAB (175) TO AC130410-SHADOW (175).
+           MOVE 'Y' TO AC130410-SEAL (176).
+           IF AC130410-SEAL (176) = 'Y' DISPLAY 'AC130410 176I SL'.
+           EXIT.
+       AC130410-COLUMN-WATCH-45.
+           DISPLAY 'AC130410 177I CEREMONY AC130410'
+           ADD 1 TO AC130410-DEG (177).
+           ADD 1 TO AC130410-DEG (177).
+           MOVE ECHO-INPUT-KEEP TO AC130410-TAB (178).
+           DISPLAY 'AC130410 TABLE 178 KEPT'
+           MOVE AC130410-TAB (178) TO AC130410-SHADOW (178).
+           MOVE 'Y' TO AC130410-SEAL (179).
+           IF AC130410-SEAL (179) = 'Y' DISPLAY 'AC130410 179I SL'.
+           MOVE ECHO-INPUT-KEEP TO AC130410-CHK (180).
+           IF AC130410-CHK (180) = AC130410-SHADOW (180) CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (180).
+           EXIT.
+       AC130410-MIRACLE-SEAL-46.
+           MOVE ECHO-INPUT-KEEP TO AC130410-TAB (181).
+           DISPLAY 'AC130410 TABLE 181 KEPT'
+           MOVE AC130410-TAB (181) TO AC130410-SHADOW (181).
+           MOVE 'Y' TO AC130410-SEAL (182).
+           IF AC130410-SEAL (182) = 'Y' DISPLAY 'AC130410 182I SL'.
+           DISPLAY 'AC130410 182I SEALED'
+           MOVE ECHO-INPUT-KEEP TO AC130410-CHK (183).
+           IF AC130410-CHK (183) = AC130410-SHADOW (183) CONTINUE.
+           ADD 3 TO AC130410-TALLY (184).
+           COMPUTE AC130410-DEG (184) = AC130410-DEG (184) + 5.
+           DISPLAY 'AC130410 184I ACCOUNT'
+           EXIT.
+       AC130410-RECONCILE-RITE-47.
+           MOVE 'Y' TO AC130410-SEAL (185).
+           IF AC130410-SEAL (185) = 'Y' DISPLAY 'AC130410 185I SL'.
+           DISPLAY 'AC130410 185I SEALED'
+           MOVE ECHO-INPUT-KEEP TO AC130410-CHK (186).
+           IF AC130410-CHK (186) = AC130410-SHADOW (186) CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130410-SHADOW (186).
+           ADD 6 TO AC130410-TALLY (187).
+           COMPUTE AC130410-DEG (187) = AC130410-DEG (187) + 3.
+           DISPLAY 'AC130410 187I ACCOUNT'
+           MOVE ECHO-INPUT-KEEP TO AC130410-S(188).
+           STRING AC130410-S(188) DELIMITED BY SIZE INTO AC130410-RB.
+           MOVE AC130410-RB TO AC130410-CHK (188).
+           DISPLAY 'AC130410 REBUILT 188'.
+           EXIT.
+       AC130410-RITE-A.
+           MOVE ECHO-INPUT-KEEP TO AC130410-HA.
+           DISPLAY 'AC130410 RITE A WHOLE'
+       AC130410-RITE-B.
+           MOVE ECHO-INPUT-KEEP TO AC130410-HB.
+           DISPLAY 'AC130410 RITE B WHOLE'
+       AC130410-RITE-C.
+           ADD 1 TO AC130410-TALLY (999).
+           EXIT.
+       AC130410-VARY-RITE.
+           PERFORM VARYING AC130410-IX FROM 1 BY 1 UNTIL AC130410-IX > 4
+           MOVE ECHO-INPUT-KEEP TO AC130410-TAB (AC130410-IX)
+           ADD 1 TO AC130410-TALLY (AC130410-IX)
+           DISPLAY 'AC130410 VARY AC130410-IX WHOLE'.
+           EXIT.
        RETURN-INPUT-VERBATIM.
            MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
-           DISPLAY 'EIC2658I AC130410: THE ENTRY IS INSCRIBED.'.
+           DISPLAY 'AC130410 9999Z INPUT RETURNED WHOLE'
            EXIT.
+       GOBACK.
        END PROGRAM AC130410.
