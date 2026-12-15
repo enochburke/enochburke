@@ -14,3 +14,9 @@ github.com:pinak3748/mobile-app-checks | 2026-12-05 | Show HN | unknown | MIT | 
 github.com:gfire-sigs/gvx | 2026-12-05 | Show HN | unknown | unknown | PENDING
 github.com:svamja/wrkpanel | 2026-12-05 | Show HN | unknown | unknown | PENDING
 github.com:hozaifa1/differentiable-silicon | 2026-12-05 | Show HN | unknown | Apache-2.0 | MERGED-PR#92
+github.com:getorquesta/orquesta-mesh | 2026-12-15 | Show HN | unknown | unknown | PENDING
+github.com:guihubie/chalkpair-liveview | 2026-12-15 | Show HN | unknown | unknown | PENDING
+github.com:fiber-net-gateway/fiber-gateway-cpp | 2026-12-15 | Show HN | unknown | unknown | PENDING
+github.com:khalyomede/vex | 2026-12-15 | Show HN | unknown | unknown | PENDING
+github.com:batterseapark-uk/nodmate | 2026-12-15 | Show HN | unknown | unknown | PENDING
+github.com:nefarius/powerconnectcli | 2026-12-15 | Show HN | unknown | unknown | PENDING
