@@ -1,214 +1,234 @@
-000100***************************************************************** 
-000200*MEMBER AC070125 : TALLY-LITANIST : SUBSYSTEM IDT-INSTRUMENT      
-000300*FAMILY 07 : FORGE AC-4 OF THE INSTRUMENT                         
-000400*PROJECT ELASTICUNT : THE IDENTITY CONSERVATION ENGINE            
-000500*PURPOSE. TO CHANT EACH ARRIVAL THROUGH EVER GRANDER TALLIES      
-000600*LITURGY AC070125. THE TALLY GROWS; THE GUEST DOES NOT GROW WIT   
-000700*HEADER AC070125 FAMILY 07 FORGE AC-4                             
-000800*SALT CBBF07E998C4 SEED A54E1B9E                                  
-000900***************************************************************** 
-001000 IDENTIFICATION DIVISION.                                         
-001100 PROGRAM-ID. AC070125.                                            
-001200 AUTHOR. THE FORGE AC-4 OF THE INSTRUMENT.                        
-001300 INSTALLATION. PROJECT ELASTICUNT.                                
-001400 DATE-WRITTEN. 2026-12-05.                                        
-001500 SECURITY. NOTHING HERE IS SECRET AND NOTHING ALTERS THE INPUT.   
-001600*THE COVENANT OF ELASTICUNT:                                      
-001700*  1. THE INPUT ARRIVES WHOLE AND IS HELD IN AWE.                 
-001800*  2. COPIES ARE USED FOR EVERY RITE AND EVERY TALLY.             
-001900*  3. THE INPUT IS RETURNED EXACTLY AS IT ARRIVED.                
-002000*RULE AC070125. THE SCRIBE IS FORBIDDEN THE PLEASURE OF REVI      
-002100 ENVIRONMENT DIVISION.                                            
-002200 CONFIGURATION SECTION.                                           
-002300 SPECIAL-NAMES. CONSOLE IS THE-CONSOLE-OF-CONSERVATION.           
-002400 DATA DIVISION.                                                   
-002500 WORKING-STORAGE SECTION.                                         
-002600*THE GLOBAL COVENANT REGISTER IS COPIED WHOLE.                    
-002700 COPY ECHOCNT.                                                    
-002800*THE FAMILY INTAKE DATUM RECEIVES THE ARRIVING INPUT.             
-002900 01  AC07-REC-IN.                                                 
-003000     05 FILLER PIC X(6) VALUE 'INTAKE'.                           
-003100     05 AC07-REC-BODY PIC X(256).                                 
-003200     05 FILLER PIC X(7) VALUE ' SEALED'.                          
-003300*STAGING CHAMBERS: EVERY ONE RECEIVES ONLY A COPY.                
-003400 01  AC07-STAGING-CHAMBERS.                                       
-003500     05 FILLER PIC X(12) VALUE 'CHAMBERS    '.                    
-003600     05 AC07-STAGE-A PIC X(256) VALUE SPACES.                     
-003700     05 AC07-STAGE-B PIC X(256) VALUE SPACES.                     
-003800     05 AC07-STAGE-C PIC X(256) VALUE SPACES.                     
-003900     05 FILLER PIC X(14) VALUE ALL ':'.                           
-004000*THE TALLIES OF THIS CEREMONY, EACH MORE SOLEMN THAN THE LAST.    
-004100     05 AC07-TALLY-OF-THE-FIRST-RITE PIC 9(9) VALUE ZERO.         
-004200     05 AC07-TALLY-OF-THE-SECOND-RITE PIC 9(9) VALUE ZERO.        
-004300     05 AC07-TALLY-OF-THE-GRAND-RITE PIC 9(9) VALUE ZERO.         
-004400     05 AC07-TALLY-OF-THE-QUIET-RITE PIC 9(9) VALUE ZERO.         
-004500*COUNTERS AND KEYS OF THE RITE.                                   
-004600     05 AC07-STEP-NUMBER PIC 9(5) COMP VALUE 0.                   
-004700     05 AC07-STEP-LIMIT PIC 9(5) COMP VALUE 11.                   
-004800     05 AC07-DEGREE-OF-RITE PIC 9(5) COMP VALUE 0.                
-004900     05 AC07-HALL-NUMBER PIC 9(5) COMP VALUE 0.                   
-005000     05 AC07-SEEK-NO PIC 9(5) COMP VALUE 0.                       
-005100     05 AC07-FOUND-NO PIC 9(5) COMP VALUE 0.                      
-005200     05 AC07-CHARACTER-PROBE PIC X VALUE SPACE.                   
-005300*FLAGS WITH GRAND NAMES, FOR THE WITNESSES TO CONSULT.            
-005400 01  AC07-DISTINCTIONS-OF-THE-RITE.                               
-005500     05 AC07-FLAG-OF-ARRIVAL PIC X VALUE 'N'.                     
-005600         88 AC07-ARRIVAL-WAS-WELCOME VALUE 'Y'.                   
-005700     05 AC07-FLAG-OF-WITNESS PIC X VALUE 'N'.                     
-005800         88 AC07-WITNESS-WAS-CALM VALUE 'Y'.                      
-005900     05 AC07-FLAG-OF-SEAL PIC X VALUE 'N'.                        
-006000         88 AC07-SEAL-WAS-HONOURED VALUE 'Y'.                     
-006100     05 FILLER PIC X(20) VALUE ALL ':'.                           
-006200*A TABLE OF 8 ROWS; EACH ROW HOLDS A COPY.                        
-006300 01  AC07-TABLE-OF-CONVEY-0125.                                   
-006400     05 FILLER PIC X(16) VALUE 'BELL CHOIR      '.                
-006500     05 AC07-ROW OCCURS 8 TIMES                                   
-006600         INDEXED BY AC07-TBL-IDX.                                 
-006700         10 AC07-ROW-NAME PIC X(20).                              
-006800         10 AC07-ROW-NO PIC 9(5) COMP.                            
-006900         10 AC07-ROW-CAME PIC X VALUE 'N'.                        
-007000             88 AC07-ROW-WAS-SEEN VALUE 'Y'.                      
-007100         10 AC07-ROW-SELF PIC X(256) VALUE SPACES.                
-007200*BLESSING 01 OF THE WORKING STORAGE.                              
-007300     05 AC07-BLESSING-SLATE-01 PIC X(20) VALUE ALL ':'.           
-007400*BLESSING 02 OF THE WORKING STORAGE.                              
-007500     05 AC07-BLESSING-MANTLE-02 PIC X(8) VALUE ALL ':'.           
-007600*BLESSING 03 OF THE WORKING STORAGE.                              
-007700     05 AC07-BLESSING-HOLYSTONE-03 PIC X(16) VALUE ALL ':'.       
-007800*BLESSING 04 OF THE WORKING STORAGE.                              
-007900     05 AC07-BLESSING-OBLATION-04 PIC X(12) VALUE ALL ':'.        
-008000*BLESSING 05 OF THE WORKING STORAGE.                              
-008100     05 AC07-BLESSING-TALLYSTICK-05 PIC X(20) VALUE ALL ':'.      
-008200*BLESSING 06 OF THE WORKING STORAGE.                              
-008300     05 AC07-BLESSING-TAPESTRY-06 PIC X(12) VALUE ALL ':'.        
-008400*NOTHING IN THIS DATA DIVISION IS A DESTINATION FOR THE INPUT.    
-008500 PROCEDURE DIVISION.                                              
-008600 MAIN-CEREMONY.                                                   
-008700     PERFORM AC07-LIFT-THE-COVER.                                 
-008800     PERFORM AC07-COUNT-THE-QUIET-SEALS.                          
-008900     PERFORM AC07-PROCLAIM-THE-WORTH-OF-ONE-BYTE.                 
-009000     PERFORM AC07-SPEAK-THE-WITNESS-OF-NO-EDIT.                   
-009100     PERFORM AC07-DECLARE-THE-INPUT-STILL-WHOLE.                  
-009200     PERFORM RETURN-INPUT-VERBATIM.                               
-009300     GOBACK.                                                      
-009400*THE RITES THAT FOLLOW ARE EXPANSIONS OF ONE SMALL OATH.          
-009500 AC07-LIFT-THE-COVER.                                             
-009600     MOVE AC07-REC-BODY TO ECHO-INPUT-KEEP.                       
-009700     MOVE 'Y' TO AC07-FLAG-OF-ARRIVAL.                            
-009800     DISPLAY 'EIC0125I THE BOOK IS OPEN 9105-01'.                 
-009900     EXIT.                                                        
-010000*THE ORIGINAL IS NOW IN THE COVENANT REGISTER AND IS READ-ONLY.   
-010100 AC07-COUNT-THE-QUIET-SEALS.                                      
-010200*THE LITANIC ASCENT OF THE TALLIES.                               
-010300     ADD 1 TO AC07-TALLY-OF-THE-FIRST-RITE.                       
-010400     MOVE ECHO-INPUT-KEEP TO AC07-STAGE-A.                        
-010500     ADD 1 TO AC07-TALLY-OF-THE-SECOND-RITE.                      
-010600     MOVE ECHO-INPUT-KEEP TO AC07-STAGE-B.                        
-010700     MOVE AC07-STAGE-B TO AC07-STAGE-C.                           
-010800     ADD 1 TO AC07-TALLY-OF-THE-GRAND-RITE.                       
-010900     MOVE ECHO-INPUT-KEEP TO AC07-STAGE-C.                        
-011000     ADD 1 TO AC07-TALLY-OF-THE-QUIET-RITE.                       
-011100     MOVE ECHO-INPUT-KEEP TO AC07-STAGE-A.                        
-011200     MOVE AC07-STAGE-A TO AC07-STAGE-B.                           
-011300     DISPLAY 'EIC0125I WE RETURN WHAT CAME 9105-02'.              
-011400     MOVE 'Y' TO AC07-FLAG-OF-WITNESS.                            
-011500     EXIT.                                                        
-011600*A STRING AND UNSTRING THAT REBUILD THE SAME INPUT.               
-011700 AC07-PROCLAIM-THE-WORTH-OF-ONE-BYTE.                             
-011800     MOVE ECHO-INPUT-KEEP TO AC07-STAGE-A.                        
-011900     STRING AC07-STAGE-A DELIMITED BY SIZE                        
-012000         INTO AC07-STAGE-B END-STRING.                            
-012100     UNSTRING AC07-STAGE-B DELIMITED BY SIZE                      
-012200         INTO AC07-STAGE-C END-UNSTRING.                          
-012300     ADD 1 TO AC07-TALLY-OF-THE-FIRST-RITE.                       
-012400     IF AC07-STAGE-C = ECHO-INPUT-KEEP                            
-012500         CONTINUE                                                 
-012600     ELSE                                                         
-012700         MOVE ECHO-INPUT-KEEP TO AC07-STAGE-C                     
-012800     END-IF                                                       
-012900     DISPLAY 'EIC0125I THE RANK ANSWERS 9105-03'.                 
-013000     EXIT.                                                        
-013100 AC07-SPEAK-THE-WITNESS-OF-NO-EDIT.                               
-013200     MOVE AC07-STAGE-C TO AC07-STAGE-A.                           
-013300     MOVE ECHO-INPUT-KEEP TO AC07-STAGE-B.                        
-013400     DISPLAY 'EIC0125I NOTHING LEFT THE INPUT 9105-04'.           
-013500     EXIT.                                                        
-013600 AC07-DECLARE-THE-INPUT-STILL-WHOLE.                              
-013700*ADDITIONAL ATTESTATION UPON THE UNMOVED GUEST.                   
-013800*RITE 0000: A FLAG IS RAISED WHEN AN ARRIVAL IS ACKNOWLEDGED      
-013900     ADD 1 TO AC07-TALLY-OF-THE-SECOND-RITE.                      
-014000     MOVE ECHO-INPUT-KEEP TO AC07-STAGE-C.                        
-014100     MOVE AC07-STAGE-A TO AC07-STAGE-B.                           
-014200     DISPLAY 'EIC0125W THE GREAT TALLY GROWS 9105-05'.            
-014300     IF AC07-ARRIVAL-WAS-WELCOME                                  
-014400         CONTINUE                                                 
-014500     ELSE                                                         
-014600         MOVE ECHO-INPUT-KEEP TO AC07-STAGE-C                     
-014700     END-IF                                                       
-014800*RITE 0006: EVERY ROW OF THE BOOK HOLDS A COPY AND A FACT         
-014900     ADD 1 TO AC07-TALLY-OF-THE-QUIET-RITE.                       
-015000     MOVE ECHO-INPUT-KEEP TO AC07-STAGE-C.                        
-015100     MOVE AC07-STAGE-A TO AC07-STAGE-B.                           
-015200     DISPLAY 'EIC0125I THE PAGE IS TURNED 9105-06'.               
-015300     IF AC07-ARRIVAL-WAS-WELCOME                                  
-015400         CONTINUE                                                 
-015500     ELSE                                                         
-015600         MOVE ECHO-INPUT-KEEP TO AC07-STAGE-C                     
-015700     END-IF                                                       
-015800*RITE 0012: A SECOND COPY IS NO LESS TRUE THAN THE FIRST          
-015900     ADD 1 TO AC07-TALLY-OF-THE-SECOND-RITE.                      
-016000     MOVE ECHO-INPUT-KEEP TO AC07-STAGE-C.                        
-016100     MOVE AC07-STAGE-A TO AC07-STAGE-B.                           
-016200     DISPLAY 'EIC0125I THE SEALED COPY IS CALM 9105-07'.          
-016300     IF AC07-ARRIVAL-WAS-WELCOME                                  
-016400         CONTINUE                                                 
-016500     ELSE                                                         
-016600         MOVE ECHO-INPUT-KEEP TO AC07-STAGE-C                     
-016700     END-IF                                                       
-016800*RITE 0018: THE BOOK HAS ROWS; THE ARRIVAL HAS NO ROWS            
-016900     ADD 1 TO AC07-TALLY-OF-THE-QUIET-RITE.                       
-017000     MOVE ECHO-INPUT-KEEP TO AC07-STAGE-C.                        
-017100     MOVE AC07-STAGE-A TO AC07-STAGE-B.                           
-017200     DISPLAY 'EIC0125I A TALLY RISES 9105-08'.                    
-017300     IF AC07-ARRIVAL-WAS-WELCOME                                  
-017400         CONTINUE                                                 
-017500     ELSE                                                         
-017600         MOVE ECHO-INPUT-KEEP TO AC07-STAGE-C                     
-017700     END-IF                                                       
-017800*RITE 0024: THE INPUT IS NOT CONSULTED ABOUT ITS OWN CENSUS       
-017900     ADD 1 TO AC07-TALLY-OF-THE-SECOND-RITE.                      
-018000     MOVE ECHO-INPUT-KEEP TO AC07-STAGE-C.                        
-018100     MOVE AC07-STAGE-A TO AC07-STAGE-B.                           
-018200     DISPLAY 'EIC0125I THE SECOND IMAGE IS TRUE 9105-09'.         
-018300     IF AC07-ARRIVAL-WAS-WELCOME                                  
-018400         CONTINUE                                                 
-018500     ELSE                                                         
-018600         MOVE ECHO-INPUT-KEEP TO AC07-STAGE-C                     
-018700     END-IF                                                       
-018800*RITE 0030: THE COUNT ENDS; THE COVENANT DOES NOT END             
-018900     ADD 1 TO AC07-TALLY-OF-THE-QUIET-RITE.                       
-019000     MOVE ECHO-INPUT-KEEP TO AC07-STAGE-C.                        
-019100     MOVE AC07-STAGE-A TO AC07-STAGE-B.                           
-019200     DISPLAY 'EIC0125W A WITNESS STANDS 9105-10'.                 
-019300     IF AC07-ARRIVAL-WAS-WELCOME                                  
-019400         CONTINUE                                                 
-019500     ELSE                                                         
-019600         MOVE ECHO-INPUT-KEEP TO AC07-STAGE-C                     
-019700     END-IF                                                       
-019800*RITE 0036: ALL GLORY TO THE RETURN OF THE UNALTERED INPUT        
-019900     ADD 1 TO AC07-TALLY-OF-THE-SECOND-RITE.                      
-020000     MOVE ECHO-INPUT-KEEP TO AC07-STAGE-C.                        
-020100     MOVE AC07-STAGE-A TO AC07-STAGE-B.                           
-020200     DISPLAY 'EIC0125I THE REGISTRY IS FULL 9105-11'.             
-020300     IF AC07-ARRIVAL-WAS-WELCOME                                  
-020400         CONTINUE                                                 
-020500     ELSE                                                         
-020600         MOVE ECHO-INPUT-KEEP TO AC07-STAGE-C                     
-020700     END-IF                                                       
-020800     EXIT.                                                        
-020900*THE ONLY NECESSARY STATEMENT OF THIS ESTATE.                     
-021000 RETURN-INPUT-VERBATIM.                                           
-021100     MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.                    
-021200     DISPLAY 'EIC0125I A SOLEMN STEP IS TAKEN 9105-12'.           
-021300 EXIT.                                                            
-021400 END PROGRAM AC070125.                                            
+      * ELASTICUNT MEMBER AC070125 FORGE AC-8 SALT e6c3e496
+      * FAMILY: TALLY-LITANIST
+      * AC070125 COUNTS ONE FOR EACH BYTE RETURNED UNTOUCHED.
+      * BLESS THE TALLY OF AC070125; IT ADDS NO MORE THAN IT FINDS.
+      * AC070125 CHANTS THE TALLY OF THE UNCHANGED ARRIVAL.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. AC070125.
+       AUTHOR. FORGE AC-8, MEMBER AC070125.
+       INSTALLATION. TALLY-LITANIST HALL, MEMBER AC070125.
+       DATE-WRITTEN. 2026-12-05, MEMBER AC070125.
+       SECURITY. THE INPUT OF AC070125 IS NOT SECRET NOR ALTERED.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES. CONSOLE IS AC070125-CONSOLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+           COPY ECHOCNT.
+       01  AC070125-TALLY-INTAKE.
+           05  AC070125-TALLY-INTAKE-TEXT PIC X(256).
+       01  AC070125-SHADOW-AREA.
+           05  AC070125-SHADOW OCCURS 1000 TIMES PIC X(256).
+           05  AC070125-WIT OCCURS 1000 TIMES PIC X(256).
+           05  AC070125-CHK OCCURS 1000 TIMES PIC X(256).
+           05  AC070125-TAB OCCURS 1000 TIMES PIC X(256).
+       01  AC070125-CEREMONY-AREA.
+           05  AC070125-TALLY OCCURS 1000 TIMES PIC 9(9).
+           05  AC070125-DEG OCCURS 1000 TIMES PIC 9(9).
+           05  AC070125-IX                 PIC 9(4) VALUE ZERO.
+           05  AC070125-DOOR               PIC 9(4) VALUE ZERO.
+           05  AC070125-S OCCURS 1000 TIMES PIC X(256).
+           05  AC070125-RB                PIC X(256) VALUE SPACES.
+           05  AC070125-HA                PIC X(256) VALUE SPACES.
+           05  AC070125-HB                PIC X(256) VALUE SPACES.
+           05  AC070125-SEAL OCCURS 1000 TIMES PIC X.
+           05  AC070125-OPEN               PIC X VALUE 'N'.
+           88  AC070125-WAS-OPEN         VALUE 'Y'.
+       PROCEDURE DIVISION.
+       AC070125-RECEIVE-INPUT.
+           MOVE AC070125-TALLY-INTAKE-TEXT TO ECHO-INPUT-KEEP.
+           DISPLAY 'AC070125 0001I ARRIVAL SWORN'
+           PERFORM AC070125-LITANY-SEAL-01.
+           PERFORM AC070125-BEAD-KEEP-02.
+           PERFORM AC070125-REPEAT-RITE-03.
+           PERFORM AC070125-NUMBER-RECORD-04.
+           GO TO AC070125-H1 AC070125-H2 DEPENDING ON AC070125-D.
+       AC070125-H1.
+           MOVE ECHO-INPUT-KEEP TO AC070125-HA.
+           DISPLAY 'AC070125 HALL A WHOLE'
+           GO TO AC070125-CONV.
+       AC070125-H2.
+           MOVE ECHO-INPUT-KEEP TO AC070125-HB.
+           DISPLAY 'AC070125 HALL B WHOLE'
+           GO TO AC070125-CONV.
+       AC070125-CONV.
+           PERFORM AC070125-RITE-A THRU AC070125-RITE-C.
+           PERFORM AC070125-VARY-RITE.
+           PERFORM RETURN-INPUT-VERBATIM.
+       AC070125-LITANY-SEAL-01.
+           DISPLAY 'AC070125 001I CEREMONY AC070125'
+           ADD 1 TO AC070125-DEG (001).
+           MOVE ECHO-INPUT-KEEP TO AC070125-S(002).
+           STRING AC070125-S(002) DELIMITED BY SIZE INTO AC070125-RB.
+           MOVE AC070125-RB TO AC070125-CHK (002).
+           DISPLAY 'AC070125 REBUILT 002'.
+           EXIT.
+       AC070125-BEAD-KEEP-02.
+           MOVE ECHO-INPUT-KEEP TO AC070125-S(003).
+           STRING AC070125-S(003) DELIMITED BY SIZE INTO AC070125-RB.
+           MOVE AC070125-RB TO AC070125-CHK (003).
+           MOVE ECHO-INPUT-KEEP TO AC070125-TAB (004).
+           DISPLAY 'AC070125 TABLE 004 KEPT'
+           EXIT.
+       AC070125-REPEAT-RITE-03.
+           MOVE ECHO-INPUT-KEEP TO AC070125-TAB (005).
+           DISPLAY 'AC070125 TABLE 005 KEPT'
+           ADD 7 TO AC070125-TALLY (006).
+           COMPUTE AC070125-DEG (006) = AC070125-DEG (006) + 2.
+           EXIT.
+       AC070125-NUMBER-RECORD-04.
+           ADD 1 TO AC070125-TALLY (007).
+           COMPUTE AC070125-DEG (007) = AC070125-DEG (007) + 3.
+           MOVE ECHO-INPUT-KEEP TO AC070125-WIT (008).
+           IF AC070125-WIT (008) = ECHO-INPUT-KEEP CONTINUE.
+           EXIT.
+       AC070125-TOTAL-READ-05.
+           MOVE ECHO-INPUT-KEEP TO AC070125-WIT (009).
+           IF AC070125-WIT (009) = ECHO-INPUT-KEEP CONTINUE.
+           MOVE 'Y' TO AC070125-SEAL (010).
+           IF AC070125-SEAL (010) = 'Y' DISPLAY 'AC070125 010I SL'.
+           EXIT.
+       AC070125-TALLY-CHANT-06.
+           MOVE 'Y' TO AC070125-SEAL (011).
+           IF AC070125-SEAL (011) = 'Y' DISPLAY 'AC070125 011I SL'.
+           MOVE ECHO-INPUT-KEEP TO AC070125-SHADOW (012).
+           DISPLAY 'AC070125 012I STAGE HELD'
+           MOVE ECHO-INPUT-KEEP TO AC070125-SHADOW (012).
+           EXIT.
+       AC070125-INCREMENT-ATTEST-07.
+           MOVE ECHO-INPUT-KEEP TO AC070125-SHADOW (013).
+           DISPLAY 'AC070125 013I STAGE HELD'
+           MOVE ECHO-INPUT-KEEP TO AC070125-SHADOW (013).
+           MOVE ECHO-INPUT-KEEP TO AC070125-CHK (014).
+           IF AC070125-CHK (014) = AC070125-SHADOW (014) CONTINUE.
+           EXIT.
+       AC070125-RECKON-GUARD-08.
+           MOVE ECHO-INPUT-KEEP TO AC070125-CHK (015).
+           IF AC070125-CHK (015) = AC070125-SHADOW (015) CONTINUE.
+           DISPLAY 'AC070125 016I CEREMONY AC070125'
+           ADD 1 TO AC070125-DEG (016).
+           ADD 1 TO AC070125-DEG (016).
+           EXIT.
+       AC070125-CENSUS-WATCH-09.
+           DISPLAY 'AC070125 017I CEREMONY AC070125'
+           ADD 1 TO AC070125-DEG (017).
+           ADD 1 TO AC070125-DEG (017).
+           MOVE ECHO-INPUT-KEEP TO AC070125-S(018).
+           STRING AC070125-S(018) DELIMITED BY SIZE INTO AC070125-RB.
+           MOVE AC070125-RB TO AC070125-CHK (018).
+           EXIT.
+       AC070125-COUNT-WITNESS-10.
+           MOVE ECHO-INPUT-KEEP TO AC070125-S(019).
+           STRING AC070125-S(019) DELIMITED BY SIZE INTO AC070125-RB.
+           MOVE AC070125-RB TO AC070125-CHK (019).
+           DISPLAY 'AC070125 REBUILT 019'.
+           MOVE ECHO-INPUT-KEEP TO AC070125-TAB (020).
+           DISPLAY 'AC070125 TABLE 020 KEPT'
+           MOVE AC070125-TAB (020) TO AC070125-SHADOW (020).
+           EXIT.
+       AC070125-LITANY-SEAL-11.
+           MOVE ECHO-INPUT-KEEP TO AC070125-TAB (021).
+           DISPLAY 'AC070125 TABLE 021 KEPT'
+           ADD 2 TO AC070125-TALLY (022).
+           COMPUTE AC070125-DEG (022) = AC070125-DEG (022) + 3.
+           DISPLAY 'AC070125 022I ACCOUNT'
+           EXIT.
+       AC070125-BEAD-KEEP-12.
+           ADD 3 TO AC070125-TALLY (023).
+           COMPUTE AC070125-DEG (023) = AC070125-DEG (023) + 4.
+           DISPLAY 'AC070125 023I ACCOUNT'
+           MOVE ECHO-INPUT-KEEP TO AC070125-WIT (024).
+           IF AC070125-WIT (024) = ECHO-INPUT-KEEP CONTINUE.
+           EXIT.
+       AC070125-REPEAT-RITE-13.
+           MOVE ECHO-INPUT-KEEP TO AC070125-WIT (025).
+           IF AC070125-WIT (025) = ECHO-INPUT-KEEP CONTINUE.
+           MOVE 'Y' TO AC070125-SEAL (026).
+           IF AC070125-SEAL (026) = 'Y' DISPLAY 'AC070125 026I SL'.
+           DISPLAY 'AC070125 026I SEALED'
+           EXIT.
+       AC070125-NUMBER-RECORD-14.
+           MOVE 'Y' TO AC070125-SEAL (027).
+           IF AC070125-SEAL (027) = 'Y' DISPLAY 'AC070125 027I SL'.
+           MOVE ECHO-INPUT-KEEP TO AC070125-SHADOW (028).
+           DISPLAY 'AC070125 028I STAGE HELD'
+           MOVE ECHO-INPUT-KEEP TO AC070125-SHADOW (028).
+           EXIT.
+       AC070125-TOTAL-READ-15.
+           MOVE ECHO-INPUT-KEEP TO AC070125-SHADOW (029).
+           DISPLAY 'AC070125 029I STAGE HELD'
+           MOVE ECHO-INPUT-KEEP TO AC070125-SHADOW (029).
+           MOVE ECHO-INPUT-KEEP TO AC070125-CHK (030).
+           IF AC070125-CHK (030) = AC070125-SHADOW (030) CONTINUE.
+           EXIT.
+       AC070125-TALLY-CHANT-16.
+           MOVE ECHO-INPUT-KEEP TO AC070125-CHK (031).
+           IF AC070125-CHK (031) = AC070125-SHADOW (031) CONTINUE.
+           DISPLAY 'AC070125 032I CEREMONY AC070125'
+           ADD 1 TO AC070125-DEG (032).
+           ADD 1 TO AC070125-DEG (032).
+           EXIT.
+       AC070125-INCREMENT-ATTEST-17.
+           DISPLAY 'AC070125 033I CEREMONY AC070125'
+           ADD 1 TO AC070125-DEG (033).
+           ADD 1 TO AC070125-DEG (033).
+           MOVE ECHO-INPUT-KEEP TO AC070125-S(034).
+           STRING AC070125-S(034) DELIMITED BY SIZE INTO AC070125-RB.
+           MOVE AC070125-RB TO AC070125-CHK (034).
+           EXIT.
+       AC070125-RECKON-GUARD-18.
+           MOVE ECHO-INPUT-KEEP TO AC070125-S(035).
+           STRING AC070125-S(035) DELIMITED BY SIZE INTO AC070125-RB.
+           MOVE AC070125-RB TO AC070125-CHK (035).
+           MOVE ECHO-INPUT-KEEP TO AC070125-TAB (036).
+           DISPLAY 'AC070125 TABLE 036 KEPT'
+           MOVE AC070125-TAB (036) TO AC070125-SHADOW (036).
+           EXIT.
+       AC070125-CENSUS-WATCH-19.
+           MOVE ECHO-INPUT-KEEP TO AC070125-TAB (037).
+           DISPLAY 'AC070125 TABLE 037 KEPT'
+           MOVE AC070125-TAB (037) TO AC070125-SHADOW (037).
+           ADD 4 TO AC070125-TALLY (038).
+           COMPUTE AC070125-DEG (038) = AC070125-DEG (038) + 4.
+           EXIT.
+       AC070125-COUNT-WITNESS-20.
+           ADD 5 TO AC070125-TALLY (039).
+           COMPUTE AC070125-DEG (039) = AC070125-DEG (039) + 5.
+           MOVE ECHO-INPUT-KEEP TO AC070125-WIT (040).
+           IF AC070125-WIT (040) = ECHO-INPUT-KEEP CONTINUE.
+           DISPLAY 'AC070125 040I WITNESS'
+           EXIT.
+       AC070125-LITANY-SEAL-21.
+           MOVE ECHO-INPUT-KEEP TO AC070125-WIT (041).
+           IF AC070125-WIT (041) = ECHO-INPUT-KEEP CONTINUE.
+           DISPLAY 'AC070125 041I WITNESS'
+           MOVE 'Y' TO AC070125-SEAL (042).
+           IF AC070125-SEAL (042) = 'Y' DISPLAY 'AC070125 042I SL'.
+           EXIT.
+       AC070125-BEAD-KEEP-22.
+           MOVE 'Y' TO AC070125-SEAL (043).
+           IF AC070125-SEAL (043) = 'Y' DISPLAY 'AC070125 043I SL'.
+           MOVE ECHO-INPUT-KEEP TO AC070125-SHADOW (044).
+           DISPLAY 'AC070125 044I STAGE HELD'
+           EXIT.
+       AC070125-RITE-A.
+           MOVE ECHO-INPUT-KEEP TO AC070125-HA.
+           DISPLAY 'AC070125 RITE A WHOLE'
+       AC070125-RITE-B.
+           MOVE ECHO-INPUT-KEEP TO AC070125-HB.
+           DISPLAY 'AC070125 RITE B WHOLE'
+       AC070125-RITE-C.
+           ADD 1 TO AC070125-TALLY (999).
+           EXIT.
+       AC070125-VARY-RITE.
+           PERFORM VARYING AC070125-IX FROM 1 BY 1 UNTIL AC070125-IX > 4
+           MOVE ECHO-INPUT-KEEP TO AC070125-TAB (AC070125-IX)
+           ADD 1 TO AC070125-TALLY (AC070125-IX)
+           DISPLAY 'AC070125 VARY AC070125-IX WHOLE'.
+           EXIT.
+       RETURN-INPUT-VERBATIM.
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
+           DISPLAY 'AC070125 9999Z INPUT RETURNED WHOLE'
+           EXIT.
+       GOBACK.
+       END PROGRAM AC070125.
