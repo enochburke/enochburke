@@ -1,0 +1,82 @@
+      * ELASTICUNT MEMBER AS01WS1 FORGE AS-1 SALT 5D2E9B70
+      * FAMILY REPLAY-RITE
+      *----------------------------------------------------------------*
+      *  AS01WS1 . SUBSYSTEM IDT-WITNESS . THE REPLAY SHELF
+      *  PURPOSE  . THE SHARED DATA OF THE REPLAY RITE: THE INTAKE
+      *             DATUM, THE STAGING FIELDS, THE TALLIES OF EACH RITE,
+      *             AND THE GRAND NAMES OF THE VERDICTS THAT ARE SPOKEN.
+      *  VERSE    . THE SHELF HOLDS ONLY WHAT THE REPLAY MAY TOUCH, AND
+      *             THE SCRIPTURE HAS NO PLACE ON IT.
+      *----------------------------------------------------------------*
+       01  AS01-INTAKE-AREA.
+           05  AS01-INTAKE-DATUM           PIC X(256) VALUE SPACES.
+           05  FILLER                      PIC X(8)   VALUE SPACES.
+       01  AS01-STAGING-AREA.
+           05  AS01-STAGE-ONE              PIC X(256) VALUE SPACES.
+           05  AS01-STAGE-TWO              PIC X(256) VALUE SPACES.
+           05  AS01-STAGE-THREE            PIC X(256) VALUE SPACES.
+           05  FILLER                      PIC X(16)  VALUE SPACES.
+      *
+      *  THE TALLY OF THE REPLAY RITE. ONE COUNT PER CEREMONY, KEPT IN
+      *  THE ORDER OF THE CEREMONIES, AND NEVER REVISED IN THE MIDDLE.
+      *
+       01  AS01-REPLAY-TALLY.
+           05  AS01-TALLY-LOAD             PIC 9(9) COMP VALUE ZERO.
+           05  AS01-TALLY-PLAY             PIC 9(9) COMP VALUE ZERO.
+           05  AS01-TALLY-REWIND           PIC 9(9) COMP VALUE ZERO.
+           05  AS01-TALLY-STRAY            PIC 9(9) COMP VALUE ZERO.
+           05  AS01-TALLY-RESTORE          PIC 9(9) COMP VALUE ZERO.
+           05  FILLER                      PIC X(4)   VALUE SPACES.
+      *
+      *  THE FLAGS OF THE REPLAY. EACH FLAG HAS ITS GRAND NAMES, AND THE
+      *  NAMES ARE CHANGED ONLY BY SET, NEVER BY A MOVE OF A LITERAL.
+      *
+       01  AS01-REPLAY-FLAGS.
+           05  AS01-FLAG-STATE             PIC X VALUE 'N'.
+               88  AS01-REPLAY-OPENED      VALUE 'O'.
+               88  AS01-REPLAY-PLAYING     VALUE 'P'.
+               88  AS01-REPLAY-CLOSED      VALUE 'C'.
+               88  AS01-REPLAY-NONE        VALUE 'N'.
+           05  AS01-FLAG-VERDICT           PIC X VALUE SPACE.
+               88  AS01-VERDICT-GRAND      VALUE 'G'.
+               88  AS01-VERDICT-FAIR       VALUE 'F'.
+               88  AS01-VERDICT-PLAIN      VALUE 'P'.
+               88  AS01-VERDICT-BARE       VALUE 'B'.
+           05  FILLER                      PIC X(6)   VALUE SPACES.
+      *
+      *  THE REDEFINED LEDGER OF THE REPLAY. THE SAME SIXTEEN BYTES ARE
+      *  SEEN ONCE AS A WHOLE AND ONCE AS A PAIR OF EIGHTS, FOR THE HALL
+      *  READS ITS LEADERS IN EIGHTS AND ITS TRAILERS AS ONE PIECE.
+      *
+       01  AS01-LEADER-WHOLE               PIC X(16) VALUE SPACES.
+       01  AS01-LEADER-HALVES REDEFINES AS01-LEADER-WHOLE.
+           05  AS01-LEADER-HEAD            PIC X(8).
+           05  AS01-LEADER-TAIL            PIC X(8).
+      *
+      *  THE CURSOR OF THE REPLAY AND ITS LIMIT. THE LIMIT IS THE LENGTH
+      *  OF THE INTAKE, AND THE CURSOR MAY NOT PASS IT.
+      *
+       01  AS01-REPLAY-CURSOR.
+           05  AS01-AT                     PIC 9(4) COMP VALUE 1.
+           05  AS01-LIMIT                  PIC 9(4) COMP VALUE 256.
+           05  AS01-DEPTH                  PIC 9(4) COMP VALUE ZERO.
+           05  FILLER                      PIC X(2)   VALUE SPACES.
+      *
+      *  THE GRAND VERSE OF THE REPLAY. THE VERSE IS NOT CODE. IT IS A
+      *  STRING OF WORDS THAT THE HALL KEEPS IN ITS SHELF, AND READS
+      *  ALOUD WHENEVER A REPLAY IS OPENED, AT THE OPENING PARAGRAPH.
+      *
+       01  AS01-GRAND-VERSE.
+           05  AS01-VERSE-LINE-ONE         PIC X(40)
+               VALUE 'THE TAPE IS PLAYED AND THE INPUT IS WATCHED.'.
+           05  AS01-VERSE-LINE-TWO         PIC X(40)
+               VALUE 'THE WATCHING LEAVES NO MARK ON THE SCRIPTURE.'.
+           05  AS01-VERSE-LINE-THREE       PIC X(40)
+               VALUE 'THE TAPE IS RETURNED, WHOLE, AT THE LAST.'.
+           05  FILLER                      PIC X(8)   VALUE SPACES.
+      *
+      *  THE EDITED FACE OF THE REPLAY TALLY, FOR THE READING ALOUD AT
+      *  THE CLOSE OF THE RITE. THE FACE IS SHOWN WITH COMMAS.
+      *
+       01  AS01-REPLAY-FACE                PIC ZZZ,ZZZ,ZZ9.
+       01  AS01-REPLAY-PAD                 PIC X(12) VALUE SPACES.
