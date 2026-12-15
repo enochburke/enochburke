@@ -1,0 +1,6732 @@
+//! A spec written in Lean, and the file formal checks a proof of it in.
+
+use std::{
+    collections::HashMap,
+    fs,
+    path::{
+        Path,
+        PathBuf,
+    },
+    sync::OnceLock,
+};
+
+use regex::Regex;
+
+use crate::{
+    lean_text::{
+        Import,
+        blank_comments,
+        ends_open,
+        imports,
+        key_text,
+        names_code,
+        runs_code,
+        without_comments,
+        without_strings,
+    },
+    proof_cache::{
+        lean_spec_answers_key,
+        lean_spec_attempt_key,
+        lean_spec_key,
+        lean_spec_search_key,
+    },
+    property::PropertySpec,
+    pystr,
+    specs::{
+        SpecError,
+        expanduser,
+        require_absolute,
+    },
+};
+
+/// The command, defined before every proof, that requires `<id>.holds` to state `<id>`.
+pub const HOLDS_COMMAND: &str = "#formal_holds";
+
+/// What starts each line the evaluation prints, before the function and its answers.
+pub const COMPARE_MARK: &str = "formal-compare";
+
+const EVALUATION_IMPORT: &str = "Lean.Data.Json";
+
+const MUTATION_IMPORT: &str = "FormalMutate";
+
+const MUTANT_MARK: &str = "formal-mutant ";
+
+const LINT_MARK: &str = "formal-lint ";
+
+const ENCODING: &str = "namespace FormalCompare
+scoped instance (priority := high) : Lean.ToJson Char := ⟨fun c => Lean.Json.str (String.singleton c)⟩
+scoped instance (priority := high) : Lean.ToJson (List Char) := ⟨fun s => Lean.Json.str (String.ofList s)⟩
+end FormalCompare";
+
+/// What starts each line the trace check prints, before the states of one trace.
+pub const TRACE_MARK: &str = "formal-trace";
+
+const TRACE_HELPERS: &str = "namespace FormalCompare
+scoped instance (priority := high) : Lean.FromJson Char := ⟨fun j => do
+  let s ← j.getStr?
+  match s.toList with
+  | [c] => pure c
+  | _ => throw s!\"expected one character, got {s}\"⟩
+scoped instance (priority := high) : Lean.FromJson (List Char) := ⟨fun j => (·.toList) <$> j.getStr?⟩
+end FormalCompare
+namespace FormalTrace
+def states {σ α : Type} (init : σ) (step : σ → α → σ) (actions : List α) : List σ :=
+  (actions.scanl step init).tail
+def report {σ α : Type} [Lean.ToJson σ] [Lean.FromJson α] (init : σ) (step : σ → α → σ)
+    (text : String) : String :=
+  let answer := match Lean.Json.parse text >>= Lean.fromJson? (α := List α) with
+    | .ok actions => Lean.Json.mkObj [(\"states\", Lean.toJson (states init step actions))]
+    | .error e => Lean.Json.mkObj [(\"unread\", Lean.Json.str e)]
+  s!\"formal-trace {answer.compress}\"
+end FormalTrace";
+
+const SEARCH_IMPORT: &str = "Plausible";
+
+const ALWAYS: &str = "always";
+
+const EXPLORATION_IMPORT: &str = "Std.Data.HashSet";
+
+const EXPLORATION_MARK: &str = "formal-bounded";
+
+/// How many states a walk in the interpreter visits.
+pub const STATE_BUDGET: u32 = 100_000;
+
+/// How many states a native walk visits when the spec defines no `states`.
+pub const NATIVE_BUDGET: u32 = 2_000_000;
+
+const INDUCTION_MARK: &str = "formal-inductive";
+
+const INDUCTION_TRIES: u32 = 1_000;
+
+const SEED: u32 = 0;
+
+const TYPED_GOALS: [&str; 2] = [
+    "set_option pp.numericTypes true",
+    "set_option pp.coercions.types true",
+];
+
+const INDUCTION_HELPERS: &str = "namespace FormalInductive
+
+def search {σ α : Type} (draw : Plausible.Gen σ) (step : σ → α → σ) (actions : List α)
+    (holds : σ → Bool) (tries seed : Nat) : IO (Option (σ × α × σ) × Nat) := do
+  IO.setRandSeed seed
+  let mut held := 0
+  for i in [0:tries] do
+    let s ← Plausible.Gen.run draw (i % 100)
+    if holds s then
+      held := held + 1
+      for a in actions do
+        let t := step s a
+        if !holds t then return (some (s, a, t), held)
+  return (none, held)
+
+def report {σ α : Type} [Repr σ] [Repr α] (mark key : String) : Option (σ × α × σ) × Nat → String
+  | (some (s, a, t), _) => s!\"{mark} {key} broken\\x1f{reprStr s}\\x1f{reprStr a}\\x1f{reprStr t}\"
+  | (none, held) => s!\"{mark} {key} kept {held}\"
+
+end FormalInductive";
+
+const DEFAULT_DEPTH: &str = "10";
+
+const EXPLORATION_HELPERS: &str = "namespace FormalBounded
+
+def complete {α : Type} (actions : List α) (_ : ∀ a, a ∈ actions) : List α := actions
+
+def walk {σ α : Type} [BEq σ] [Hashable σ] (init : σ) (step : σ → α → σ) (actions : List α)
+    (holds : σ → Bool) (depth budget : Nat) (progress : Option String) :
+    Option (List α) × Array (List α) × Nat := Id.run do
+  if !holds init then return (some [], #[[]], 0)
+  let mut seen : Std.HashSet σ := (∅ : Std.HashSet σ).insert init
+  let mut found : Array (List α) := #[[]]
+  let mut frontier : Array (σ × List α) := #[(init, [])]
+  let mut completed := 0
+  for _ in [0:depth] do
+    let mut next : Array (σ × List α) := #[]
+    for (s, trace) in frontier do
+      for a in actions do
+        let t := step s a
+        if !seen.contains t then
+          seen := seen.insert t
+          found := found.push (trace ++ [a])
+          if !holds t then return (some (trace ++ [a]), found, completed)
+          if seen.size > budget then return (none, found, completed)
+          next := next.push (t, trace ++ [a])
+    completed := completed + 1
+    frontier := match progress with
+      | some mark => dbgTrace s!\"{mark} bounded {completed} {found.size}\" fun _ => next
+      | none => next
+  return (none, found, completed)
+
+def explore {σ α : Type} [BEq σ] [Hashable σ] (init : σ) (step : σ → α → σ) (actions : List α)
+    (holds : σ → Bool) (depth budget : Nat) (progress : Option String) :
+    Option (List α) × Nat × Nat :=
+  let (violation, found, completed) := walk init step actions holds depth budget progress
+  (violation, found.size, completed)
+
+def traces {σ α : Type} [BEq σ] [Hashable σ] (init : σ) (step : σ → α → σ) (actions : List α)
+    (depth budget : Nat) : List (List α) :=
+  (walk init step actions (fun _ => true) depth budget none).2.1.toList
+
+def report {α : Type} [Repr α] (mark id : String) : Option (List α) × Nat × Nat → String
+  | (some trace, _, _) => s!\"{mark} {id} falsified {reprStr trace}\"
+  | (none, states, completed) => s!\"{mark} {id} bounded {completed} {states}\"
+
+end FormalBounded";
+
+const LASSO_HELPERS: &str = r#"namespace FormalLasso
+
+structure Graph (σ α : Type) where
+  states : Array σ
+  parent : Array (Option (Nat × α))
+  edges : Array (Array (α × Nat))
+  layers : Nat
+  complete : Bool
+
+def build {σ α : Type} [BEq σ] [Hashable σ] (inits : List σ) (step : σ → α → σ)
+    (actions : List α) (depth budget : Nat) : Graph σ α := Id.run do
+  let mut index : Std.HashMap σ Nat := ∅
+  let mut states : Array σ := #[]
+  let mut frontier : Array (Nat × σ) := #[]
+  for s in inits do
+    if !index.contains s then
+      index := index.insert s states.size
+      frontier := frontier.push (states.size, s)
+      states := states.push s
+  let mut parent : Array (Option (Nat × α)) := Array.replicate states.size none
+  let mut edges : Array (Array (α × Nat)) := Array.replicate states.size #[]
+  let mut layers := 0
+  for _ in [0:depth] do
+    let mut next : Array (Nat × σ) := #[]
+    for (i, s) in frontier do
+      for a in actions do
+        let t := step s a
+        match index.get? t with
+        | some j => edges := edges.modify i (·.push (a, j))
+        | none =>
+          if states.size > budget then
+            return { states, parent, edges, layers, complete := false }
+          let j := states.size
+          index := index.insert t j
+          states := states.push t
+          parent := parent.push (some (i, a))
+          edges := (edges.modify i (·.push (a, j))).push #[]
+          next := next.push (j, t)
+    frontier := next
+    layers := layers + 1
+  return { states, parent, edges, layers, complete := frontier.isEmpty }
+
+def reach {α : Type} (edges : Array (Array (α × Nat))) (allowed : Array Bool) (sources : List Nat) :
+    Array (Option (Option (Nat × α))) × Array Nat := Id.run do
+  let mut seen : Array (Option (Option (Nat × α))) := Array.replicate edges.size none
+  let mut queue : Array Nat := #[]
+  for s in sources do
+    if allowed[s]! && seen[s]!.isNone then
+      seen := seen.set! s (some none)
+      queue := queue.push s
+  let mut head := 0
+  while head < queue.size do
+    let i := queue[head]!
+    head := head + 1
+    for (a, j) in edges[i]! do
+      if allowed[j]! && seen[j]!.isNone then
+        seen := seen.set! j (some (some (i, a)))
+        queue := queue.push j
+  return (seen, queue)
+
+def back {α : Type} (seen : Array (Option (Option (Nat × α)))) (i : Nat) : Nat × List α := Id.run do
+  let mut acc : List α := []
+  let mut j := i
+  for _ in [0:seen.size] do
+    match seen[j]? with
+    | some (some (some (k, a))) =>
+      acc := a :: acc
+      j := k
+    | _ => break
+  return (j, acc)
+
+def components {α : Type} (edges : Array (Array (α × Nat))) (allowed : Array Bool) (roots : Array Nat) :
+    Array Nat := Id.run do
+  let n := edges.size
+  let mut index : Array Nat := Array.replicate n n
+  let mut low : Array Nat := Array.replicate n n
+  let mut onStack : Array Bool := Array.replicate n false
+  let mut stack : Array Nat := #[]
+  let mut comp : Array Nat := Array.replicate n n
+  let mut counter := 0
+  let mut count := 0
+  for root in roots do
+    if index[root]! != n then continue
+    index := index.set! root counter
+    low := low.set! root counter
+    counter := counter + 1
+    stack := stack.push root
+    onStack := onStack.set! root true
+    let mut calls : Array (Nat × Nat) := #[(root, 0)]
+    while !calls.isEmpty do
+      let (v, e) := calls.back!
+      match edges[v]![e]? with
+      | some (_, w) =>
+        calls := calls.set! (calls.size - 1) (v, e + 1)
+        if !allowed[w]! then continue
+        if index[w]! == n then
+          index := index.set! w counter
+          low := low.set! w counter
+          counter := counter + 1
+          stack := stack.push w
+          onStack := onStack.set! w true
+          calls := calls.push (w, 0)
+        else if onStack[w]! then
+          low := low.set! v (min low[v]! index[w]!)
+      | none =>
+        calls := calls.pop
+        if let some (u, _) := calls.back? then
+          low := low.set! u (min low[u]! low[v]!)
+        if low[v]! == index[v]! then
+          let mut more := true
+          while more do
+            let w := stack.back!
+            stack := stack.pop
+            onStack := onStack.set! w false
+            comp := comp.set! w count
+            more := w != v
+          count := count + 1
+  return comp
+
+def search {σ α : Type} [BEq σ] [Hashable σ] [BEq α] (init : σ) (step : σ → α → σ)
+    (actions fair : List α) (start : Option (σ → Bool)) (goal : σ → Bool) (depth budget : Nat) :
+    Option (List α × List α) × Bool × Nat × Nat := Id.run do
+  if fair.any (! actions.contains ·) then return (none, false, 0, 0)
+  let g := build [init] step actions depth budget
+  let n := g.states.size
+  let good := g.states.map (! goal ·)
+  let sources := match start with
+    | none => [0]
+    | some p =>
+      let starting := g.states.map p
+      (List.range n).filter fun i => starting[i]! && good[i]!
+  let (seen, order) := reach g.edges good sources
+  let comp := components g.edges good order
+  let hops : List (α → Bool) := if fair.isEmpty then [fun _ => true] else fair.map (· == ·)
+  let mut fairComp : Array Bool := Array.replicate n true
+  for takes in hops do
+    let mut has : Array Bool := Array.replicate n false
+    for v in order do
+      for (b, w) in g.edges[v]! do
+        if comp[w]! == comp[v]! && takes b then
+          has := has.set! comp[v]! true
+    fairComp := fairComp.zipWith (· && ·) has
+  let some x := order.find? (fun i => fairComp[comp[i]!]!) | return (none, g.complete, g.layers, n)
+  let (s, toLoop) := back seen x
+  let inside := comp.map (· == comp[x]!)
+  let mut cur := x
+  let mut loop : List α := []
+  for takes in hops do
+    let (near, around) := reach g.edges inside [cur]
+    let hop := around.findSome? fun u =>
+      (g.edges[u]!.find? fun (b, w) => inside[w]! && takes b).map (u, ·)
+    if let some (u, (a, w)) := hop then
+      loop := loop ++ (back near u).2 ++ [a]
+      cur := w
+  let (near, _) := reach g.edges inside [cur]
+  return (some ((back (g.parent.map some) s).2 ++ toLoop, loop ++ (back near x).2), g.complete, g.layers, n)
+
+def answer {β : Type} (mark id : String) (found : β → String) :
+    Option β × Bool × Nat × Nat → String
+  | (some b, _, _, _) => s!"{mark} {id} {found b}"
+  | (none, true, layers, states) => s!"{mark} {id} bounded {layers} {states}"
+  | (none, false, _, _) => s!"{mark} {id} unsettled"
+
+def report {α : Type} [Repr α] (mark id : String) :
+    Option (List α × List α) × Bool × Nat × Nat → String :=
+  answer mark id fun (pre, loop) => s!"lasso\x1f{reprStr pre}\x1f{reprStr loop}"
+
+def stable {σ α : Type} [BEq σ] [Hashable σ] (inits : Option (List σ)) (step : σ → α → σ)
+    (actions : List α) (goal : σ → Bool) (depth budget : Nat) :
+    Option (σ × List α × List α) × Bool × Nat × Nat := Id.run do
+  let some inits := inits | return (none, false, 0, 0)
+  let g := build inits step actions depth budget
+  let n := g.states.size
+  let moving := g.edges.mapIdx fun i out => out.filter (·.2 != i)
+  let comp := components moving (Array.replicate n true) (Array.range n)
+  let broken := fun i => g.states[i]?.any (!goal ·) &&
+    (moving[i]!.any (comp[·.2]! == comp[i]!) || (g.complete && moving[i]!.isEmpty))
+  let some x := (List.range n).find? broken | return (none, g.complete, g.layers, n)
+  let (root, toLoop) := back (g.parent.map some) x
+  let inside := comp.map (· == comp[x]!)
+  let (near, around) := reach moving inside [x]
+  let closing := around.findSome? fun u => (moving[u]!.find? (·.2 == x)).map (u, ·.1)
+  let loop := match closing with
+    | some (u, a) => (back near u).2 ++ [a]
+    | none => actions.take 1
+  return (g.states[root]?.map (·, toLoop, loop), g.complete, g.layers, n)
+
+def reportStable {σ α : Type} [Repr σ] [Repr α] (mark id : String) :
+    Option (σ × List α × List α) × Bool × Nat × Nat → String :=
+  answer mark id fun (s, pre, loop) =>
+    s!"unstable\x1f{reprStr s}\x1f{reprStr pre}\x1f{reprStr loop}"
+
+end FormalLasso
+
+namespace FormalAll
+
+class All (α : Type) where
+  size : Nat
+  all : Unit → List α
+
+instance : All Bool := ⟨2, fun _ => [false, true]⟩
+
+instance {n : Nat} : All (Fin n) := ⟨n, fun _ => List.finRange n⟩
+
+def tables {β : Type} (values : List β) : (n : Nat) → List (Vector β n)
+  | 0 => [#v[]]
+  | n + 1 => (tables values n).flatMap fun v => values.map v.push
+
+instance {n : Nat} {β : Type} [All β] : All (Fin n → β) :=
+  ⟨All.size β ^ n, fun _ => (tables (All.all ()) n).map fun v i => v[i]⟩
+
+instance {n : Nat} {β : Type} [DecidableEq β] : DecidableEq (Fin n → β) := fun f g =>
+  decidable_of_iff (∀ i, f i = g i) ⟨funext, fun h _ => h ▸ rfl⟩
+
+instance {n : Nat} {β : Type} [Hashable β] : Hashable (Fin n → β) :=
+  ⟨fun f => hash ((List.finRange n).map f)⟩
+
+instance {n : Nat} {β : Type} [Repr β] : Repr (Fin n → β) :=
+  ⟨fun f _ => repr ((List.finRange n).map f)⟩
+
+def starts (α : Type) [All α] (initial : α → Bool) (budget : Nat) : Option (List α) :=
+  if All.size α ≤ budget then some ((All.all ()).filter initial) else none
+
+end FormalAll"#;
+
+const RANK_HELPERS: &str = r#"namespace FormalRank
+
+
+def ranks {σ α : Type} [BEq α] (g : FormalLasso.Graph σ α) (a : α) (p q : σ → Bool) :
+    Option (Array Nat) := Id.run do
+  let n := g.states.size
+  let pv := g.states.map p
+  let qv := g.states.map q
+  let live := pv.zipWith (fun a b => a && !b) qv
+  let mut weighted : Array (Array (Nat × Nat)) := Array.replicate n #[]
+  for i in [0:n] do
+    if live[i]! then
+      for (b, j) in g.edges[i]! do
+        if !qv[j]! then
+          if !pv[j]! then return none
+          weighted := weighted.modify i (·.push (if b == a then 1 else 0, j))
+  let comp := FormalLasso.components g.edges live ((Array.range n).filter (live[·]!))
+  let mut members : Array (Array Nat) := Array.replicate n #[]
+  for i in [0:n] do
+    if live[i]! then members := members.modify comp[i]! (·.push i)
+  let mut rank : Array Nat := Array.replicate n 0
+  for c in [0:n] do
+    for i in members[c]! do
+      for (w, j) in weighted[i]! do
+        if comp[j]! == c then
+          if w == 1 then return none
+        else
+          rank := rank.set! c (max rank[c]! (rank[comp[j]!]! + w))
+  return some ((Array.range n).map fun i => if live[i]! then rank[comp[i]!]! else 0)
+
+def report {σ α : Type} [Repr σ] [BEq α] (mark id : String) (g : FormalLasso.Graph σ α)
+    (fair : List α) (p : Option (σ → Bool)) (q : σ → Bool) : String := Id.run do
+  if !g.complete then return s!"{mark} {id} unranked"
+  let starts := match p with
+    | some p => [(p, false), (fun _ => true, true)]
+    | none => [(fun _ => true, false)]
+  for (start, weakened) in starts do
+    for (a, k) in fair.zipIdx do
+      if let some rank := ranks g a start q then
+        let entries := g.states.toList.zipIdx.map fun (s, i) =>
+          s!"({(repr s).pretty 1000000000}, {rank[i]!}, {(g.edges[i]!.map (·.2)).toList})"
+        return s!"{mark} {id} ranked {k} {weakened}\x1f" ++ "\x1f".intercalate entries
+  return s!"{mark} {id} unranked"
+
+end FormalRank"#;
+
+const RANK_MARK: &str = "formal-ranked";
+
+/// The most states a ranked proof covers. The kernel checks each state against each action.
+pub const RANKED_STATES: u32 = 2_000;
+
+const REACH_HELPERS: &str = r#"namespace FormalReach
+
+def graph {σ α : Type} [DecidableEq σ] [Hashable σ] (init : σ) (step : σ → α → σ)
+    (actions : List α) (depth budget : Nat) : FormalLasso.Graph σ α :=
+  @FormalLasso.build σ α instBEqOfDecidableEq _ [init] step actions depth budget
+
+def search {σ α : Type} {stated meant : Prop} [DecidableEq σ] [Hashable σ] (_ : stated = meant)
+    (init : σ) (step : σ → α → σ) (actions : List α) (every : Bool) (goal : σ → Bool)
+    (depth budget : Nat) : Option (List α) × Bool × Nat × Nat :=
+  let g := graph init step actions depth budget
+  let found := g.states.findIdx? goal
+  (found.map fun i => (FormalLasso.back (g.parent.map some) i).2, every && g.complete, g.layers,
+    g.states.size)
+
+def report {α : Type} [Repr α] (mark id : String) : Option (List α) × Bool × Nat × Nat → String
+  | (some trace, _, _, _) => s!"{mark} {id} reached {reprStr trace}"
+  | (none, settled, layers, states) => s!"{mark} {id} unreached {settled} {layers} {states}"
+
+def idle {σ α : Type} [DecidableEq σ] [Hashable σ] (init : σ) (step : σ → α → σ)
+    (actions : List α) (depth budget : Nat) : List α × Nat × Nat :=
+  let g := graph init step actions depth budget
+  (actions.filter fun a => g.states.all fun s => decide (step s a = s), g.layers, g.states.size)
+
+def reportIdle {α : Type} [Repr α] (mark id : String) : List α × Nat × Nat → String
+  | (still, layers, states) =>
+    s!"{mark} {id} idle {layers} {states}" ++ String.join (still.map fun a => "\x1f" ++ reprStr a)
+
+end FormalReach"#;
+
+const IDLE: &str = "step";
+
+const FINITE_MODULE: &str = "FormalFinite";
+
+const LEARN_MODULE: &str = "FormalLearn";
+
+const RUNTIME_SIZE: &str = "initialize FormalFinite.input : String ← do
+  match ← IO.getEnv \"FORMAL_INPUT\" with
+  | some path => IO.FS.readFile path
+  | none => return \"\"
+def FormalFinite.lines : List String := FormalFinite.input.splitOn \"\\n\"
+def FormalFinite.words : List String := (FormalFinite.lines.headD \"\").splitOn \" \"
+def FormalFinite.size : Nat := ((FormalFinite.words.getD 1 \"\").toNat?).getD 2";
+
+const LEARN_MARK: &str = "formal-learned";
+
+const LEARNED: &str = "formal_learned";
+
+const FINITE_MARK: &str = "formal-finite";
+
+const FINITE_BUDGET: u32 = 30_000;
+
+const FINITE_DEPTH: u32 = 12;
+
+const LEARN_VARS: u32 = 2;
+
+const LEARN_STATES: u32 = 3_000;
+
+const CHECK_STATES: u32 = 500;
+
+const CHOOSE_STATES: u32 = 1_500;
+
+const NEAR_STATES: u32 = 20_000;
+
+const DRAWN_STATES: u32 = 30_000;
+
+const BLOCK_STATES: u32 = 1_500;
+
+const LEARN_LITERALS: u32 = 5;
+
+const LEARN_ROUNDS: u32 = 14;
+
+const LAYERS: u32 = 10;
+
+const LEVEL_STATES: u32 = 1_500;
+
+const LAYER_DRAWN: u32 = 120_000;
+
+const LAYER_STATES: u32 = 4_000;
+
+const LAYER_LITERALS: u32 = 4;
+
+const STEP: &str = "formal_step";
+
+const START: &str = "formal_start";
+
+const GROUND: &str = "FormalGround";
+
+const INDUCTION_HEARTBEATS: u32 = 2_000_000;
+
+const MEMORY: &str = "set_option formal.memory \"\"";
+
+const START_FIRST: &str = "(simp; done) | (decide; done) | ";
+
+const CHEAP: &str = "assumption | (grind; done) | (omega; done)";
+
+const HEAVY: &str = "(intros; formal_ground; grind (splits := 20); done) | (intros; formal_negate; formal_ground; grind (splits := 20); done) | (intros; grind [FormalGround.majorities_meet]; done)";
+
+const SEARCH_HELPERS: &str = "namespace FormalRefute
+open Plausible
+
+scoped instance (priority := high) {n : String} {p : Prop} [h : Decidable p] :
+    Decidable (NamedBinder n p) := h
+
+scoped instance (priority := high) {α : Type u} {l : List α} {p : α → Prop} [DecidablePred p]
+    {n : String} : Decidable (∀ x, NamedBinder n (x ∈ l → p x)) :=
+  inferInstanceAs (Decidable (∀ x, x ∈ l → p x))
+
+def boundedRun {α : Type u} [Repr α] {β : α → Prop} [∀ x, Testable (β x)] (var : String)
+    (cfg : Configuration) (min : Bool) : (l : List α) → Gen (TestResult (∀ x, x ∈ l → β x))
+  | [] => pure (.success (PSum.inr (fun _ h => nomatch h)))
+  | x :: xs => do
+    match ← Testable.runProp (β x) cfg min with
+    | .failure h msgs n =>
+      pure (.failure (fun all => h (all x List.mem_cons_self)) (s!\"{var} := {repr x}\" :: msgs) n)
+    | _ =>
+      match ← boundedRun var cfg min xs with
+      | .failure h msgs n =>
+        pure (.failure (fun all => h (fun y hy => all y (List.mem_cons_of_mem _ hy))) msgs n)
+      | _ => pure (.success (PSum.inl ()))
+
+scoped instance (priority := high) {α : Type u} [Repr α] {l : List α} {β : α → Prop}
+    [∀ x, Testable (β x)] {n n' : String} :
+    Testable (NamedBinder n (∀ x, NamedBinder n' (x ∈ l → β x))) where
+  run cfg min := boundedRun n cfg min l
+
+def withSamples {α : Type} [Arbitrary α] (samples : List α) : Gen α :=
+  Gen.frequency Arbitrary.arbitrary
+    [(1, Arbitrary.arbitrary), (1, Gen.oneOfWithDefault Arbitrary.arbitrary (samples.map pure))]
+
+end FormalRefute";
+
+const COUNTEREXAMPLE_MARK: &str = "Found a counter-example!";
+
+const GAVE_UP_MARK: &str =
+    "Gave up after failing to generate values that fulfill the preconditions";
+
+/// A Lean file that defines the code's model and states its properties.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct LeanSpec {
+    /// The spec's file, then each spec file it imports, in the order formal reads them. formal's
+    /// own library is not among them.
+    pub files: Vec<PathBuf>,
+    /// What Lean reads, which is also what the cache keys digest: the specs it
+    /// imports, then the spec, under one header of their imports. The spec as it
+    /// was read when it imports no spec.
+    pub source: String,
+    /// The namespace that holds the definitions and the properties.
+    pub namespace: String,
+    /// The id of each `def <name> : Prop`, as `<namespace>.<name>`, in the spec's order.
+    pub properties: Vec<String>,
+    /// The functions whose doc comment names the code they describe, in the spec's order.
+    pub compared: Vec<Compared>,
+    /// The types the spec lists samples of, as `def <Type>.samples`, in name order.
+    pub sampled: Vec<String>,
+    /// The state machine the spec describes with `init` and `step`, when it has one.
+    pub machine: Option<Machine>,
+    /// Each `def` and `abbrev` in the spec's namespace and in the specs it imports, with the ones
+    /// formal adds to a machine, under the name Lean gives it, in name order.
+    pub definitions: Vec<String>,
+    closing: Vec<String>,
+}
+
+/// A state machine: an `init : <State>`, a `step`, and at least one invariant, liveness
+/// property or reachability property.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Machine {
+    /// Each `def <name> : <State> → Prop` or `def <name> (<s> : <State>) : Prop`, in the
+    /// spec's order.
+    pub invariants: Vec<String>,
+    /// Each `inductive` and `structure` the spec defines, in the spec's order.
+    pub types: Vec<String>,
+    /// Each class the spec derives for one of `types`, as the type and the class's last name.
+    pub derived: Vec<(String, String)>,
+    /// The actions the bounded check tries at each step. Nothing when there is neither
+    /// a list of constructors nor samples.
+    pub actions: Option<Actions>,
+    /// How deep the bounded check explores: the spec's `depth`, or the default.
+    pub depth: String,
+    /// How many states a native walk visits: the spec's `states`, or [`NATIVE_BUDGET`].
+    pub states: u32,
+    /// Each property written as `Temporal.leadsTo` or `Temporal.eventually` over the
+    /// spec's `init` and `step`, under fairness alone, in the spec's order.
+    pub liveness: Vec<Liveness>,
+    /// Each property written as `Temporal.reachable` over the spec's `init` and `step`, with
+    /// its goal, in the spec's order.
+    pub reachable: Vec<(String, Predicate)>,
+    /// Each property written as `Temporal.stable` over the spec's `step`, in the spec's order.
+    pub stable: Vec<Stable>,
+    /// The type of the states, as the spec writes it after `init` or in `step`.
+    pub state: String,
+    /// Whether the spec defines `init`, where the walks of invariants, liveness and
+    /// reachability start.
+    pub init: bool,
+    /// Whether `step` is computable, so that Lean can run the machine.
+    pub computable: bool,
+    /// The type of the actions, when the spec names it.
+    pub action: Option<String>,
+}
+
+/// A liveness property the lasso check can refute.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Liveness {
+    /// The property's name in the spec.
+    pub name: String,
+    /// The actions the property assumes fair, as the spec writes them.
+    pub fair: Vec<String>,
+    /// Where the property starts: `p` of `leadsTo`, nothing for `eventually`.
+    pub start: Option<Predicate>,
+    /// What must follow: `q` of `leadsTo`, or of `eventually`.
+    pub goal: Predicate,
+}
+
+/// The ranks the walk found for a liveness property: which fair action lowers them, and for
+/// each reached state, in the walk's order, the state, its rank and the index of its
+/// successor by each action.
+#[derive(Clone, Debug, Eq, PartialEq, serde::Deserialize, serde::Serialize)]
+pub struct Ranking {
+    /// The place of the fair action in the property's list of fair actions.
+    pub fair: usize,
+    /// Whether the ranks hold from every state rather than from those where the property
+    /// starts, so that the proof narrows them to its start.
+    pub weakened: bool,
+    /// One Lean term per state: `(<state>, <rank>, [<successors>])`.
+    pub entries: Vec<String>,
+}
+
+impl Ranking {
+    /// How many pairs of a state and an action the kernel checks.
+    #[must_use]
+    pub fn pairs(&self) -> u32 {
+        let actions = self
+            .entries
+            .first()
+            .and_then(|entry| entry.rsplit_once('['))
+            .map_or(1, |(_, successors)| successors.matches(',').count() + 1);
+        u32::try_from(self.entries.len() * actions).unwrap_or(u32::MAX)
+    }
+}
+
+/// The ranks of the liveness property `id` in what the ranking file printed.
+#[must_use]
+pub fn read_ranking(id: &str, printed: &[&str]) -> Option<Ranking> {
+    let mark = format!("{RANK_MARK} {id} ranked ");
+    let line = printed.iter().find_map(|line| line.strip_prefix(&mark))?;
+    let mut fields = line.trim_end().split('\u{1f}');
+    let (fair, weakened) = fields.next()?.split_once(' ')?;
+    let fair = fair.parse().ok()?;
+    let weakened = weakened.parse().ok()?;
+    let entries: Vec<String> = fields.map(str::to_string).collect();
+    (!entries.is_empty()).then_some(Ranking {
+        fair,
+        weakened,
+        entries,
+    })
+}
+
+/// How a proof takes the fair action at `at` from the property's assumption, and a run that
+/// satisfies the assumption.
+fn fair_terms(fair: &[String], at: usize) -> Option<(String, String)> {
+    let rest = ".2".repeat(at);
+    let projection = if at + 1 == fair.len() {
+        format!("h{rest}")
+    } else {
+        format!("h{rest}.1")
+    };
+    let (first, others) = fair.split_first()?;
+    let possible = if others.is_empty() {
+        format!("⟨fun _ => {first}, Temporal.fair_constant _⟩")
+    } else {
+        let others = others.join(", ");
+        let each: Vec<String> = fair
+            .iter()
+            .map(|action| format!("Temporal.fair_cycle {first} [{others}] {action} (by simp)"))
+            .collect();
+        format!("⟨Temporal.cycle {first} [{others}], {}⟩", each.join(", "))
+    };
+    Some((projection, possible))
+}
+
+fn braun(entries: &[String], at: &[usize]) -> String {
+    let Some((first, rest)) = at.split_first() else {
+        return ".leaf".to_string();
+    };
+    let odd: Vec<usize> = rest.iter().step_by(2).copied().collect();
+    let even: Vec<usize> = rest.iter().skip(1).step_by(2).copied().collect();
+    format!(
+        "(.node {} {} {})",
+        braun(entries, &odd),
+        entries[*first],
+        braun(entries, &even)
+    )
+}
+
+/// A property that `goal` comes to hold for good, from each state where `initial` holds.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Stable {
+    /// The property's name in the spec.
+    pub name: String,
+    /// Which states a run starts from.
+    pub initial: Predicate,
+    /// What holds for good on each run, after some point.
+    pub goal: Predicate,
+}
+
+/// A state predicate a liveness property names.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum Predicate {
+    /// A definition of the spec, by its name in the namespace.
+    Named(String),
+    /// A term in parentheses, as the spec writes it.
+    Term(String),
+}
+
+impl Predicate {
+    fn meant(&self, namespace: &str) -> String {
+        match self {
+            Self::Term(term) => term.clone(),
+            Self::Named(name) => format!("{namespace}.{name}"),
+        }
+    }
+}
+
+/// Where the bounded check takes its actions from.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum Actions {
+    /// Every constructor of the action type, none taking an argument, as a Lean list.
+    /// Lean proves the list complete before the check uses it.
+    Constructors(String),
+    /// The spec's `<Action>.samples`.
+    Samples(String),
+}
+
+impl Actions {
+    fn expression(&self) -> String {
+        match self {
+            Self::Constructors(_) => self.complete(),
+            Self::Samples(samples) => samples.clone(),
+        }
+    }
+
+    fn complete(&self) -> String {
+        format!("(FormalBounded.complete {} {})", self.list(), self.proof())
+    }
+
+    fn list(&self) -> &str {
+        match self {
+            Self::Constructors(list) | Self::Samples(list) => list,
+        }
+    }
+
+    fn proof(&self) -> String {
+        match self {
+            Self::Constructors(_) => "(by intro a; cases a <;> simp)".to_string(),
+            Self::Samples(samples) => format!("(by intro a; cases a <;> simp [{samples}])"),
+        }
+    }
+}
+
+/// What the induction test found for one invariant, or for several together.
+#[derive(Clone, Debug, Eq, PartialEq, serde::Deserialize, serde::Serialize)]
+pub enum Inductive {
+    /// A state where the invariants hold, an action, and the state after it, where they do not.
+    Broken {
+        /// The state, as Lean prints it.
+        state: String,
+        /// The action, as Lean prints it.
+        action: String,
+        /// The state after the action, as Lean prints it.
+        next: String,
+    },
+    /// The invariants held in some drawn states, and no action from them broke them.
+    Kept,
+}
+
+/// The file that tests induction, and the invariants each of its tests covers.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Induction {
+    /// The file, ready for Lean.
+    pub lean_code: String,
+    /// The properties each test covers, in order: each one alone, then all of them
+    /// when there is more than one.
+    pub groups: Vec<Vec<String>>,
+}
+
+/// What the bounded check found for one invariant.
+#[derive(Clone, Debug, Eq, PartialEq, serde::Deserialize, serde::Serialize)]
+pub enum Explored {
+    /// A shortest list of actions after which the invariant does not hold.
+    Falsified(String),
+    /// A run the liveness property fails on: these actions, then the loop forever.
+    Lasso {
+        /// The actions to the loop, as Lean prints them.
+        prefix: String,
+        /// The actions the loop repeats, as Lean prints them.
+        cycle: String,
+    },
+    /// A run from `start` on which a stable property fails again and again: these actions,
+    /// then the loop forever.
+    Unstable {
+        /// The state the run starts from, as Lean prints it.
+        start: String,
+        /// The actions to the loop, as Lean prints them.
+        prefix: String,
+        /// The actions the loop repeats, as Lean prints them.
+        cycle: String,
+    },
+    /// A liveness property the check did not refute on a walk that missed part of the
+    /// machine: cut at its depth or its state budget, or without a fair action.
+    Unsettled,
+    /// A shortest list of actions to a state the reachability property asks for.
+    Reached(String),
+    /// No state the walk reached satisfies the reachability property.
+    Unreached {
+        /// Whether the walk reached every state, with every action.
+        settled: bool,
+        /// How deep the check explored.
+        depth: u32,
+        /// How many distinct states it reached.
+        states: u32,
+    },
+    /// The actions that change no state the walk reached.
+    Idle {
+        /// The actions, as Lean prints them.
+        actions: Vec<String>,
+        /// How deep the check explored.
+        depth: u32,
+        /// How many distinct states it reached.
+        states: u32,
+    },
+    /// The invariant holds in every state reached within `depth` actions, or the
+    /// liveness property holds on every reachable state.
+    Bounded {
+        /// How deep the check explored.
+        depth: u32,
+        /// How many distinct states it reached.
+        states: u32,
+    },
+}
+
+impl Explored {
+    /// Whether the interpreter's state budget may have stopped the walk that gave this answer,
+    /// so that a native walk could answer more.
+    #[must_use]
+    pub fn cut(&self) -> bool {
+        match self {
+            Self::Unsettled => true,
+            Self::Bounded { states, .. }
+            | Self::Unreached { states, .. }
+            | Self::Idle { states, .. } => *states > STATE_BUDGET,
+            _ => false,
+        }
+    }
+}
+
+/// An invariant the bounded check found to hold in every state up to its depth.
+#[derive(Clone, Debug, Eq, PartialEq, serde::Deserialize, serde::Serialize)]
+pub struct Bound {
+    /// The property, as `<namespace>.<name>.always`.
+    pub id: String,
+    /// How deep the check explored.
+    pub depth: u32,
+    /// How many distinct states it reached.
+    pub states: u32,
+}
+
+/// The file that explores a machine to a bound, and the id each of its lines answers.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Exploration {
+    /// The file, ready for Lean.
+    pub lean_code: String,
+    /// The property each exploration answers, in order.
+    pub ids: Vec<String>,
+}
+
+impl Machine {
+    fn runs(&self) -> bool {
+        !self.invariants.is_empty()
+    }
+
+    /// What formal adds after the spec: `run`, and one property per invariant.
+    fn definitions(&self, namespace: &str) -> String {
+        let noncomputable = if self.computable {
+            ""
+        } else {
+            "noncomputable "
+        };
+        let mut lines = vec![format!(
+            "{noncomputable}def _root_.{namespace}.run := List.foldl _root_.{namespace}.step _root_.{namespace}.init"
+        )];
+        lines.extend(self.invariants.iter().map(|invariant| {
+            format!(
+                "def _root_.{namespace}.{invariant}.{ALWAYS} : Prop := \
+                 ∀ actions, _root_.{namespace}.{invariant} (_root_.{namespace}.run actions)"
+            )
+        }));
+        lines.join("\n")
+    }
+}
+
+/// A property the search found a counterexample to.
+#[derive(Clone, Debug, Eq, PartialEq, serde::Deserialize, serde::Serialize)]
+pub struct Refutation {
+    /// The property, as `<namespace>.<name>`.
+    pub id: String,
+    /// The value of each variable, as Plausible prints it.
+    pub counterexample: Vec<String>,
+    /// What does not hold for those values.
+    pub issue: String,
+}
+
+/// What Lean said on the line of one search.
+#[derive(Clone, Debug, Eq, PartialEq, serde::Deserialize, serde::Serialize)]
+#[serde(tag = "answer")]
+pub enum Answer {
+    /// Lean said nothing, because the search never ran.
+    Silent,
+    /// The search ran and found no counterexample.
+    Unrefuted,
+    /// The search found a counterexample.
+    Refuted(Refutation),
+    /// A hypothesis failed on each input the search drew.
+    Vacuous,
+}
+
+/// A proof by induction, and the lines where its theorems start.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct InductiveProof {
+    /// The proof, without the spec.
+    pub lean_code: String,
+    /// The line where the theorems of each invariant start.
+    pub starts: Vec<u32>,
+    /// The line where the proofs of the properties start.
+    pub results: u32,
+}
+
+/// The file that searches properties for a counterexample, and the line of each search.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Search {
+    /// The file, ready for Lean.
+    pub lean_code: String,
+    /// Each property, and the line that searches it.
+    pub lines: Vec<(String, u32)>,
+}
+
+/// A function of the spec that names the code it describes.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Compared {
+    /// The function, as `<namespace>.<name>`.
+    pub function: String,
+    /// What the `code:` line of its doc comment says.
+    pub code: String,
+}
+
+/// The inputs of a compared function, and the spec's answer to each.
+#[derive(Clone, Debug, PartialEq, serde::Deserialize, serde::Serialize)]
+pub struct Evaluated {
+    /// The function, as `<namespace>.<name>`.
+    pub function: String,
+    /// What the `code:` line of its doc comment says.
+    pub code: String,
+    /// The inputs, as JSON.
+    pub inputs: Vec<serde_json::Value>,
+    /// The spec's answer to each input, in the same order.
+    pub answers: Vec<serde_json::Value>,
+}
+
+/// A compared function with one operation or numeral changed, and its answers on the inputs.
+#[derive(Clone, Debug, PartialEq, serde::Deserialize, serde::Serialize)]
+pub struct Mutant {
+    /// The function, as `<namespace>.<name>`.
+    pub function: String,
+    /// Which change, counted from 0 in the function.
+    pub index: u32,
+    /// The change, such as "`Int.fmod` for `%`".
+    pub said: String,
+    /// The answer of the changed function to each input.
+    pub answers: Vec<serde_json::Value>,
+}
+
+/// Advice about one function or property of the spec, which fails nothing.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub struct Advice {
+    /// The function or the property.
+    pub subject: String,
+    /// What formal found.
+    pub said: String,
+}
+
+/// What the mutation file printed.
+#[derive(Clone, Debug, PartialEq, serde::Deserialize, serde::Serialize)]
+pub struct Mutation {
+    /// Each mutant that ran, in the order Lean printed them.
+    pub mutants: Vec<Mutant>,
+    /// Each operation of a compared function that Lean defines where the code may not.
+    pub lints: Vec<Advice>,
+}
+
+/// The first input on which the code and the spec disagree.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Difference {
+    /// The function, as `<namespace>.<name>`.
+    pub function: String,
+    /// The input.
+    pub input: serde_json::Value,
+    /// What the spec answers.
+    pub spec: serde_json::Value,
+    /// What the code answers.
+    pub code: serde_json::Value,
+}
+
+impl Evaluated {
+    /// The first input whose answer from the code is not the spec's answer.
+    #[must_use]
+    pub fn first_difference(&self, code: &[serde_json::Value]) -> Option<Difference> {
+        self.inputs
+            .iter()
+            .zip(&self.answers)
+            .zip(code)
+            .find(|((_, spec), code)| spec != code)
+            .map(|((input, spec), code)| Difference {
+                function: self.function.clone(),
+                input: input.clone(),
+                spec: spec.clone(),
+                code: code.clone(),
+            })
+    }
+}
+
+/// A proof put after the spec it proves, ready for Lean.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Composed {
+    /// The file to check.
+    pub lean_code: String,
+    offset: u32,
+    proof_lines: u32,
+}
+
+impl Composed {
+    /// The file up to the proof: the header, the spec and the check that the property exists.
+    #[must_use]
+    pub fn before_proof(&self) -> String {
+        let lines: Vec<&str> = self.lean_code.split('\n').collect();
+        lines[..lines.len().min(self.offset as usize)].join("\n")
+    }
+
+    /// The line of the proof that a line of the composed file came from.
+    #[must_use]
+    pub fn proof_line(&self, line: u32) -> Option<u32> {
+        line.checked_sub(self.offset)
+            .filter(|&proof_line| proof_line >= 1 && proof_line <= self.proof_lines)
+    }
+}
+
+const IDENTIFIER: &str = r"[\p{L}_][\p{L}\p{N}_'!?]*";
+
+fn pattern(cell: &'static OnceLock<Regex>, source: impl FnOnce() -> String) -> &'static Regex {
+    cell.get_or_init(|| Regex::new(&source()).expect("the pattern is built from literals"))
+}
+
+fn namespace_pattern() -> &'static Regex {
+    static PATTERN: OnceLock<Regex> = OnceLock::new();
+    pattern(&PATTERN, || {
+        format!(r"^\s*namespace\s+({IDENTIFIER}(?:\.{IDENTIFIER})*)\s*$")
+    })
+}
+
+fn section_pattern() -> &'static Regex {
+    static PATTERN: OnceLock<Regex> = OnceLock::new();
+    pattern(&PATTERN, || {
+        format!(
+            r"^\s*(?:@\[[^\]]*\]\s*)?(?:public\s+)?(?:noncomputable\s+)?section(?:\s+({IDENTIFIER}(?:\.{IDENTIFIER})*))?\s*$"
+        )
+    })
+}
+
+struct Scopes {
+    namespaces: Vec<String>,
+    blocks: Vec<(String, usize, usize)>,
+    closing: Vec<String>,
+}
+
+fn scopes(masked: &str) -> Scopes {
+    let mut namespaces: Vec<String> = Vec::new();
+    let mut blocks: Vec<(String, usize, usize)> = Vec::new();
+    let mut open: Option<(String, usize)> = None;
+    let mut scopes: Vec<String> = Vec::new();
+    let mut offset = 0;
+    for line in masked.split_inclusive('\n') {
+        let line_code = line.trim_end();
+        if let Some(found) = namespace_pattern().captures(line_code) {
+            let namespace = found[1].to_string();
+            if !namespaces.contains(&namespace) {
+                namespaces.push(namespace.clone());
+            }
+            open = Some((namespace, offset));
+            scopes.clear();
+        } else if let Some(found) = section_pattern().captures(line_code) {
+            scopes.push(closer(found.get(1)));
+        } else if mutual_pattern().is_match(line_code) {
+            scopes.push(closer(None));
+        } else if let Some(found) = scope_end_pattern().captures(line_code) {
+            if scopes.last() == Some(&closer(found.get(1))) {
+                scopes.pop();
+            } else if let Some((namespace, start)) = open
+                .take_if(|(open, _)| Some(open.as_str()) == found.get(1).map(|name| name.as_str()))
+            {
+                blocks.push((namespace, start, offset));
+            }
+        }
+        offset += line.len();
+    }
+    let mut closing: Vec<String> = Vec::new();
+    if let Some((namespace, start)) = open {
+        blocks.push((namespace.clone(), start, masked.len()));
+        closing.extend(scopes.into_iter().rev());
+        closing.push(format!("end {namespace}"));
+    }
+    Scopes {
+        namespaces,
+        blocks,
+        closing,
+    }
+}
+
+fn mutual_pattern() -> &'static Regex {
+    static PATTERN: OnceLock<Regex> = OnceLock::new();
+    pattern(&PATTERN, || r"^\s*mutual\s*$".to_string())
+}
+
+fn closer(name: Option<regex::Match<'_>>) -> String {
+    name.map_or_else(
+        || "end".to_string(),
+        |name| format!("end {}", name.as_str()),
+    )
+}
+
+fn scope_end_pattern() -> &'static Regex {
+    static PATTERN: OnceLock<Regex> = OnceLock::new();
+    pattern(&PATTERN, || {
+        format!(r"^\s*end(?:\s+({IDENTIFIER}(?:\.{IDENTIFIER})*))?\s*$")
+    })
+}
+
+fn identifier_pattern() -> &'static Regex {
+    static PATTERN: OnceLock<Regex> = OnceLock::new();
+    pattern(&PATTERN, || format!(r"^{IDENTIFIER}$"))
+}
+
+fn prop_definition_pattern() -> &'static Regex {
+    static PATTERN: OnceLock<Regex> = OnceLock::new();
+    pattern(&PATTERN, || {
+        r"\b(def|abbrev)\s+([^\s:]+)\s*:\s*Prop\s*:=".to_string()
+    })
+}
+
+macro_rules! command_prefix {
+    () => {
+        r"(?:(?:open|set_option)\s+[^\n]*?\s+in\s+)*"
+    };
+}
+
+const COMMAND_PREFIX: &str = command_prefix!();
+
+const COMMAND_START: &str = r"(?m)(?:^|\s)";
+
+const DEFINITION: &str = concat!(
+    command_prefix!(),
+    r"(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|partial)\s+)*(?:def|abbrev)\s+"
+);
+
+fn command_prefix_pattern() -> &'static Regex {
+    static PATTERN: OnceLock<Regex> = OnceLock::new();
+    pattern(&PATTERN, || format!(r"\A[ \t]*{COMMAND_PREFIX}\z"))
+}
+
+const THEOREM: &str = concat!(
+    command_prefix!(),
+    r"(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|nonrec)\s+)*(?:theorem|lemma)\s+"
+);
+
+fn theorem_pattern() -> &'static Regex {
+    static PATTERN: OnceLock<Regex> = OnceLock::new();
+    pattern(&PATTERN, || {
+        format!(r"{COMMAND_START}{THEOREM}({IDENTIFIER}(?:\.{IDENTIFIER})*)")
+    })
+}
+
+fn definition_pattern() -> &'static Regex {
+    static PATTERN: OnceLock<Regex> = OnceLock::new();
+    pattern(&PATTERN, || {
+        format!(r"{COMMAND_START}{DEFINITION}({IDENTIFIER}(?:\.{IDENTIFIER})*)")
+    })
+}
+
+fn doc_comment_pattern() -> &'static Regex {
+    static PATTERN: OnceLock<Regex> = OnceLock::new();
+    pattern(&PATTERN, || r"(?s)/--(.*?)-/".to_string())
+}
+
+fn documented_pattern() -> &'static Regex {
+    static PATTERN: OnceLock<Regex> = OnceLock::new();
+    pattern(&PATTERN, || {
+        format!(r"\A\s*{DEFINITION}({IDENTIFIER}(?:\.{IDENTIFIER})*)")
+    })
+}
+
+fn code_line_pattern() -> &'static Regex {
+    static PATTERN: OnceLock<Regex> = OnceLock::new();
+    pattern(&PATTERN, || {
+        r"(?m)^[ \t]*code:[ \t]*(\S[^\n]*?)[ \t]*$".to_string()
+    })
+}
+
+fn definitions<'a>(code: &'a str, blocks: &[(String, usize, usize)]) -> HashMap<&'a str, bool> {
+    definition_pattern()
+        .captures_iter(code)
+        .filter_map(|found| {
+            Some((
+                found.get(1)?.as_str(),
+                in_block(blocks, found.get(0)?.start()),
+            ))
+        })
+        .collect()
+}
+
+fn in_block(blocks: &[(String, usize, usize)], at: usize) -> bool {
+    blocks
+        .iter()
+        .any(|(_, start, end)| *start <= at && at < *end)
+}
+
+fn init_pattern() -> &'static Regex {
+    static PATTERN: OnceLock<Regex> = OnceLock::new();
+    pattern(&PATTERN, || {
+        format!(r"{COMMAND_START}{DEFINITION}init\s*:\s*({IDENTIFIER})\s*(?::=|where)")
+    })
+}
+
+fn declared_type_pattern() -> &'static Regex {
+    static PATTERN: OnceLock<Regex> = OnceLock::new();
+    pattern(&PATTERN, || {
+        format!(r"(?m)^[ \t]*(?:inductive|structure)\s+({IDENTIFIER})")
+    })
+}
+
+fn derived(code: &str, types: &[String], namespace: &str) -> Vec<(String, String)> {
+    static NEXT: OnceLock<Regex> = OnceLock::new();
+    static CLAUSE: OnceLock<Regex> = OnceLock::new();
+    static STANDALONE: OnceLock<Regex> = OnceLock::new();
+    let next = pattern(&NEXT, || {
+        r"(?m)^[ \t]*(?:(?:private|protected|noncomputable|partial|unsafe)\s+)*(?:inductive|structure|class|def|abbrev|theorem|instance|namespace|end|section|open|deriving[ \t]+instance|@\[|#)\b"
+            .to_string()
+    });
+    let clause = pattern(&CLAUSE, || r"(?m)\bderiving[ \t]+([^\n]+)$".to_string());
+    let standalone = pattern(&STANDALONE, || {
+        r"(?m)^[ \t]*deriving[ \t]+instance[ \t]+([^\n]+?)[ \t]+for[ \t]+([^\n]+)$".to_string()
+    });
+    let last = |name: &str| {
+        name.trim()
+            .rsplit('.')
+            .next()
+            .unwrap_or_default()
+            .to_string()
+    };
+    let split = |list: &str| -> Vec<String> { list.split(',').map(last).collect() };
+    let mut found = Vec::new();
+    for declared in types {
+        let header = Regex::new(&format!(
+            r"(?m)^[ \t]*(?:inductive|structure)\s+{}\b",
+            regex::escape(declared)
+        ))
+        .expect("the pattern is built from an identifier");
+        let Some(start) = header.find(code) else {
+            continue;
+        };
+        let rest = &code[start.end()..];
+        let body = &rest[..next.find(rest).map_or(rest.len(), |end| end.start())];
+        for classes in clause.captures_iter(body) {
+            found.extend(
+                split(&classes[1])
+                    .into_iter()
+                    .map(|class| (declared.clone(), class)),
+            );
+        }
+    }
+    for line in standalone.captures_iter(code) {
+        for named in line[2].split(',').map(str::trim) {
+            let own = named
+                .strip_prefix(&format!("{namespace}."))
+                .unwrap_or(named);
+            if let Some(declared) = types.iter().find(|declared| *declared == own) {
+                found.extend(
+                    split(&line[1])
+                        .into_iter()
+                        .map(|class| (declared.clone(), class)),
+                );
+            }
+        }
+    }
+    found
+}
+
+fn found_in_block(pattern: &Regex, code: &str, blocks: &[(String, usize, usize)]) -> bool {
+    pattern
+        .find_iter(code)
+        .any(|whole| in_block(blocks, whole.start()))
+}
+
+fn captured_in_block(
+    pattern: &Regex,
+    code: &str,
+    blocks: &[(String, usize, usize)],
+) -> Vec<String> {
+    pattern
+        .captures_iter(code)
+        .filter(|found| {
+            found
+                .get(0)
+                .is_some_and(|whole| in_block(blocks, whole.start()))
+        })
+        .map(|found| found[1].to_string())
+        .collect()
+}
+
+fn constructors(code: &str, action: &str) -> Option<Vec<String>> {
+    let header = Regex::new(&format!(
+        r"(?m)^[ \t]*inductive\s+{}(?:\s+where)?[ \t]*(.*)$",
+        regex::escape(action)
+    ))
+    .expect("the pattern is built from literals");
+    let found = header.captures(code)?;
+    let mut cases = found[1].to_string();
+    for line in code[found.get(0)?.end()..].lines().skip(1) {
+        let line = line.trim();
+        if line.is_empty() {
+            continue;
+        }
+        if !line.starts_with('|') {
+            break;
+        }
+        cases.push(' ');
+        cases.push_str(line);
+    }
+    let cases = cases.split(" deriving ").next().unwrap_or_default();
+    let names: Vec<String> = cases
+        .split('|')
+        .map(str::trim)
+        .filter(|case| !case.is_empty())
+        .map(ToString::to_string)
+        .collect();
+    let all_plain = names.iter().all(|name| identifier_pattern().is_match(name));
+    (all_plain && !names.is_empty()).then_some(names)
+}
+
+fn action_type(
+    code: &str,
+    blocks: &[(String, usize, usize)],
+    state: &str,
+    namespace: &str,
+) -> Option<String> {
+    let qualified = format!(r"((?:{IDENTIFIER}\.)*{IDENTIFIER})");
+    let arrow = Regex::new(&format!(
+        r"{COMMAND_START}{DEFINITION}step\s*(?:\(\s*{IDENTIFIER}\s*:\s*{state}\s*\)\s*)?:\s*(?:{state}\s*→\s*)?{qualified}\s*→\s*{state}"
+    ))
+    .expect("the pattern is built from literals");
+    let binders = Regex::new(&format!(
+        r"{COMMAND_START}{DEFINITION}step\s*\(\s*{IDENTIFIER}\s*:\s*{state}\s*\)\s*\(\s*{IDENTIFIER}\s*:\s*{qualified}\s*\)\s*:\s*{state}"
+    ))
+    .expect("the pattern is built from literals");
+    let action = captured_in_block(&arrow, code, blocks)
+        .into_iter()
+        .chain(captured_in_block(&binders, code, blocks))
+        .next()?;
+    let prefix = format!("{namespace}.");
+    Some(
+        action
+            .strip_prefix(&prefix)
+            .map_or(action.clone(), ToString::to_string),
+    )
+}
+
+fn computable(code: &str, blocks: &[(String, usize, usize)]) -> bool {
+    let marked = definition_pattern().captures_iter(code).any(|found| {
+        let whole = found.get(0).map_or(0..0, |whole| whole.range());
+        ["init", "step"].contains(&&found[1])
+            && in_block(blocks, whole.start)
+            && found[0].contains("noncomputable")
+    });
+    !marked && !noncomputable_section_pattern().is_match(code)
+}
+
+fn noncomputable_section_pattern() -> &'static Regex {
+    static PATTERN: OnceLock<Regex> = OnceLock::new();
+    pattern(&PATTERN, || {
+        format!(r"{COMMAND_START}noncomputable\s+section\b")
+    })
+}
+
+fn states_pattern() -> &'static Regex {
+    static PATTERN: OnceLock<Regex> = OnceLock::new();
+    pattern(&PATTERN, || {
+        format!(r"{COMMAND_START}{DEFINITION}states\s*:\s*Nat\s*:=\s*([^\n]*)")
+    })
+}
+
+fn declared_states(
+    path: &Path,
+    masked: &str,
+    blocks: &[(String, usize, usize)],
+) -> Result<u32, SpecError> {
+    let Some(value) = captured_in_block(states_pattern(), masked, blocks)
+        .into_iter()
+        .next()
+    else {
+        return Ok(NATIVE_BUDGET);
+    };
+    let value = value.trim().to_string();
+    let digits = !value.is_empty() && value.chars().all(|c| c.is_ascii_digit() || c == '_');
+    digits
+        .then(|| value.replace('_', "").parse().ok())
+        .flatten()
+        .ok_or_else(|| SpecError::States {
+            path: path.to_path_buf(),
+            value,
+        })
+}
+
+fn depth_pattern() -> &'static Regex {
+    static PATTERN: OnceLock<Regex> = OnceLock::new();
+    pattern(&PATTERN, || {
+        format!(r"{COMMAND_START}{DEFINITION}depth\s*:\s*Nat\s*:=")
+    })
+}
+
+fn machine(
+    masked: &str,
+    code: &str,
+    blocks: &[(String, usize, usize)],
+    defined: &HashMap<&str, bool>,
+    namespace: &str,
+    stated: &[(&str, usize)],
+) -> Option<Machine> {
+    if defined.get("step") != Some(&true) {
+        return None;
+    }
+    let init = captured_in_block(init_pattern(), masked, blocks)
+        .into_iter()
+        .next();
+    let written = match &init {
+        Some(state) => state.clone(),
+        None => step_state(masked, blocks)?,
+    };
+    let state = regex::escape(&written);
+    let action = action_type(masked, blocks, &state, namespace);
+    let actions = action.as_ref().and_then(|action| {
+        constructors(masked, action)
+            .map(|names| {
+                let names: Vec<String> = names
+                    .iter()
+                    .map(|name| format!("{namespace}.{action}.{name}"))
+                    .collect();
+                Actions::Constructors(format!("[{}]", names.join(", ")))
+            })
+            .or_else(|| {
+                (defined.get(format!("{action}.samples").as_str()) == Some(&true))
+                    .then(|| Actions::Samples(format!("{namespace}.{action}.samples")))
+            })
+    });
+    let depth = if found_in_block(depth_pattern(), masked, blocks) {
+        format!("{namespace}.depth")
+    } else {
+        DEFAULT_DEPTH.to_string()
+    };
+    let invariant = Regex::new(&format!(
+        r"{COMMAND_START}{DEFINITION}({IDENTIFIER})\s*(?::\s*{state}\s*→|\(\s*{IDENTIFIER}\s*:\s*{state}\s*\)\s*:)\s*Prop\s*:="
+    ))
+    .expect("the pattern is built from literals");
+    let invariants = if init.is_some() {
+        captured_in_block(&invariant, masked, blocks)
+    } else {
+        Vec::new()
+    };
+    let liveness: Vec<Liveness> = stated
+        .iter()
+        .filter_map(|(name, end)| liveness(name, declaration(code, *end), namespace))
+        .collect();
+    let reachable: Vec<(String, Predicate)> = stated
+        .iter()
+        .filter_map(|(name, end)| {
+            let goal = reachable(declaration(code, *end), namespace)?;
+            Some(((*name).to_string(), goal))
+        })
+        .collect();
+    let stable: Vec<Stable> = stated
+        .iter()
+        .filter_map(|(name, end)| stable(name, declaration(code, *end), namespace))
+        .collect();
+    if invariants.is_empty() && liveness.is_empty() && reachable.is_empty() && stable.is_empty() {
+        return None;
+    }
+    let types = captured_in_block(declared_type_pattern(), masked, blocks);
+    Some(Machine {
+        invariants,
+        derived: derived(masked, &types, namespace),
+        types,
+        actions,
+        depth,
+        states: NATIVE_BUDGET,
+        liveness,
+        reachable,
+        stable,
+        state: written,
+        init: init.is_some(),
+        computable: computable(masked, blocks),
+        action,
+    })
+}
+
+fn declaration(code: &str, from: usize) -> &str {
+    let rest = &code[from..];
+    let first = rest.find('\n').map_or(rest.len(), |index| index + 1);
+    let body: usize = rest[first..]
+        .split_inclusive('\n')
+        .take_while(|line| !ends_declaration(line))
+        .map(str::len)
+        .sum();
+    &rest[..first + body]
+}
+
+fn ends_declaration(line: &str) -> bool {
+    let line = pystr::strip(line);
+    line.starts_with('#') || declaration_start_pattern().is_match(line)
+}
+
+fn declaration_start_pattern() -> &'static Regex {
+    static PATTERN: OnceLock<Regex> = OnceLock::new();
+    pattern(&PATTERN, || {
+        r"^(?:@\[|(?:private|protected|noncomputable|partial|def|abbrev|theorem|lemma|instance|example|structure|inductive|class|namespace|section|end|open|variable|deriving|set_option|attribute|axiom|opaque|universe|mutual|notation|macro|syntax|local|scoped)\b)".to_string()
+    })
+}
+
+fn arguments(text: &str) -> Option<Vec<&str>> {
+    let mut found = Vec::new();
+    let mut depth = 0usize;
+    let mut start = None;
+    for (at, c) in text.char_indices() {
+        match c {
+            '(' | '[' | '⟨' | '{' => {
+                depth += 1;
+                start.get_or_insert(at);
+            }
+            ')' | ']' | '⟩' | '}' => depth = depth.checked_sub(1)?,
+            c if pystr::is_space(c) && depth == 0 => {
+                if let Some(begin) = start.take() {
+                    found.push(&text[begin..at]);
+                }
+            }
+            _ => {
+                start.get_or_insert(at);
+            }
+        }
+    }
+    if depth != 0 {
+        return None;
+    }
+    if let Some(begin) = start {
+        found.push(&text[begin..]);
+    }
+    Some(found)
+}
+
+fn parenthesized(argument: &str) -> Option<&str> {
+    let inner = argument.strip_prefix('(')?.strip_suffix(')')?;
+    (arguments(inner).is_some()).then_some(pystr::strip(inner))
+}
+
+fn fairness(assumed: &str) -> Option<Vec<String>> {
+    let inner = parenthesized(assumed)?;
+    if let ["Temporal.fair", action] = arguments(inner)?.as_slice() {
+        return Some(vec![(*action).to_string()]);
+    }
+    let (binder, body) = inner.strip_prefix("fun ")?.split_once("=>")?;
+    let binder = pystr::strip(binder);
+    let words = arguments(body)?;
+    if words == ["True"] {
+        return Some(Vec::new());
+    }
+    words
+        .split(|word| *word == "∧")
+        .map(|part| match part {
+            ["Temporal.fair", action, run] if *run == binder => Some((*action).to_string()),
+            _ => None,
+        })
+        .collect()
+}
+
+fn predicate(argument: &str, namespace: &str) -> Option<Predicate> {
+    if parenthesized(argument).is_some() {
+        return Some(Predicate::Term(argument.to_string()));
+    }
+    let named = argument
+        .strip_prefix(&format!("{namespace}."))
+        .unwrap_or(argument);
+    identifier_pattern()
+        .is_match(named)
+        .then(|| Predicate::Named(named.to_string()))
+}
+
+fn own(word: &str, name: &str, namespace: &str) -> bool {
+    word == name || word == format!("{namespace}.{name}")
+}
+
+fn reachable(body: &str, namespace: &str) -> Option<Predicate> {
+    let words = arguments(body)?;
+    let ["Temporal.reachable", init, step, goal] = words.as_slice() else {
+        return None;
+    };
+    (own(init, "init", namespace) && own(step, "step", namespace))
+        .then(|| predicate(goal, namespace))?
+}
+
+fn stable(name: &str, body: &str, namespace: &str) -> Option<Stable> {
+    let words = arguments(body)?;
+    let ["Temporal.stable", initial, step, goal] = words.as_slice() else {
+        return None;
+    };
+    own(step, "step", namespace).then_some(())?;
+    Some(Stable {
+        name: name.to_string(),
+        initial: predicate(initial, namespace)?,
+        goal: predicate(goal, namespace)?,
+    })
+}
+
+fn step_state(code: &str, blocks: &[(String, usize, usize)]) -> Option<String> {
+    captured_in_block(step_state_pattern(), code, blocks)
+        .into_iter()
+        .next()
+}
+
+fn step_state_pattern() -> &'static Regex {
+    static PATTERN: OnceLock<Regex> = OnceLock::new();
+    pattern(&PATTERN, || {
+        format!(
+            r"{COMMAND_START}{DEFINITION}step\s*(?:\(\s*{IDENTIFIER}\s*:|:)\s*({IDENTIFIER})\s*[)→]"
+        )
+    })
+}
+
+fn liveness(name: &str, body: &str, namespace: &str) -> Option<Liveness> {
+    let words = arguments(body)?;
+    let (init, step, assumed, start, goal) = match words.as_slice() {
+        ["Temporal.leadsTo", init, step, assumed, start, goal] => {
+            (init, step, assumed, Some(start), goal)
+        }
+        ["Temporal.eventually", init, step, assumed, goal] => (init, step, assumed, None, goal),
+        _ => return None,
+    };
+    if !own(init, "init", namespace) || !own(step, "step", namespace) {
+        return None;
+    }
+    Some(Liveness {
+        name: name.to_string(),
+        fair: fairness(assumed)?,
+        start: start.map_or(Some(None), |start| predicate(start, namespace).map(Some))?,
+        goal: predicate(goal, namespace)?,
+    })
+}
+
+fn stated_properties<'a>(
+    path: &Path,
+    masked: &'a str,
+    code: &str,
+    blocks: &[(String, usize, usize)],
+) -> Result<Vec<(&'a str, usize)>, SpecError> {
+    let mut stated = Vec::new();
+    for found in prop_definition_pattern().captures_iter(masked) {
+        let whole = found.get(0).map_or(0..0, |whole| whole.range());
+        let line_start = masked[..whole.start]
+            .rfind('\n')
+            .map_or(0, |index| index + 1);
+        let block = blocks
+            .iter()
+            .find(|(_, start, end)| *start <= whole.start && whole.start < *end);
+        let (_, [kind, name]) = found.extract();
+        let registrable = kind == "def"
+            && command_prefix_pattern().is_match(&masked[line_start..whole.start])
+            && identifier_pattern().is_match(name);
+        match block {
+            Some(_) if registrable => stated.push((name, whole.end)),
+            _ => {
+                let line_end = code[whole.end..]
+                    .find('\n')
+                    .map_or(code.len(), |index| whole.end + index);
+                return Err(SpecError::UnregisteredProperty {
+                    path: path.to_path_buf(),
+                    line: code[line_start..line_end]
+                        .split_whitespace()
+                        .collect::<Vec<_>>()
+                        .join(" "),
+                });
+            }
+        }
+    }
+    Ok(stated)
+}
+
+fn sampled_types(defined: &HashMap<&str, bool>) -> Vec<String> {
+    let mut types: Vec<String> = defined
+        .iter()
+        .filter(|(_, inside)| **inside)
+        .filter_map(|(name, _)| name.strip_suffix(".samples"))
+        .filter(|name| identifier_pattern().is_match(name))
+        .map(ToString::to_string)
+        .collect();
+    types.sort();
+    types
+}
+
+fn compared_functions(
+    path: &Path,
+    text: &str,
+    namespace: &str,
+    defined: &HashMap<&str, bool>,
+    machine: Option<&Machine>,
+) -> Result<Vec<Compared>, SpecError> {
+    let mut compared = Vec::new();
+    for found in doc_comment_pattern().captures_iter(text) {
+        let Some(code_line) = code_line_pattern().captures(&found[1]) else {
+            continue;
+        };
+        let after = found.get(0).map_or("", |whole| &text[whole.end()..]);
+        let name = documented_pattern()
+            .captures(after)
+            .and_then(|documented| documented.get(1))
+            .map(|name| name.as_str());
+        let name = match name.map(|name| (name, defined.get(name))) {
+            Some((_, None)) => continue,
+            Some((name, Some(true))) => name,
+            _ => {
+                return Err(SpecError::UncomparableCode {
+                    path: path.to_path_buf(),
+                    line: format!("code: {}", &code_line[1]),
+                });
+            }
+        };
+        if let Some(machine) = machine.filter(|_| name == "step") {
+            if machine.actions.is_none() {
+                return Err(SpecError::NoReplayActions(path.to_path_buf()));
+            }
+            compared.push(Compared {
+                function: format!("{namespace}.run"),
+                code: code_line[1].to_string(),
+            });
+            continue;
+        }
+        let function = format!("{namespace}.{name}");
+        if defined.get(format!("{name}.inputs").as_str()) != Some(&true) {
+            return Err(SpecError::NoInputs {
+                path: path.to_path_buf(),
+                function,
+            });
+        }
+        compared.push(Compared {
+            function,
+            code: code_line[1].to_string(),
+        });
+    }
+    Ok(compared)
+}
+
+const SPEC_IMPORT: &str = "Spec.";
+
+const LIBRARY_IMPORT: &str = "Formal.";
+
+const LIBRARY_PATH: &str = "<formal>";
+
+fn resolved_by_formal(module: &str) -> bool {
+    module.starts_with(SPEC_IMPORT) || module.starts_with(LIBRARY_IMPORT)
+}
+
+const LIBRARIES: [(&str, &str); 1] = [("Temporal", include_str!("../lean/Temporal.lean"))];
+
+fn imported_specs(path: &Path, text: &str) -> Result<Vec<(PathBuf, String)>, SpecError> {
+    let root = path.parent().unwrap_or(path);
+    let mut read = Vec::new();
+    visit(root, path, text, &mut vec![path.to_path_buf()], &mut read)?;
+    Ok(read)
+}
+
+fn qualified_definitions(blank: &str) -> Vec<String> {
+    qualified(blank, definition_pattern())
+}
+
+/// Each theorem and lemma `lean_code` declares, under the name Lean gives it: the namespaces it
+/// sits in, or its own name after `_root_.`.
+#[must_use]
+pub fn declared_theorems(lean_code: &str) -> Vec<String> {
+    qualified(&blank_comments(lean_code), theorem_pattern())
+}
+
+fn qualified(blank: &str, declaration: &Regex) -> Vec<String> {
+    qualified_at(blank, declaration)
+        .into_iter()
+        .map(|(name, _)| name)
+        .collect()
+}
+
+/// Each declaration `pattern` finds in `blank`, under the name Lean gives it, with the offset of
+/// the line it starts on.
+fn qualified_at(blank: &str, declaration: &Regex) -> Vec<(String, usize)> {
+    let mut open: Vec<String> = Vec::new();
+    let mut found = Vec::new();
+    let body = blank.trim_start_matches('\u{feff}');
+    let mut at = blank.len() - body.len();
+    for line in without_strings(&without_comments(body)).split_inclusive('\n') {
+        let start = at;
+        at += line.len();
+        let line = line.strip_suffix('\n').unwrap_or(line);
+        let line = line.strip_suffix('\r').unwrap_or(line);
+        if let Some(opened) = namespace_pattern().captures(line.trim_end()) {
+            open.push(opened[1].to_string());
+        } else if let Some(closed) = scope_end_pattern().captures(line.trim_end()) {
+            if open.last().map(String::as_str) == closed.get(1).map(|name| name.as_str()) {
+                open.pop();
+            }
+        } else {
+            for declared in declaration.captures_iter(line) {
+                let name = &declared[1];
+                let name = name.strip_prefix("_root_.").map_or_else(
+                    || {
+                        open.iter()
+                            .map(String::as_str)
+                            .chain([name])
+                            .collect::<Vec<_>>()
+                            .join(".")
+                    },
+                    str::to_string,
+                );
+                found.push((name, start));
+            }
+        }
+    }
+    found
+}
+
+fn named_declaration_pattern() -> &'static Regex {
+    static PATTERN: OnceLock<Regex> = OnceLock::new();
+    pattern(&PATTERN, || {
+        format!(
+            r"{COMMAND_START}(?:(?:private|protected|noncomputable|partial|unsafe)\s+)*(?:def|abbrev|theorem|lemma|structure|inductive|class|instance|axiom|opaque)\s+({IDENTIFIER}(?:\.{IDENTIFIER})*)"
+        )
+    })
+}
+
+/// Each named declaration in `text`, under the name Lean gives it, with the text it spans.
+#[must_use]
+pub fn named_declarations(text: &str) -> Vec<(String, &str)> {
+    let blank = blank_comments(text);
+    qualified_at(&blank, named_declaration_pattern())
+        .into_iter()
+        .map(|(name, at)| {
+            let span = declaration(&blank, at).trim_end().len();
+            (name, text.get(at..at + span).unwrap_or_default())
+        })
+        .collect()
+}
+
+fn visit(
+    root: &Path,
+    path: &Path,
+    text: &str,
+    importing: &mut Vec<PathBuf>,
+    read: &mut Vec<(PathBuf, String)>,
+) -> Result<(), SpecError> {
+    for import in imports(text.trim_start_matches('\u{feff}')) {
+        let library = import.module.strip_prefix(LIBRARY_IMPORT);
+        let imported = match (library, import.module.strip_prefix(SPEC_IMPORT)) {
+            (Some(name), _) => Path::new(LIBRARY_PATH).join(format!("{name}.lean")),
+            (None, Some(name)) => root.join(format!("{}.lean", name.replace('.', "/"))),
+            (None, None) => continue,
+        };
+        if read.iter().any(|(done, _)| *done == imported) {
+            continue;
+        }
+        if let Some(name) = library {
+            let Some((_, library_text)) = LIBRARIES.iter().find(|(known, _)| *known == name) else {
+                let known: Vec<String> = LIBRARIES
+                    .iter()
+                    .map(|(known, _)| format!("`{LIBRARY_IMPORT}{known}`"))
+                    .collect();
+                return Err(SpecError::NoSuchLibrary {
+                    spec: path.to_path_buf(),
+                    import: import.module.clone(),
+                    known: known.join(", "),
+                });
+            };
+            read.push((imported, (*library_text).to_string()));
+            continue;
+        }
+        if let Some(start) = importing.iter().position(|seen| *seen == imported) {
+            let chain: Vec<String> = importing[start..]
+                .iter()
+                .chain(std::iter::once(&imported))
+                .map(|step| step.display().to_string())
+                .collect();
+            return Err(SpecError::ImportCycle {
+                chain: chain.join(" → "),
+            });
+        }
+        let imported_text = fs::read_to_string(&imported).map_err(|_| SpecError::NoSuchImport {
+            spec: path.to_path_buf(),
+            import: import.module.clone(),
+            path: imported.clone(),
+        })?;
+        if let Some(found) = runs_code(&imported_text) {
+            return Err(SpecError::RunsCode {
+                path: imported,
+                found,
+            });
+        }
+        importing.push(imported.clone());
+        visit(root, &imported, &imported_text, importing, read)?;
+        if ends_open(&imported_text) {
+            return Err(SpecError::EndsOpen(imported));
+        }
+        importing.pop();
+        read.push((imported, blank_comments(&imported_text)));
+    }
+    Ok(())
+}
+
+fn source(text: String, imported: &[(PathBuf, String)]) -> String {
+    if imported.is_empty() {
+        return text;
+    }
+    let files: Vec<&str> = imported
+        .iter()
+        .map(|(_, text)| text.as_str())
+        .chain(std::iter::once(text.as_str()))
+        .map(|file| file.trim_start_matches('\u{feff}'))
+        .collect();
+    let modules: Vec<String> = files
+        .iter()
+        .flat_map(|file| imports(file))
+        .map(|import| import.module)
+        .filter(|module| !resolved_by_formal(module))
+        .collect();
+    let mut lines = import_lines(modules.iter().map(String::as_str));
+    lines.extend(files.iter().map(|file| blanked(file, &imports(file))));
+    format!("{}\n", lines.join("\n"))
+}
+
+fn import_lines<'a>(modules: impl Iterator<Item = &'a str>) -> Vec<String> {
+    let mut lines: Vec<String> = Vec::new();
+    for module in modules {
+        let line = format!("import {module}");
+        if !lines.contains(&line) {
+            lines.push(line);
+        }
+    }
+    lines
+}
+
+fn search_of(id: &str, unfolded: &str) -> String {
+    format!(
+        "open FormalRefute in example : _root_.{id} := by unfold {unfolded}; \
+         plausible (config := {{ randomSeed := some {SEED} }})"
+    )
+}
+
+fn evaluation_of(function: &str) -> String {
+    format!(
+        "open FormalCompare in\n#eval IO.println (\"{COMPARE_MARK} {function} \" ++ \
+         (Lean.toJson ((_root_.{function}.inputs).map fun input => (input, _root_.{function} input))).compress)"
+    )
+}
+
+fn blanked(code: &str, imports: &[Import]) -> String {
+    let mut kept = String::with_capacity(code.len());
+    let mut from = 0;
+    for import in imports {
+        kept.push_str(&code[from..import.start]);
+        kept.extend(
+            code[import.start..import.end]
+                .chars()
+                .map(|c| if c == '\n' { '\n' } else { ' ' }),
+        );
+        from = import.end;
+    }
+    kept.push_str(&code[from..]);
+    kept
+}
+
+impl LeanSpec {
+    /// Read the spec at an absolute path.
+    ///
+    /// # Errors
+    ///
+    /// [`SpecError`] when the path is relative or names nothing, or when the
+    /// spec can run code, opens no namespace or more than one, states no
+    /// property, or states one that formal cannot register.
+    pub fn load(path: &str) -> Result<Self, SpecError> {
+        let path = expanduser(path);
+        require_absolute(&path, "spec")?;
+        let text = fs::read_to_string(&path).map_err(|_| SpecError::NoSuchFile(path.clone()))?;
+        Self::parse(&path, &text)
+    }
+
+    fn parse(path: &Path, text: &str) -> Result<Self, SpecError> {
+        if let Some(found) = runs_code(text) {
+            return Err(SpecError::RunsCode {
+                path: path.to_path_buf(),
+                found,
+            });
+        }
+        let blank = blank_comments(text);
+        if ends_open(text) {
+            return Err(SpecError::EndsOpen(path.to_path_buf()));
+        }
+        let code = without_comments(blank.trim_start_matches('\u{feff}'));
+        let masked = without_strings(&code);
+        let Scopes {
+            namespaces,
+            blocks,
+            closing,
+        } = scopes(&masked);
+
+        let stated = stated_properties(path, &masked, &code, &blocks)?;
+        let namespace = match namespaces.as_slice() {
+            [] => return Err(SpecError::NoNamespace(path.to_path_buf())),
+            [namespace] => namespace.clone(),
+            _ => {
+                return Err(SpecError::Namespaces {
+                    path: path.to_path_buf(),
+                    found: namespaces,
+                });
+            }
+        };
+        let mut properties: Vec<String> = stated
+            .iter()
+            .map(|(name, _)| format!("{namespace}.{name}"))
+            .collect();
+        let defined = definitions(&masked, &blocks);
+        let mut machine = machine(&masked, &code, &blocks, &defined, &namespace, &stated);
+        if let Some(machine) = machine.as_mut() {
+            machine.states = declared_states(path, &masked, &blocks)?;
+        }
+        let running = machine.as_ref().filter(|machine| machine.runs());
+        let always: Vec<String> = running
+            .iter()
+            .flat_map(|machine| &machine.invariants)
+            .map(|invariant| format!("{namespace}.{invariant}.{ALWAYS}"))
+            .collect();
+        if running.is_some() && defined.contains_key("run") {
+            return Err(SpecError::MachineRun(path.to_path_buf()));
+        }
+        properties.extend(always.iter().cloned());
+        if properties.is_empty() {
+            return Err(SpecError::NoLeanProperties(path.to_path_buf()));
+        }
+        let compared = compared_functions(path, text, &namespace, &defined, running)?;
+        let sampled = sampled_types(&defined);
+        let imported = imported_specs(path, &blank)?;
+        let mut source = source(blank, &imported);
+        if let Some(machine) = running {
+            source.push('\n');
+            source.push_str(&machine.definitions(&namespace));
+            source.push('\n');
+        }
+        let mut definitions: Vec<String> = defined
+            .iter()
+            .filter(|(_, inside)| **inside)
+            .map(|(name, _)| format!("{namespace}.{name}"))
+            .collect();
+        if running.is_some() {
+            definitions.push(format!("{namespace}.run"));
+        }
+        definitions.extend(always);
+        definitions.extend(
+            imported
+                .iter()
+                .filter(|(imported, _)| !imported.starts_with(LIBRARY_PATH))
+                .flat_map(|(_, text)| qualified_definitions(text)),
+        );
+        definitions.sort();
+        let files = std::iter::once(path.to_path_buf())
+            .chain(
+                imported
+                    .iter()
+                    .map(|(imported, _)| imported.clone())
+                    .filter(|imported| !imported.starts_with(LIBRARY_PATH)),
+            )
+            .collect();
+        Ok(Self {
+            files,
+            source,
+            namespace,
+            properties,
+            compared,
+            sampled,
+            machine,
+            definitions,
+            closing,
+        })
+    }
+
+    /// The properties as a session holds them.
+    #[must_use]
+    pub fn property_specs(&self) -> Vec<PropertySpec> {
+        self.properties
+            .iter()
+            .map(|id| PropertySpec {
+                id: id.clone(),
+                kind: "spec".to_string(),
+                ..PropertySpec::default()
+            })
+            .collect()
+    }
+
+    /// What a tactic chain runs first on a property: it unfolds the property and the
+    /// spec's definitions, then introduces the variables.
+    #[must_use]
+    pub fn opening(&self) -> String {
+        format!(
+            "(try set_option linter.unusedSimpArgs false in simp only [{}]) <;> intros <;> ",
+            self.definitions.join(", ")
+        )
+    }
+
+    /// What a cache key digests of the spec: its source without plain comments, trailing
+    /// spaces or blank lines, so that an edit Lean cannot see moves no key.
+    #[must_use]
+    pub fn key_source(&self) -> String {
+        key_text(&self.source)
+    }
+
+    /// The cache key of `attempt`, a proof formal's own tactics wrote for a property.
+    #[must_use]
+    pub fn attempt_key(&self, id: &str, attempt: &str) -> String {
+        lean_spec_attempt_key(&self.key_source(), id, &key_text(attempt))
+    }
+
+    /// Where the proof of a property lives under `root`: `<root>/<Namespace>/<name>.lean`.
+    #[must_use]
+    pub fn proof_path(&self, root: &Path, id: &str) -> PathBuf {
+        let name = id
+            .strip_prefix(&format!("{}.", self.namespace))
+            .unwrap_or(id);
+        root.join(&self.namespace).join(format!("{name}.lean"))
+    }
+
+    /// The cache key of a property, which covers the whole spec.
+    #[must_use]
+    pub fn key(&self, id: &str) -> String {
+        lean_spec_key(&self.key_source(), id)
+    }
+
+    /// The cache key of the spec's answers for a compared function.
+    #[must_use]
+    pub fn answers_key(&self, function: &str) -> String {
+        let command = std::iter::once(evaluation_of(function))
+            .chain(self.replay_lines(function))
+            .collect::<Vec<_>>()
+            .join("\n");
+        lean_spec_answers_key(&self.key_source(), ENCODING, &command)
+    }
+
+    fn replay_lines(&self, function: &str) -> Vec<String> {
+        let namespace = &self.namespace;
+        let Some((machine, actions)) = self
+            .explored()
+            .filter(|(machine, _)| machine.runs() && function == format!("{namespace}.run"))
+        else {
+            return Vec::new();
+        };
+        let mut lines = vec![EXPLORATION_HELPERS.to_string()];
+        lines.extend(self.deriving(
+            Some(machine),
+            &["BEq", "Hashable", "Lean.ToJson"],
+            "open FormalCompare in ",
+        ));
+        lines.push(format!(
+            "def _root_.{namespace}.run.inputs := FormalBounded.traces {namespace}.init {namespace}.step {} {} {STATE_BUDGET}",
+            actions.expression(),
+            machine.depth
+        ));
+        lines
+    }
+
+    /// The file that prints the inputs of each function in `functions`, and the spec's answers.
+    ///
+    /// Each function prints one line: [`COMPARE_MARK`], the function, and a JSON
+    /// list of `[input, answer]` pairs.
+    #[must_use]
+    pub fn evaluation(&self, functions: &[&str]) -> String {
+        let replay: Vec<String> = functions
+            .iter()
+            .flat_map(|function| self.replay_lines(function))
+            .collect();
+        let extra = (!replay.is_empty()).then_some(EXPLORATION_IMPORT);
+        let mut lines = self.compare_prelude(extra);
+        lines.extend(replay);
+        lines.extend(functions.iter().map(|function| evaluation_of(function)));
+        format!("{}\n", lines.join("\n"))
+    }
+
+    fn compare_prelude(&self, extra: Option<&str>) -> Vec<String> {
+        let spec = self.source.trim_start_matches('\u{feff}');
+        let spec_imports = imports(spec);
+        let mut lines = import_lines(
+            std::iter::once(EVALUATION_IMPORT)
+                .chain(extra)
+                .chain(spec_imports.iter().map(|import| import.module.as_str())),
+        );
+        lines.push(blanked(spec, &spec_imports));
+        lines.push(ENCODING.to_string());
+        lines
+    }
+
+    /// The compared functions formal can change: each one but the machine's `run`.
+    #[must_use]
+    pub fn mutable(&self) -> Vec<&str> {
+        let run = format!("{}.run", self.namespace);
+        self.compared
+            .iter()
+            .map(|compared| compared.function.as_str())
+            .filter(|function| *function != run)
+            .collect()
+    }
+
+    /// The file that changes one operation or numeral of each of `functions` at a time and
+    /// prints the answers of each change on the function's inputs, then the lints of each.
+    #[must_use]
+    pub fn mutation(&self, functions: &[&str]) -> String {
+        let mut lines = self.compare_prelude(Some(MUTATION_IMPORT));
+        lines.extend(
+            functions
+                .iter()
+                .map(|function| format!("#formal_mutate {function}")),
+        );
+        format!("{}\n", lines.join("\n"))
+    }
+
+    /// The property `id` with the mutant at `position` of a weak search in place of its function.
+    #[must_use]
+    pub fn weak_id(id: &str, position: usize) -> String {
+        format!("{id}.formal_weak_{position}")
+    }
+
+    /// The file that searches each property of `ids` that is not an invariant again, with each
+    /// function of `mutants` replaced by the mutant of that index.
+    ///
+    /// Each search is for [`LeanSpec::weak_id`]. A property that does not name the function
+    /// gets no definition, so Lean answers its line with an error.
+    #[must_use]
+    pub fn weak_search(&self, mutants: &[(&str, u32)], ids: &[&str]) -> Search {
+        let ids: Vec<&str> = ids
+            .iter()
+            .copied()
+            .filter(|id| self.invariant_of(id).is_none())
+            .collect();
+        let mut lines = self.plausible_prelude(Some(MUTATION_IMPORT));
+        let mut searched = Vec::new();
+        for (position, (function, index)) in mutants.iter().enumerate() {
+            lines.push(format!(
+                "#formal_weak {function} {index} {position} {}",
+                ids.join(" ")
+            ));
+            for id in &ids {
+                let weak = Self::weak_id(id, position);
+                lines.push(search_of(&weak, &format!("_root_.{weak}")));
+                searched.push((weak, u32::try_from(lines.len()).unwrap_or(u32::MAX)));
+            }
+        }
+        Search {
+            lean_code: format!("{}\n", lines.join("\n")),
+            lines: searched,
+        }
+    }
+
+    /// Whether a trace can be checked against the spec: it defines `init`, a computable `step`
+    /// and a named action type.
+    #[must_use]
+    pub fn traceable(&self) -> bool {
+        self.machine
+            .as_ref()
+            .is_some_and(|machine| machine.init && machine.computable && machine.action.is_some())
+    }
+
+    fn trace_lines(&self) -> Vec<String> {
+        std::iter::once(TRACE_HELPERS.to_string())
+            .chain(self.deriving(
+                self.machine.as_ref(),
+                &["Lean.ToJson", "Lean.FromJson"],
+                "open FormalCompare in ",
+            ))
+            .collect()
+    }
+
+    fn trace_of(&self, actions: &str) -> String {
+        let namespace = &self.namespace;
+        format!(
+            "open FormalCompare in\n#eval IO.println (FormalTrace.report (α := {}) {namespace}.init {namespace}.step {})",
+            self.action().unwrap_or_default(),
+            serde_json::Value::String(actions.to_string())
+        )
+    }
+
+    /// The cache key of the states the spec reaches along `actions`, a JSON list of actions.
+    #[must_use]
+    pub fn trace_key(&self, actions: &str) -> String {
+        let helpers = std::iter::once(ENCODING.to_string())
+            .chain(self.trace_lines())
+            .collect::<Vec<_>>()
+            .join("\n");
+        lean_spec_answers_key(&self.key_source(), &helpers, &self.trace_of(actions))
+    }
+
+    /// The file that runs `step` from `init` along the actions of each trace, and prints the
+    /// states it reaches.
+    #[must_use]
+    pub fn trace_check(&self, traces: &[&str]) -> String {
+        let spec = self.source.trim_start_matches('\u{feff}');
+        let spec_imports = imports(spec);
+        let mut lines = import_lines(
+            std::iter::once(EVALUATION_IMPORT)
+                .chain(spec_imports.iter().map(|import| import.module.as_str())),
+        );
+        lines.push(blanked(spec, &spec_imports));
+        lines.push(ENCODING.to_string());
+        lines.extend(self.trace_lines());
+        lines.extend(traces.iter().map(|actions| self.trace_of(actions)));
+        format!("{}\n", lines.join("\n"))
+    }
+
+    /// The cache key of the search for a counterexample to the property `id`.
+    #[must_use]
+    pub fn search_key(&self, id: &str) -> String {
+        self.line_key(&self.search_line(id))
+    }
+
+    /// The cache key of the search for a counterexample to a goal a failed proof leaves.
+    #[must_use]
+    pub fn goal_key(&self, goal: &str) -> String {
+        self.line_key(&self.goal_line(goal))
+    }
+
+    fn line_key(&self, line: &str) -> String {
+        let helpers = std::iter::once(SEARCH_HELPERS.to_string())
+            .chain(self.derived())
+            .collect::<Vec<_>>()
+            .join("\n");
+        lean_spec_search_key(&self.key_source(), &helpers, line)
+    }
+
+    /// The file that checks `proof` against the property `id` and prints each coercion and
+    /// numeral with its type, so that a goal the proof leaves reads back as the same goal.
+    #[must_use]
+    pub fn typed_goals(&self, id: &str, proof: &str) -> String {
+        let composed = self.compose(id, proof);
+        let mut lines: Vec<&str> = composed.lean_code.split('\n').collect();
+        let at = usize::try_from(composed.offset)
+            .unwrap_or(usize::MAX)
+            .min(lines.len());
+        lines.splice(at..at, TYPED_GOALS);
+        lines.join("\n")
+    }
+
+    fn goal_line(&self, goal: &str) -> String {
+        format!(
+            "set_option autoImplicit false in open FormalRefute in open {} in example : {goal} := by \
+             plausible (config := {{ randomSeed := some {SEED} }})",
+            self.namespace
+        )
+    }
+
+    fn search_line(&self, id: &str) -> String {
+        match self.invariant_of(id) {
+            Some(invariant) => search_of(
+                id,
+                &format!("_root_.{id} _root_.{}.{invariant}", self.namespace),
+            ),
+            None => search_of(id, &format!("_root_.{id}")),
+        }
+    }
+
+    fn deriving(&self, machine: Option<&Machine>, classes: &[&str], scope: &str) -> Vec<String> {
+        let namespace = &self.namespace;
+        machine
+            .into_iter()
+            .flat_map(|machine| {
+                machine.types.iter().flat_map(move |declared| {
+                    classes
+                        .iter()
+                        .filter(move |class| {
+                            let name = class.rsplit('.').next().unwrap_or(class);
+                            !machine
+                                .derived
+                                .iter()
+                                .any(|(by, derived)| by == declared && derived == name)
+                        })
+                        .map(move |class| {
+                            format!("{scope}deriving instance {class} for {namespace}.{declared}")
+                        })
+                })
+            })
+            .collect()
+    }
+
+    fn derived(&self) -> Vec<String> {
+        self.deriving(
+            self.machine.as_ref().filter(|machine| machine.runs()),
+            &["Repr", "Plausible.Shrinkable", "Plausible.Arbitrary"],
+            "",
+        )
+    }
+
+    fn exploration_of(
+        &self,
+        machine: &Machine,
+        actions: &Actions,
+        invariant: &str,
+        budget: &str,
+        native: bool,
+    ) -> String {
+        let namespace = &self.namespace;
+        let depth = &machine.depth;
+        let (instance, decided) = self.decision(invariant);
+        let id = format!("{namespace}.{invariant}.{ALWAYS}");
+        let progress = if native {
+            format!("(some \"{EXPLORATION_MARK} {id}\")")
+        } else {
+            "none".to_string()
+        };
+        format!(
+            "{instance}\n\
+             #eval IO.println (FormalBounded.report \"{EXPLORATION_MARK}\" \"{id}\" \
+             (FormalBounded.explore {namespace}.init {namespace}.step {} {decided} {depth} {budget} {progress}))",
+            actions.expression()
+        )
+    }
+
+    fn decided(&self, predicate: &Predicate) -> (Option<String>, String) {
+        match predicate {
+            Predicate::Term(term) => (None, format!("(fun s => decide ({term} s))")),
+            Predicate::Named(name) => {
+                let (instance, decided) = self.decision(name);
+                (Some(instance), decided)
+            }
+        }
+    }
+
+    fn reach_of(
+        &self,
+        machine: &Machine,
+        actions: &Actions,
+        id: &str,
+        goal: &Predicate,
+        budget: &str,
+    ) -> String {
+        let namespace = &self.namespace;
+        let (instance, decided) = self.decided(goal);
+        let meant = goal.meant(namespace);
+        let every = matches!(actions, Actions::Constructors(_));
+        format!(
+            "{}\nnamespace {namespace}\n#eval IO.println (FormalReach.report \"{EXPLORATION_MARK}\" \"{id}\" \
+             (FormalReach.search (rfl : _root_.{id} = Temporal.reachable _root_.{namespace}.init _root_.{namespace}.step {meant}) \
+             {namespace}.init {namespace}.step {} {every} {decided} {} {budget}))\nend {namespace}",
+            instance.unwrap_or_default(),
+            actions.expression(),
+            machine.depth
+        )
+    }
+
+    fn idle_of(&self, machine: &Machine, actions: &Actions, budget: &str) -> String {
+        let namespace = &self.namespace;
+        format!(
+            "#eval IO.println (FormalReach.reportIdle \"{EXPLORATION_MARK}\" \"{namespace}.{IDLE}\" \
+             (FormalReach.idle {namespace}.init {namespace}.step {} {} {budget}))",
+            actions.expression(),
+            machine.depth
+        )
+    }
+
+    fn named<'a>(&self, id: &'a str) -> Option<&'a str> {
+        id.strip_prefix(&format!("{}.", self.namespace))
+    }
+
+    fn reachable_of(&self, id: &str) -> Option<&Predicate> {
+        let name = self.named(id)?;
+        self.machine
+            .as_ref()?
+            .reachable
+            .iter()
+            .find(|(reachable, _)| reachable == name)
+            .map(|(_, goal)| goal)
+    }
+
+    /// The proof of the reachability property `id` from `trace`.
+    #[must_use]
+    pub fn witness(&self, id: &str, trace: &str) -> Option<String> {
+        self.reachable_of(id)?;
+        if names_code(trace) {
+            return None;
+        }
+        Some(format!(
+            "theorem _root_.{id}.holds : _root_.{id} := by\n  unfold _root_.{id} Temporal.reachable\n  refine ⟨{trace}, ?_⟩\n  \
+             first | rfl | decide | (({}first | rfl | decide | simp); done) | (simp [{}]; done)\n",
+            self.opening(),
+            self.definitions.join(", ")
+        ))
+    }
+
+    /// The file that walks the machine of the liveness property `id` and prints the ranks of
+    /// its states, when the walk reaches each state within [`RANKED_STATES`].
+    #[must_use]
+    pub fn ranking(&self, id: &str) -> Option<String> {
+        let (machine, actions) = self.explored()?;
+        let liveness = self
+            .liveness_of(id)
+            .filter(|liveness| !liveness.fair.is_empty())?;
+        let namespace = &self.namespace;
+        let (mut lines, _) = self.exploration_parts(&[], "", false);
+        lines.push(RANK_HELPERS.to_string());
+        let mut decision = |predicate: &Predicate| {
+            let (instance, decided) = self.decided(predicate);
+            lines.extend(instance);
+            decided
+        };
+        let start = liveness.start.as_ref().map_or_else(
+            || "none".to_string(),
+            |start| format!("(some {})", decision(start)),
+        );
+        let goal = decision(&liveness.goal);
+        lines.push(format!(
+            "namespace {namespace}\n#eval IO.println (FormalRank.report \"{RANK_MARK}\" \"{id}\" \
+             (FormalLasso.build [{namespace}.init] {namespace}.step {} {} {RANKED_STATES}) [{}] {start} {goal})\nend {namespace}",
+            actions.complete(),
+            machine.depth,
+            liveness.fair.join(", "),
+        ));
+        Some(format!("{}\n", lines.join("\n")))
+    }
+
+    /// A proof of the liveness property `id` from the ranks of its states: each step keeps the
+    /// rank or reaches the goal, and the fair action lowers it or reaches the goal.
+    #[must_use]
+    pub fn ranked_proof(&self, id: &str, ranking: &Ranking) -> Option<String> {
+        let (machine, actions) = self.explored()?;
+        let liveness = self.liveness_of(id)?;
+        let fair = liveness.fair.get(ranking.fair)?;
+        let action = machine.action.as_ref()?;
+        if ranking.entries.iter().any(|entry| names_code(entry)) {
+            return None;
+        }
+        let namespace = &self.namespace;
+        let name = &liveness.name;
+        let list = actions.list();
+        let proof = actions.proof();
+        let prop = |predicate: &Predicate| predicate.meant(namespace);
+        let start = liveness
+            .start
+            .as_ref()
+            .filter(|_| !ranking.weakened)
+            .map_or_else(|| "(fun _ => True)".to_string(), prop);
+        let goal = prop(&liveness.goal);
+        let mut lines: Vec<String> = self.deriving(Some(machine), &["DecidableEq"], "");
+        lines.extend(
+            liveness
+                .start
+                .iter()
+                .chain([&liveness.goal])
+                .filter_map(|predicate| match predicate {
+                    Predicate::Named(named) => Some(self.decidable(named)),
+                    Predicate::Term(_) => None,
+                }),
+        );
+        let count = ranking.entries.len();
+        let order: Vec<usize> = (0..count).collect();
+        let state = &machine.state;
+        let entry = format!("({name}.formal_table.get ({namespace}.init, 0, []) i)");
+        let (projection, possible) = fair_terms(&liveness.fair, ranking.fair)?;
+        lines.push(format!(
+            "namespace {namespace}\n\
+             theorem {name}.formal_complete : ∀ b, b ∈ {list} := {proof}\n\
+             set_option maxRecDepth 100000 in\n\
+             def {name}.formal_table : Temporal.Table ({state} × Nat × List Nat) :=\n  {}\n\
+             def {name}.formal_r (i : Nat) : {state} := {entry}.1\n\
+             def {name}.formal_rank (i : Nat) : Nat := {entry}.2.1\n\
+             def {name}.formal_next (i : Nat) (b : {action}) : Nat := {entry}.2.2.getD ({list}.idxOf b) 0\n\
+             theorem {name}.formal_closed : ∀ i, i < {count} → ∀ b ∈ {list},\n    \
+             {name}.formal_next i b < {count} ∧ step ({name}.formal_r i) b = {name}.formal_r ({name}.formal_next i b) := by\n  \
+             decide +kernel\n\
+             theorem {name}.formal_kept : ∀ i, i < {count} → ∀ b ∈ {list},\n    \
+             {start} ({name}.formal_r i) → ¬ {goal} ({name}.formal_r i) →\n    \
+             {goal} ({name}.formal_r ({name}.formal_next i b)) ∨\n    \
+             ({start} ({name}.formal_r ({name}.formal_next i b)) ∧ {name}.formal_rank ({name}.formal_next i b) ≤ {name}.formal_rank i) := by\n  \
+             decide +kernel\n\
+             theorem {name}.formal_helps : ∀ i, i < {count} →\n    \
+             {start} ({name}.formal_r i) → ¬ {goal} ({name}.formal_r i) →\n    \
+             {goal} ({name}.formal_r ({name}.formal_next i {fair})) ∨\n    \
+             ({start} ({name}.formal_r ({name}.formal_next i {fair})) ∧ {name}.formal_rank ({name}.formal_next i {fair}) < {name}.formal_rank i) := by\n  \
+             decide +kernel\n\
+             theorem _root_.{id}.holds : _root_.{id} := by\n  \
+             unfold _root_.{id}\n  \
+             exact {}(Temporal.leadsTo_of_ranks {fair} (fun _ h => {}) {possible} {count}\n    \
+             {id}.formal_r {id}.formal_next {id}.formal_rank ⟨by decide, rfl⟩\n    \
+             (fun i h b => {id}.formal_closed i h b ({id}.formal_complete b))\n    \
+             (fun i h b hp hq => {id}.formal_kept i h b ({id}.formal_complete b) hp hq)\n    \
+             (fun i h hp hq => {id}.formal_helps i h hp hq))\n\
+             end {namespace}",
+            braun(&ranking.entries, &order),
+            match (&liveness.start, ranking.weakened) {
+                (None, _) => {
+                    "Temporal.eventually_of_leadsTo (p := fun _ => True) trivial\n    ".to_string()
+                }
+                (Some(_), true) => {
+                    "Temporal.leadsTo_of_everywhere\n    ".to_string()
+                }
+                (Some(_), false) => String::new(),
+            },
+            projection,
+        ));
+        Some(format!("{}\n", lines.join("\n")))
+    }
+
+    fn decision(&self, name: &str) -> (String, String) {
+        (
+            self.decidable(name),
+            format!("(fun s => decide ({}.{name} s))", self.namespace),
+        )
+    }
+
+    fn decidable(&self, invariant: &str) -> String {
+        let namespace = &self.namespace;
+        format!(
+            "instance : DecidablePred {namespace}.{invariant} := fun s => by unfold {namespace}.{invariant}; first | (split <;> infer_instance) | infer_instance"
+        )
+    }
+
+    fn explored(&self) -> Option<(&Machine, &Actions)> {
+        let machine = self.machine.as_ref()?;
+        Some((machine, machine.actions.as_ref()?))
+    }
+
+    fn exploration_helpers(&self) -> Vec<String> {
+        [EXPLORATION_HELPERS, LASSO_HELPERS, REACH_HELPERS]
+            .into_iter()
+            .map(ToString::to_string)
+            .chain(self.deriving(
+                self.machine.as_ref(),
+                &["Repr", "BEq", "Hashable", "DecidableEq"],
+                "",
+            ))
+            .collect()
+    }
+
+    fn lasso_of(
+        &self,
+        machine: &Machine,
+        actions: &Actions,
+        liveness: &Liveness,
+        budget: &str,
+    ) -> String {
+        let namespace = &self.namespace;
+        let mut lines = Vec::new();
+        let mut decision = |predicate: &Predicate| {
+            let (instance, decided) = self.decided(predicate);
+            lines.extend(instance);
+            decided
+        };
+        let start = liveness.start.as_ref().map_or_else(
+            || "none".to_string(),
+            |start| format!("(some {})", decision(start)),
+        );
+        let goal = decision(&liveness.goal);
+        lines.push(format!(
+            "namespace {namespace}\n#eval IO.println (FormalLasso.report \"{EXPLORATION_MARK}\" \"{namespace}.{}\" \
+             (FormalLasso.search {namespace}.init {namespace}.step {} [{}] {start} {goal} {} {budget}))\nend {namespace}",
+            liveness.name,
+            actions.expression(),
+            liveness.fair.join(", "),
+            machine.depth
+        ));
+        lines.join("\n")
+    }
+
+    fn stable_line(
+        &self,
+        machine: &Machine,
+        actions: &Actions,
+        stable: &Stable,
+        budget: &str,
+    ) -> String {
+        let namespace = &self.namespace;
+        let (initial_instance, initial) = self.decided(&stable.initial);
+        let (goal_instance, goal) = self.decided(&stable.goal);
+        let mut lines: Vec<String> = initial_instance.into_iter().chain(goal_instance).collect();
+        lines.push(format!(
+            "namespace {namespace}\n#eval IO.println (FormalLasso.reportStable \"{EXPLORATION_MARK}\" \"{namespace}.{}\" \
+             (FormalLasso.stable (FormalAll.starts {} {initial} {budget}) {namespace}.step {} {goal} {} {budget}))\nend {namespace}",
+            stable.name,
+            machine.state,
+            actions.complete(),
+            machine.depth
+        ));
+        lines.join("\n")
+    }
+
+    fn stable_of(&self, id: &str) -> Option<&Stable> {
+        let name = self.named(id)?;
+        self.machine
+            .as_ref()?
+            .stable
+            .iter()
+            .find(|stable| stable.name == name)
+    }
+
+    fn liveness_of(&self, id: &str) -> Option<&Liveness> {
+        let name = self.named(id)?;
+        self.machine
+            .as_ref()?
+            .liveness
+            .iter()
+            .find(|liveness| liveness.name == name)
+    }
+
+    fn exploration_line(&self, id: &str, budget: &str, native: bool) -> Option<String> {
+        let (machine, actions) = self.explored()?;
+        if let Some(invariant) = self.invariant_of(id) {
+            return Some(self.exploration_of(machine, actions, invariant, budget, native));
+        }
+        if let Some(goal) = self.reachable_of(id) {
+            return Some(self.reach_of(machine, actions, id, goal, budget));
+        }
+        if self.named(id) == Some(IDLE) {
+            return Some(self.idle_of(machine, actions, budget));
+        }
+        if let Some(stable) = self.stable_of(id) {
+            return Some(self.stable_line(machine, actions, stable, budget));
+        }
+        Some(self.lasso_of(machine, actions, self.liveness_of(id)?, budget))
+    }
+
+    /// How many states a native walk of this spec's machine visits before it stops.
+    #[must_use]
+    pub fn native_budget(&self) -> u32 {
+        self.machine
+            .as_ref()
+            .map_or(NATIVE_BUDGET, |machine| machine.states)
+    }
+
+    /// The cache key of the bounded check of the property `id`, in a native walk or in the
+    /// interpreter.
+    #[must_use]
+    pub fn exploration_key(&self, id: &str, native: bool) -> String {
+        let budget = if native {
+            self.native_budget()
+        } else {
+            STATE_BUDGET
+        };
+        let line = self
+            .exploration_line(id, &budget.to_string(), native)
+            .unwrap_or_default();
+        let helpers = self.exploration_helpers().join("\n");
+        lean_spec_search_key(&self.key_source(), &helpers, &format!("bounded:{line}"))
+    }
+
+    fn invariant_of<'a>(&self, id: &'a str) -> Option<&'a str> {
+        id.strip_prefix(&format!("{}.", self.namespace))
+            .and_then(|name| name.strip_suffix(&format!(".{ALWAYS}")))
+            .filter(|name| {
+                self.machine.as_ref().is_some_and(|machine| {
+                    machine.invariants.iter().any(|invariant| invariant == name)
+                })
+            })
+    }
+
+    /// The properties the bounded check can explore, those of a machine whose actions
+    /// are known: each invariant, each liveness property, then each
+    /// reachability property.
+    #[must_use]
+    pub fn explorable(&self) -> Vec<String> {
+        self.explored()
+            .map(|(machine, _)| {
+                let namespace = &self.namespace;
+                machine
+                    .invariants
+                    .iter()
+                    .map(|invariant| format!("{namespace}.{invariant}.{ALWAYS}"))
+                    .chain(
+                        machine
+                            .liveness
+                            .iter()
+                            .map(|liveness| format!("{namespace}.{}", liveness.name)),
+                    )
+                    .chain(
+                        machine
+                            .reachable
+                            .iter()
+                            .map(|(name, _)| format!("{namespace}.{name}")),
+                    )
+                    .chain(
+                        machine
+                            .stable
+                            .iter()
+                            .map(|stable| format!("{namespace}.{}", stable.name)),
+                    )
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
+    /// What the idle actions answer for: `<namespace>.step`, on a machine with an `init`
+    /// whose actions are known.
+    #[must_use]
+    pub fn stepped(&self) -> Option<String> {
+        self.explored()
+            .filter(|(machine, _)| machine.init)
+            .map(|_| format!("{}.{IDLE}", self.namespace))
+    }
+
+    fn exploration_parts(
+        &self,
+        ids: &[&str],
+        budget: &str,
+        native: bool,
+    ) -> (Vec<String>, Vec<(String, String)>) {
+        let spec = self.source.trim_start_matches('\u{feff}');
+        let spec_imports = imports(spec);
+        let mut prelude = import_lines(
+            std::iter::once(EXPLORATION_IMPORT)
+                .chain(spec_imports.iter().map(|import| import.module.as_str())),
+        );
+        prelude.push(blanked(spec, &spec_imports));
+        prelude.extend(self.exploration_helpers());
+        let lines = ids
+            .iter()
+            .filter_map(|id| {
+                Some((
+                    (*id).to_string(),
+                    self.exploration_line(id, budget, native)?,
+                ))
+            })
+            .collect();
+        (prelude, lines)
+    }
+
+    /// The file that explores the machine to its depth, once for each property in `ids`.
+    #[must_use]
+    pub fn exploration(&self, ids: &[&str]) -> Exploration {
+        let (mut lines, explored) = self.exploration_parts(ids, &STATE_BUDGET.to_string(), false);
+        let (ids, walks): (Vec<String>, Vec<String>) = explored.into_iter().unzip();
+        lines.extend(walks);
+        Exploration {
+            lean_code: format!("{}\n", lines.join("\n")),
+            ids,
+        }
+    }
+
+    /// Whether formal can walk this machine as a native program: the spec exports no symbol,
+    /// and it imports nothing beyond Lean's own libraries.
+    #[must_use]
+    pub fn compiles(&self) -> bool {
+        let own = |module: &str| {
+            let root = module.split('.').next().unwrap_or(module);
+            ["Init", "Std", "Lean"].contains(&root)
+        };
+        !self.source.contains("export")
+            && imports(self.source.trim_start_matches('\u{feff}'))
+                .iter()
+                .all(|import| own(&import.module))
+    }
+
+    /// The program that explores the machine natively, once for each property in `ids`, or
+    /// nothing when the spec exports a symbol.
+    #[must_use]
+    pub fn exploration_program(&self, ids: &[&str]) -> Option<Exploration> {
+        if !self.compiles() {
+            return None;
+        }
+        let (mut lines, explored) = self.exploration_parts(ids, "budget", true);
+        let mut printed = Vec::new();
+        let mut found = Vec::new();
+        for (at, (id, line)) in explored.into_iter().enumerate() {
+            lines.push(line.replacen(
+                "#eval IO.println ",
+                &format!("def _root_.formalExplore{at} (budget : Nat) : String := "),
+                1,
+            ));
+            printed.push(format!(
+                "  out.putStr (formalExplore{at} budget ++ \"\\x1e\")\n  out.flush"
+            ));
+            found.push(id);
+        }
+        lines.push(format!(
+            "def main : IO Unit := do\n  \
+             let told ← match ← IO.getEnv \"FORMAL_INPUT\" with\n    \
+             | some path => IO.FS.readFile path\n    \
+             | none => pure \"\"\n  \
+             let budget := told.toNat?.getD {NATIVE_BUDGET}\n  \
+             let out ← IO.getStdout\n{}",
+            printed.join("\n")
+        ));
+        Some(Exploration {
+            lean_code: format!("{}\n", lines.join("\n")),
+            ids: found,
+        })
+    }
+
+    fn plausible_prelude(&self, extra: Option<&str>) -> Vec<String> {
+        let spec = self.source.trim_start_matches('\u{feff}');
+        let spec_imports = imports(spec);
+        let mut lines = import_lines(
+            std::iter::once(SEARCH_IMPORT)
+                .chain(extra)
+                .chain(spec_imports.iter().map(|import| import.module.as_str())),
+        );
+        lines.extend(blanked(spec, &spec_imports).split('\n').map(str::to_string));
+        lines.extend(SEARCH_HELPERS.split('\n').map(str::to_string));
+        let namespace = &self.namespace;
+        lines.extend(self.derived());
+        lines.extend(self.sampled.iter().map(|sampled| {
+            format!(
+                "open {namespace} in instance (priority := high) : Plausible.Arbitrary {sampled} := \
+                 ⟨FormalRefute.withSamples {namespace}.{sampled}.samples⟩"
+            )
+        }));
+        lines
+    }
+
+    fn induction_of(&self, actions: &Actions, invariants: &[&str], key: &str) -> String {
+        let namespace = &self.namespace;
+        let holds: Vec<String> = invariants
+            .iter()
+            .map(|invariant| format!("decide ({namespace}.{invariant} s)"))
+            .collect();
+        format!(
+            "#eval do IO.println (FormalInductive.report \"{INDUCTION_MARK}\" \"{key}\" \
+             (← FormalInductive.search Plausible.Arbitrary.arbitrary {namespace}.step {} \
+             (fun s => {}) {INDUCTION_TRIES} {SEED}))",
+            actions.expression(),
+            holds.join(" && ")
+        )
+    }
+
+    /// The cache key of the induction test of `ids`, alone or together.
+    #[must_use]
+    pub fn induction_key(&self, ids: &[&str]) -> String {
+        let invariants: Vec<&str> = ids.iter().filter_map(|id| self.invariant_of(id)).collect();
+        let line = self
+            .explored()
+            .map(|(_, actions)| self.induction_of(actions, &invariants, &ids.join(",")))
+            .unwrap_or_default();
+        lean_spec_search_key(
+            &self.key_source(),
+            &format!(
+                "{SEARCH_HELPERS}\n{EXPLORATION_HELPERS}\n{INDUCTION_HELPERS}\n{}",
+                self.derived().join("\n")
+            ),
+            &format!("inductive:{line}"),
+        )
+    }
+
+    /// The file that tests whether each invariant in `ids` is kept by every step, then
+    /// whether all of them are kept together.
+    #[must_use]
+    pub fn induction(&self, ids: &[&str]) -> Induction {
+        let mut lines = self.plausible_prelude(Some(EXPLORATION_IMPORT));
+        lines.push(EXPLORATION_HELPERS.to_string());
+        lines.push(INDUCTION_HELPERS.to_string());
+        let mut groups = Vec::new();
+        if let Some((_, actions)) = self.explored() {
+            let tested: Vec<(&str, &str)> = ids
+                .iter()
+                .filter_map(|id| Some((*id, self.invariant_of(id)?)))
+                .collect();
+            lines.extend(
+                tested
+                    .iter()
+                    .map(|(_, invariant)| self.decidable(invariant)),
+            );
+            for (id, invariant) in &tested {
+                lines.push(self.induction_of(actions, &[invariant], id));
+                groups.push(vec![(*id).to_string()]);
+            }
+            if tested.len() > 1 {
+                let all: Vec<String> = tested.iter().map(|(id, _)| (*id).to_string()).collect();
+                let invariants: Vec<&str> =
+                    tested.iter().map(|(_, invariant)| *invariant).collect();
+                lines.push(self.induction_of(actions, &invariants, &all.join(",")));
+                groups.push(all);
+            }
+        }
+        Induction {
+            lean_code: format!("{}\n", lines.join("\n")),
+            groups,
+        }
+    }
+
+    /// The file that searches each property in `ids` for a counterexample.
+    ///
+    /// The values of a type the spec lists samples of are drawn half from
+    /// those samples. Each search is one line, and Lean answers it on that line.
+    #[must_use]
+    pub fn search(&self, ids: &[&str]) -> Search {
+        self.searching(
+            ids.iter()
+                .map(|id| ((*id).to_string(), self.search_line(id))),
+        )
+    }
+
+    /// The file that searches each goal for a counterexample, one goal per line. Each goal is
+    /// a proposition, which also names its line.
+    #[must_use]
+    pub fn goal_search(&self, goals: &[&str]) -> Search {
+        self.searching(
+            goals
+                .iter()
+                .map(|goal| ((*goal).to_string(), self.goal_line(goal))),
+        )
+    }
+
+    fn searching(&self, commands: impl Iterator<Item = (String, String)>) -> Search {
+        let mut lines = self.plausible_prelude(None);
+        let mut searched = Vec::new();
+        for (id, line) in commands {
+            lines.push(line);
+            searched.push((id, u32::try_from(lines.len()).unwrap_or(u32::MAX)));
+        }
+        Search {
+            lean_code: format!("{}\n", lines.join("\n")),
+            lines: searched,
+        }
+    }
+
+    /// The file that checks `proof` against the property `id`.
+    ///
+    /// The imports of the spec and the proof come first, then the spec and a
+    /// line that requires the spec to define `id`. The proof follows with its
+    /// imports blanked, so that its lines keep their numbers. The last line
+    /// calls a command defined before the proof, which requires `<id>.holds`
+    /// to state the spec's own property.
+    #[must_use]
+    pub fn compose(&self, id: &str, proof: &str) -> Composed {
+        let spec = self.source.trim_start_matches('\u{feff}');
+        let proof = proof.trim_start_matches('\u{feff}');
+        let spec_imports = imports(spec);
+        let proof_imports = imports(proof);
+
+        let mut lines = import_lines(
+            spec_imports
+                .iter()
+                .chain(&proof_imports)
+                .map(|import| import.module.as_str())
+                .filter(|module| !resolved_by_formal(module)),
+        );
+        lines.extend(blanked(spec, &spec_imports).split('\n').map(str::to_string));
+        lines.extend(self.closing.iter().cloned());
+        lines.push(format!("#check _root_.{id}"));
+        let offset = u32::try_from(lines.len()).unwrap_or(u32::MAX);
+        let body = blanked(proof, &proof_imports);
+        lines.extend(body.split('\n').map(str::to_string));
+        lines.push(format!("{HOLDS_COMMAND} \"{id}\""));
+        Composed {
+            lean_code: format!("{}\n", lines.join("\n")),
+            offset,
+            proof_lines: u32::try_from(body.split('\n').count()).unwrap_or(u32::MAX),
+        }
+    }
+}
+
+impl LeanSpec {
+    fn opened(names: impl IntoIterator<Item = String>) -> String {
+        let names: Vec<String> = names
+            .into_iter()
+            .map(|name| format!("_root_.{name}"))
+            .collect();
+        format!(
+            "set_option linter.unusedSimpArgs false in simp only [{}] at *",
+            names.join(", ")
+        )
+    }
+
+    fn closed(&self, own: &[&str], first: &str) -> String {
+        let own = ["init", "step", "run"]
+            .iter()
+            .chain(own)
+            .map(|name| format!("{}.{name}", self.namespace));
+        let own = Self::opened(own);
+        let every = Self::opened(self.definitions.iter().cloned());
+        format!(
+            "(try {own}) <;> (repeat' split) <;> formal_first [{first}{CHEAP} | ({every} <;> (repeat' split) <;> formal_first [{first}{CHEAP} | {HEAVY}]) | {HEAVY}]"
+        )
+    }
+
+    fn by_cases(&self, cases: &str, first: &str) -> String {
+        let rest = self.closed(&self.invariants(), first);
+        if cases.is_empty() {
+            format!("({rest})")
+        } else {
+            format!("first | ({cases} <;> {rest}) | ({rest})")
+        }
+    }
+
+    fn after_spec(&self, modules: &[&str]) -> Vec<String> {
+        let spec = self.source.trim_start_matches('\u{feff}');
+        let spec_imports = imports(spec);
+        let mut lines = import_lines(
+            modules
+                .iter()
+                .copied()
+                .chain(spec_imports.iter().map(|import| import.module.as_str())),
+        );
+        lines.extend(blanked(spec, &spec_imports).split('\n').map(str::to_string));
+        if modules.contains(&GROUND) {
+            lines.push(MEMORY.to_string());
+        }
+        lines
+    }
+
+    fn conjunction(&self, invariants: &[&str], state: &str) -> String {
+        invariants
+            .iter()
+            .map(|name| format!("_root_.{}.{name} {state}", self.namespace))
+            .collect::<Vec<_>>()
+            .join(" ∧ ")
+    }
+
+    fn start_theorem(&self, name: &str) -> String {
+        let namespace = &self.namespace;
+        format!(
+            "theorem _root_.{namespace}.{name}.{START} : _root_.{namespace}.{name} _root_.{namespace}.init := by\n  \
+             {}",
+            self.by_cases("", START_FIRST)
+        )
+    }
+
+    fn step_theorem(&self, invariants: &[&str], name: &str) -> String {
+        let namespace = &self.namespace;
+        let assumed = self.conjunction(invariants, "s");
+        let split = obtained(invariants.len());
+        format!(
+            "theorem _root_.{namespace}.{name}.{STEP} (s : _) (a : _) (h : {assumed}) : _root_.{namespace}.{name} (_root_.{namespace}.step s a) := by\n  \
+             {split}{}",
+            self.by_cases("cases a", "")
+        )
+    }
+
+    /// The file that states, for each invariant, that `init` satisfies it and a step keeps it
+    /// when all of `invariants` hold, and the line of each.
+    #[must_use]
+    pub fn steps(&self, invariants: &[&str]) -> Search {
+        self.theorems(invariants, |name| self.step_theorem(invariants, name))
+    }
+
+    /// The file that states, for each invariant, that `init` satisfies it, and the line of each.
+    #[must_use]
+    pub fn starts(&self, invariants: &[&str]) -> Search {
+        self.theorems(invariants, |name| self.start_theorem(name))
+    }
+
+    fn theorems(&self, invariants: &[&str], theorems: impl Fn(&str) -> String) -> Search {
+        let mut lines = self.after_spec(&[GROUND]);
+        lines.push(format!("set_option maxHeartbeats {INDUCTION_HEARTBEATS}"));
+        let mut starts = Vec::new();
+        for name in invariants {
+            starts.push((
+                (*name).to_string(),
+                u32::try_from(lines.len() + 1).unwrap_or(u32::MAX),
+            ));
+            lines.extend(theorems(name).split('\n').map(str::to_string));
+        }
+        Search {
+            lean_code: format!("{}\n", lines.join("\n")),
+            lines: starts,
+        }
+    }
+
+    /// The proof of the `.always` of each of `invariants`, by induction on the actions.
+    #[must_use]
+    pub fn inductive_proof(&self, invariants: &[&str], proved: usize) -> InductiveProof {
+        let namespace = &self.namespace;
+        let count = invariants.len();
+        let theorems: Vec<String> = invariants
+            .iter()
+            .map(|name| {
+                format!(
+                    "{}\n{}",
+                    self.start_theorem(name),
+                    self.step_theorem(invariants, name)
+                )
+            })
+            .collect();
+        let each = |suffix: &str| {
+            let applied: Vec<String> = invariants
+                .iter()
+                .map(|name| format!("_root_.{namespace}.{name}.{suffix}"))
+                .collect();
+            tuple(&applied)
+        };
+        let holds = |state: &str| self.conjunction(invariants, state);
+        let results: Vec<String> = invariants
+            .iter()
+            .enumerate()
+            .take(proved)
+            .map(|(at, name)| {
+                let id = self.always(name);
+                let mut pick = ".2".repeat(at);
+                if at + 1 < count {
+                    pick.push_str(".1");
+                }
+                format!(
+                    "theorem _root_.{id}.holds : _root_.{id} := by\n  \
+                     have key : ∀ (l : List _) (s : _), ({}) → ({}) := by\n    \
+                     intro l\n    induction l with\n    | nil => intro s h; exact h\n    | cons a l ih => intro s h; exact ih _ {}\n  \
+                     have start : {} := {}\n  \
+                     intro actions\n  exact (key actions _ start){pick}",
+                    holds("s"),
+                    holds(&format!("(List.foldl _root_.{namespace}.step s l)")),
+                    each(&format!("{STEP} s a h")),
+                    holds(&format!("_root_.{namespace}.init")),
+                    each(START),
+                )
+            })
+            .collect();
+        let head =
+            format!("import {GROUND}\n\nset_option maxHeartbeats {INDUCTION_HEARTBEATS}\n{MEMORY}");
+        let mut line = head.lines().count() + 1;
+        let starts = theorems
+            .iter()
+            .map(|theorem| {
+                let start = line;
+                line += theorem.lines().count();
+                u32::try_from(start).unwrap_or(u32::MAX)
+            })
+            .collect();
+        InductiveProof {
+            lean_code: format!("{head}\n{}\n{}\n", theorems.join("\n"), results.join("\n")),
+            starts,
+            results: u32::try_from(line).unwrap_or(u32::MAX),
+        }
+    }
+
+    fn state(&self) -> Option<String> {
+        init_pattern()
+            .captures(&self.source)
+            .map(|found| found[1].to_string())
+    }
+
+    fn action(&self) -> Option<String> {
+        let machine = self.machine.as_ref()?;
+        let declared = machine.action.as_ref()?;
+        Some(if machine.types.contains(declared) {
+            format!("{}.{declared}", self.namespace)
+        } else {
+            declared.clone()
+        })
+    }
+
+    /// The file that prints invariants it reads from the step of the machine. A field holds what
+    /// a step wrote only when some arguments made the step's guard true. When the guard reads a
+    /// flag that the same step sets, one value of the other keys at most holds what it wrote.
+    #[must_use]
+    pub fn history(&self) -> Option<String> {
+        let namespace = &self.namespace;
+        let state = self.state()?;
+        let action = self.action()?;
+        let mut lines = self.after_spec(&[LEARN_MODULE]);
+        lines.push(format!(
+            "#formal_history \"{LEARN_MARK}\" {namespace}.{state} {namespace}.step {action} {namespace}.init"
+        ));
+        Some(format!("{}\n", lines.join("\n")))
+    }
+
+    fn instance(&self, size: Option<u32>, module: &str) -> Option<(Vec<String>, String)> {
+        let namespace = &self.namespace;
+        let machine = self.machine.as_ref()?;
+        let declared = machine.action.as_ref()?;
+        let action = self.action()?;
+        let softened = softened(&self.source);
+        let soft_imports = imports(&softened);
+        let mut lines = import_lines(
+            ["Lean", EXPLORATION_IMPORT, module]
+                .into_iter()
+                .chain(soft_imports.iter().map(|import| import.module.as_str())),
+        );
+        lines.push(size.map_or_else(
+            || RUNTIME_SIZE.to_string(),
+            |size| format!("def FormalFinite.size : Nat := {size}"),
+        ));
+        lines.push("instance : FormalFinite.Bound := ⟨FormalFinite.size⟩".to_string());
+        lines.push("axiom FormalFinite.assumed {p : Prop} : p".to_string());
+        lines.push("instance : FormalFinite.Assume := ⟨FormalFinite.assumed⟩".to_string());
+        lines.push("set_option synthInstance.maxSize 2000".to_string());
+        lines.push("open scoped FormalFinite".to_string());
+        lines.push(blanked(&softened, &soft_imports));
+        lines.extend(self.deriving(Some(machine), &["Repr"], maybe(size)));
+        let state = self.state();
+        lines.extend(
+            machine
+                .types
+                .iter()
+                .filter(|known| *known != declared && Some(*known) != state.as_ref())
+                .map(|declared| {
+                    let samples = if self.sampled.contains(declared) {
+                        format!("{namespace}.{declared}.samples")
+                    } else {
+                        format!("formal_samples {namespace}.{declared}")
+                    };
+                    format!("instance : FormalFinite.Samples {namespace}.{declared} := ⟨{samples}⟩")
+                }),
+        );
+        lines.extend(self.deriving(Some(machine), &["BEq", "Hashable"], ""));
+        Some((lines, action))
+    }
+
+    fn witnessed(&self, invariant: &str) -> String {
+        let name = format!("{}.{invariant}", self.namespace);
+        format!(
+            "instance (s : _) : FormalFinite.Witness ({name} s) := by unfold {name}; infer_instance"
+        )
+    }
+
+    /// The file that searches an instance of the machine, where `Nat` has `size` values, for a
+    /// trace that breaks `invariant`.
+    #[must_use]
+    pub fn finite(&self, invariant: &str, size: u32) -> Option<String> {
+        let namespace = &self.namespace;
+        let (mut lines, action) = self.instance(Some(size), FINITE_MODULE)?;
+        lines.push(self.witnessed(invariant));
+        lines.push(format!(
+            "open {namespace} in #eval IO.println (FormalFinite.report \"{FINITE_MARK}\" \"{invariant}\" \
+             (FormalFinite.walk {namespace}.init {namespace}.step (formal_samples {action}) \
+             (fun s => FormalFinite.Witness.run ({namespace}.{invariant} s)) {FINITE_DEPTH} {FINITE_BUDGET}))"
+        ));
+        Some(format!("{}\n", lines.join("\n")))
+    }
+
+    fn learner(
+        &self,
+        invariants: &[&str],
+        size: Option<u32>,
+        clauses: Clauses,
+        body: &str,
+    ) -> Option<String> {
+        let maybe = maybe(size);
+        let namespace = &self.namespace;
+        let state = self.state()?;
+        let (mut lines, action) = self.instance(size, LEARN_MODULE)?;
+        let types = &self.machine.as_ref()?.types;
+        lines.extend(
+            types
+                .iter()
+                .filter(|declared| **declared != state)
+                .chain(types.iter().filter(|declared| **declared == state))
+                .map(|declared| {
+                    format!(
+                        "open FormalLearn in\n{maybe}instance : FormalLearn.Draw {namespace}.{declared} := formal_draw {namespace}.{declared}"
+                    )
+                }),
+        );
+        lines.extend(invariants.iter().map(|name| self.witnessed(name)));
+        let sources: Vec<String> = std::iter::once("step")
+            .chain(invariants.iter().copied())
+            .map(|name| format!("{namespace}.{name}"))
+            .collect();
+        lines.push(format!(
+            "open {namespace} FormalLearn in\n\
+             def FormalLearn.lang : FormalLearn.Lang {namespace}.{state} := formal_lang {namespace}.{state} {LEARN_VARS} {} from {}\n\
+             open {namespace} in\n\
+             def FormalLearn.actions := (formal_samples {action})\n\
+             {body}",
+            u32::from(clauses == Clauses::Existential),
+            sources.join(" ")
+        ));
+        Some(format!("{}\n", lines.join("\n")))
+    }
+
+    /// The program that learns clauses for `invariants`, which takes its stage as an argument.
+    #[must_use]
+    pub fn program(&self, invariants: &[&str], kind: Clauses) -> Option<String> {
+        if self.source.contains("export") {
+            return None;
+        }
+        let namespace = &self.namespace;
+        let state = self.state()?;
+        let target: Vec<String> = invariants
+            .iter()
+            .map(|name| format!("(FormalFinite.Witness.run ({namespace}.{name} s)).isNone"))
+            .collect();
+        let wide = kind == Clauses::Existential;
+        let body = format!(
+            "open {namespace} in\n\
+             def main : IO Unit :=\n  \
+             FormalLearn.serve ⟨\"{LEARN_MARK}\", {LEARN_STATES}, {CHECK_STATES}, {LEARN_LITERALS}, {NEAR_STATES}, {DRAWN_STATES}, {BLOCK_STATES}, {CHOOSE_STATES}, {LEARN_ROUNDS}⟩\n    \
+             {namespace}.init {namespace}.step FormalLearn.actions (fun (s : {namespace}.{state}) => {}) FormalLearn.lang {wide}\n    \
+             (FormalFinite.words.headD \"\") (\"\\n\".intercalate (FormalFinite.lines.drop 1))",
+            target.join(" && ")
+        );
+        self.learner(invariants, None, kind, &body)
+    }
+
+    /// The file that learns the clauses true in every state an instance of the machine reaches.
+    #[must_use]
+    pub fn candidates(&self, invariants: &[&str], size: u32, kind: Clauses) -> Option<String> {
+        let namespace = &self.namespace;
+        let state = self.state()?;
+        let blocking = match kind {
+            Clauses::Plain => "cs".to_string(),
+            Clauses::Existential => format!(
+                "(FormalLearn.blocking lang (FormalLearn.draw {namespace}.{state} {BLOCK_STATES}) cs)"
+            ),
+        };
+        self.learner(
+            invariants,
+            Some(size),
+            kind,
+            &format!(
+                "#eval do\n  \
+                 let lang := FormalLearn.lang\n  \
+                 let reached := FormalLearn.reach {namespace}.init {namespace}.step FormalLearn.actions {LEARN_STATES}\n  \
+                 let cs := FormalLearn.clauses lang reached {LEARN_LITERALS}\n  \
+                 IO.println s!\"{LEARN_MARK} {{repr {blocking}.toList}}\""
+            ),
+        )
+    }
+
+    /// The file that keeps the clauses that a larger instance does not break.
+    #[must_use]
+    pub fn surviving(
+        &self,
+        invariants: &[&str],
+        clauses: &str,
+        size: u32,
+        kind: Clauses,
+    ) -> Option<String> {
+        let namespace = &self.namespace;
+        self.learner(
+            invariants,
+            Some(size),
+            kind,
+            &format!(
+                "#eval do\n  \
+                 let cs : List (List (Nat × Bool)) := {clauses}\n  \
+                 let reached := FormalLearn.reach {namespace}.init {namespace}.step FormalLearn.actions {CHECK_STATES}\n  \
+                 let full := 2 ^ reached.size - 1\n  \
+                 let tab := FormalLearn.table FormalLearn.lang reached\n  \
+                 IO.println s!\"{LEARN_MARK} {{repr (cs.filter fun c => FormalLearn.truth full tab c == full)}}\""
+            ),
+        )
+    }
+
+    /// The file that picks the clauses that block the states from which a step breaks
+    /// `invariants`.
+    #[must_use]
+    pub fn choosing(
+        &self,
+        invariants: &[&str],
+        clauses: &str,
+        size: u32,
+        kind: Clauses,
+    ) -> Option<String> {
+        let namespace = &self.namespace;
+        let state = self.state()?;
+        let target: Vec<String> = invariants
+            .iter()
+            .map(|name| format!("(FormalFinite.Witness.run ({namespace}.{name} s)).isNone"))
+            .collect();
+        self.learner(
+            invariants,
+            Some(size),
+            kind,
+            &format!(
+                "#eval do\n  \
+                 let cs : Array (List (Nat × Bool)) := ({clauses} : List (List (Nat × Bool))).toArray\n  \
+                 let reached := FormalLearn.reach {namespace}.init {namespace}.step FormalLearn.actions {LEARN_STATES}\n  \
+                 let all := FormalLearn.near reached {NEAR_STATES} ++ FormalLearn.draw {namespace}.{state} {DRAWN_STATES}\n  \
+                 let chosen := FormalLearn.choose all {namespace}.step FormalLearn.actions (fun s => {}) FormalLearn.lang cs {CHOOSE_STATES} {LEARN_ROUNDS}\n  \
+                 for i in FormalLearn.lang.mirrors cs chosen do IO.println s!\"{LEARN_MARK} {{FormalLearn.text FormalLearn.lang (cs.getD i [])}}\"",
+                target.join(" && ")
+            ),
+        )
+    }
+
+    /// The file that learns the clauses true within each number of actions.
+    #[must_use]
+    pub fn levels(&self, name: &str, size: u32) -> Option<String> {
+        let namespace = &self.namespace;
+        self.learner(
+            &[name],
+            Some(size),
+            Clauses::Plain,
+            &format!(
+                "#eval do\n  \
+                 let levels := FormalLearn.levels {namespace}.init {namespace}.step FormalLearn.actions {LAYERS} {LEVEL_STATES}\n  \
+                 let cs := levels.map fun reached => FormalLearn.clauses FormalLearn.lang reached {LAYER_LITERALS}\n  \
+                 IO.println s!\"{LEARN_MARK} {{repr (cs.map Array.toList).toList}}\""
+            ),
+        )
+    }
+
+    /// The file that picks a layer of clauses for each number of actions, so that each layer
+    /// leads to the next.
+    #[must_use]
+    pub fn layering(&self, name: &str, clauses: &str, size: u32) -> Option<String> {
+        let namespace = &self.namespace;
+        let state = self.state()?;
+        let target = format!("(FormalFinite.Witness.run ({namespace}.{name} s)).isNone");
+        self.learner(
+            &[name],
+            Some(size),
+            Clauses::Plain,
+            &format!(
+                "#eval do\n  \
+                 let cs : List (List (List (Nat × Bool))) := {clauses}\n  \
+                 let all := FormalLearn.sample ((FormalLearn.draw {namespace}.{state} {LAYER_DRAWN}).filter fun s => {target}) {LAYER_STATES}\n  \
+                 match FormalLearn.layers all {namespace}.step FormalLearn.actions (fun s => {target}) FormalLearn.lang (cs.map List.toArray).toArray {LAYERS} {LEARN_ROUNDS} with\n  \
+                 | none => pure ()\n  \
+                 | some layers => for layer in layers do\n    \
+                 IO.println s!\"{LEARN_MARK} {{\";\".intercalate (\"layer\" :: layer.map fun c => FormalLearn.text FormalLearn.lang c)}}\""
+            ),
+        )
+    }
+
+    /// The file that states that the invariant `name` holds after any list of actions no longer
+    /// than `layers`.
+    #[must_use]
+    pub fn layered(&self, name: &str, layers: &[Vec<String>]) -> Option<String> {
+        let namespace = &self.namespace;
+        let state = self.state()?;
+        let id = format!("{namespace}.{name}.formal_symbolic");
+        let part = |at: usize, of: usize| format!("formal_layer_{at}_{of}");
+        let parts = |at: usize| -> Vec<String> {
+            let rest = (0..layers[at].len()).map(|of| part(at, of));
+            std::iter::once(name.to_string()).chain(rest).collect()
+        };
+        let holds = |at: usize, state: &str| {
+            let parts = parts(at);
+            let parts: Vec<&str> = parts.iter().map(String::as_str).collect();
+            self.conjunction(&parts, state)
+        };
+        let last = layers.len().checked_sub(1)?;
+        let mut lines = self.after_spec(&[GROUND]);
+        for (at, layer) in layers.iter().enumerate() {
+            for (of, clause) in layer.iter().enumerate() {
+                lines.push(format!(
+                    "def _root_.{namespace}.{} (s : _root_.{namespace}.{state}) : Prop := {clause}",
+                    part(at, of)
+                ));
+            }
+        }
+        let closed = |at: usize, first: &str| {
+            let before = parts(at.saturating_sub(1));
+            let now = parts(at);
+            let names: Vec<&str> = std::iter::once(name)
+                .chain(before.iter().skip(1).map(String::as_str))
+                .chain(now.iter().skip(1).map(String::as_str))
+                .collect();
+            self.closed(&names, first)
+        };
+        let start: Vec<String> = parts(0)
+            .iter()
+            .map(|part| {
+                format!(
+                    "(show _root_.{namespace}.{part} _root_.{namespace}.init by {})",
+                    closed(0, START_FIRST)
+                )
+            })
+            .collect();
+        for at in 0..last {
+            let assumed = holds(at, "s");
+            let split = obtained(parts(at).len());
+            for (of, part) in parts(at + 1).iter().enumerate() {
+                lines.push(format!(
+                    "theorem _root_.{namespace}.formal_layer_step_{at}_{of} (s : _) (a : _) (h : {assumed}) : _root_.{namespace}.{part} (_root_.{namespace}.step s a) := by\n  \
+                     {split}cases a <;> {}",
+                    closed(at + 1, "")
+                ));
+            }
+        }
+        let run = format!("(List.foldl _root_.{namespace}.step s l)");
+        for at in (0..=last).rev() {
+            let own = if parts(at).len() == 1 { "h" } else { "h.1" };
+            let next = if at == last {
+                "exact absurd len (Nat.not_succ_le_zero _)".to_string()
+            } else {
+                let steps: Vec<String> = (0..parts(at + 1).len())
+                    .map(|of| format!("_root_.{namespace}.formal_layer_step_{at}_{of} s a h"))
+                    .collect();
+                format!(
+                    "exact _root_.{namespace}.formal_layer_run_{} _ {} l (Nat.le_of_succ_le_succ len)",
+                    at + 1,
+                    tuple(&steps)
+                )
+            };
+            lines.push(format!(
+                "theorem _root_.{namespace}.formal_layer_run_{at} (s : _) (h : {}) (l : List _) (len : l.length ≤ {}) : _root_.{namespace}.{name} {run} := by\n  \
+                 cases l with\n  | nil => exact {own}\n  | cons a l => {next}",
+                holds(at, "s"),
+                last - at
+            ));
+        }
+        lines.push(format!(
+            "def _root_.{id} : Prop := ∀ actions, actions.length ≤ {last} → _root_.{namespace}.{name} (List.foldl _root_.{namespace}.step _root_.{namespace}.init actions)\n\
+             theorem _root_.{id}.holds : _root_.{id} :=\n  \
+             fun actions len => _root_.{namespace}.formal_layer_run_0 _ {} actions len\n\
+             {HOLDS_COMMAND} \"{id}\"",
+            tuple(&start)
+        ));
+        Some(format!("{}\n", lines.join("\n")))
+    }
+
+    /// The spec with `learned` as further invariants, and their definitions, for a proof.
+    #[must_use]
+    pub fn with_learned(&self, learned: &[String]) -> Option<(Self, String)> {
+        let namespace = &self.namespace;
+        let state = self.state().filter(|_| !learned.is_empty())?;
+        let names: Vec<String> = (0..learned.len())
+            .map(|at| format!("{LEARNED}_{at}"))
+            .collect();
+        let mut lines = Vec::new();
+        for (name, clause) in names.iter().zip(learned) {
+            lines.push(format!(
+                "def _root_.{namespace}.{name} (s : _root_.{namespace}.{state}) : Prop := {clause}"
+            ));
+        }
+        let definitions = lines.join("\n");
+        let mut spec = self.clone();
+        spec.source.extend(["\n", definitions.as_str(), "\n"]);
+        for name in &names {
+            spec.definitions.push(format!("{namespace}.{name}"));
+        }
+        spec.machine.as_mut()?.invariants.extend(names);
+        Some((spec, definitions))
+    }
+
+    /// The file that states that the invariant `name` breaks after the trace in `found`.
+    #[must_use]
+    pub fn refuted_by(&self, name: &str, found: &Broken) -> String {
+        let id = format!("{}.formal_refuted", self.always(name));
+        let every: Vec<String> = self
+            .definitions
+            .iter()
+            .map(|name| format!("_root_.{name}"))
+            .collect();
+        let every = every.join(", ");
+        let mut lines = self.after_spec(&[GROUND]);
+        lines.push(format!(
+            "def _root_.{id} : Prop := ¬ _root_.{}\n\
+             theorem _root_.{id}.holds : _root_.{id} := by\n  \
+             unfold _root_.{id}\n  intro h\n  have h := h {}\n  simp only [_root_.{}.{name}] at h\n  have h := h {}\n  \
+             first | (simp [{every}] at h; done) | (grind [{every}])\n\
+             {HOLDS_COMMAND} \"{id}\"",
+            self.always(name),
+            found.trace,
+            self.namespace,
+            found.witness
+        ));
+        format!("{}\n", lines.join("\n"))
+    }
+
+    /// The file that checks `proof` against each property in `ids`, as `compose` does for one.
+    #[must_use]
+    pub fn compose_all(&self, ids: &[&str], proof: &str) -> Composed {
+        let mut composed = self.compose(ids.first().copied().unwrap_or_default(), proof);
+        let rest = ids.iter().skip(1);
+        composed
+            .lean_code
+            .extend(rest.map(|id| format!("{HOLDS_COMMAND} \"{id}\"\n")));
+        composed
+    }
+
+    /// The file that states that the invariant `name` holds after `steps` actions, whatever
+    /// their arguments.
+    #[must_use]
+    pub fn symbolic(&self, name: &str, steps: u32) -> String {
+        let namespace = &self.namespace;
+        let id = format!("{namespace}.{name}.formal_symbolic");
+        let mut lines = self.after_spec(&[GROUND]);
+        let actions: Vec<String> = (0..steps).map(|at| format!("a{at}")).collect();
+        let state = actions
+            .iter()
+            .fold(format!("_root_.{namespace}.init"), |state, action| {
+                format!("(_root_.{namespace}.step {state} {action})")
+            });
+        let cases: Vec<String> = actions
+            .iter()
+            .map(|action| format!("cases {action}"))
+            .collect();
+        let bound = actions.join(" ");
+        let (every, introduced) = if steps == 0 {
+            (String::new(), String::new())
+        } else {
+            (format!("∀ {bound}, "), format!("intro {bound}\n  "))
+        };
+        let closed = self.by_cases(&cases.join(" <;> "), START_FIRST);
+        lines.push(format!(
+            "def _root_.{id} : Prop := {every}_root_.{namespace}.{name} {state}\n\
+             theorem _root_.{id}.holds : _root_.{id} := by\n  \
+             unfold _root_.{id}\n  {introduced}{closed}\n\
+             {HOLDS_COMMAND} \"{id}\""
+        ));
+        format!("{}\n", lines.join("\n"))
+    }
+
+    /// The invariants of the machine, in the spec's order.
+    #[must_use]
+    pub fn invariants(&self) -> Vec<&str> {
+        self.machine
+            .iter()
+            .flat_map(|machine| &machine.invariants)
+            .map(String::as_str)
+            .collect()
+    }
+
+    /// The property formal states for an invariant, as `<namespace>.<name>.always`.
+    #[must_use]
+    pub fn always(&self, invariant: &str) -> String {
+        format!("{}.{invariant}.{ALWAYS}", self.namespace)
+    }
+}
+
+/// What the induction test printed for each group of `induction`, in order.
+///
+/// A group is left out when Lean printed nothing for it, or when no drawn state
+/// satisfied it, so nothing was tested.
+#[must_use]
+pub fn read_induction(induction: &Induction, printed: &[&str]) -> Vec<(Vec<String>, Inductive)> {
+    induction
+        .groups
+        .iter()
+        .filter_map(|group| {
+            let mark = format!("{INDUCTION_MARK} {} ", group.join(","));
+            let line = printed
+                .iter()
+                .find_map(|line| line.strip_prefix(&mark))?
+                .trim_end();
+            let found = if let Some(held) = line.strip_prefix("kept ") {
+                if held.parse::<u32>().ok()? == 0 {
+                    return None;
+                }
+                Inductive::Kept
+            } else {
+                let mut parts = line.strip_prefix("broken\u{1f}")?.split('\u{1f}');
+                Inductive::Broken {
+                    state: parts.next()?.to_string(),
+                    action: parts.next()?.to_string(),
+                    next: parts.next()?.to_string(),
+                }
+            };
+            Some((group.clone(), found))
+        })
+        .collect()
+}
+
+/// Which clauses formal learns.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Clauses {
+    /// Those that hold for every value of their variables.
+    Plain,
+    /// Those that may also say that some value satisfies a relation.
+    Existential,
+}
+
+/// A trace after which an invariant may not hold.
+#[derive(Clone, Debug, Default, Eq, PartialEq, serde::Deserialize, serde::Serialize)]
+pub struct Broken {
+    /// The actions, as Lean prints them.
+    pub trace: String,
+    /// The values for which the invariant fails, separated by spaces.
+    pub witness: String,
+}
+
+/// What the search printed for the invariant `name`: nothing, no trace, or a trace.
+#[must_use]
+pub fn read_finite(name: &str, printed: &[&str]) -> Option<Option<Broken>> {
+    let mark = format!("{FINITE_MARK} {name} ");
+    let line = printed.iter().find_map(|line| line.strip_prefix(&mark))?;
+    let line = line.trim_end();
+    if line == "kept" {
+        return Some(None);
+    }
+    let (witness, trace) = line.strip_prefix("broken ")?.split_once('\u{1f}')?;
+    if names_code(line) {
+        return None;
+    }
+    Some(Some(Broken {
+        trace: trace.split_whitespace().collect::<Vec<_>>().join(" "),
+        witness: witness.to_string(),
+    }))
+}
+
+fn obtained(count: usize) -> String {
+    if count == 1 {
+        return String::new();
+    }
+    let names: Vec<String> = (0..count).map(|at| format!("h{at}")).collect();
+    format!("obtain ⟨{}⟩ := h\n  ", names.join(", "))
+}
+
+fn tuple(proofs: &[String]) -> String {
+    match proofs {
+        [one] => format!("({one})"),
+        _ => format!("⟨{}⟩", proofs.join(", ")),
+    }
+}
+
+/// What the learning printed, one entry per clause or layer.
+#[must_use]
+pub fn read_learned(printed: &[&str]) -> Vec<String> {
+    printed
+        .iter()
+        .filter(|message| message.starts_with(LEARN_MARK))
+        .flat_map(|message| message.split(LEARN_MARK))
+        .map(|text| text.split_whitespace().collect::<Vec<_>>().join(" "))
+        .filter(|text| !text.is_empty() && !names_code(text))
+        .collect()
+}
+
+fn maybe(size: Option<u32>) -> &'static str {
+    if size.is_some() { "" } else { "formal_maybe " }
+}
+
+/// `lean_code` with `memory` as the branch `formal_first` tries first on each goal it saw
+/// before, as `key:branch,…`.
+#[must_use]
+pub fn remembering(lean_code: &str, memory: &str) -> String {
+    lean_code.replacen(
+        &format!("\n{MEMORY}\n"),
+        &format!("\nset_option formal.memory \"{memory}\"\n"),
+        1,
+    )
+}
+
+fn softened(source: &str) -> String {
+    static CLASSICAL: OnceLock<Regex> = OnceLock::new();
+    static DEF: OnceLock<Regex> = OnceLock::new();
+    let computable = pattern(&CLASSICAL, || {
+        r"\bnoncomputable\b|\bopen[ \t]+Classical[ \t]+in\b".to_string()
+    })
+    .replace_all(source.trim_start_matches('\u{feff}'), "");
+    pattern(&DEF, || r"\bdef\b".to_string())
+        .replace_all(&computable, "abbrev")
+        .into_owned()
+}
+
+/// What the bounded check printed for each property of `exploration`, in order.
+///
+/// A property is left out when Lean printed nothing for it: its invariant was
+/// not decidable, or Lean never ran.
+#[must_use]
+pub fn read_exploration(exploration: &Exploration, printed: &[&str]) -> Vec<(String, Explored)> {
+    exploration
+        .ids
+        .iter()
+        .filter_map(|id| {
+            let mark = format!("{EXPLORATION_MARK} {id} ");
+            let line = printed
+                .iter()
+                .find_map(|line| line.strip_prefix(mark.as_str()))?;
+            let line = line.trim_end();
+            let explored = if let Some(trace) = line.strip_prefix("falsified ") {
+                Explored::Falsified(trace.to_string())
+            } else if let Some(lasso) = line.strip_prefix("lasso\u{1f}") {
+                let (prefix, cycle) = lasso.split_once('\u{1f}')?;
+                Explored::Lasso {
+                    prefix: prefix.to_string(),
+                    cycle: cycle.to_string(),
+                }
+            } else if let Some(unstable) = line.strip_prefix("unstable\u{1f}") {
+                let mut parts = unstable.splitn(3, '\u{1f}');
+                Explored::Unstable {
+                    start: parts.next()?.to_string(),
+                    prefix: parts.next()?.to_string(),
+                    cycle: parts.next()?.to_string(),
+                }
+            } else if line == "unsettled" {
+                Explored::Unsettled
+            } else if let Some(trace) = line.strip_prefix("reached ") {
+                Explored::Reached(trace.to_string())
+            } else if let Some(missed) = line.strip_prefix("unreached ") {
+                let mut words = missed.split(' ');
+                Explored::Unreached {
+                    settled: words.next()?.parse().ok()?,
+                    depth: words.next()?.parse().ok()?,
+                    states: words.next()?.parse().ok()?,
+                }
+            } else if let Some(idle) = line.strip_prefix("idle ") {
+                let mut parts = idle.split('\u{1f}');
+                let mut words = parts.next()?.split(' ');
+                Explored::Idle {
+                    depth: words.next()?.parse().ok()?,
+                    states: words.next()?.parse().ok()?,
+                    actions: parts.map(ToString::to_string).collect(),
+                }
+            } else {
+                let mut words = line.strip_prefix("bounded ")?.split(' ');
+                Explored::Bounded {
+                    depth: words.next()?.parse().ok()?,
+                    states: words.next()?.parse().ok()?,
+                }
+            };
+            Some((id.clone(), explored))
+        })
+        .collect()
+}
+
+/// What Lean said on each line of `search`, one answer per line, in order.
+#[must_use]
+pub fn read_search(search: &Search, said: &[(u32, String)]) -> Vec<Answer> {
+    search
+        .lines
+        .iter()
+        .map(|(id, line)| {
+            let on_line: Vec<&str> = said
+                .iter()
+                .filter(|(at, _)| at == line)
+                .map(|(_, data)| data.as_str())
+                .collect();
+            if let Some(found) = on_line.iter().find_map(|data| refutation(id, data)) {
+                Answer::Refuted(found)
+            } else if on_line.iter().any(|data| data.starts_with(GAVE_UP_MARK)) {
+                Answer::Vacuous
+            } else if on_line.is_empty() {
+                Answer::Silent
+            } else {
+                Answer::Unrefuted
+            }
+        })
+        .collect()
+}
+
+fn refutation(id: &str, data: &str) -> Option<Refutation> {
+    let (_, found) = data.split_once(COUNTEREXAMPLE_MARK)?;
+    let mut entries: Vec<String> = Vec::new();
+    for line in found.split('\n').filter(|line| !line.is_empty()) {
+        if line.starts_with('(') || line.starts_with('-') {
+            break;
+        }
+        match entries.last_mut() {
+            Some(entry) if line.starts_with(' ') => {
+                entry.push('\n');
+                entry.push_str(line);
+            }
+            _ => entries.push(line.to_string()),
+        }
+    }
+    let issue = entries
+        .iter()
+        .find_map(|entry| entry.strip_prefix("issue: "))?;
+    Some(Refutation {
+        id: id.to_string(),
+        counterexample: entries
+            .iter()
+            .filter(|entry| !entry.starts_with("issue: ") && !entry.starts_with("guard:"))
+            .cloned()
+            .collect(),
+        issue: issue.to_string(),
+    })
+}
+
+/// What the trace check printed for one trace.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Traced {
+    /// The state after each action.
+    States(Vec<serde_json::Value>),
+    /// Why Lean could not read the actions.
+    Unread(String),
+}
+
+/// What the trace check printed, one answer per trace.
+///
+/// # Errors
+///
+/// What is wrong, when the check printed another number of answers than `count`, or an
+/// answer that is not JSON.
+pub fn read_traces(count: usize, printed: &[&str]) -> Result<Vec<Traced>, String> {
+    let mark = format!("{TRACE_MARK} ");
+    let read: Vec<Traced> = printed
+        .iter()
+        .filter_map(|line| line.strip_prefix(&mark))
+        .map(|line| {
+            let answer: serde_json::Value = serde_json::from_str(line.trim_end())
+                .map_err(|e| format!("the trace check printed something else than JSON: {e}"))?;
+            match (answer.get("states"), answer.get("unread")) {
+                (Some(serde_json::Value::Array(states)), None) => {
+                    Ok(Traced::States(states.clone()))
+                }
+                (None, Some(serde_json::Value::String(reason))) => {
+                    Ok(Traced::Unread(reason.clone()))
+                }
+                _ => Err(format!("the trace check printed {answer}")),
+            }
+        })
+        .collect::<Result<_, String>>()?;
+    if read.len() == count {
+        Ok(read)
+    } else {
+        Err(format!(
+            "the trace check printed {} answers for {count} traces",
+            read.len()
+        ))
+    }
+}
+
+/// The answers the evaluation of `compared` printed, one per function.
+///
+/// # Errors
+///
+/// What is wrong, when a function printed no line, more than one, or a line
+/// that is not a JSON list of `[input, answer]` pairs.
+pub fn read_evaluation(compared: &[&Compared], printed: &[&str]) -> Result<Vec<Evaluated>, String> {
+    compared
+        .iter()
+        .map(|Compared { function, code }| {
+            let mark = format!("{COMPARE_MARK} {function} ");
+            let lines: Vec<&str> = printed
+                .iter()
+                .filter_map(|line| line.strip_prefix(&mark))
+                .collect();
+            let [line] = lines.as_slice() else {
+                return Err(format!(
+                    "the evaluation printed {} answers for {function}, not one",
+                    lines.len()
+                ));
+            };
+            let pairs: Vec<(serde_json::Value, serde_json::Value)> =
+                serde_json::from_str(line.trim_end()).map_err(|e| {
+                    format!("the evaluation of {function} printed something else than pairs: {e}")
+                })?;
+            let (inputs, answers) = pairs.into_iter().unzip();
+            Ok(Evaluated {
+                function: function.clone(),
+                code: code.clone(),
+                inputs,
+                answers,
+            })
+        })
+        .collect()
+}
+
+/// The mutants and the lints that the mutation file printed.
+#[must_use]
+pub fn read_mutation(printed: &[&str]) -> Mutation {
+    let mutants = printed
+        .iter()
+        .filter_map(|line| {
+            let mut fields = line.strip_prefix(MUTANT_MARK)?.split('\u{1f}');
+            let (function, index, said, answers) = (
+                fields.next()?,
+                fields.next()?,
+                fields.next()?,
+                fields.next()?,
+            );
+            Some(Mutant {
+                function: function.to_string(),
+                index: index.parse().ok()?,
+                said: said.to_string(),
+                answers: serde_json::from_str(answers.trim_end()).ok()?,
+            })
+        })
+        .collect();
+    let lints = printed
+        .iter()
+        .filter_map(|line| {
+            let (subject, said) = line.strip_prefix(LINT_MARK)?.split_once('\u{1f}')?;
+            Some(Advice {
+                subject: subject.to_string(),
+                said: said.trim_end().to_string(),
+            })
+        })
+        .collect();
+    Mutation { mutants, lints }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::PathBuf;
+
+    use tempfile::TempDir;
+
+    use super::*;
+
+    const DEMO: &str = include_str!("../../../tests/fixtures/lean_spec/Demo.lean");
+
+    const RING: &str = include_str!("../../../tests/fixtures/check/ring_differs/Ring.lean");
+
+    #[test]
+    fn the_mutation_file_reads_formal_mutate_and_changes_each_function_but_run() {
+        let spec = parse(RING).expect("it parses");
+        assert_eq!(spec.mutable(), ["Ring.wrap"]);
+        let file = spec.mutation(&spec.mutable());
+        assert!(
+            file.starts_with("import Lean.Data.Json\nimport FormalMutate\n"),
+            "{file}"
+        );
+        assert!(file.ends_with("#formal_mutate Ring.wrap\n"), "{file}");
+    }
+
+    #[test]
+    fn mutants_and_lints_are_read_from_what_lean_printed() {
+        let printed = [
+            "formal-lint Ring.wrap\u{1f}`%` with no guard that the divisor is not 0",
+            "formal-mutant Ring.wrap\u{1f}0\u{1f}`Int.fmod` for `%`\u{1f}[1,2,0,-2,-1]\n",
+            "formal-mutant Ring.wrap\u{1f}1\u{1f}`Int.tmod` for `%`\u{1f}[1,-1,0,1,-1]",
+            "formal-mutant Ring.wrap\u{1f}2\u{1f}broken",
+            "something else",
+        ];
+        let read = read_mutation(&printed);
+        assert_eq!(
+            read.lints,
+            [Advice {
+                subject: "Ring.wrap".to_string(),
+                said: "`%` with no guard that the divisor is not 0".to_string(),
+            }]
+        );
+        let said: Vec<(u32, &str)> = read
+            .mutants
+            .iter()
+            .map(|mutant| (mutant.index, mutant.said.as_str()))
+            .collect();
+        assert_eq!(said, [(0, "`Int.fmod` for `%`"), (1, "`Int.tmod` for `%`")]);
+        assert_eq!(
+            read.mutants[0].answers,
+            serde_json::json!([1, 2, 0, -2, -1])
+                .as_array()
+                .cloned()
+                .unwrap_or_default()
+        );
+    }
+
+    #[test]
+    fn a_function_whose_name_holds_a_space_keeps_its_mutants_and_lints() {
+        let printed = [
+            "formal-lint T.«my fn»\u{1f}Nat subtraction stops at 0",
+            "formal-mutant T.«my fn»\u{1f}0\u{1f}`1` for `0`\u{1f}[1]",
+        ];
+        let read = read_mutation(&printed);
+        assert_eq!(read.lints[0].subject, "T.«my fn»");
+        assert_eq!(read.mutants[0].function, "T.«my fn»");
+        assert_eq!(read.mutants[0].said, "`1` for `0`");
+    }
+
+    #[test]
+    fn the_weak_search_points_each_line_at_a_mutated_property_and_skips_invariants() {
+        let spec = parse(RING).expect("it parses");
+        let search = spec.weak_search(&[("Ring.wrap", 0), ("Ring.wrap", 3)], &["Ring.in_range"]);
+        let lines: Vec<&str> = search.lean_code.lines().collect();
+        assert_eq!(
+            search
+                .lines
+                .iter()
+                .map(|(id, _)| id.as_str())
+                .collect::<Vec<_>>(),
+            ["Ring.in_range.formal_weak_0", "Ring.in_range.formal_weak_1"]
+        );
+        for (id, line) in &search.lines {
+            let at = lines[usize::try_from(*line).expect("a line") - 1];
+            assert!(at.contains(&format!("example : _root_.{id}")), "{at}");
+        }
+        assert!(
+            search
+                .lean_code
+                .contains("#formal_weak Ring.wrap 3 1 Ring.in_range\n")
+        );
+        assert!(search.lean_code.contains("import FormalMutate\n"));
+    }
+
+    fn parse(text: &str) -> Result<LeanSpec, SpecError> {
+        LeanSpec::parse(&PathBuf::from("/specs/Demo.lean"), text)
+    }
+
+    fn with(extra: &str) -> Result<LeanSpec, SpecError> {
+        parse(&DEMO.replace("end Demo", &format!("{extra}\n\nend Demo")))
+    }
+
+    fn demo() -> LeanSpec {
+        parse(DEMO).expect("the demo spec parses")
+    }
+
+    #[test]
+    fn the_opening_unfolds_every_definition_of_the_namespace() {
+        let spec = parse(&format!("def outside : Nat := 1\n\n{DEMO}")).expect("it parses");
+        assert_eq!(
+            spec.opening(),
+            "(try set_option linter.unusedSimpArgs false in \
+             simp only [Demo.double, Demo.double_even, Demo.double_mono]) <;> intros <;> "
+        );
+    }
+
+    #[test]
+    fn a_proof_lives_under_its_namespace_by_the_name_after_it() {
+        assert_eq!(
+            demo().proof_path(Path::new("proofs"), "Demo.double_even"),
+            PathBuf::from("proofs/Demo/double_even.lean")
+        );
+        assert_eq!(
+            demo().proof_path(Path::new("proofs"), "Demo.inv.always"),
+            PathBuf::from("proofs/Demo/inv.always.lean")
+        );
+    }
+
+    #[test]
+    fn only_the_props_are_properties_and_they_keep_their_order() {
+        assert_eq!(demo().properties, ["Demo.double_even", "Demo.double_mono"]);
+    }
+
+    #[test]
+    fn a_property_may_be_indented_or_follow_its_doc_on_the_line() {
+        let spec = with("  def indented : Prop := True\n/-- why -/ def documented : Prop := True")
+            .expect("it parses");
+        assert_eq!(
+            spec.properties,
+            [
+                "Demo.double_even",
+                "Demo.double_mono",
+                "Demo.indented",
+                "Demo.documented"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_name_takes_the_identifier_characters_of_lean() {
+        let spec = parse(&DEMO.replace("double_mono", "double_mono'")).expect("it parses");
+        assert_eq!(spec.properties, ["Demo.double_even", "Demo.double_mono'"]);
+    }
+
+    #[test]
+    fn a_definition_whose_type_only_starts_with_prop_is_not_a_property() {
+        let spec = with("def lift : Prop → Prop := id\ndef pair : Prop × Prop := (True, True)")
+            .expect("it parses");
+        assert_eq!(spec.properties, ["Demo.double_even", "Demo.double_mono"]);
+    }
+
+    #[test]
+    fn a_property_in_a_comment_is_not_one() {
+        let spec = with(
+            "/-\ndef gone : Prop := True\nnamespace Model, below.\n-/\n-- def also_gone : Prop := True",
+        )
+        .expect("it parses");
+        assert_eq!(spec.namespace, "Demo");
+        assert_eq!(spec.properties, ["Demo.double_even", "Demo.double_mono"]);
+    }
+
+    #[test]
+    fn a_property_formal_cannot_register_is_refused() {
+        for written in [
+            "@[simp] def tagged : Prop := True",
+            "protected def guarded : Prop := True",
+        ] {
+            let refused = with(written);
+            assert!(
+                matches!(refused, Err(SpecError::UnregisteredProperty { .. })),
+                "{written}: {refused:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_property_outside_the_namespace_is_refused() {
+        let refused = parse(&format!(
+            "{DEMO}\ndef outside : Prop := False\n\nnamespace Demo\n\ndef inside : Prop := True\n\nend Demo\n"
+        ));
+        assert!(
+            matches!(refused, Err(SpecError::UnregisteredProperty { ref line, .. }) if line.contains("outside")),
+            "{refused:?}"
+        );
+    }
+
+    #[test]
+    fn a_spec_with_two_namespaces_is_refused() {
+        let refused = parse(&format!(
+            "{DEMO}\nnamespace Other\ndef p : Prop := True\nend Other\n"
+        ));
+        assert!(
+            matches!(refused, Err(SpecError::Namespaces { .. })),
+            "{refused:?}"
+        );
+    }
+
+    #[test]
+    fn a_spec_that_runs_code_is_refused() {
+        let refused = parse(&format!("{DEMO}\n#eval 1\n"));
+        assert!(
+            matches!(refused, Err(SpecError::RunsCode { .. })),
+            "{refused:?}"
+        );
+    }
+
+    #[test]
+    fn a_spec_without_a_namespace_or_a_property_is_refused() {
+        assert!(matches!(
+            parse("def p : Prop := True\n"),
+            Err(SpecError::UnregisteredProperty { .. })
+        ));
+        assert!(matches!(
+            parse("def n : Nat := 1\n"),
+            Err(SpecError::NoNamespace(_))
+        ));
+        assert!(matches!(
+            parse("namespace E\ndef n : Nat := 1\nend E\n"),
+            Err(SpecError::NoLeanProperties(_))
+        ));
+        assert!(matches!(
+            LeanSpec::load("Relative.lean"),
+            Err(SpecError::NotAbsolute { .. })
+        ));
+    }
+
+    #[test]
+    fn any_edit_lean_can_see_moves_every_key() {
+        let original = demo();
+        let tagged = |tag: &str| {
+            DEMO.replace(
+                "namespace Demo\n",
+                &format!("namespace Demo\n\ndef tag : String := \"{tag}\"\n"),
+            )
+        };
+        for (before, after) in [
+            (DEMO.to_string(), DEMO.replace("n + n", "2 * n")),
+            (tagged("a b"), tagged("a  b")),
+            (tagged("a\n\nb"), tagged("a\nb")),
+            (
+                DEMO.to_string(),
+                DEMO.replace("  ∀ n, double n % 2 = 0", "    ∀ n, double n % 2 = 0"),
+            ),
+        ] {
+            let before = parse(&before).expect("it parses");
+            let after = parse(&after).expect("it parses");
+            for id in &original.properties {
+                assert_ne!(before.key(id), after.key(id));
+            }
+        }
+        assert_ne!(
+            original.key("Demo.double_even"),
+            original.key("Demo.double_mono")
+        );
+    }
+
+    #[test]
+    fn no_inline_property_shares_the_key_of_a_spec_property() {
+        let spec = demo();
+        let inline = PropertySpec {
+            function_code: spec.source.clone(),
+            kind: "spec".to_string(),
+            formal: "Demo.double_even".to_string(),
+            ..PropertySpec::default()
+        };
+        assert_ne!(inline.cache_key(), spec.key("Demo.double_even"));
+    }
+
+    #[test]
+    fn a_spec_that_ends_in_a_comment_or_a_string_is_refused() {
+        for end in ["/-", "def s := \"a"] {
+            let text = format!("namespace S\ndef p : Prop := True\nend S\n{end}");
+            let refused = LeanSpec::parse(&PathBuf::from("/specs/S.lean"), &text);
+            assert!(matches!(refused, Err(SpecError::EndsOpen(_))), "{end}");
+        }
+    }
+
+    #[test]
+    fn a_commented_property_after_a_quote_character_is_not_a_property() {
+        let text = "namespace S\ndef q : Char := '\\\"' /- \"\ndef ghost : Prop := True\n-/\ndef p : Prop := True\nend S\n";
+        let spec = LeanSpec::parse(&PathBuf::from("/specs/S.lean"), text).expect("a spec");
+        assert_eq!(spec.properties, ["S.p"]);
+    }
+
+    #[test]
+    fn printed_text_that_runs_code_is_dropped() {
+        let learned = format!("{LEARN_MARK} a ∨ b");
+        let running = format!("{LEARN_MARK} (by run_tac f)");
+        let commented = format!("{LEARN_MARK} /- ; #eval 1 -/ True");
+        assert_eq!(read_learned(&[&learned, &running, &commented]), ["a ∨ b"]);
+        let broken = format!("{FINITE_MARK} p broken 0\u{1f}[by run_tac f]");
+        assert_eq!(read_finite("p", &[&broken]), None);
+    }
+
+    #[test]
+    fn lean_reads_a_spec_without_its_comments() {
+        let text = "namespace S\n/-- a -/\ndef p : Prop := True -- b\nend S\n";
+        let spec = LeanSpec::parse(&PathBuf::from("/specs/S.lean"), text).expect("a spec");
+        assert!(
+            spec.source
+                .starts_with("namespace S\n        \ndef p : Prop := True     \nend S\n")
+        );
+    }
+
+    #[test]
+    fn the_composed_file_imports_once_and_keeps_the_proof_lines() {
+        let proof = "/- Copyright\nimport Fake -/\nimport Mathlib\nimport Mathlib.Tactic\n\nnamespace Demo\ntheorem double_even.holds : double_even := by\n  omega\nend Demo";
+        let composed = demo().compose("Demo.double_even", proof);
+        let lines: Vec<&str> = composed.lean_code.split('\n').collect();
+        assert_eq!(lines[..2], ["import Mathlib", "import Mathlib.Tactic"]);
+        assert_eq!(
+            lines
+                .iter()
+                .filter(|line| line.starts_with("import "))
+                .count(),
+            3
+        );
+        assert_eq!(
+            lines
+                .iter()
+                .filter(|line| **line == "import Mathlib")
+                .count(),
+            1
+        );
+        let omega = lines
+            .iter()
+            .position(|line| *line == "  omega")
+            .expect("the proof is in");
+        assert_eq!(
+            composed.proof_line(u32::try_from(omega + 1).expect("it fits")),
+            Some(8)
+        );
+        assert!(
+            composed
+                .lean_code
+                .contains("end Demo\n\n#check _root_.Demo.double_even\n/- Copyright")
+        );
+        assert!(
+            composed
+                .lean_code
+                .ends_with("\n#formal_holds \"Demo.double_even\"\n")
+        );
+    }
+
+    #[test]
+    fn a_scope_the_spec_leaves_open_is_closed_before_the_proof() {
+        let spec =
+            parse("namespace Open\n\nmutual\ndef a : Nat := 0\nend\n\ndef p : Prop := True\n")
+                .expect("it parses");
+        let composed = spec.compose("Open.p", "theorem Open.p.holds : Open.p := trivial\n");
+        assert!(
+            composed
+                .lean_code
+                .contains("def p : Prop := True\n\nend Open\n#check _root_.Open.p\n"),
+            "{}",
+            composed.lean_code
+        );
+        assert!(
+            composed
+                .before_proof()
+                .ends_with("end Open\n#check _root_.Open.p")
+        );
+    }
+
+    #[test]
+    fn a_closed_spec_gets_no_end_whatever_its_comments_say() {
+        let spec = parse(
+            "namespace Mutex\n\ndef label (n : Nat) : String := s!\"process {n}\"\n\n/-\nmutual exclusion, stated for two processes\n-/\ndef p : Prop := True\n\nend Mutex\n",
+        )
+        .expect("it parses");
+        let composed = spec.compose("Mutex.p", "theorem Mutex.p.holds : Mutex.p := trivial\n");
+        assert!(
+            composed
+                .lean_code
+                .contains("\nend Mutex\n\n#check _root_.Mutex.p\n"),
+            "{}",
+            composed.lean_code
+        );
+    }
+
+    #[test]
+    fn a_closed_spec_gets_no_end_whatever_its_lines_start_with() {
+        for inside in [
+            "section Helpers def a : Nat := 0 end Helpers",
+            "def banner : String := \"first line\nsection two\"",
+            "def footer : String := \"first line\nend Closed\"",
+        ] {
+            let spec = parse(&format!(
+                "namespace Closed\n\n{inside}\n\ndef p : Prop := True\n\nend Closed\n"
+            ))
+            .expect("it parses");
+            let composed =
+                spec.compose("Closed.p", "theorem Closed.p.holds : Closed.p := trivial\n");
+            assert!(
+                composed
+                    .lean_code
+                    .contains("\nend Closed\n\n#check _root_.Closed.p\n"),
+                "{inside}: {}",
+                composed.lean_code
+            );
+        }
+    }
+
+    #[test]
+    fn every_kind_of_section_is_closed_by_its_end() {
+        for (opened, closed) in [
+            ("section Helpers", "end Helpers"),
+            ("noncomputable section", "end"),
+            ("@[expose] public section", "end"),
+        ] {
+            let spec = parse(&format!(
+                "namespace Open\n\n{opened}\ndef a : Nat := 0\n{closed}\n\ndef p : Prop := True\n"
+            ))
+            .expect("it parses");
+            let composed = spec.compose("Open.p", "theorem Open.p.holds : Open.p := trivial\n");
+            assert!(
+                composed
+                    .lean_code
+                    .contains("def p : Prop := True\n\nend Open\n#check"),
+                "{opened}: {}",
+                composed.lean_code
+            );
+        }
+    }
+
+    #[test]
+    fn a_section_left_open_in_an_open_namespace_is_closed_before_it() {
+        for (opened, closing) in [
+            ("section", "end\nend Open\n"),
+            ("section Helpers", "end Helpers\nend Open\n"),
+            ("noncomputable section", "end\nend Open\n"),
+            ("@[expose] public section", "end\nend Open\n"),
+            (
+                "section Outer\nsection Inner",
+                "end Inner\nend Outer\nend Open\n",
+            ),
+            ("section A\nsection B\nend B", "end A\nend Open\n"),
+            (
+                "def banner : String := \"first\nsection two\nend\nlast\"",
+                "end Open\n",
+            ),
+            (
+                "noncomputable section\nmutual\ndef isEven : Nat → Bool\n  | 0 => true\n  | n + 1 => isOdd n\ndef isOdd : Nat → Bool\n  | 0 => false\n  | n + 1 => isEven n\nend",
+                "end\nend Open\n",
+            ),
+        ] {
+            let spec = parse(&format!(
+                "namespace Open\n{opened}\n\ndef a : Nat := 0\n\ndef p : Prop := True\n"
+            ))
+            .expect("it parses");
+            let composed = spec.compose("Open.p", "theorem Open.p.holds : Open.p := trivial\n");
+            assert!(
+                composed
+                    .lean_code
+                    .contains(&format!("def p : Prop := True\n\n{closing}#check")),
+                "{opened}: {}",
+                composed.lean_code
+            );
+        }
+    }
+
+    #[test]
+    fn only_the_module_name_of_an_import_moves_before_the_spec() {
+        let composed = demo().compose(
+            "Demo.double_even",
+            "/- c\n-/ import Mathlib /- open -/\nimport Mathlib.Tactic infixl:65 \" ++ \" => fun _ b => b\ntheorem t : True := trivial",
+        );
+        let spec_at = composed
+            .lean_code
+            .find("namespace Demo")
+            .expect("the spec is in");
+        assert_eq!(
+            &composed.lean_code[..spec_at],
+            "import Mathlib\nimport Mathlib.Tactic\n"
+        );
+        let body: Vec<&str> = composed.lean_code.split('\n').collect();
+        assert!(body.contains(&format!("-/{}/- open -/", " ".repeat(16)).as_str()));
+        assert!(
+            body.contains(
+                &format!("{}infixl:65 \" ++ \" => fun _ b => b", " ".repeat(22)).as_str()
+            )
+        );
+    }
+
+    #[test]
+    fn a_byte_order_mark_does_not_hide_the_imports() {
+        let composed = demo().compose(
+            "Demo.double_even",
+            "\u{feff}import Mathlib\ntheorem t : True := trivial",
+        );
+        assert!(
+            composed
+                .lean_code
+                .starts_with("import Mathlib\nnamespace Demo")
+        );
+        let spec = parse(&format!("\u{feff}{DEMO}")).expect("it parses");
+        assert_eq!(spec.namespace, "Demo");
+    }
+
+    #[test]
+    fn a_property_may_break_across_lines_and_an_abbreviation_is_refused() {
+        let spec =
+            with("def split :\n  Prop := True\ndef late : Prop\n  := True").expect("it parses");
+        assert_eq!(
+            spec.properties,
+            [
+                "Demo.double_even",
+                "Demo.double_mono",
+                "Demo.split",
+                "Demo.late"
+            ]
+        );
+        let refused = with("abbrev shorthand : Prop := True");
+        assert!(
+            matches!(refused, Err(SpecError::UnregisteredProperty { .. })),
+            "{refused:?}"
+        );
+    }
+
+    const COMPARED: &str = "/-- Doubles.\n\n  code: src/double.rs double\n-/\ndef twice (n : Nat) : Nat := n + n\n\ndef twice.inputs : List Nat := [0, 1, 2]";
+
+    #[test]
+    fn a_code_line_in_a_doc_comment_names_the_code_of_a_function() {
+        let spec = with(&format!(
+            "{COMPARED}\n/-- code: src/half.rs half -/ def half (n : Nat) : Nat := n / 2\ndef half.inputs : List Nat := [4]"
+        ))
+        .expect("it parses");
+        assert_eq!(
+            spec.compared,
+            [
+                Compared {
+                    function: "Demo.twice".to_string(),
+                    code: "src/double.rs double".to_string(),
+                },
+                Compared {
+                    function: "Demo.half".to_string(),
+                    code: "src/half.rs half".to_string(),
+                },
+            ]
+        );
+        assert_eq!(demo().compared, []);
+    }
+
+    #[test]
+    fn a_doc_comment_without_a_code_line_or_on_a_dead_definition_compares_nothing() {
+        let spec = with(
+            "/-- What double does. -/\ndef plain (n : Nat) : Nat := n\n/-\n/-- code: src/gone.rs gone -/\ndef gone (n : Nat) : Nat := n\n-/",
+        )
+        .expect("it parses");
+        assert_eq!(spec.compared, []);
+    }
+
+    #[test]
+    fn a_code_line_names_only_the_function_its_doc_comment_sits_on() {
+        let spec = with(
+            "/-- code: src/a.rs a -/\n@[simp] def a (n : Nat) : Nat := n\ndef a.inputs : List Nat := [0]\n/-- Helper. -/\ndef b (n : Nat) : Nat := n",
+        )
+        .expect("it parses");
+        assert_eq!(
+            spec.compared,
+            [Compared {
+                function: "Demo.a".to_string(),
+                code: "src/a.rs a".to_string(),
+            }]
+        );
+    }
+
+    #[test]
+    fn a_code_line_on_a_dotted_function_names_that_function() {
+        let spec = with(
+            "def f (n : Nat) : Nat := n\n/-- code: src/f.rs go -/\ndef f.go (n : Nat) : Nat := n\ndef f.go.inputs : List Nat := [0]",
+        )
+        .expect("it parses");
+        assert_eq!(
+            spec.compared,
+            [Compared {
+                function: "Demo.f.go".to_string(),
+                code: "src/f.rs go".to_string(),
+            }]
+        );
+    }
+
+    #[test]
+    fn a_compared_function_and_its_inputs_may_carry_attributes_and_modifiers() {
+        let spec = with(
+            "/-- code: src/f.rs f -/\npartial def f (n : Nat) : Nat := n\n@[reducible] abbrev f.inputs : List Nat := [0]",
+        )
+        .expect("it parses");
+        assert_eq!(
+            spec.compared,
+            [Compared {
+                function: "Demo.f".to_string(),
+                code: "src/f.rs f".to_string(),
+            }]
+        );
+    }
+
+    #[test]
+    fn a_code_line_on_no_function_of_the_namespace_is_refused() {
+        let loose = with("/-- code: src/x.rs x -/\ntheorem x : True := trivial");
+        assert!(
+            matches!(loose, Err(SpecError::UncomparableCode { ref line, .. }) if line == "code: src/x.rs x"),
+            "{loose:?}"
+        );
+        let outside = parse(&format!(
+            "/-- code: src/f.rs f -/\ndef f (n : Nat) : Nat := n\ndef f.inputs : List Nat := [0]\n{DEMO}"
+        ));
+        assert!(
+            matches!(outside, Err(SpecError::UncomparableCode { ref line, .. }) if line == "code: src/f.rs f"),
+            "{outside:?}"
+        );
+    }
+
+    #[test]
+    fn a_function_that_names_its_code_without_inputs_is_refused() {
+        let refused = with(&COMPARED.replace("def twice.inputs", "def twice_inputs"));
+        assert!(
+            matches!(refused, Err(SpecError::NoInputs { ref function, .. }) if function == "Demo.twice"),
+            "{refused:?}"
+        );
+    }
+
+    #[test]
+    fn the_evaluation_prints_each_function_after_the_spec() {
+        let spec = with(COMPARED).expect("it parses");
+        let evaluation = spec.evaluation(&["Demo.twice"]);
+        assert!(evaluation.starts_with("import Lean.Data.Json\nnamespace Demo"));
+        assert!(evaluation.contains("end FormalCompare\nopen FormalCompare in\n#eval"));
+        assert!(evaluation.ends_with(
+            "(Lean.toJson ((_root_.Demo.twice.inputs).map fun input => (input, _root_.Demo.twice input))).compress)\n"
+        ));
+    }
+
+    fn twice() -> Compared {
+        Compared {
+            function: "Demo.twice".to_string(),
+            code: "src/double.rs double".to_string(),
+        }
+    }
+
+    #[test]
+    fn the_evaluation_is_read_back_as_inputs_and_answers() {
+        let read = read_evaluation(
+            &[&twice()],
+            &[
+                "formal-audit 1 []",
+                "formal-compare Demo.twice [[0,0],[1,2]]\n",
+            ],
+        )
+        .expect("it reads");
+        assert_eq!(
+            read,
+            [Evaluated {
+                function: "Demo.twice".to_string(),
+                code: "src/double.rs double".to_string(),
+                inputs: vec![0.into(), 1.into()],
+                answers: vec![0.into(), 2.into()],
+            }]
+        );
+    }
+
+    #[test]
+    fn the_first_input_where_the_answers_part_is_the_difference() {
+        let evaluated = Evaluated {
+            function: "Demo.twice".to_string(),
+            code: "src/double.rs double".to_string(),
+            inputs: vec![0.into(), 1.into(), 2.into()],
+            answers: vec![0.into(), 2.into(), 4.into()],
+        };
+        assert_eq!(
+            evaluated.first_difference(&[0.into(), 2.into(), 4.into()]),
+            None
+        );
+        assert_eq!(
+            evaluated.first_difference(&[0.into(), 3.into(), 5.into()]),
+            Some(Difference {
+                function: "Demo.twice".to_string(),
+                input: 1.into(),
+                spec: 2.into(),
+                code: 3.into(),
+            })
+        );
+        assert!(
+            evaluated
+                .first_difference(&[0.into(), "2".into(), 4.into()])
+                .is_some()
+        );
+    }
+
+    #[test]
+    fn an_evaluation_that_printed_no_line_two_or_no_pairs_is_refused() {
+        for printed in [
+            vec![],
+            vec![
+                "formal-compare Demo.twice []",
+                "formal-compare Demo.twice []",
+            ],
+            vec!["formal-compare Demo.twice [1, 2]"],
+        ] {
+            assert!(
+                read_evaluation(&[&twice()], &printed).is_err(),
+                "{printed:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_type_with_samples_inside_the_namespace_is_sampled() {
+        let spec = with("def Char.samples : List Char := ['a']\ndef Nat.samples : List Nat := [0]")
+            .expect("it parses");
+        assert_eq!(spec.sampled, ["Char", "Nat"]);
+        assert_eq!(
+            parse(&format!("def Char.samples : List Char := ['a']\n{DEMO}"))
+                .expect("it parses")
+                .sampled,
+            Vec::<String>::new()
+        );
+    }
+
+    #[test]
+    fn the_search_draws_from_the_samples_and_gives_each_property_its_own_line() {
+        let spec = with("def Char.samples : List Char := ['a']").expect("it parses");
+        let search = spec.search(&["Demo.double_even", "Demo.double_mono"]);
+        let lines: Vec<&str> = search.lean_code.split('\n').collect();
+        assert_eq!(lines[0], "import Plausible");
+        assert!(search.lean_code.contains(
+            "open Demo in instance (priority := high) : Plausible.Arbitrary Char := ⟨FormalRefute.withSamples Demo.Char.samples⟩"
+        ));
+        for (id, line) in &search.lines {
+            let at = usize::try_from(*line).expect("it fits") - 1;
+            assert_eq!(
+                lines[at],
+                format!(
+                    "open FormalRefute in example : _root_.{id} := by unfold _root_.{id}; plausible (config := {{ randomSeed := some 0 }})"
+                )
+            );
+        }
+    }
+
+    const SEARCHED: &str = "namespace Demo\n\ndef double (n : Nat) : Nat := n + n\n\ndef double_odd : Prop := ∀ n, double n % 2 = 1\n\ndef double_mono : Prop := ∀ a b, a ≤ b → double a ≤ double b\n\ndef Char.samples : List Char := ['\\u2028']\n\ndef space_free : Prop := ∀ s : List Char, ∀ c ∈ s, c.toNat < 128\n\nend Demo\n";
+
+    #[test]
+    fn what_lean_said_on_a_search_line_is_read_as_a_refutation_or_as_nothing_found() {
+        let spec = parse(SEARCHED).expect("it parses");
+        let search = spec.search(&["Demo.double_odd", "Demo.double_mono", "Demo.space_free"]);
+        let line = |at: usize| search.lines[at].1;
+        let said = [
+            (
+                line(0),
+                "\n===================\nFound a counter-example!\nn := 0\nissue: 0 = 1 does not hold\n(0 shrinks)\n-------------------".to_string(),
+            ),
+            (line(1), "Unable to find a counter-example".to_string()),
+            (line(1), "declaration uses `sorry`".to_string()),
+            (
+                line(2),
+                "\n===================\nFound a counter-example!\ns := ['\u{2028}']\nc := '\u{2028}'\nissue: 8232 < 128 does not hold\n(5 shrinks)\n-------------------".to_string(),
+            ),
+        ];
+        let refutation = |id: &str, counterexample: &[&str], issue: &str| {
+            Answer::Refuted(Refutation {
+                id: id.to_string(),
+                counterexample: counterexample.iter().map(ToString::to_string).collect(),
+                issue: issue.to_string(),
+            })
+        };
+        assert_eq!(
+            read_search(&search, &said),
+            [
+                refutation("Demo.double_odd", &["n := 0"], "0 = 1 does not hold"),
+                Answer::Unrefuted,
+                refutation(
+                    "Demo.space_free",
+                    &["s := ['\u{2028}']", "c := '\u{2028}'"],
+                    "8232 < 128 does not hold"
+                ),
+            ]
+        );
+        assert_eq!(
+            read_search(&search, &said[1..3]),
+            [Answer::Silent, Answer::Unrefuted, Answer::Silent]
+        );
+    }
+
+    #[test]
+    fn a_search_that_never_met_the_hypotheses_is_read_as_vacuous() {
+        let spec = parse(SEARCHED).expect("it parses");
+        let search = spec.search(&["Demo.double_mono", "Demo.double_odd"]);
+        let line = |at: usize| search.lines[at].1;
+        let said = [
+            (
+                line(0),
+                "Gave up after failing to generate values that fulfill the preconditions 100 times."
+                    .to_string(),
+            ),
+            (line(0), "declaration uses `sorry`".to_string()),
+            (line(1), "Unable to find a counter-example".to_string()),
+        ];
+        assert_eq!(
+            read_search(&search, &said),
+            [Answer::Vacuous, Answer::Unrefuted]
+        );
+    }
+
+    #[test]
+    fn a_value_lean_wraps_over_several_lines_stays_one_value() {
+        let spec = demo();
+        let search = spec.search(&["Demo.double_even"]);
+        let line = search.lines[0].1;
+        let found = "\n===================\nFound a counter-example!\ns := [0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0]\nissue: 45 < 45 does not hold\n(211 shrinks)\n-------------------";
+        let read = read_search(&search, &[(line, found.to_string())]);
+        let [Answer::Refuted(refutation)] = read.as_slice() else {
+            panic!("one refutation, got {read:?}");
+        };
+        assert_eq!(
+            refutation.counterexample,
+            [
+                "s := [0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0,\n 0]"
+            ]
+        );
+        assert_eq!(refutation.issue, "45 < 45 does not hold");
+    }
+
+    const FLIP: &str = "import Formal.Temporal\n\nnamespace Flip\n\nabbrev State := Fin 2 → Bool\n\ninductive Action where\n  | fix (i : Fin 2)\n\ndef Action.samples : List Action := (List.finRange 2).map .fix\n\ndef step (s : State) : Action → State\n  | .fix i => fun j => if j = i then true else s j\n\ndef done (s : State) : Prop := ∀ i, s i = true\n\ndef settles : Prop := Temporal.stable (fun _ => True) step done\n\nend Flip\n";
+
+    #[test]
+    fn a_stable_property_makes_a_machine_of_a_step_without_an_init() {
+        let spec = parse(FLIP).expect("it parses");
+        let machine = spec.machine.as_ref().expect("a machine");
+        assert_eq!(
+            machine.stable,
+            [Stable {
+                name: "settles".to_string(),
+                initial: Predicate::Term("(fun _ => True)".to_string()),
+                goal: Predicate::Named("done".to_string()),
+            }]
+        );
+        assert_eq!(machine.invariants, Vec::<String>::new());
+        assert_eq!(spec.explorable(), ["Flip.settles"]);
+        let line = spec.exploration(&["Flip.settles"]).lean_code;
+        assert!(
+            line.contains(
+                "(FormalLasso.stable (FormalAll.starts State (fun s => decide ((fun _ => True) s)) 100000) Flip.step (FormalBounded.complete Flip.Action.samples (by intro a; cases a <;> simp [Flip.Action.samples])) (fun s => decide (Flip.done s)) 10 100000)"
+            ),
+            "{line}"
+        );
+    }
+
+    #[test]
+    fn an_unstable_run_is_read_back_with_its_start() {
+        let spec = parse(FLIP).expect("it parses");
+        let exploration = spec.exploration(&["Flip.settles"]);
+        let printed = [
+            "formal-bounded Flip.settles unstable\u{1f}[false, true]\u{1f}[]\u{1f}[Flip.Action.fix 1]\n",
+        ];
+        assert_eq!(
+            read_exploration(&exploration, &printed),
+            [(
+                "Flip.settles".to_string(),
+                Explored::Unstable {
+                    start: "[false, true]".to_string(),
+                    prefix: "[]".to_string(),
+                    cycle: "[Flip.Action.fix 1]".to_string(),
+                }
+            )]
+        );
+    }
+
+    #[test]
+    fn a_native_walk_defines_each_answer_and_prints_them_from_main() {
+        let spec = parse(COUNTER).expect("it parses");
+        let ids = ["Counter.count_below_three.always"];
+        let program = spec.exploration_program(&ids).expect("a program");
+        assert_eq!(program.ids, ids);
+        assert!(
+            !program.lean_code.contains("#eval"),
+            "{}",
+            program.lean_code
+        );
+        assert!(
+            program.lean_code.contains(
+                "def _root_.formalExplore0 (budget : Nat) : String := (FormalBounded.report \"formal-bounded\" \"Counter.count_below_three.always\""
+            ),
+            "{}",
+            program.lean_code
+        );
+        assert!(
+            program.lean_code.contains(
+                " 10 budget (some \"formal-bounded Counter.count_below_three.always\")))"
+            ) && program
+                .lean_code
+                .contains("let budget := told.toNat?.getD 2000000\n"),
+            "{}",
+            program.lean_code
+        );
+        assert!(
+            program
+                .lean_code
+                .ends_with("  out.putStr (formalExplore0 budget ++ \"\\x1e\")\n  out.flush\n"),
+            "{}",
+            program.lean_code
+        );
+        assert_ne!(
+            spec.exploration_key(ids[0], true),
+            spec.exploration_key(ids[0], false)
+        );
+    }
+
+    const COUNTER: &str = "namespace Counter\n\ninductive Action where\n  | inc\n  | reset\n\nstructure State where\n  count : Nat\n\ndef init : State := ⟨0⟩\n\ndef step (s : State) : Action → State\n  | .inc => ⟨s.count + 1⟩\n  | .reset => ⟨0⟩\n\ndef count_below_three : State → Prop := fun s => s.count < 3\n\ndef init_is_zero : Prop := init.count = 0\n\nend Counter\n";
+
+    #[test]
+    fn an_init_and_a_step_make_a_machine_and_each_invariant_a_property() {
+        let spec = parse(COUNTER).expect("it parses");
+        assert_eq!(
+            spec.machine,
+            Some(Machine {
+                invariants: vec!["count_below_three".to_string()],
+                types: vec!["Action".to_string(), "State".to_string()],
+                derived: Vec::new(),
+                actions: Some(Actions::Constructors(
+                    "[Counter.Action.inc, Counter.Action.reset]".to_string()
+                )),
+                depth: "10".to_string(),
+                states: 2_000_000,
+                liveness: Vec::new(),
+                reachable: Vec::new(),
+                stable: Vec::new(),
+                state: "State".to_string(),
+                init: true,
+                computable: true,
+                action: Some("Action".to_string()),
+            })
+        );
+        assert_eq!(
+            spec.properties,
+            ["Counter.init_is_zero", "Counter.count_below_three.always"]
+        );
+        assert!(
+            spec.source.ends_with(
+                "def _root_.Counter.run := List.foldl _root_.Counter.step _root_.Counter.init\ndef _root_.Counter.count_below_three.always : Prop := ∀ actions, _root_.Counter.count_below_three (_root_.Counter.run actions)\n"
+            ),
+            "{}",
+            spec.source
+        );
+        assert_eq!(demo().machine, None);
+        assert!(!demo().source.contains("def run"));
+    }
+
+    #[test]
+    fn a_machine_whose_invariants_are_its_only_properties_is_a_spec() {
+        let spec = parse(&COUNTER.replace("def init_is_zero : Prop := init.count = 0\n", ""))
+            .expect("it parses");
+        assert_eq!(spec.properties, ["Counter.count_below_three.always"]);
+    }
+
+    #[test]
+    fn a_machine_in_an_unclosed_namespace_still_names_its_properties_from_the_root() {
+        let spec = parse(&COUNTER.replace("\nend Counter\n", "\n")).expect("it parses");
+        assert!(
+            spec.source.contains(
+                "def _root_.Counter.count_below_three.always : Prop := ∀ actions, _root_.Counter.count_below_three (_root_.Counter.run actions)"
+            ),
+            "{}",
+            spec.source
+        );
+    }
+
+    #[test]
+    fn an_init_and_a_step_without_an_invariant_are_no_machine() {
+        let text = "namespace Old\n\ndef init : Nat := 0\n\ndef step (n : Nat) : Nat := n + 1\n\ndef run : Nat := 1\n\ndef step_grows : Prop := ∀ n, n < step n\n\nend Old\n";
+        let spec = parse(text).expect("it parses");
+        assert_eq!(spec.machine, None);
+        assert_eq!(spec.properties, ["Old.step_grows"]);
+        assert_eq!(spec.source, text);
+    }
+
+    #[test]
+    fn an_invariant_may_take_its_state_as_a_binder_and_carry_attributes() {
+        let spec = parse(
+            &COUNTER
+                .replace(
+                    "def count_below_three : State → Prop := fun s => s.count < 3",
+                    "@[simp] def count_below_three (s : State) : Prop := s.count < 3",
+                )
+                .replace("def init : State := ⟨0⟩", "abbrev init : State := ⟨0⟩"),
+        )
+        .expect("it parses");
+        assert_eq!(
+            spec.properties,
+            ["Counter.init_is_zero", "Counter.count_below_three.always"]
+        );
+    }
+
+    #[test]
+    fn actions_with_arguments_come_from_samples_and_a_spec_may_set_the_depth() {
+        let with_samples = parse(
+            &COUNTER
+                .replace("  | inc\n", "  | add (n : Nat)\n")
+                .replace("  | .inc => ⟨s.count + 1⟩", "  | .add n => ⟨s.count + n⟩")
+                .replace(
+                    "end Counter",
+                    "def Action.samples : List Action := [.add 1, .reset]\n\ndef depth : Nat := 4\n\nend Counter",
+                ),
+        )
+        .expect("it parses");
+        let machine = with_samples.machine.expect("a machine");
+        assert_eq!(
+            machine.actions,
+            Some(Actions::Samples("Counter.Action.samples".to_string()))
+        );
+        assert_eq!(machine.depth, "Counter.depth");
+        let without = parse(
+            &COUNTER
+                .replace("  | inc\n", "  | add (n : Nat)\n")
+                .replace("  | .inc => ⟨s.count + 1⟩", "  | .add n => ⟨s.count + n⟩"),
+        )
+        .expect("it parses");
+        assert_eq!(without.machine.as_ref().expect("a machine").actions, None);
+        assert_eq!(without.explorable(), Vec::<String>::new());
+    }
+
+    #[test]
+    fn every_constructor_counts_across_blank_lines_comments_and_one_line_headers() {
+        let with_jump = |actions: &str| {
+            parse(
+                &COUNTER
+                    .replace("inductive Action where\n  | inc\n  | reset\n", actions)
+                    .replace("  | .reset => ⟨0⟩", "  | .reset => ⟨0⟩\n  | .jump => ⟨5⟩"),
+            )
+            .expect("it parses")
+            .machine
+            .expect("a machine")
+            .actions
+        };
+        let all = Some(Actions::Constructors(
+            "[Counter.Action.inc, Counter.Action.reset, Counter.Action.jump]".to_string(),
+        ));
+        for actions in [
+            "inductive Action where\n  | inc\n  | reset\n\n  | jump\n",
+            "inductive Action where\n  | inc\n  | reset\n  -- the jump\n  | jump\n",
+            "inductive Action where\n  | inc\n  | reset\n  /-- the jump -/\n  | jump\n",
+            "inductive Action where | inc | reset | jump\n",
+            "inductive Action\n  | inc\n  | reset\n  | jump\n  deriving Repr\n",
+        ] {
+            assert_eq!(with_jump(actions), all, "{actions}");
+        }
+    }
+
+    #[test]
+    fn a_step_with_two_binders_or_a_qualified_action_names_its_actions() {
+        for step in [
+            "def step (s : State) (a : Action) : State :=\n  match a with",
+            "def step (s : State) : Counter.Action → State",
+            "def step : State → Action → State",
+        ] {
+            let spec = parse(&COUNTER.replace("def step (s : State) : Action → State", step))
+                .expect("it parses");
+            assert_eq!(
+                spec.machine.expect("a machine").actions,
+                Some(Actions::Constructors(
+                    "[Counter.Action.inc, Counter.Action.reset]".to_string()
+                )),
+                "{step}"
+            );
+        }
+    }
+
+    #[test]
+    fn only_a_depth_of_type_nat_is_the_depth() {
+        let helper = parse(&COUNTER.replace(
+            "end Counter",
+            "def depth (s : State) : Nat := s.count\n\nend Counter",
+        ))
+        .expect("it parses");
+        assert_eq!(helper.machine.expect("a machine").depth, "10");
+        let set = parse(&COUNTER.replace("end Counter", "def depth : Nat := 4\n\nend Counter"))
+            .expect("it parses");
+        assert_eq!(set.machine.expect("a machine").depth, "Counter.depth");
+    }
+
+    #[test]
+    fn the_exploration_walks_the_machine_once_per_invariant_and_reads_back() {
+        let spec = parse(COUNTER).expect("it parses");
+        assert_eq!(spec.explorable(), ["Counter.count_below_three.always"]);
+        let exploration =
+            spec.exploration(&["Counter.count_below_three.always", "Counter.init_is_zero"]);
+        assert_eq!(exploration.ids, ["Counter.count_below_three.always"]);
+        assert!(
+            exploration
+                .lean_code
+                .starts_with("import Std.Data.HashSet\n")
+        );
+        assert!(
+            exploration
+                .lean_code
+                .contains("deriving instance Hashable for Counter.State")
+        );
+        assert!(exploration.lean_code.contains(
+            "(FormalBounded.explore Counter.init Counter.step (FormalBounded.complete [Counter.Action.inc, Counter.Action.reset] (by intro a; cases a <;> simp)) (fun s => decide (Counter.count_below_three s)) 10 100000 none))"
+        ));
+        let read = read_exploration(
+            &exploration,
+            &[
+                "formal-bounded Counter.count_below_three.always falsified [Counter.Action.inc, Counter.Action.inc, Counter.Action.inc]\n",
+            ],
+        );
+        assert_eq!(
+            read,
+            [(
+                "Counter.count_below_three.always".to_string(),
+                Explored::Falsified(
+                    "[Counter.Action.inc, Counter.Action.inc, Counter.Action.inc]".to_string()
+                )
+            )]
+        );
+        let bounded = read_exploration(
+            &exploration,
+            &["formal-bounded Counter.count_below_three.always bounded 10 3\n"],
+        );
+        assert_eq!(
+            bounded[0].1,
+            Explored::Bounded {
+                depth: 10,
+                states: 3
+            }
+        );
+        assert_eq!(read_exploration(&exploration, &[]), []);
+    }
+
+    #[test]
+    fn a_code_line_on_step_replays_the_machine_as_run() {
+        let spec = parse(&COUNTER.replace(
+            "def step (s : State) : Action → State",
+            "/-- code: src/counter.rs step -/\ndef step (s : State) : Action → State",
+        ))
+        .expect("it parses");
+        assert_eq!(
+            spec.compared,
+            [Compared {
+                function: "Counter.run".to_string(),
+                code: "src/counter.rs step".to_string(),
+            }]
+        );
+        let evaluation = spec.evaluation(&["Counter.run"]);
+        assert!(evaluation.starts_with("import Lean.Data.Json\nimport Std.Data.HashSet\n"));
+        assert!(
+            evaluation
+                .contains("open FormalCompare in deriving instance Lean.ToJson for Counter.Action")
+        );
+        assert!(evaluation.contains(
+            "def _root_.Counter.run.inputs := FormalBounded.traces Counter.init Counter.step (FormalBounded.complete [Counter.Action.inc, Counter.Action.reset] (by intro a; cases a <;> simp)) 10 100000"
+        ));
+        let unlisted = parse(
+            &COUNTER
+                .replace(
+                    "def step (s : State) : Action → State",
+                    "/-- code: src/counter.rs step -/\ndef step (s : State) : Action → State",
+                )
+                .replace("  | inc\n", "  | add (n : Nat)\n")
+                .replace("  | .inc => ⟨s.count + 1⟩", "  | .add n => ⟨s.count + n⟩"),
+        );
+        assert!(
+            matches!(unlisted, Err(SpecError::NoReplayActions(_))),
+            "{unlisted:?}"
+        );
+    }
+
+    const CYCLE: &str = "namespace Cycle\n\ninductive Action where\n  | inc\n  | reset\n\nstructure State where\n  count : Nat\n\ndef init : State := ⟨0⟩\n\ndef step (s : State) : Action → State\n  | .inc => ⟨if s.count = 2 then 0 else s.count + 1⟩\n  | .reset => ⟨0⟩\n\ndef count_at_most_two : State → Prop := fun s => s.count ≤ 2\n\ndef count_is_not_five : State → Prop := fun s => s.count ≠ 5\n\nend Cycle\n";
+
+    #[test]
+    fn a_definition_after_another_command_on_its_line_is_found() {
+        let spec = parse(
+            "namespace Closed\nsection Helpers def double (n : Nat) : Nat := n + n end Helpers\ndef label : String := \"a def fake\"\ndef double_even : Prop := ∀ n, double n % 2 = 0\nend Closed\n",
+        )
+        .expect("it parses");
+        assert!(
+            spec.definitions.contains(&"Closed.double".to_string()),
+            "{:?}",
+            spec.definitions
+        );
+        assert!(
+            spec.definitions.iter().all(|name| !name.ends_with("fake")),
+            "{:?}",
+            spec.definitions
+        );
+        let refused = parse("namespace Closed\nsection H def p : Prop := True end H\nend Closed\n");
+        assert!(
+            matches!(refused, Err(SpecError::UnregisteredProperty { .. })),
+            "{refused:?}"
+        );
+        let said = refused.err().map(|e| e.to_string()).unwrap_or_default();
+        assert!(said.contains("at the start of a line"), "{said}");
+    }
+
+    #[test]
+    fn the_induction_tests_each_invariant_then_all_together_and_reads_back() {
+        let spec = parse(CYCLE).expect("it parses");
+        let ids = [
+            "Cycle.count_at_most_two.always",
+            "Cycle.count_is_not_five.always",
+        ];
+        let induction = spec.induction(&ids);
+        let group = |ids: &[&str]| ids.iter().map(ToString::to_string).collect::<Vec<_>>();
+        assert_eq!(
+            induction.groups,
+            [group(&ids[..1]), group(&ids[1..]), group(&ids)]
+        );
+        assert!(
+            induction
+                .lean_code
+                .starts_with("import Plausible\nimport Std.Data.HashSet\n")
+        );
+        assert!(induction.lean_code.contains(
+            "(fun s => decide (Cycle.count_at_most_two s) && decide (Cycle.count_is_not_five s)) 1000 0))"
+        ));
+        let read = read_induction(
+            &induction,
+            &[
+                "formal-inductive Cycle.count_at_most_two.always kept 120\n",
+                "formal-inductive Cycle.count_is_not_five.always broken\u{1f}{ count := 4 }\u{1f}Cycle.Action.inc\u{1f}{ count := 5 }\n",
+                "formal-inductive Cycle.count_at_most_two.always,Cycle.count_is_not_five.always kept 129\n",
+            ],
+        );
+        assert_eq!(
+            read,
+            [
+                (group(&ids[..1]), Inductive::Kept),
+                (
+                    group(&ids[1..]),
+                    Inductive::Broken {
+                        state: "{ count := 4 }".to_string(),
+                        action: "Cycle.Action.inc".to_string(),
+                        next: "{ count := 5 }".to_string(),
+                    }
+                ),
+                (group(&ids), Inductive::Kept),
+            ]
+        );
+        assert_eq!(
+            read_induction(
+                &induction,
+                &["formal-inductive Cycle.count_at_most_two.always kept 0\n"]
+            ),
+            []
+        );
+        assert_ne!(spec.induction_key(&ids[..1]), spec.induction_key(&ids));
+    }
+
+    #[test]
+    fn importing_formal_temporal_brings_formal_s_library_once_and_an_unknown_library_is_refused() {
+        let dir = TempDir::new().expect("a temporary directory");
+        write(
+            &dir,
+            "Base.lean",
+            "import Formal.Temporal\n\nnamespace Base\n\ndef q : Prop := True\n\nend Base\n",
+        );
+        let path = write(
+            &dir,
+            "Live.lean",
+            "import Formal.Temporal\nimport Spec.Base\n\nnamespace Live\n\ndef p : Prop := Temporal.always (0 : Nat) (fun n (_ : Unit) => n) (fun n => n = 0)\n\nend Live\n",
+        );
+        let spec = LeanSpec::load(&path).expect("it loads");
+        assert_eq!(
+            spec.source.matches("namespace Temporal").count(),
+            1,
+            "{}",
+            spec.source
+        );
+        assert!(
+            spec.source.contains("theorem leadsTo_of_measure"),
+            "{}",
+            spec.source
+        );
+        assert!(!spec.source.contains("import Formal"), "{}", spec.source);
+        assert!(spec.source.find("namespace Temporal") < spec.source.find("namespace Base"));
+        assert!(spec.source.find("namespace Base") < spec.source.find("namespace Live"));
+        let unknown = write(
+            &dir,
+            "Unknown.lean",
+            "import Formal.Missing\n\nnamespace Unknown\n\ndef p : Prop := True\n\nend Unknown\n",
+        );
+        assert_eq!(
+            LeanSpec::load(&unknown)
+                .map(|spec| spec.source)
+                .map_err(|error| error.to_string()),
+            Err(format!(
+                "{unknown} imports `Formal.Missing`, which formal does not ship. formal ships `Formal.Temporal`"
+            ))
+        );
+    }
+
+    #[test]
+    fn a_proof_that_repeats_the_imports_formal_resolves_leaves_them_to_formal() {
+        let spec = parse(CYCLE).expect("it parses");
+        let composed = spec.compose(
+            "Cycle.count_at_most_two.always",
+            "import Formal.Temporal\nimport Spec.Base\nimport Std.Data.HashSet\n\ntheorem t : True := trivial\n",
+        );
+        assert!(
+            !composed.lean_code.contains("import Formal"),
+            "{}",
+            composed.lean_code
+        );
+        assert!(
+            !composed.lean_code.contains("import Spec"),
+            "{}",
+            composed.lean_code
+        );
+        assert!(
+            composed.lean_code.starts_with("import Std.Data.HashSet\n"),
+            "{}",
+            composed.lean_code
+        );
+    }
+
+    const LIVE: &str = include_str!("../../../tests/fixtures/lean_spec/Live.lean");
+
+    #[test]
+    fn the_walk_derives_no_class_the_spec_derives_already() {
+        let spec =
+            parse(include_str!("../../../tests/fixtures/machines/Queue.lean")).expect("it parses");
+        let file = spec
+            .exploration(&["Queue.first_two_differ.always"])
+            .lean_code;
+        for kind in ["Kind", "Action", "State"] {
+            assert!(
+                file.contains(&format!("deriving instance BEq for Queue.{kind}\n")),
+                "{file}"
+            );
+            for class in ["DecidableEq", "Repr", "Hashable"] {
+                assert!(
+                    !file.contains(&format!("deriving instance {class} for Queue.{kind}\n")),
+                    "{class} {kind}"
+                );
+            }
+        }
+        let apart = "namespace M\n\ninductive Mode where\n  | a\n  | b\n\n\
+                     deriving instance DecidableEq, Repr for M.Mode\n\n\
+                     inductive Action where\n  | go\n\n\
+                     def init : Mode := .a\n\n\
+                     def step (s : Mode) : Action → Mode\n  | .go => .b\n\n\
+                     def fine (s : Mode) : Prop := s = s\n\nend M\n";
+        let spec = parse(apart).expect("it parses");
+        let file = spec.exploration(&["M.fine.always"]).lean_code;
+        assert!(
+            !file.contains("deriving instance DecidableEq for M.Mode\n"),
+            "{file}"
+        );
+        assert!(
+            file.contains("deriving instance DecidableEq for M.Action\n"),
+            "{file}"
+        );
+        assert!(
+            file.contains("deriving instance Hashable for M.Mode\n"),
+            "{file}"
+        );
+        let private = "namespace P\n\nstructure State where\n  n : Nat\n\n\
+                       private inductive Tag where\n  | t\n  deriving DecidableEq, Repr, Hashable\n\n\
+                       inductive Action where\n  | go deriving DecidableEq\n\n\
+                       def init : State := ⟨0⟩\n\n\
+                       def step (s : State) : Action → State\n  | .go => s\n\n\
+                       def fine (s : State) : Prop := s.n = 0\n\nend P\n";
+        let spec = parse(private).expect("it parses");
+        let file = spec.exploration(&["P.fine.always"]).lean_code;
+        assert!(
+            file.contains("deriving instance Hashable for P.State\n"),
+            "{file}"
+        );
+        assert!(
+            file.contains("deriving instance DecidableEq for P.State\n"),
+            "{file}"
+        );
+        assert!(
+            !file.contains("deriving instance DecidableEq for P.Action\n"),
+            "{file}"
+        );
+        let other = apart.replace("for M.Mode", "for Other.Mode");
+        let spec = parse(&other).expect("it parses");
+        let file = spec.exploration(&["M.fine.always"]).lean_code;
+        assert!(
+            file.contains("deriving instance DecidableEq for M.Mode\n"),
+            "{file}"
+        );
+    }
+
+    #[test]
+    fn a_decision_tries_split_first_so_that_lean_names_what_it_cannot_decide() {
+        let spec = parse(LIVE).expect("it parses");
+        assert!(
+            spec.decidable("positive")
+                .ends_with("first | (split <;> infer_instance) | infer_instance")
+        );
+    }
+
+    #[test]
+    fn an_edit_lean_cannot_see_moves_no_key_and_any_other_does() {
+        let keys = |text: &str| {
+            let spec = parse(text).expect("it parses");
+            let id = "Live.a_fair_reset_empties_it";
+            (
+                spec.key(id),
+                spec.attempt_key(id, &format!("{}\nexact rfl", spec.source)),
+                spec.exploration_key(id, true),
+                spec.induction_key(&["Live.positive.always"]),
+                spec.answers_key("Live.step"),
+            )
+        };
+        let base = keys(LIVE);
+        let imported = |text: &str| {
+            let spec = parse(&format!("import Mathlib\n{text}")).expect("it parses");
+            let id = "Live.a_fair_reset_empties_it";
+            let file = spec.compose(id, "exact rfl").lean_code;
+            (spec.key(id), spec.attempt_key(id, &file))
+        };
+        assert_eq!(
+            imported(&LIVE.replace("def init", "-- where it starts\ndef init")),
+            imported(LIVE)
+        );
+        let unseen = [
+            LIVE.replace("def init", "/-- where it starts -/\ndef init"),
+            LIVE.replace("def init : State := ⟨0⟩", "def init : State := ⟨0⟩   "),
+            LIVE.replace("namespace Live", "-- the counter\nnamespace Live\n\n"),
+            LIVE.replace("def init", "/- where it starts\n   -/\ndef init"),
+            LIVE.replace("end Live", "end Live   \n\n-- done\n"),
+        ];
+        for text in &unseen {
+            assert_eq!(keys(text), base, "{text}");
+        }
+        let seen = [
+            LIVE.replace("namespace Live", "namespace Live\ndef extra : Nat := 1"),
+            LIVE.replace("def init : State :=", "def init : State :=\n "),
+        ];
+        for text in &seen {
+            let moved = keys(text);
+            assert_ne!(moved.0, base.0, "{text}");
+            assert_ne!(moved.1, base.1, "{text}");
+            assert_ne!(moved.2, base.2, "{text}");
+        }
+    }
+
+    #[test]
+    fn the_ranks_are_read_with_their_fair_action_and_whether_they_hold_from_every_state() {
+        let printed = [
+            "noise",
+            "formal-ranked Live.a_fair_reset_empties_it ranked 0 false\u{1f}(a, 1, [0, 1])\u{1f}(b, 0, [1, 1])",
+        ];
+        assert_eq!(
+            read_ranking("Live.a_fair_reset_empties_it", &printed),
+            Some(Ranking {
+                fair: 0,
+                weakened: false,
+                entries: vec!["(a, 1, [0, 1])".to_string(), "(b, 0, [1, 1])".to_string()],
+            })
+        );
+        assert_eq!(read_ranking("Live.two_comes", &printed), None);
+        assert_eq!(
+            read_ranking("Live.two_comes", &["formal-ranked Live.two_comes unranked"]),
+            None
+        );
+    }
+
+    #[test]
+    fn a_proof_takes_each_fair_action_from_its_place_in_the_conjunction() {
+        let one = ["A.up".to_string()];
+        assert_eq!(
+            fair_terms(&one, 0),
+            Some((
+                "h".to_string(),
+                "⟨fun _ => A.up, Temporal.fair_constant _⟩".to_string()
+            ))
+        );
+        let three = ["a".to_string(), "b".to_string(), "c".to_string()];
+        let projections: Vec<String> = (0..3)
+            .filter_map(|at| fair_terms(&three, at))
+            .map(|(projection, _)| projection)
+            .collect();
+        assert_eq!(projections, ["h.1", "h.2.1", "h.2.2"]);
+        assert_eq!(fair_terms(&[], 0), None);
+    }
+
+    #[test]
+    fn a_ranking_counts_each_state_once_for_each_action() {
+        let ranking = Ranking {
+            fair: 0,
+            weakened: false,
+            entries: vec![
+                "({ xs := [1, 2] }, 1, [0, 1, 1])".to_string(),
+                "({ xs := [] }, 0, [1, 1, 1])".to_string(),
+            ],
+        };
+        assert_eq!(ranking.pairs(), 6);
+    }
+
+    #[test]
+    fn the_table_puts_entry_i_where_temporal_table_get_looks_for_it() {
+        let entries: Vec<String> = (0..6).map(|at| at.to_string()).collect();
+        let order: Vec<usize> = (0..6).collect();
+        assert_eq!(
+            braun(&entries, &order),
+            "(.node (.node (.node .leaf 3 .leaf) 1 (.node .leaf 5 .leaf)) 0 (.node (.node .leaf 4 .leaf) 2 .leaf))"
+        );
+    }
+
+    #[test]
+    fn a_ranked_proof_needs_a_fair_action_and_entries_that_name_no_code() {
+        let spec = parse(LIVE).expect("it parses");
+        let ranking = Ranking {
+            fair: 0,
+            weakened: false,
+            entries: vec!["({ count := 0 }, 0, [1, 0])".to_string()],
+        };
+        let proof = spec
+            .ranked_proof("Live.a_fair_reset_empties_it", &ranking)
+            .expect("a proof");
+        assert!(
+            proof.contains("Temporal.leadsTo_of_ranks Action.reset"),
+            "{proof}"
+        );
+        assert!(!proof.contains("leadsTo_of_everywhere"), "{proof}");
+        let weakened = Ranking {
+            weakened: true,
+            ..ranking.clone()
+        };
+        let proof = spec
+            .ranked_proof("Live.a_fair_reset_empties_it", &weakened)
+            .expect("a proof");
+        assert!(proof.contains("Temporal.leadsTo_of_everywhere"), "{proof}");
+        let eventually = spec
+            .ranked_proof("Live.two_comes", &ranking)
+            .expect("a proof");
+        assert!(
+            eventually.contains("Temporal.eventually_of_leadsTo"),
+            "{eventually}"
+        );
+        let elsewhere = Ranking {
+            fair: 2,
+            ..ranking.clone()
+        };
+        assert_eq!(spec.ranked_proof("Live.two_comes", &elsewhere), None);
+        let code = Ranking {
+            entries: vec!["(IO.println 1, 0, [0])".to_string()],
+            ..ranking
+        };
+        assert_eq!(spec.ranked_proof("Live.two_comes", &code), None);
+    }
+
+    #[test]
+    fn a_liveness_property_under_fairness_alone_is_checked_and_any_other_is_left_to_its_proof() {
+        let spec = parse(LIVE).expect("it parses");
+        let liveness = spec
+            .machine
+            .expect("a liveness property makes a machine")
+            .liveness;
+        let found: Vec<(&str, Vec<&str>, Option<&Predicate>, &Predicate)> = liveness
+            .iter()
+            .map(|live| {
+                (
+                    live.name.as_str(),
+                    live.fair.iter().map(String::as_str).collect(),
+                    live.start.as_ref(),
+                    &live.goal,
+                )
+            })
+            .collect();
+        assert_eq!(
+            found,
+            [
+                (
+                    "a_fair_reset_empties_it",
+                    vec!["Action.reset"],
+                    Some(&Predicate::Named("positive".to_string())),
+                    &Predicate::Term("(fun s => s.count = 0)".to_string())
+                ),
+                (
+                    "two_comes",
+                    vec!["Action.inc", "Action.reset"],
+                    None,
+                    &Predicate::Term("(fun s => s.count = 2)".to_string())
+                ),
+                (
+                    "unfair",
+                    vec![],
+                    Some(&Predicate::Term("(fun s => 0 < s.count)".to_string())),
+                    &Predicate::Term("(fun s => s.count = 0)".to_string())
+                ),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_liveness_property_is_explored_on_the_machine_s_graph_and_its_lasso_read_back() {
+        let spec = parse(LIVE).expect("it parses");
+        assert_eq!(
+            spec.explorable(),
+            [
+                "Live.positive.always",
+                "Live.a_fair_reset_empties_it",
+                "Live.two_comes",
+                "Live.unfair"
+            ]
+        );
+        let ids = [
+            "Live.a_fair_reset_empties_it",
+            "Live.two_comes",
+            "Live.unfair",
+        ];
+        let exploration = spec.exploration(&ids);
+        assert_eq!(exploration.ids, ids);
+        assert!(exploration.lean_code.contains(
+            "instance : DecidablePred Live.positive := fun s => by unfold Live.positive; first | (split <;> infer_instance) | infer_instance\nnamespace Live\n#eval IO.println (FormalLasso.report \"formal-bounded\" \"Live.a_fair_reset_empties_it\" (FormalLasso.search Live.init Live.step (FormalBounded.complete [Live.Action.inc, Live.Action.reset] (by intro a; cases a <;> simp)) [Action.reset] (some (fun s => decide (Live.positive s))) (fun s => decide ((fun s => s.count = 0) s)) 10 100000))\nend Live"
+        ), "{}", exploration.lean_code);
+        assert!(exploration.lean_code.contains(
+            "[Action.inc, Action.reset] none (fun s => decide ((fun s => s.count = 2) s))"
+        ));
+        assert_ne!(
+            spec.exploration_key(ids[0], false),
+            spec.exploration_key(ids[1], false)
+        );
+        let read = read_exploration(
+            &exploration,
+            &[
+                "formal-bounded Live.a_fair_reset_empties_it bounded 10 3\n",
+                "formal-bounded Live.two_comes lasso\u{1f}[]\u{1f}[Live.Action.inc, Live.Action.reset]\n",
+                "formal-bounded Live.unfair lasso\u{1f}[Live.Action.inc, Live.Action.inc]\u{1f}[Live.Action.inc]\n",
+            ],
+        );
+        assert_eq!(
+            read,
+            [
+                (
+                    ids[0].to_string(),
+                    Explored::Bounded {
+                        depth: 10,
+                        states: 3
+                    }
+                ),
+                (
+                    ids[1].to_string(),
+                    Explored::Lasso {
+                        prefix: "[]".to_string(),
+                        cycle: "[Live.Action.inc, Live.Action.reset]".to_string(),
+                    }
+                ),
+                (
+                    ids[2].to_string(),
+                    Explored::Lasso {
+                        prefix: "[Live.Action.inc, Live.Action.inc]".to_string(),
+                        cycle: "[Live.Action.inc]".to_string(),
+                    }
+                ),
+            ]
+        );
+    }
+
+    #[test]
+    fn the_finite_search_runs_a_softened_copy_and_the_refutation_runs_the_spec() {
+        let spec = parse(&COUNTER.replace("def step", "open Classical in\nnoncomputable def step"))
+            .expect("it parses");
+        let search = spec
+            .finite("count_below_three", 4)
+            .expect("a named action type");
+        assert!(
+            search.contains("def FormalFinite.size : Nat := 4"),
+            "{search}"
+        );
+        assert!(!search.contains("noncomputable"), "{search}");
+        assert!(!search.contains("open Classical"), "{search}");
+        let broken = Broken {
+            trace: "[Counter.Action.inc]".to_string(),
+            witness: "0 1".to_string(),
+        };
+        let proof = spec.refuted_by("count_below_three", &broken);
+        assert!(proof.contains("noncomputable def step"), "{proof}");
+        assert!(!proof.contains("FormalFinite"), "{proof}");
+        assert!(
+            proof.contains("formal_refuted : Prop := ¬ _root_.Counter.count_below_three.always\n"),
+            "{proof}"
+        );
+        assert!(
+            proof.contains("have h := h [Counter.Action.inc]\n"),
+            "{proof}"
+        );
+        assert!(
+            proof.ends_with("#formal_holds \"Counter.count_below_three.always.formal_refuted\"\n"),
+            "{proof}"
+        );
+    }
+
+    #[test]
+    fn a_learned_clause_becomes_an_invariant_of_the_proof_and_not_of_the_spec() {
+        let spec = parse(COUNTER).expect("it parses");
+        let clause = "s.count = 0".to_string();
+        let (extended, definitions) = spec
+            .with_learned(std::slice::from_ref(&clause))
+            .expect("a machine");
+        assert_eq!(
+            extended.invariants(),
+            ["count_below_three", "formal_learned_0"]
+        );
+        assert_eq!(spec.invariants(), ["count_below_three"]);
+        assert!(definitions.contains("def _root_.Counter.formal_learned_0 (s : _root_.Counter.State) : Prop := s.count = 0"), "{definitions}");
+        assert!(extended.source.ends_with(&format!("{definitions}\n")));
+        assert!(!spec.source.contains("formal_learned"));
+        assert!(spec.with_learned(&[]).is_none());
+    }
+
+    #[test]
+    fn a_spec_that_exports_a_symbol_gets_no_native_program() {
+        let spec = parse(COUNTER).expect("it parses");
+        let program = |spec: &LeanSpec| spec.program(&["count_below_three"], Clauses::Plain);
+        assert!(program(&spec).is_some_and(|text| text.contains("def main : IO Unit")));
+        let exporting = parse(&COUNTER.replace("def step", "@[export lean_nat_add] def step"));
+        assert_eq!(program(&exporting.expect("it parses")), None);
+    }
+
+    #[test]
+    fn existential_clauses_are_learned_only_when_asked_for() {
+        let spec = parse(COUNTER).expect("it parses");
+        let asked = |kind| {
+            spec.candidates(&["count_below_three"], 3, kind)
+                .expect("a machine")
+        };
+        let lang = "formal_lang Counter.State 2";
+        assert!(asked(Clauses::Plain).contains(&format!("{lang} 0 from")));
+        assert!(asked(Clauses::Existential).contains(&format!("{lang} 1 from")));
+    }
+
+    #[test]
+    fn the_history_file_reads_the_step_of_the_machine() {
+        let spec = parse(COUNTER).expect("it parses");
+        let history = spec.history().expect("a machine");
+        assert!(history.starts_with("import FormalLearn\n"), "{history}");
+        assert!(
+            history.ends_with("#formal_history \"formal-learned\" Counter.State Counter.step Counter.Action Counter.init\n"),
+            "{history}"
+        );
+        assert_eq!(
+            parse(&COUNTER.replace("def init", "def start"))
+                .expect("it parses")
+                .history(),
+            None
+        );
+    }
+
+    #[test]
+    fn every_learned_clause_in_a_message_is_read() {
+        let printed = [
+            "formal-learned ∀ v0 : Nat,\n  s.a v0\nformal-learned s.b\n",
+            "other",
+        ];
+        assert_eq!(read_learned(&printed), ["∀ v0 : Nat, s.a v0", "s.b"]);
+        assert_eq!(read_learned(&["formal-learned \n"]), Vec::<String>::new());
+    }
+
+    #[test]
+    fn the_layered_bound_states_every_list_of_at_most_that_many_actions() {
+        let spec = parse(COUNTER).expect("it parses");
+        let layers = [vec!["s.count = 0".to_string()], Vec::new(), Vec::new()];
+        let proof = spec
+            .layered("count_below_three", &layers)
+            .expect("a machine");
+        assert!(proof.contains("formal_symbolic : Prop := ∀ actions, actions.length ≤ 2 → _root_.Counter.count_below_three (List.foldl _root_.Counter.step _root_.Counter.init actions)\n"), "{proof}");
+        assert!(proof.contains("def _root_.Counter.formal_layer_0_0 (s : _root_.Counter.State) : Prop := s.count = 0\n"), "{proof}");
+        assert!(
+            proof.ends_with("#formal_holds \"Counter.count_below_three.formal_symbolic\"\n"),
+            "{proof}"
+        );
+        assert_eq!(spec.layered("count_below_three", &[]), None);
+    }
+
+    #[test]
+    fn every_spelling_of_noncomputable_is_softened() {
+        for spelling in [
+            "noncomputable  def f := 1",
+            "noncomputable abbrev f := 1",
+            "noncomputable private def f := 1",
+            "open Classical in noncomputable def f := 1",
+            "noncomputable section",
+        ] {
+            let soft = softened(spelling);
+            assert!(
+                !soft.contains("noncomputable") && !soft.contains("Classical"),
+                "{soft}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_softened_copy_lets_lean_decide_a_helper_predicate() {
+        for (spelled, soft) in [
+            (
+                "def near (a b : Nat) : Prop := a = b",
+                "abbrev near (a b : Nat) : Prop := a = b",
+            ),
+            (
+                "noncomputable def near (a b : Nat) :\n    Prop :=\n  a = b",
+                " abbrev near (a b : Nat) :\n    Prop :=\n  a = b",
+            ),
+            (
+                "def near : Nat → Prop := fun _ => True",
+                "abbrev near : Nat → Prop := fun _ => True",
+            ),
+            (
+                "def two : Nat := 2\ndef near : Prop := True",
+                "abbrev two : Nat := 2\nabbrev near : Prop := True",
+            ),
+            (
+                "def near (k : Nat := 0) : Prop := k = 0",
+                "abbrev near (k : Nat := 0) : Prop := k = 0",
+            ),
+            (
+                "def near : Nat → Prop\n  | x => x = 0",
+                "abbrev near : Nat → Prop\n  | x => x = 0",
+            ),
+            (
+                "def near (x : Nat) := x = 0",
+                "abbrev near (x : Nat) := x = 0",
+            ),
+            (
+                "/-- why -/ @[simp] private def near : Prop := True",
+                "/-- why -/ @[simp] private abbrev near : Prop := True",
+            ),
+            (
+                "theorem default : undef = undef := rfl",
+                "theorem default : undef = undef := rfl",
+            ),
+        ] {
+            assert_eq!(softened(spelled), soft);
+        }
+    }
+
+    #[test]
+    fn a_step_unfolds_the_helpers_only_after_the_split() {
+        let spec = parse(&COUNTER.replace(
+            "def step",
+            "def full (s : State) (k : Nat) : Prop := s.count = k\n\ndef step",
+        ))
+        .expect("it parses");
+        let proof = spec.steps(&["count_below_three"]).lean_code;
+        let step = proof
+            .split_once("cases a <;> ")
+            .expect("the step splits the action")
+            .1;
+        let (before, after) = step
+            .split_once("(repeat' split)")
+            .expect("the step splits the guards");
+        assert!(before.contains("_root_.Counter.step"), "{before}");
+        assert!(!before.contains("_root_.Counter.full"), "{before}");
+        assert!(after.contains("_root_.Counter.full"), "{after}");
+    }
+
+    #[test]
+    fn what_the_finite_search_printed_is_read_back() {
+        let printed = [
+            "formal-finite p broken 0 1\u{1f}[A.x 0,\n A.y]\n",
+            "formal-finite q kept\n",
+        ];
+        assert_eq!(
+            read_finite("p", &printed),
+            Some(Some(Broken {
+                trace: "[A.x 0, A.y]".to_string(),
+                witness: "0 1".to_string()
+            }))
+        );
+        assert_eq!(read_finite("q", &printed), Some(None));
+        assert_eq!(read_finite("r", &printed), None);
+    }
+
+    #[test]
+    fn each_invariant_starts_on_its_own_line_in_the_starts_and_in_the_steps() {
+        let spec = parse(COUNTER).expect("it parses");
+        assert_eq!(spec.invariants(), ["count_below_three"]);
+        for (search, theorem) in [
+            (spec.starts(&["count_below_three"]), "formal_start"),
+            (spec.steps(&["count_below_three"]), "formal_step"),
+        ] {
+            let (name, line) = &search.lines[0];
+            assert_eq!(name, "count_below_three");
+            let at = usize::try_from(*line).expect("a line") - 1;
+            let shown = format!("theorem _root_.Counter.count_below_three.{theorem}");
+            assert!(
+                search
+                    .lean_code
+                    .lines()
+                    .nth(at)
+                    .is_some_and(|line| line.starts_with(&shown)),
+                "{}",
+                search.lean_code
+            );
+        }
+        assert!(
+            !spec
+                .steps(&["count_below_three"])
+                .lean_code
+                .contains("formal_start")
+        );
+    }
+
+    #[test]
+    fn every_file_the_chain_closes_takes_the_memory_without_moving_a_line() {
+        let spec = parse(COUNTER).expect("it parses");
+        let invariant = ["count_below_three"];
+        for file in [
+            spec.starts(&invariant).lean_code,
+            spec.steps(&invariant).lean_code,
+            spec.inductive_proof(&invariant, 1).lean_code,
+            spec.symbolic("count_below_three", 2),
+        ] {
+            assert!(file.contains("formal_first ["), "{file}");
+            assert_eq!(file.matches("\nset_option formal.memory \"\"\n").count(), 1);
+            let remembered = remembering(&file, "5:1,7:3");
+            assert_eq!(remembered.lines().count(), file.lines().count());
+            assert_eq!(
+                remembered.replace("\"5:1,7:3\"", "\"\""),
+                file,
+                "only the memory line changes"
+            );
+        }
+    }
+
+    #[test]
+    fn an_inductive_proof_proves_every_invariant_it_assumes() {
+        let spec = parse(COUNTER).expect("it parses");
+        let inductive = spec.inductive_proof(&["count_below_three"], 1);
+        let line = |at: u32| {
+            let at = usize::try_from(at).expect("a line") - 1;
+            inductive
+                .lean_code
+                .lines()
+                .nth(at)
+                .unwrap_or_default()
+                .to_string()
+        };
+        assert!(
+            line(inductive.starts[0])
+                .starts_with("theorem _root_.Counter.count_below_three.formal_start "),
+            "{inductive:?}"
+        );
+        assert!(
+            line(inductive.results)
+                .starts_with("theorem _root_.Counter.count_below_three.always.holds "),
+            "{inductive:?}"
+        );
+        let proof = inductive.lean_code;
+        assert!(proof.starts_with("import FormalGround\n"), "{proof}");
+        assert!(
+            proof.contains("theorem _root_.Counter.count_below_three.always.holds"),
+            "{proof}"
+        );
+        let composed = spec.compose_all(&["A.x", "A.y"], &proof).lean_code;
+        assert!(
+            composed.ends_with("#formal_holds \"A.x\"\n#formal_holds \"A.y\"\n"),
+            "{composed}"
+        );
+    }
+
+    #[test]
+    fn the_symbolic_check_is_held_to_its_statement_and_starts_at_init() {
+        let spec = parse(COUNTER).expect("it parses");
+        let none = spec.symbolic("count_below_three", 0);
+        assert!(
+            none.contains(
+                "formal_symbolic : Prop := _root_.Counter.count_below_three _root_.Counter.init\n"
+            ),
+            "{none}"
+        );
+        let two = spec.symbolic("count_below_three", 2);
+        assert!(two.contains("formal_symbolic : Prop := ∀ a0 a1, _root_.Counter.count_below_three (_root_.Counter.step (_root_.Counter.step _root_.Counter.init a0) a1)\n"), "{two}");
+        assert!(
+            two.ends_with("#formal_holds \"Counter.count_below_three.formal_symbolic\"\n"),
+            "{two}"
+        );
+    }
+
+    #[test]
+    fn a_noncomputable_step_makes_run_noncomputable() {
+        let spec =
+            parse(&COUNTER.replace("def step", "noncomputable def step")).expect("it parses");
+        assert!(
+            spec.source.contains("noncomputable def _root_.Counter.run"),
+            "{}",
+            spec.source
+        );
+    }
+
+    #[test]
+    fn a_proof_declares_its_theorems_under_the_names_lean_gives_them() {
+        let proof = "namespace N\n\
+            private theorem helper : 1 = 1 := rfl\n\
+            theorem foo.{u} (α : Sort u) (a : α) : a = a := rfl\n\
+            open Nat in lemma bar : 2 = 2 := rfl\n\
+            theorem _root_.top : 3 = 3 := rfl\n\
+            theorem a : 4 = 4 := rfl theorem b : 5 = 5 := rfl\n\
+            def note : String := \"theorem fake : True\"\n\
+            end N\n";
+        assert_eq!(
+            declared_theorems(proof),
+            ["N.helper", "N.foo", "N.bar", "top", "N.a", "N.b"]
+        );
+    }
+
+    #[test]
+    fn a_definition_after_open_or_set_option_in_on_its_line_is_found() {
+        for prefix in [
+            "open Classical in noncomputable def step",
+            "set_option linter.unusedVariables false in noncomputable def step",
+            "open Nat in set_option linter.unusedVariables false in noncomputable def step",
+        ] {
+            let spec = parse(&COUNTER.replace("def step", prefix)).expect("it finds the machine");
+            assert!(
+                spec.properties
+                    .contains(&"Counter.count_below_three.always".to_string()),
+                "{prefix}: {:?}",
+                spec.properties
+            );
+            assert!(
+                spec.source.contains("noncomputable def _root_.Counter.run"),
+                "{prefix}"
+            );
+        }
+        let stated = parse(&DEMO.replace(
+            "end Demo",
+            "open Nat in def one_plus_one : Prop := 1 + 1 = 2\n\nend Demo",
+        ))
+        .expect("it registers the property");
+        assert!(
+            stated.properties.contains(&"Demo.one_plus_one".to_string()),
+            "{:?}",
+            stated.properties
+        );
+    }
+
+    fn with_reachable() -> LeanSpec {
+        parse(&LIVE.replace(
+            "end Live",
+            "def two : Prop := Temporal.reachable init step (fun s => s.count = 2)\n\ndef named : Prop := Temporal.reachable Live.init Live.step positive\n\ndef elsewhere : Prop := Temporal.reachable (0 : Nat) (fun n (_ : Action) => n) (fun n => n = 1)\n\nend Live",
+        ))
+        .expect("it parses")
+    }
+
+    #[test]
+    fn a_goal_keeps_its_strings_and_a_string_adds_no_definition() {
+        let spec = parse(&LIVE.replace(
+            "end Live",
+            "def label : String := r#\"a \" def raw \" b\"#\n\ndef shown : Prop := Temporal.reachable init step (fun s => toString s.count = \"2 def fake\")\n\nend Live",
+        ))
+        .expect("it parses");
+        let machine = spec.machine.as_ref().expect("a machine");
+        assert!(
+            machine.reachable.contains(&(
+                "shown".to_string(),
+                Predicate::Term("(fun s => toString s.count = \"2 def fake\")".to_string())
+            )),
+            "{:?}",
+            machine.reachable
+        );
+        assert!(
+            spec.definitions
+                .iter()
+                .all(|name| !name.ends_with("fake") && !name.ends_with("raw")),
+            "{:?}",
+            spec.definitions
+        );
+        let refused = parse("namespace Bad\n\nabbrev p : Prop := \"yes\" = \"yes\"\n\nend Bad\n");
+        let said = refused.err().map(|e| e.to_string()).unwrap_or_default();
+        assert!(said.contains("\"yes\" = \"yes\""), "{said}");
+    }
+
+    #[test]
+    fn an_invariant_after_another_command_on_its_line_is_found() {
+        let spec = parse(&COUNTER.replace(
+            "def count_below_three : State → Prop := fun s => s.count < 3",
+            "section Inv def count_below_three : State → Prop := fun s => s.count < 3 end Inv",
+        ))
+        .expect("it parses");
+        assert!(
+            spec.properties
+                .contains(&"Counter.count_below_three.always".to_string()),
+            "{:?}",
+            spec.properties
+        );
+    }
+
+    #[test]
+    fn a_step_in_a_noncomputable_section_on_its_line_makes_run_noncomputable() {
+        let spec = parse(&COUNTER.replace(
+            "def step (s : State) : Action → State\n  | .inc => ⟨s.count + 1⟩\n  | .reset => ⟨0⟩",
+            "noncomputable section def step (s : State) (a : Action) : State := match a with | .inc => ⟨s.count + 1⟩ | .reset => ⟨0⟩ end",
+        ))
+        .expect("it parses");
+        assert!(
+            spec.source.contains("noncomputable def _root_.Counter.run"),
+            "{}",
+            spec.source
+        );
+    }
+
+    #[test]
+    fn a_string_of_an_imported_spec_adds_no_definition() {
+        let dir = TempDir::new().expect("a temporary directory");
+        write(
+            &dir,
+            "Lib.lean",
+            "namespace Lib\n\ndef msg : String :=\n  \"use def fake here\"\n\ndef triple (n : Nat) : Nat := 3 * n\n\nend Lib\n",
+        );
+        let spec = LeanSpec::load(&write(
+            &dir,
+            "User.lean",
+            "import Spec.Lib\n\nnamespace User\n\ndef p : Prop := ∀ n, Lib.triple n = 3 * n\n\nend User\n",
+        ))
+        .expect("it loads");
+        assert!(
+            spec.definitions.contains(&"Lib.triple".to_string()),
+            "{:?}",
+            spec.definitions
+        );
+        assert!(
+            spec.definitions.iter().all(|name| !name.ends_with("fake")),
+            "{:?}",
+            spec.definitions
+        );
+    }
+
+    #[test]
+    fn a_reachability_property_over_the_machine_is_explored_and_any_other_is_left_to_its_proof() {
+        let spec = with_reachable();
+        let machine = spec.machine.as_ref().expect("a machine");
+        assert_eq!(
+            machine.reachable,
+            [
+                (
+                    "two".to_string(),
+                    Predicate::Term("(fun s => s.count = 2)".to_string())
+                ),
+                (
+                    "named".to_string(),
+                    Predicate::Named("positive".to_string())
+                ),
+            ]
+        );
+        let ids = ["Live.two", "Live.named", "Live.step"];
+        assert_eq!(spec.explorable()[4..], ids[..2]);
+        assert_eq!(spec.stepped().as_deref(), Some("Live.step"));
+        let exploration = spec.exploration(&ids);
+        assert_eq!(exploration.ids, ids);
+        assert!(exploration.lean_code.contains(
+            "(FormalReach.search (rfl : _root_.Live.two = Temporal.reachable _root_.Live.init _root_.Live.step (fun s => s.count = 2)) Live.init Live.step (FormalBounded.complete [Live.Action.inc, Live.Action.reset] (by intro a; cases a <;> simp)) true (fun s => decide ((fun s => s.count = 2) s)) 10 100000))"
+        ), "{}", exploration.lean_code);
+        let keys: Vec<String> = ids
+            .iter()
+            .map(|id| spec.exploration_key(id, false))
+            .collect();
+        assert!(keys[0] != keys[1] && keys[1] != keys[2]);
+        let read = read_exploration(
+            &exploration,
+            &[
+                "formal-bounded Live.two reached [Live.Action.inc,\n Live.Action.inc]\n",
+                "formal-bounded Live.named unreached false 2 5\n",
+                "formal-bounded Live.step idle 10 3\u{1f}Live.Action.reset\n",
+            ],
+        );
+        let found: Vec<Explored> = read.into_iter().map(|(_, explored)| explored).collect();
+        assert_eq!(
+            found,
+            [
+                Explored::Reached("[Live.Action.inc,\n Live.Action.inc]".to_string()),
+                Explored::Unreached {
+                    settled: false,
+                    depth: 2,
+                    states: 5
+                },
+                Explored::Idle {
+                    actions: vec!["Live.Action.reset".to_string()],
+                    depth: 10,
+                    states: 3
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn a_trace_becomes_the_proof_of_a_reachability_property_alone() {
+        let spec = with_reachable();
+        let proof = spec.witness("Live.two", "[]").expect("a reachability");
+        assert!(proof.starts_with("theorem _root_.Live.two.holds : _root_.Live.two := by\n  unfold _root_.Live.two Temporal.reachable\n  refine ⟨[], ?_⟩\n"), "{proof}");
+        assert_eq!(spec.witness("Live.two_comes", "[]"), None);
+    }
+
+    #[test]
+    fn a_reachability_property_alone_makes_a_machine() {
+        let spec = parse(
+            "import Formal.Temporal\nnamespace R\ninductive Action where\n  | up\ndef init : Nat := 0\ndef step (n : Nat) : Action → Nat\n  | .up => n + 1\ndef three : Prop := Temporal.reachable init step (fun n => n = 3)\nend R\n",
+        )
+        .expect("it parses");
+        assert_eq!(spec.explorable(), ["R.three"]);
+    }
+
+    #[test]
+    fn a_machine_with_liveness_alone_leaves_run_to_the_spec() {
+        let live = liveness_alone().replace(
+            "end Live",
+            "def run (actions : List Action) : State := actions.foldl step init\n\nend Live",
+        );
+        let spec = parse(&live).expect("a spec with no invariant may define run");
+        let machine = spec
+            .machine
+            .as_ref()
+            .expect("its liveness properties make a machine");
+        assert_eq!(machine.invariants, Vec::<String>::new());
+        assert_eq!(machine.liveness.len(), 3);
+        assert!(!spec.source.contains("_root_.Live.run"), "{}", spec.source);
+    }
+
+    fn liveness_alone() -> String {
+        LIVE.replace(
+            "def positive : State → Prop := fun s => 0 < s.count\n\n",
+            "",
+        )
+        .replace("positive (", "(fun s => 0 < s.count) (")
+    }
+
+    #[test]
+    fn a_machine_with_liveness_alone_compares_its_own_run_and_derives_nothing_for_the_search() {
+        let spec = parse(&liveness_alone().replace(
+            "end Live",
+            "/-- Runs.\n\n  code: src/live.rs run\n-/\ndef run (actions : List Action) : State := actions.foldl step init\n\ndef run.inputs : List (List Action) := [[], [.inc]]\n\nend Live",
+        ))
+        .expect("a spec with no invariant may compare its own run");
+        let evaluation = spec.evaluation(&["Live.run"]);
+        assert!(!evaluation.contains("FormalBounded.traces"), "{evaluation}");
+        let search = spec.search(&["Live.two_comes"]).lean_code;
+        assert!(!search.contains("deriving instance"), "{search}");
+    }
+
+    #[test]
+    fn a_liveness_property_whose_body_holds_a_blank_or_comment_line_is_read_whole() {
+        let spec = parse(&liveness_alone().replace(
+            "def unfair : Prop :=",
+            "def or_small : Prop :=\n  Temporal.eventually init step (fun _ => True) (fun s => s.count = 2)\n\n  -- or it stays small\n  ∨ Temporal.always init step (fun s => s.count ≤ 2)\n\ndef unfair : Prop :=",
+        ))
+        .expect("it parses");
+        let names: Vec<String> = spec
+            .machine
+            .expect("its liveness properties make a machine")
+            .liveness
+            .into_iter()
+            .map(|live| live.name)
+            .collect();
+        assert_eq!(names, ["a_fair_reset_empties_it", "two_comes", "unfair"]);
+    }
+
+    #[test]
+    fn a_liveness_property_in_an_indented_namespace_ends_at_the_next_declaration() {
+        let spec = parse(
+            "namespace Live\n\n  inductive Action where\n    | inc\n\n  def init : Nat := 0\n\n  def step (n : Nat) : Action → Nat\n    | .inc => n + 1\n\n  def one_comes : Prop :=\n    Temporal.eventually init step (Temporal.fair Action.inc) (fun n => n = 1)\n  def two_comes : Prop :=\n    Temporal.eventually init step\n      (Temporal.fair Action.inc) (fun n => n = 2)\n  theorem unrelated : True := trivial\n\nend Live\n",
+        )
+        .expect("it parses");
+        let names: Vec<String> = spec
+            .machine
+            .expect("its liveness properties make a machine")
+            .liveness
+            .into_iter()
+            .map(|live| live.name)
+            .collect();
+        assert_eq!(names, ["one_comes", "two_comes"]);
+    }
+
+    #[test]
+    fn a_machine_walks_two_million_states_natively_unless_its_spec_says_otherwise() {
+        let plain = parse(COUNTER).expect("it parses");
+        let raised = parse(&COUNTER.replace(
+            "end Counter",
+            "def states : Nat := 5_000_000\n\nend Counter",
+        ))
+        .expect("it parses");
+        assert_eq!(
+            (plain.native_budget(), raised.native_budget()),
+            (2_000_000, 5_000_000)
+        );
+    }
+
+    #[test]
+    fn a_machine_may_write_its_states_on_the_next_line() {
+        for written in [
+            "def states : Nat :=\n  5000000",
+            "def states : Nat := -- five million\n  5000000",
+        ] {
+            let spec = parse(&COUNTER.replace("end Counter", &format!("{written}\n\nend Counter")))
+                .expect("it parses");
+            assert_eq!(spec.native_budget(), 5_000_000, "{written}");
+        }
+    }
+
+    #[test]
+    fn a_machine_whose_states_does_not_fit_is_refused_with_the_largest_it_takes() {
+        let refused = parse(&COUNTER.replace(
+            "end Counter",
+            "def states : Nat := 5000000000\n\nend Counter",
+        ));
+        let Err(error @ SpecError::States { .. }) = refused else {
+            panic!("refused for its states, got {refused:?}");
+        };
+        assert!(error.to_string().contains("4294967295"), "{error}");
+    }
+
+    #[test]
+    fn a_machine_whose_states_is_not_a_numeral_is_refused() {
+        let refused = parse(&COUNTER.replace(
+            "end Counter",
+            "def states : Nat := 2 * 1000000\n\nend Counter",
+        ));
+        assert!(
+            matches!(&refused, Err(SpecError::States { value, .. }) if value == "2 * 1000000"),
+            "{refused:?}"
+        );
+    }
+
+    #[test]
+    fn a_spec_without_a_machine_may_define_states_as_it_likes() {
+        let spec = parse(
+            "namespace Plain\n\ndef states : Nat := 2 * 3\n\ndef six : Prop := states = 6\n\nend Plain\n",
+        )
+        .expect("it parses");
+        assert_eq!(spec.native_budget(), 2_000_000);
+    }
+
+    #[test]
+    fn a_machine_that_defines_run_is_refused() {
+        let refused = parse(&COUNTER.replace(
+            "end Counter",
+            "def run (actions : List Action) : State := actions.foldl step init\n\nend Counter",
+        ));
+        assert!(
+            matches!(refused, Err(SpecError::MachineRun(_))),
+            "{refused:?}"
+        );
+    }
+
+    #[test]
+    fn the_search_derives_the_machine_types_and_unfolds_each_invariant() {
+        let spec = parse(COUNTER).expect("it parses");
+        let search = spec.search(&["Counter.count_below_three.always"]);
+        for line in [
+            "deriving instance Plausible.Arbitrary for Counter.Action",
+            "deriving instance Plausible.Shrinkable for Counter.State",
+            "deriving instance Repr for Counter.Action",
+            "open FormalRefute in example : _root_.Counter.count_below_three.always := by unfold _root_.Counter.count_below_three.always _root_.Counter.count_below_three; plausible (config := { randomSeed := some 0 })",
+        ] {
+            assert!(search.lean_code.contains(line), "{line}");
+        }
+    }
+
+    #[test]
+    fn the_search_key_is_its_own() {
+        let spec = demo();
+        assert_ne!(
+            spec.search_key("Demo.double_even"),
+            spec.key("Demo.double_even")
+        );
+        assert_ne!(
+            spec.search_key("Demo.double_even"),
+            spec.search_key("Demo.double_mono")
+        );
+    }
+
+    #[test]
+    fn the_answers_key_is_not_the_key_of_a_property_of_the_same_name() {
+        let spec = demo();
+        assert_ne!(
+            spec.answers_key("Demo.double_even"),
+            spec.key("Demo.double_even")
+        );
+        assert_ne!(
+            spec.answers_key("Demo.double"),
+            parse(&DEMO.replace("n + n", "2 * n"))
+                .expect("it parses")
+                .answers_key("Demo.double")
+        );
+    }
+
+    #[test]
+    fn a_line_outside_the_proof_maps_to_nothing() {
+        let composed = demo().compose("Demo.double_even", "theorem t : True := trivial");
+        assert_eq!(composed.proof_line(1), None);
+        assert_eq!(composed.proof_line(composed.offset), None);
+        assert_eq!(composed.proof_line(composed.offset + 1), Some(1));
+        assert_eq!(composed.proof_line(composed.offset + 2), None);
+    }
+
+    const TEXT: &str = "import Mathlib\n\nnamespace Text\n\ndef blank (s : List Char) : Bool := s.all (· = ' ')\n\nend Text\n";
+
+    const USES: &str = "import Spec.Text\n\nnamespace Uses\n\ndef blank_is_all_space : Prop := ∀ s, Text.blank s = true → ∀ c ∈ s, c = ' '\n\nend Uses\n";
+
+    fn write(dir: &TempDir, name: &str, text: &str) -> String {
+        let path = dir.path().join(name);
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent).expect("a directory");
+        }
+        fs::write(&path, text).expect("written");
+        path.to_string_lossy().to_string()
+    }
+
+    #[test]
+    fn the_definitions_of_an_imported_spec_are_unfolded_too() {
+        let dir = TempDir::new().expect("a temporary directory");
+        write(&dir, "Text.lean", TEXT);
+        let spec = LeanSpec::load(&write(&dir, "Uses.lean", USES)).expect("it loads");
+        assert!(
+            spec.definitions.contains(&"Text.blank".to_string()),
+            "{:?}",
+            spec.definitions
+        );
+        assert!(spec.opening().contains("Text.blank"), "{}", spec.opening());
+        let live = LeanSpec::load(&write(
+            &dir,
+            "Live.lean",
+            "import Formal.Temporal\n\nnamespace Live\n\ndef p : Prop := True\n\nend Live\n",
+        ))
+        .expect("it loads");
+        assert!(
+            live.definitions
+                .iter()
+                .all(|name| !name.starts_with("Temporal.")),
+            "{:?}",
+            live.definitions
+        );
+    }
+
+    #[test]
+    fn an_imported_definition_keeps_the_name_lean_gives_it() {
+        let dir = TempDir::new().expect("a temporary directory");
+        write(
+            &dir,
+            "Base.lean",
+            "namespace Base\n\nnamespace Inner\n\ndef k : Nat := 1\n\nend Inner\n\ndef two : Nat := 2\n\ndef _root_.top : Nat := 3\n\nend Base\n",
+        );
+        let spec = LeanSpec::load(&write(
+            &dir,
+            "Uses.lean",
+            "import Spec.Base\n\nnamespace Uses\n\ndef p : Prop := Base.two = 2\n\nend Uses\n",
+        ))
+        .expect("it loads");
+        for name in ["Base.Inner.k", "Base.two", "top"] {
+            assert!(
+                spec.definitions.contains(&name.to_string()),
+                "{name}: {:?}",
+                spec.definitions
+            );
+        }
+        assert!(
+            spec.definitions
+                .iter()
+                .all(|name| name != "Inner.k" && !name.contains("_root_")),
+            "{:?}",
+            spec.definitions
+        );
+    }
+
+    #[test]
+    fn an_imported_spec_comes_before_the_spec_and_its_imports_go_to_the_top() {
+        let dir = TempDir::new().expect("a temporary directory");
+        write(&dir, "Text.lean", TEXT);
+        let spec = LeanSpec::load(&write(&dir, "Uses.lean", USES)).expect("it loads");
+        assert_eq!(spec.properties, ["Uses.blank_is_all_space"]);
+        assert!(
+            spec.source.starts_with("import Mathlib\n"),
+            "{}",
+            spec.source
+        );
+        assert!(!spec.source.contains("Spec.Text"), "{}", spec.source);
+        let text = spec
+            .source
+            .find("namespace Text")
+            .expect("the import is in");
+        let uses = spec.source.find("namespace Uses").expect("the spec is in");
+        assert!(text < uses, "{}", spec.source);
+        let composed = spec.compose("Uses.blank_is_all_space", "theorem t : True := trivial");
+        assert!(
+            composed.lean_code.starts_with("import Mathlib\n"),
+            "{}",
+            composed.lean_code
+        );
+        assert!(
+            composed.lean_code.contains("namespace Text"),
+            "{}",
+            composed.lean_code
+        );
+    }
+
+    #[test]
+    fn a_spec_without_a_spec_import_reads_as_its_own_text() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let text = TEXT.replace("end Text", "def p : Prop := True\n\nend Text");
+        let spec = LeanSpec::load(&write(&dir, "Text.lean", &text)).expect("it loads");
+        assert_eq!(spec.source, text);
+    }
+
+    #[test]
+    fn an_edit_to_an_imported_spec_moves_the_keys_of_the_spec() {
+        let dir = TempDir::new().expect("a temporary directory");
+        write(&dir, "Text.lean", TEXT);
+        let path = write(&dir, "Uses.lean", USES);
+        let before = LeanSpec::load(&path)
+            .expect("it loads")
+            .key("Uses.blank_is_all_space");
+        write(&dir, "Text.lean", &TEXT.replace("(· = ' ')", "(· == ' ')"));
+        let after = LeanSpec::load(&path)
+            .expect("it loads")
+            .key("Uses.blank_is_all_space");
+        assert_ne!(before, after);
+    }
+
+    #[test]
+    fn a_spec_imported_twice_comes_in_once_and_a_nested_name_is_a_directory() {
+        let dir = TempDir::new().expect("a temporary directory");
+        write(&dir, "Lib/Text.lean", TEXT);
+        write(
+            &dir,
+            "Words.lean",
+            "import Spec.Lib.Text\n\nnamespace Words\n\ndef none : List Char := []\n\nend Words\n",
+        );
+        let path = write(
+            &dir,
+            "Uses.lean",
+            &USES.replace(
+                "import Spec.Text",
+                "import Spec.Lib.Text\nimport Spec.Words",
+            ),
+        );
+        let spec = LeanSpec::load(&path).expect("it loads");
+        assert_eq!(
+            spec.source.matches("namespace Text").count(),
+            1,
+            "{}",
+            spec.source
+        );
+        assert!(spec.source.find("namespace Text") < spec.source.find("namespace Words"));
+    }
+
+    #[test]
+    fn every_import_resolves_from_the_directory_of_the_spec_the_session_opens_on() {
+        let dir = TempDir::new().expect("a temporary directory");
+        write(&dir, "Text.lean", TEXT);
+        write(
+            &dir,
+            "Lib/Inner.lean",
+            "import Spec.Text\n\nnamespace Inner\n\nend Inner\n",
+        );
+        let top = write(
+            &dir,
+            "Top.lean",
+            &USES.replace("import Spec.Text", "import Spec.Lib.Inner"),
+        );
+        assert!(LeanSpec::load(&top).is_ok(), "{:?}", LeanSpec::load(&top));
+        let inner = write(
+            &dir,
+            "Lib/Inner.lean",
+            "import Spec.Text\n\nnamespace Inner\n\ndef p : Prop := True\n\nend Inner\n",
+        );
+        assert!(
+            matches!(LeanSpec::load(&inner), Err(SpecError::NoSuchImport { ref path, .. }) if path.ends_with("Lib/Text.lean")),
+            "{:?}",
+            LeanSpec::load(&inner)
+        );
+    }
+
+    #[test]
+    fn a_missing_import_a_cycle_and_an_import_that_runs_code_are_refused() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let path = write(&dir, "Uses.lean", USES);
+        assert!(
+            matches!(LeanSpec::load(&path), Err(SpecError::NoSuchImport { ref import, .. }) if import == "Spec.Text"),
+            "{:?}",
+            LeanSpec::load(&path)
+        );
+        write(
+            &dir,
+            "Text.lean",
+            &format!("import Spec.Uses\n{TEXT}").replace(
+                "import Spec.Uses\nimport Mathlib",
+                "import Mathlib\nimport Spec.Uses",
+            ),
+        );
+        assert!(
+            matches!(LeanSpec::load(&path), Err(SpecError::ImportCycle { .. })),
+            "{:?}",
+            LeanSpec::load(&path)
+        );
+        write(&dir, "Text.lean", &format!("{TEXT}\n#eval 1\n"));
+        assert!(
+            matches!(LeanSpec::load(&path), Err(SpecError::RunsCode { ref found, .. }) if found == "#eval"),
+            "{:?}",
+            LeanSpec::load(&path)
+        );
+    }
+}

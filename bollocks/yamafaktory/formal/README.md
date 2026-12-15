@@ -1,0 +1,1435 @@
+# formal
+
+[![Checks](https://github.com/yamafaktory/formal/actions/workflows/checks.yml/badge.svg)](https://github.com/yamafaktory/formal/actions/workflows/checks.yml)
+[![macOS](https://github.com/yamafaktory/formal/actions/workflows/macos.yml/badge.svg)](https://github.com/yamafaktory/formal/actions/workflows/macos.yml)
+[![macOS binaries](https://github.com/yamafaktory/formal/actions/workflows/macos-release.yml/badge.svg)](https://github.com/yamafaktory/formal/actions/workflows/macos-release.yml)
+
+**Lean 4 specs for any code, written by your coding agent. **formal** finds counterexamples,
+walks state machines, checks and writes proofs, and replays each proof your agent sends in an
+independent kernel. No model, no API key.**
+
+Consider a function that applies a discount. One property states that, for every
+non-negative price and every rate, the result lies between 0 and the price. Your agent
+states this property as a Lean theorem and writes a proof. **formal** has Lean check the proof and
+returns the verdict: verified, or rejected with Lean's first error and a hint.
+
+Your agent writes the specification and its proofs in Lean. **formal** does the rest,
+with no model and no API key:
+
+- it checks proofs, in Lean processes that keep Mathlib loaded between checks,
+- it retries a rejected proof with an automatic tactic chain, then a Mathlib premise
+  search (`exact?`),
+- it audits the axioms every accepted proof depends on,
+- it caches every proof that passes, and
+- it detects when the code changes under a property.
+
+## How it works
+
+Your agent makes three judgements before any Lean run:
+
+1. **Decomposition.** Which parts of the code are pure functions, that is, functions
+   without side effects. **formal** does not cover code with side effects, such as database
+   calls, HTTP or file access.
+2. **Property extraction.** What those functions must satisfy, with explicit
+   preconditions and modelling assumptions.
+3. **Formalization.** The Lean 4 theorem that states the property.
+
+Then Lean checks the proof. Lean's kernel, the small program at its core, accepts a proof
+only as a valid derivation of the stated theorem. Lean checks only the theorem it receives,
+however. When the formalization misreads the function, Lean proves a true theorem about a
+different function. Read
+[What a result means](#what-a-result-means) before you rely on a result.
+
+## Quick start
+
+The prebuilt binary runs on Linux and macOS, on x86_64 and arm64. To install it:
+
+```sh
+curl -fsSL https://github.com/yamafaktory/formal/releases/latest/download/install.sh | sh
+formal setup
+formal status
+```
+
+The script checks the SHA-256 of the download and puts `formal` in `~/.local/bin`. It
+warns when that directory is not on your `PATH`. `FORMAL_INSTALL_DIR` sets another install directory, and `FORMAL_VERSION=v1.0.0` pins a
+release. The Linux binary is static and runs on any distribution.
+
+A release publishes the Linux binaries first. The macOS binaries follow when the
+"macOS binaries" workflow succeeds, and the badge above shows its status. Until then, the
+script stops on a Mac and says that the macOS binary comes after the Linux ones.
+
+On another platform, or to build from source, you need a Rust toolchain:
+
+```sh
+cargo install --git https://github.com/yamafaktory/formal formal-cli
+```
+
+`formal setup` installs [elan](https://github.com/leanprover/elan), the Lean version
+manager, then the pinned Lean version and
+[Plausible](https://github.com/leanprover-community/plausible), a counterexample search
+for Lean. It needs `git`. This setup is enough for a spec and its proofs in core Lean, as
+in the [worked example](#a-worked-example).
+
+A spec or a proof that imports Mathlib needs one more step:
+
+```sh
+formal setup --mathlib
+```
+
+This step downloads Mathlib's prebuilt oleans, the compiled Lean modules (several GB).
+It also builds the [Lean REPL](https://github.com/leanprover-community/repl), which keeps
+Mathlib loaded. Restart a running server afterwards so that it uses the REPL. Both
+commands are safe to run again: they skip the steps already done.
+
+The binary carries its own Lean project and creates it under `~/.local/share/formal`. You
+do not need to clone this repository. A binary built from a clone keeps its Lean project
+and results inside the clone instead.
+
+`formal setup` keeps the Lean that an existing project pins. When that Lean is not the one
+the binary ships, `formal setup` and `formal status` name both versions. To move the
+project, move it away and run `formal setup` again, then restart a running server. A
+server keeps the Lean it started with. The proof cache keeps an answer only for the Lean
+and the packages that it was checked under.
+
+**formal** uses an elan already on the system and leaves the shell configuration unchanged.
+
+Start the server:
+
+```sh
+formal serve --background   # returns once the server answers, or at once if it already runs
+formal status               # … server  http://127.0.0.1:1337 (running)
+formal stop
+```
+
+## A worked example
+
+This is a real session. Every response below comes from **formal** itself.
+
+**The function.** `ring.py`:
+
+```python
+def wrap(index, size):
+    return index % size
+```
+
+**The spec.** The agent models the function in Lean and states the property. The
+`code:` line names the code that the model describes. `wrap.inputs` lists the inputs on
+which **formal** compares the two. Lean's `%` on `Int` looks like the obvious model:
+
+```lean
+namespace Ring
+
+/-- code: ring.py wrap -/
+def wrap (input : Int × Int) : Int := input.1 % input.2
+
+def wrap.inputs : List (Int × Int) :=
+  [(7, 3), (-7, 3), (0, 3), (7, -3), (-7, -3)]
+
+def in_range : Prop :=
+  ∀ index size : Int, 0 < size → 0 ≤ wrap (index, size) ∧ wrap (index, size) < size
+
+end Ring
+```
+
+**The session.** The agent opens a session on the spec:
+
+```sh
+curl -s -X POST localhost:1337/session -H 'content-type: application/json' \
+  -d '{"spec": "/abs/path/to/Ring.lean"}'
+```
+
+```json
+{
+  "session_id": "c4a8585c…", "cached": [], "work": ["Ring.in_range"], "complete": false, "stale": [],
+  "compare": [{
+    "function": "Ring.wrap", "code": "ring.py wrap",
+    "inputs": [[7, 3], [-7, 3], [0, 3], [7, -3], [-7, -3]]
+  }],
+  "refuted": [], "bounded": [], "not_inductive": [], "inductive_together": []
+}
+```
+
+**The comparison.** The agent runs `wrap` from `ring.py` on each input and sends the
+answers:
+
+```sh
+curl -s -X POST localhost:1337/session/$SID/compare -H 'content-type: application/json' \
+  -d '{"answers": {"Ring.wrap": [1, 2, 0, -2, -1]}}'
+```
+
+```json
+{ "matched": [], "differed": [{ "function": "Ring.wrap", "input": [7, -3], "spec": 1, "code": -2 }] }
+```
+
+Two answers differ, and **formal** names the first, so the model is wrong. Python's `%` takes the sign of the divisor.
+Lean's `%` on `Int` is non-negative whenever the divisor is not zero. A proof about this
+model would hold and say nothing about `ring.py`. The agent changes the model to
+`Int.fmod`, Lean's floor modulo, which matches Python:
+
+```lean
+def wrap (input : Int × Int) : Int := Int.fmod input.1 input.2
+```
+
+In a new session, the same answers match:
+
+```json
+{ "matched": ["Ring.wrap"], "differed": [] }
+```
+
+**A first proof.** The proof file leaves the spec out, and **formal** puts the spec before it:
+
+```lean
+theorem Ring.in_range.holds : Ring.in_range := by
+  intro index size h
+  unfold Ring.wrap
+  omega
+```
+
+```sh
+curl -s -X POST localhost:1337/session/$SID/check -H 'content-type: application/json' \
+  -d '{"proof_files": {"Ring.in_range": "/abs/path/to/proofs/in_range.lean"}}'
+```
+
+```json
+{
+  "verified": [],
+  "recovered": [],
+  "failed": [{
+    "id": "Ring.in_range",
+    "error": "omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  b ≤ -1\n  a ≥ 1\nwhere\n a := size\n b := (index, size).fst.fmod (index, size).snd",
+    "line": 4, "col": 2,
+    "hint": "`omega` reasons about linear integer arithmetic only — every other subterm is an opaque variable to it, which is why the counterexample it prints mentions terms you expected to have been reduced away.\nLook at the `where` block in the error: if the same value appears under two different names (typically an unreduced projection such as `(a, b).2` alongside the `b` it should have become), omega cannot know they are equal. Reduce it before calling omega — `simp` the projection away, rewrite with the lemma that states the equality, or prove the arithmetic fact as a standalone `have` over the already-reduced form and close the goal with `simpa using` it.\nAdding more hypotheses to omega will not help while the terms remain opaque."
+  }],
+  "proved": [],
+  "remaining": ["Ring.in_range"],
+  "complete": false
+}
+```
+
+**formal** first tried to recover the failed proof on its own, and failed. The error shows
+why: `omega` treats `fmod` as an unknown value `b`, so it cannot rule out `b ≤ -1`. The
+hint explains this and names three ways out.
+
+**The fix.** The fix takes the last way out. The agent proves each bound as a `have`, with
+the lemmas core Lean has for `Int.fmod`, and the two bounds close the goal:
+
+```lean
+theorem Ring.in_range.holds : Ring.in_range := by
+  intro index size h
+  have lo := Int.fmod_nonneg_of_pos index h
+  have hi := Int.fmod_lt_of_pos index h
+  exact ⟨lo, hi⟩
+```
+
+```json
+{ "verified": ["Ring.in_range"], "recovered": [], "failed": [], "proved": [], "remaining": [], "complete": true }
+```
+
+This check took 0.67 s. The spec and the proof use core Lean only, so Lean loaded no Mathlib.
+
+**Next time.** **formal** stores the accepted proof. A later session on the same spec finds
+it in the cache:
+
+```json
+{
+  "session_id": "9a1a53e4…",
+  "cached": [{ "id": "Ring.in_range", "description": "", "kind": "spec", "assumptions": [] }],
+  "work": [], "complete": true, "stale": [],
+  "compare": [{
+    "function": "Ring.wrap", "code": "ring.py wrap",
+    "inputs": [[7, 3], [-7, 3], [0, 3], [7, -3], [-7, -3]]
+  }],
+  "refuted": [], "bounded": [], "not_inductive": [], "inductive_together": []
+}
+```
+
+The comparison and the proof check different things. The comparison holds the model to
+the code, on the listed inputs. The proof holds the property to the model, for every
+input.
+
+## Using formal from an agent
+
+### Tell your agent about it
+
+**formal** ships an [agent skill](https://agentskills.io), `skills/formal/SKILL.md`, in the
+open format that many agents read. The GitHub CLI installs it in your project:
+
+```sh
+gh skill install yamafaktory/formal formal --agent <agent>
+```
+
+The command needs a recent GitHub CLI. Version 2.106 works. GitHub marks `gh skill` as a preview: the
+command may change without notice. `gh skill install --help` lists the
+agents. Codex, Cursor, Gemini CLI and others share
+`.agents/skills/`.
+
+For an agent that does not read skills, add the following to its instructions file,
+such as `AGENTS.md`. `formal guide` prints the same skill:
+
+```markdown
+## Formal verification
+
+After you write or change non-trivial pure logic, run `formal guide` and follow it.
+Skip it for I/O, wiring, configuration and tests.
+```
+
+`formal guide machines` explains how to specify a state machine.
+
+### The loop
+
+`formal serve` offers the checks over HTTP for a long session. It also reads the JSON
+[spec file](#the-spec-file) and reports a `stale` id when a function changes.
+`formal serve --background` starts it. The server gives its instructions in stages, so an
+agent reads the Lean conventions only when it starts to write Lean.
+
+```
+GET  /guide                      the workflow and the spec file schema
+GET  /guide/extract              how to find pure functions and their properties
+     → write formal.properties.json, commit it
+POST /session {"spec_file": …}   → {cached, work, stale}
+GET  /guide/formalize            how to state a property in Lean, and how to check the statement
+GET  /guide/tactics              the proof failures that come up most, and how to avoid them
+GET  /guide/machines             how to specify a state machine, its invariants and its liveness
+POST /session/{id}/check         {"proofs": {"<id>": "<lean>"}} or {"proof_files": {"<id>": "<path>"}}
+     → {verified, recovered, failed, proved, remaining, complete}
+     fix the failures, send only those ids again, repeat
+POST /session/{id}/compare       {"answers": {"<function>": [...]}}
+     → {matched, differed}
+POST /session/{id}/trace         {"traces": [[{"action": ..., "state": ...}]]}
+     → {allowed, departed}
+```
+
+Three things keep the loop cheap:
+
+- **Properties are registered once.** A retry sends only the corrected proof.
+- **A failure comes back short.** **formal** returns the first error and a hint, never Lean's
+  full output, which for a Mathlib failure runs to thousands of tokens.
+- **formal recovers what it can.** Before it reports a failure, it replaces the proof
+  with an automatic tactic chain, then with a premise search (`exact?`). On a spec
+  property, the chain first unfolds the property and the spec's definitions, and
+  introduces the variables. It tries `rfl`, `omega`, `decide`, `simp`, `simp_all` and
+  `grind`. When the file imports Mathlib, it also tries `norm_num`, `linarith`, `ring`,
+  `positivity` and `nlinarith`. A proof recovered this way appears under `recovered`
+  and never goes back to the agent.
+
+### One command: `formal check`
+
+`formal check <spec>` runs the whole loop on a Lean spec in one process, with no server.
+It runs the counterexample search and checks each proof it finds at
+`proofs/<Namespace>/<name>.lean`. When you pass the code's answers, it compares them.
+Then it exits. For a property with no proof file, it tries the tactic chain first. A property
+the chain proves prints `verified by formal's own tactics`, and the agent writes no proof
+for it. It prints one line per property and per compared function, and no log lines. The
+exit code is:
+
+- 0 when everything holds.
+- 1 when something does not.
+- 2 when **formal** cannot run the check: it cannot read the spec, the answers, the traces or
+  the spec's lock, Lean rejects the spec or cannot read the actions of a trace, the answers
+  name a function the spec does not compare or have the wrong count, or **formal** cannot run
+  Lean.
+- 3 when the spec differs from the one its lock records. See
+  [Approving a spec](#approving-a-spec).
+
+On the spec of the [worked example](#a-worked-example), before any proof or answer:
+
+```
+$ formal check Ring.lean
+· Ring.in_range  no proof: write proofs/Ring/in_range.lean declaring `theorem Ring.in_range.holds : Ring.in_range`
+· Ring.wrap  compare: run ring.py wrap on [[7,3],[-7,3],[0,3],[7,-3],[-7,-3]], then pass --answers <file> holding {"Ring.wrap": [answers]}
+0 of 1 properties hold, 0 of 1 functions match the code
+```
+
+Once the proof and the answers are in place:
+
+```
+$ formal check Ring.lean --answers answers.json
+✓ Ring.in_range  verified
+✓ Ring.wrap  matches ring.py wrap
+1 of 1 properties hold, 1 of 1 functions match the code
+```
+
+- `--proofs <dir>` reads the proofs from another directory. The default, `proofs`, is
+  relative to the current directory, not to the spec.
+- `--inputs <file>` writes the inputs of each compared function to that file, as
+  `{"<function>": [inputs]}`. A function with many inputs prints only their count.
+- A hint that already appeared in the run appears again as `hint: as above`.
+
+A run does more than check proofs, in this order:
+
+1. Each function with a `code:` line gives the spec's answers on its inputs. **formal** compares
+   them with the answers you pass with `--answers`.
+2. **formal** walks the machine and visits each reachable state once. The walk starts from
+   `init`, or from each state where `initial` holds for a stable property. It runs as a
+   native program when the spec compiles. A broken invariant comes back with a shortest
+   trace.
+3. Plausible searches each property for a counterexample.
+4. **formal** tests each invariant that the walk held and nothing refuted for induction. It
+   draws states where the invariant holds and takes every action from them.
+5. With `--trace`, **formal** runs `step` along each recorded trace and compares the states.
+6. Lean checks each proof file. A proof that fails goes through **formal**'s tactics. A second
+   Lean, which runs none of the proof's code, checks each passing proof again.
+7. For each property without a proof file, **formal** proves the invariants by induction,
+   together. It drops each invariant Lean rejects until the rest hold. It tries its tactics
+   on each other property, and on a reachability property it tries the walk's trace first.
+8. For an invariant still open, **formal** searches for a trace that Lean proves breaks it, when
+   the walk did not bound the invariant. At the same time, it learns invariants that Lean
+   proves together with it. When the search breaks an invariant, **formal** stops that
+   learning, throws it away and learns again without the broken invariant. When no learned invariant suffices, it proves
+   that the invariant holds for a number of actions.
+
+A spec that Lean rejects ends the run with exit code 2. Most steps run Lean, and the last
+two run it many times, so a spec takes seconds. The cache keeps each answer Lean gave, so a
+second run is faster. Its key leaves out comments, blank lines and spaces at the end of a line,
+so an edit Lean cannot see costs no Lean run. The cache also keeps which tactic closed each goal
+of an invariant's proof, and the next run tries that tactic first, even after an edit. On
+`tests/fixtures/machines/Ring.lean`, on an Intel i9-13900H laptop:
+
+| Run | Time |
+|---|---|
+| Empty cache | 22.7 s |
+| Again, nothing changed | 88 ms |
+| After a new comment line | 64 ms |
+| After an edit to an invariant | 11.3 s |
+
+### Approving a spec
+
+The agent writes the spec, and the agent proves it. An agent that cannot prove a property
+can weaken it instead, and the check then passes. A proof says nothing about whether the
+spec states what you meant, so a person has to read the spec. `formal approve` records
+what that person read:
+
+```sh
+formal approve spec/Ring.lean
+```
+
+The command writes `spec/Ring.lock` next to the spec. The lock holds the SHA-256 of the
+spec file and of each spec file it imports, byte for byte, and one digest per named
+declaration. `Formal.Temporal` is not part of it, because the **formal** binary pins that
+library. When a lock exists, `formal check` compares the spec with it before it runs Lean.
+A spec that differs is not checked, and the run exits with code 3:
+
+```
+✗ spec/Ring.lean differs from the spec approved in spec/Ring.lock
+  changed: Ring.in_range
+  added: Ring.extra
+Show the change to whoever approves the spec. Once they approve it, `formal approve spec/Ring.lean` records it.
+```
+
+The lock covers helper definitions too, since a changed helper can weaken a property that
+uses it. It covers comments as well: the `code:` line of a doc comment chooses the code a
+function is compared with. A change outside every named declaration, such as an import, a
+`notation` or an `instance` without a name, also fails the check, and the report then says
+`changed: text outside the named declarations`. A spec without a lock is checked as before.
+
+The lock cannot stop an agent that runs `formal approve` itself, or that deletes the lock.
+It makes either visible: the lock file changes in the diff. CI fails on any locked spec
+that changed without a new approval. The idea comes from Anneal, which pins its specifications the same way
+([threat model](https://github.com/google/anneal/blob/main/THREAT_MODEL.md)).
+
+### In CI: the GitHub Action
+
+The repository is also a GitHub Action that runs `formal check` on each change. The job
+fails when a property is refuted, when a proof no longer holds, when the code no longer
+matches its spec or when a spec differs from its lock. Each spec's output goes to the job summary. **formal**'s own CI
+runs it on `spec/` like this:
+
+```yaml
+- uses: ./
+  with:
+    formal: rust/target/debug/formal
+    specs: spec/*.lean
+    answers: rust/target/debug/examples/answers "$FORMAL_SPEC" "$FORMAL_INPUTS" "$FORMAL_ANSWERS"
+```
+
+Another repository uses `yamafaktory/formal@<tag>` in place of `./`, and leaves
+out `formal` so that the action installs a release.
+
+The action installs **formal** and Lean, then checks each spec. When your specs or proofs
+import Mathlib, set `mathlib: true` so that the action installs it too. The action caches
+what it installs between runs, keyed on the **formal** version, so only the first run of a
+version downloads it. **formal** never runs your
+code. For a spec that compares functions with the code, the action runs the
+`answers` command you give. That command reads the inputs **formal** writes to
+`$FORMAL_INPUTS`, runs your code on them, and writes the answers to
+`$FORMAL_ANSWERS` as `{"<function>": [answers]}`. The action skips the command for a
+spec that compares no function.
+
+`formal` takes a binary to use instead of a release. `version` picks the release to
+install, and defaults to the release of the action's own tag. `proofs` defaults to `proofs`. **formal**'s own `answers` command
+is `rust/formal-lean/examples/answers.rs`.
+
+### The spec file
+
+Properties live in a JSON file that you commit next to the code. For example, this file
+holds one entry:
+
+```json
+{
+  "version": 1,
+  "properties": [
+    {
+      "id": "apply_discount/bounded",
+      "function": "apply_discount",
+      "kind": "invariant",
+      "formal": "forall price rate, 0 <= price -> 0 <= apply_discount price rate /\\ apply_discount price rate <= price",
+      "description": "a discounted price is never negative and never above the original price",
+      "preconditions": ["price is not negative"],
+      "assumptions": ["prices and rates modelled as rationals, not floats"],
+      "source_file": "pricing.py",
+      "function_code": "def apply_discount(price, rate):\n    rate = max(0.0, min(rate, 1.0))\n    return price * (1 - rate)\n"
+    }
+  ]
+}
+```
+
+`id`, `function`, `kind` and
+`formal` are required. **formal** resolves `source_file` against the spec file's directory,
+or against `root` when you pass one. Send `spec_file` as an absolute path: the server
+resolves it, and its working directory is not yours.
+
+**Commit the file.** The cache depends on it. Two independent runs over one small function
+produced six and seven properties. They agreed on the wording of none of them, and stated
+one of them in opposite directions. A cache cannot match properties that change on every
+run. A committed file is the same every time, so a proof is written once and reused.
+
+A committed file is also reviewable. It shows what was checked last week, and a diff
+shows when the answer changes.
+
+### A Lean spec
+
+A spec file asks each proof to bring its own Lean model of the code. Two proofs can
+therefore model the same function differently. A Lean spec fixes one model for all of
+them. It defines the model in one namespace and states each property as
+`def <name> : Prop`.
+This excerpt is shortened from `spec/Pystr.lean`:
+
+```lean
+namespace Pystr
+
+def rstrip (s : List Char) : List Char := (s.reverse.dropWhile isSpace).reverse
+
+def rstrip_idempotent : Prop :=
+  ∀ s, rstrip (rstrip s) = rstrip s
+
+end Pystr
+```
+
+Open a session with `{"spec": "/abs/path/to/Pystr.lean"}`. Each property comes back as
+work under `<Namespace>.<name>`, here `Pystr.rstrip_idempotent`. Its proof leaves the
+spec out and declares `theorem Pystr.rstrip_idempotent.holds : Pystr.rstrip_idempotent`.
+**formal** puts the spec before the proof and holds the proof to the spec's own statement.
+A proof that redefines a name of the spec fails. The cache key covers the whole spec, so
+an edit to the spec sends every property back as work. A comment, a blank line or a space at
+the end of a line moves no key, since Lean reads the spec the same way without it.
+
+A spec can reuse another spec's definitions. `import Spec.Pystr` in its header makes **formal**
+read `Pystr.lean` from the directory of the spec the session opens on, and put it before the
+spec. Nested imports resolve from that same directory, as Lean resolves modules from one
+root. A dotted name, such as `Spec.Lib.Text`, reads from a subdirectory. Properties come only from the spec the
+session opens on. The cache key covers every imported spec too, and **formal** refuses an
+import it cannot find, a cycle, and an imported spec that can run code.
+
+A Lean spec can also hold the code to its model. A function names the code it describes
+in a `code:` line of its doc comment, and `def <name>.inputs` lists the inputs:
+
+```lean
+/-- code: rust/formal-core/src/pystr.rs rstrip -/
+def rstrip (s : List Char) : List Char := (s.reverse.dropWhile isSpace).reverse
+
+def rstrip.inputs : List (List Char) := words 4
+```
+
+**formal** evaluates the inputs in Lean when the session opens. The session lists each such
+function under `compare`, with its inputs as JSON. Inputs and answers cross through
+Lean's `ToJson`, and a `List Char` crosses as a JSON string. Core Lean has instances for
+`Nat`, `Int`, `Bool`, `String`, lists, pairs and options. A spec cannot name `Lean`, so it
+cannot add an instance for a type of its own.
+The caller runs its own code on each input and sends the answers to
+`POST /session/{id}/compare`. **formal** does not reveal the spec's answers. It answers with
+the functions that `matched`. Each function that `differed` comes with the first input
+where the two disagree, the spec's answer and the code's answer.
+
+A spec can describe a state machine. It defines `init : State`,
+`step : State → Action → State` and at least one invariant in its namespace. An invariant
+is a `def <name> : State → Prop`, or a `def <name> (s : State) : Prop`. **formal** defines
+`run`, the fold of `step` over a list of actions from `init`, and registers each invariant
+as `<Namespace>.<name>.always`, which says that it holds in every reachable state:
+
+```lean
+def count_at_most_two : State → Prop := fun s => s.count ≤ 2
+```
+
+In a spec with the namespace `Bounded`, **formal** registers `Bounded.count_at_most_two.always`,
+which states `∀ actions, count_at_most_two (run actions)`. Its proof declares
+`theorem Bounded.count_at_most_two.always.holds : Bounded.count_at_most_two.always`. The
+search derives generators for the spec's types, so a broken invariant comes back with the
+list of actions that breaks it.
+
+When the actions are known, **formal** also explores every reachable state up to a depth,
+10 unless the spec defines `def depth : Nat`. The actions are the constructors of the
+action type when none takes an argument, else `<Action>.samples`. **formal** visits each
+state once, so a violation comes back under `refuted` with a shortest trace. An invariant
+that held comes back under `bounded`, with the depth and the number of states:
+
+```json
+"bounded": [{"id": "Bounded.count_at_most_two.always", "depth": 10, "states": 3}]
+```
+
+The walk stops after 2,000,000 states as a native program and after 100,000 states in
+Lean's interpreter. `bounded` then gives the last depth it explored in full. A spec raises or
+lowers the native limit with `def states : Nat := 5000000` in its namespace, written as a
+numeral. The native walk then gets 2 minutes for each 2,000,000 states, and never less than 2
+minutes. Each state the walk keeps costs memory, so a high limit needs the memory to match. A
+limit below 100,000 only shortens the walk, because the native answer then stands in for the
+interpreter's. Lean proves
+the list of constructors complete before the walk uses it, so a missed action can only
+skip the walk, never claim a bound. An invariant Lean cannot
+decide is left out of the check. Only a proof settles it.
+
+A `code:` line on `step` holds the code to the machine. The session lists `Bounded.run`
+under `compare`, with one trace of actions per state the bounded walk reached. The caller
+replays each trace on its code and sends the last state to `POST /session/{id}/compare`,
+and **formal** names the first trace where the code's state differs from the spec's. Actions
+and states cross in Lean's derived JSON:
+
+```json
+{
+  "inputs": [[], ["inc"], ["inc", "inc"]],
+  "answers": {"Bounded.run": [{"count": 0}, {"count": 1}, {"count": 2}]}
+}
+```
+
+A structure crosses as an object of its fields, and text as a string. A constructor with
+no argument crosses as its name, one with named arguments as `{"add": {"n": 1}}`, one with
+one anonymous argument as `{"one": 1}`, and one with several as `{"two": [2, false]}`.
+`Option.none` crosses as `null`. A trace of `Char` actions crosses as a string.
+
+A trace recorded from the real system is checked in the other direction. Each step holds an
+action and the state the system recorded after it, from `init`. Send the traces to
+`POST /session/{id}/trace`, or pass the file to `formal check --trace`. **formal** runs `step`
+along the actions in Lean and compares each state with the recorded one. A trace whose every
+state matches comes back under `allowed`. Each other trace comes back under `departed`, with
+the first step where the spec reaches another state, its action, the spec's state and the
+recorded one. The state must be a type Lean can derive JSON for, so it holds no function.
+Each recorded state must be exactly the JSON **formal** prints, `null` fields included:
+
+```
+$ formal check Counter.lean --trace trace.json
+✓ Counter.even.always  verified by formal's own tactics
+  held in every state up to depth 10 (21 states)
+✓ trace 0  allowed by the spec
+✗ trace 1  departs at step 1, "twice": spec {"count":4}, trace {"count":5}
+1 of 1 properties hold, 1 of 2 traces allowed
+```
+
+**formal** also tests whether each invariant the checks did not refute is inductive, the
+shape a proof by induction needs. It draws states where the invariant holds, takes every
+action, and checks the next state. A state where a step breaks it comes back under
+`not_inductive`, with the action and the next state, so its proof needs a stronger
+invariant. When several such invariants are kept by every step together,
+`inductive_together` names them, and one induction proves them all:
+
+```json
+"not_inductive": [{"id": "Cycle.count_is_not_five.always", "state": "{ count := 4 }", "action": "Cycle.Action.inc", "next": "{ count := 5 }"}],
+"inductive_together": ["Cycle.count_at_most_two.always", "Cycle.count_is_not_five.always"]
+```
+
+`<State>.samples` steers the drawn states, as `<Type>.samples` steers the search.
+
+A liveness property states that something good eventually happens.
+`import Formal.Temporal` gives a spec **formal**'s temporal library. The library defines these
+operators over a machine's `init` and `step`:
+
+- `Temporal.always init step p`: `p` holds in every state the machine reaches.
+- `Temporal.eventually init step assumed p`: every run that satisfies `assumed` reaches a
+  state where `p` holds.
+- `Temporal.leadsTo init step assumed p q`: in every run that satisfies `assumed`, each
+  state where `p` holds is followed by a state where `q` holds, or is one.
+- `Temporal.fair a`: the run takes the action `a` infinitely often. This is weak
+  fairness, since every action can be taken in every state.
+
+Fairness holds only where a property states it:
+
+```lean
+import Formal.Temporal
+
+def a_fair_reset_empties_the_count : Prop :=
+  Temporal.leadsTo init step (Temporal.fair Action.reset) (fun s => 0 < s.count) (fun s => s.count = 0)
+```
+
+`eventually` and `leadsTo` also claim that some run satisfies `assumed`. An assumption no
+run meets therefore makes the property false, not true for want of a run. For one fair
+action, `⟨_, Temporal.fair_constant a⟩` gives that run. For several, `Temporal.cycle`
+repeats a list of actions, and `Temporal.fair_cycle` proves each listed action fair in it:
+
+```lean
+⟨_, Temporal.fair_cycle Action.drain [Action.wait] Action.drain (by simp),
+  Temporal.fair_cycle Action.drain [Action.wait] Action.wait (by simp)⟩
+```
+
+The library proves its own rules:
+
+- `Temporal.always_of_inductive` proves `always` from an inductive invariant.
+- `Temporal.leadsTo_of_measure` proves `leadsTo` from a fair action and a measure. Every
+  step from `p` reaches `q`, or keeps `p` and does not raise the measure. The fair action
+  reaches `q`, or keeps `p` and lowers the measure. An invariant proved with `always`
+  limits both to the states where it holds. `Temporal.always_true` stands in when there is
+  none.
+- `Temporal.leadsTo_of_fair_step` is that rule without a measure: the fair action reaches
+  `q` at once.
+- `Temporal.leadsTo_of_ranks` is the rule of `leadsTo_of_measure` over a table of states.
+  Each entry holds a state, its rank and the entry each action leads to. `Temporal.Table`
+  holds the entries as a balanced tree, so the kernel reaches each entry in a few steps.
+- `Temporal.leadsTo_of_everywhere` gives `leadsTo p q` from `leadsTo (fun _ => True) q`.
+- `Temporal.leadsTo_trans` chains two `leadsTo`. `Temporal.leadsTo_or` joins two that
+  reach the same `q`, and `Temporal.leadsTo_of_imp` gives `leadsTo p q` when `p` implies `q`.
+- `Temporal.eventually_of_leadsTo` gives `eventually q` from `leadsTo p q` when `init`
+  satisfies `p`.
+
+Reachability guards against a machine that is too strict to do anything, whose invariants
+then hold for nothing. `Temporal.reachable init step p` says that some run reaches a state
+where `p` holds:
+
+```lean
+def some_one_holds : Prop := Temporal.reachable init step (fun s => s.holder = some 1)
+```
+
+**formal** searches for such a state on the walk it already does. When it finds one, `formal check`
+shows the shortest trace and tries to prove the property from it. When the walk reached every state with
+every constructor as an action, and no state satisfies `p`, **formal** refutes the property.
+Otherwise it says how far it looked. It gives no answer when `p` is not decidable, or when the
+state has no `DecidableEq`. Write `p` as a `fun` in parentheses: a named one becomes an
+invariant.
+
+**formal** also names each action that changes no state the walk reached, such as a guard that no
+state satisfies. That line is advice, and fails nothing.
+
+A stability property states that something holds for good after some point. `Temporal.stable initial step p`
+says that on each run from a state where `initial` holds, `p` holds from some point on. A run
+must move while some action can move it. That is `Temporal.progress`, weak fairness on the
+whole step. The machine needs no `init`:
+
+```lean
+def stab : Prop := Temporal.stable (fun _ => True) step unique
+```
+
+**formal** walks the machine from each state where `initial` holds. It lists those states when the
+state is `Bool`, `Fin n` or `Fin n → β`, and gives no answer for another type. The walk needs
+every action, so Lean proves `<Action>.samples` complete first. A state where `p` fails refutes
+the property when it lies on a loop of steps that change the state, or when no step changes it.
+The refutation names the start, the actions to the loop and the loop. A property that held
+comes back under `bounded` only when the walk reached every state.
+
+`Temporal.stable_of_measure` proves `stable` from an invariant that holds at each start and
+after each step, a `p` that each step keeps, an action that moves each state outside `p`, and a
+measure that each such move lowers. `Temporal.progress_possible` gives a run that satisfies
+`progress`.
+
+### Invariants without a proof
+
+`formal check` proves the invariants of a machine on its own. It inducts on the list of
+actions, with all invariants together, by case on the action. When Lean rejects the initial state
+or a step of one, **formal** drops it and tries the rest, until they hold together. A tactic in core
+Lean, `formal_ground`, instantiates the hypotheses that quantify, and then `grind` closes the
+case. It needs no external solver, and Lean's kernel checks each proof.
+
+An invariant that is not inductive needs supporting invariants. **formal** learns them: it reads from
+`step` which positions hold the same kind of value, finds the clauses that are true in each
+state a small instance reaches, and picks those that block the bad steps. When those do not
+suffice, it also learns clauses that say that some value satisfies a relation. Lean then
+proves them together with the invariant. A wrong guess therefore costs time, never a wrong
+`✓`. The
+learned invariants are part of the proof, and **formal** prints them on the run that learns them.
+A check starts no new learning after one minute. An unsettled search is tried again after an
+hour.
+
+The learner runs as a native program. **formal** compiles the spec and the learner with the C
+compiler that Lean ships, so the learner needs no extra install. The program runs where Lean runs:
+in the sandbox, or outside it on a Linux machine without bubblewrap. When a spec
+does not compile, **formal** runs the learner in Lean's interpreter, which is slower. The program
+only guesses clauses. Lean still proves each clause that **formal** uses.
+
+A relation over any number of nodes is a function such as `Nat → Bool`. For an invariant
+that **formal** neither proves nor explores, it searches a small instance of the machine, where
+`Nat` stands for a few values. It covers actions over `Nat`, `Int`, `Bool`, `Fin`, options,
+pairs and the types the spec defines. A type that a guard compares needs
+`deriving DecidableEq`. The search may be wrong about the real machine, so **formal**
+reports a trace only when Lean proves that the invariant breaks on it. When it finds none, it
+shows up to how many actions, at most 10, it could
+prove the invariant, whatever their arguments. The invariant may hold for longer.
+[Protocols from other tools](#protocols-from-other-tools) compares **formal** with other tools.
+
+The library is core Lean, in `rust/formal-core/lean/Temporal.lean`. To compile a spec
+without **formal**, paste the file in place of the import. **formal** refuses any other `Formal.`
+import, and leaves out a `Formal.` or `Spec.` import that a proof repeats.
+
+When the session opens, **formal** also searches for a run that breaks each liveness property. It
+checks a property written as `Temporal.leadsTo init step A p q` or
+`Temporal.eventually init step A q`, where `A` is `Temporal.fair a`, several of them joined
+with `∧`, or `fun _ => True`. On the states the bounded walk reaches, a violation is a loop
+that takes every fair action and never reaches `q`. It comes back under `refuted`:
+
+```json
+{"id": "Live.a_reset_empties_the_count_without_fairness", "counterexample": ["actions := [Live.Action.inc, Live.Action.inc]", "then forever := [Live.Action.inc]"], "issue": "on this fair run, what the property promises never comes"}
+```
+
+A property that held comes back under `bounded` only when the walk reached every state its
+actions lead to, and `formal check` prints `held in all <n> states the machine reaches`. A
+walk cut at its depth gives no answer, since the loop may lie past it. A fair action that
+`<Action>.samples` leaves out also gives no answer, since the walk never takes it. In both
+cases `formal check` prints `not settled` under the property. Any other shape is left to its
+proof.
+
+`formal check` then tries to prove a property that held, when the walk reached at most
+2,000 states. It gives each state a rank. No action raises the rank before `q` holds, and one
+fair action lowers it or reaches `q`. The ranks come from the graph of the walk, with each
+loop that avoids `q` at one rank. **formal** writes the proof with
+`Temporal.leadsTo_of_ranks`, and Lean's kernel checks the ranks on each state by
+`decide +kernel`. When no ranks work from `p`, **formal** tries ranks from every state and
+narrows them with `Temporal.leadsTo_of_everywhere`. A property that needs two fair actions
+in turn to reach `q` keeps its bound, since no single fair action lowers the rank.
+
+The ranks follow these papers:
+
+- Pascal Berrang, Mirco Giacobbe, Jacob Swales and Xiao Yang, "Zero-Knowledge Model
+  Checking", https://arxiv.org/abs/2605.00487. A ranking function there is the certificate
+  that a liveness property holds.
+- Jianan Yao, Runzhou Tao, Ronghui Gu and Jason Nieh, "Mostly Automated Verification of
+  Liveness Properties for Distributed Protocols with Ranking Functions", POPL 2024,
+  https://par.nsf.gov/biblio/10477169. It has no arXiv version.
+- Raz Lotan, Neta Elad, Oded Padon and Sharon Shoham, "Verifying First-Order Temporal
+  Properties of Infinite-State Systems via Timers and Rankings",
+  https://arxiv.org/abs/2601.13325.
+- A. Baanen, A. Bentkamp, J. Blanchette, X. Généreux, J. Hölzl and J. Limperg, "The
+  Hitchhiker's Guide to Logical Verification", 2025 Desktop Edition, §10.8,
+  https://lean-forward.github.io/hitchhikers-guide/2025. It has no arXiv version.
+
+When the session opens, **formal** also searches each property for a counterexample with
+Plausible. A false property comes back under `refuted`, with the value of each variable
+and the statement that fails. For this false property in a spec with the namespace `Demo`:
+
+```lean
+def double (n : Nat) : Nat := n + n
+
+def double_odd : Prop := ∀ n, double n % 2 = 1
+```
+
+the session answers:
+
+```json
+"refuted": [{"id": "Demo.double_odd", "counterexample": ["n := 0"], "issue": "0 = 1 does not hold"}]
+```
+
+The property stays under `work`. Fix the spec, and open the session again. A property the
+search cannot test refutes nothing, and its proof decides it. Random values rarely hit a
+rare input, so a spec can list values for a type, as `def <Type>.samples : List <Type>`.
+The search then draws half of the values of that type from that list. `spec/Pystr.lean`
+lists its `alphabet` as `Char.samples`.
+
+A hypothesis of a property can also fail on each input the search draws. The session then
+names the property under `vacuous`, and `formal check` prints `maybe vacuous` under it.
+Hypotheses that contradict each other prove anything, so a part of a property behind them
+proves nothing. A rare input gives the same answer, and so does a case split joined with
+`∧`. So the line is advice and fails nothing.
+
+### How much the spec pins down
+
+A spec can pass every check and still say too little. `formal check` looks for that in three
+ways on a spec with a `code:` function. Each finding is a line under
+its function or property, and none of them fails the check.
+
+- **Inputs too few.** **formal** changes one operation or numeral of the function at a time:
+  `%` and `/` on `Int` become their floor and truncating forms (the floor form only when the
+  divisor may be negative), `<` and `≤` trade places,
+  `+` and `-` trade places, and a numeral grows by 1. When such a mutant gives the same
+  answers on every input, the inputs cannot tell the code from that wrong model.
+  `formal check` prints `inputs too few: <change> gives the same answers`.
+- **Too weak.** For each mutant that the inputs do tell apart, **formal** searches each
+  property again with the mutant in place of the function. When no counterexample turns
+  up, the property may not pin the function down. `formal check` prints
+  `too weak: no counterexample when <function> uses <change>` under the property.
+- **Totalization.** Lean defines `n / 0` and `n % 0` as values, and Nat subtraction stops
+  at 0. The code may raise an error or go negative instead. `formal check` prints
+  `` `%` with no guard that the divisor is not 0 `` or `Nat subtraction stops at 0` under
+  the function. A divisor counts as guarded when an enclosing `if` names it, or when it is
+  a positive numeral, or a sum on `Nat` with one.
+
+The `FormalMutate` module makes the mutants and the lints in one Lean run, from the
+elaborated definition. The search of the mutants is a second run. Both run only when the
+spec compares a function, and the cache keeps their answers.
+
+Spec-Harness measures the same gap in JML specifications, and the audit of Ammanamanchi,
+Bhat and Biderman counts division by zero and Nat subtraction as the most frequent defects
+in Lean benchmarks:
+
+- Md Rakib Hossain Misu, Cristina V. Lopes, Iris Ma, Yuangang Li, Shuvendu Lahiri.
+  "Spec-Harness: Assessing and Guiding LLM-Synthesized Formal Specifications Beyond
+  Verifiability." https://arxiv.org/abs/2604.00280
+- Pawan Sasanka Ammanamanchi, Siddharth Bhat, Stella Biderman. "Faults in Our Formal
+  Benchmarking: Dataset Defects and Evaluation Failures in Lean Theorem Proving." ICML 2026.
+  https://arxiv.org/abs/2606.29493
+
+### Protocols from other tools
+
+`tests/fixtures/machines/` holds eleven protocols that other tools also check. Six come
+from Veil, four from the Endive collection, and TokenRing from Veil's liveness examples.
+**formal** proves every property of each one with its own tactics, except TokenRing. An agent
+wrote the TokenRing proof, and **formal** checks it. One property of BuggyCircularBuffer is false and comes back refuted. Each time is one `formal check` with an empty
+cache, on **formal** 2.13.0 and Lean 4.35.0, on an Intel i9-13900H laptop with 14 cores,
+20 threads and 64 GB of memory.
+
+| Protocol | Source | **formal** | Time | Other tools, as published |
+|---|---|---|---|---|
+| RicartAgrawala | Veil, ivybench | 3 of 3 proved | 5 s | Veil 0.41 s, Ivy 0.18 s |
+| DecentralizedLock | Veil, ivybench | 4 of 4 proved | 9 s | Veil 0.80 s, Ivy 1.28 s |
+| TwoPhaseCommit | Veil, ivybench | 11 of 11 proved | 7 s | Veil 2.55 s, Ivy 0.21 s |
+| Ring | Veil, as a ring that nodes join | 9 of 9 proved | 53 s | Veil 0.67 s, Ivy 1.29 s |
+| DieHard | Veil, tlaplus | 2 of 2 proved | 13 s | none |
+| BuggyCircularBuffer | Veil, Konnov | 1 proved, 1 refuted | 5 s | none |
+| Lockserv | Endive `pyv-lockserv` | 1 of 1 proved | 18 s | Endive 14 s, IC3PO 2 s, SWISS timeout, DistAI 1 s, IC3Syn 90 s |
+| QuorumLeaderElection | Endive `ex-quorum-leader-election` | 1 of 1 proved, 3 nodes | 10 s | Endive 6 s, IC3PO 1 s, SWISS 32 s, DistAI 1 s, IC3Syn 41 s |
+| ShardedKv | Endive `pyv-sharded-kv` | 1 of 1 proved | 35 s | Endive 132 s, IC3PO 1 s, SWISS timeout, DistAI 1 s, IC3Syn 117 s |
+| ConsensusEpr | Endive `pyv-consensus-epr` | 1 of 1 proved, 3 nodes | 13 s | Endive 207 s, IC3PO 68 s, SWISS 26 s, DistAI error, IC3Syn 122 s |
+| TokenRing | Veil, tlaplus | 1 of 1 proved, any ring, the agent's proof | 10 s | none |
+
+The last column compares unlike measurements:
+
+- The other times come from other machines. The Veil paper ran on an Apple M4, and the
+  IC3Syn paper on an Apple M4 Pro.
+- The Veil and Ivy times are from Fig. 5 of the Veil paper. Veil and Ivy check the
+  invariants that a person added to each file. **formal** proves the same properties, and those
+  invariants are among them. **formal**'s Ring starts empty and adds five properties of its own.
+- The Endive, IC3PO, SWISS, DistAI and IC3Syn times are from Table 1 of the IC3Syn paper.
+  Each of those tools infers an inductive invariant on a small instance, and the paper
+  then proves it for any number of nodes. **formal** fixes 3 nodes in QuorumLeaderElection and
+  ConsensusEpr, and proves Lockserv and ShardedKv for any number.
+- No paper reports a time for DieHard, BuggyCircularBuffer or TokenRing.
+- An agent wrote the TokenRing proof, in `TokenRingAny`, for any ring of N ≥ 2 nodes and
+  M ≥ N values. `formal check` verifies it. Without that proof, **formal** leaves the property
+  open. Its walk also visits all 46,656 states of the ring
+  of 6 nodes in 8 s, and all 823,543 states of the ring of 7 in 16 s. That walk runs as a
+  native program.
+
+The times measure different work, so a longer time does not mean a slower check of the
+same thing:
+
+- **Lean's kernel checks every proof.** Veil sends each verification condition to an SMT
+  solver, cvc5 or Z3, and accepts the goal when the solver succeeds. Its proof
+  reconstruction is off by default (footnote 1 of the Veil paper), so the solver's answer is
+  trusted. Ivy also trusts Z3. **formal** trusts no solver: a bug in a solver cannot give a
+  wrong `✓`.
+- **One run does more than prove.** Each **formal** time covers the whole run of
+  `formal check` with an empty cache: Lean reads the spec, the walk explores the reachable
+  states, compiled first when the spec allows it, Plausible searches for counterexamples, and the induction
+  tests run before any proof. A second run reuses each cached answer.
+- **Ring is a larger model.** In **formal**'s Ring, nodes join a ring that starts empty, and
+  the spec adds five properties of its own. The 53 s and the 0.67 s therefore measure
+  different models.
+- **Where every tool infers invariants, the results are mixed.** Endive, IC3PO, SWISS,
+  DistAI and IC3Syn infer an invariant, as **formal** does. On ConsensusEpr, **formal** takes
+  13 s, and the others take 26 to 207 s or fail. On ShardedKv, it is faster than Endive and
+  IC3Syn. IC3PO and DistAI are faster on Lockserv, ShardedKv and QuorumLeaderElection. It
+  calls no language model, and IC3Syn does. **formal** fixes 3 nodes in ConsensusEpr and
+  QuorumLeaderElection.
+
+We have not measured how a **formal** run splits its time across these steps.
+
+`tests/fixtures/machines/README.md` says how each model differs from its source.
+
+Papers:
+
+- George Pîrlea, Vladimir Gladshtein, Elad Kinsbruner, Qiyuan Zhao and Ilya Sergey, "Veil: A
+  Framework for Automated and Interactive Verification of Transition Systems", CAV 2025,
+  https://doi.org/10.1007/978-3-031-98682-6_2. It has no arXiv version.
+- Weining Cao, Guangyuan Wu, Yuan Yao, Hengfeng Wei, Taolue Chen and Xiaoxing Ma,
+  "Synthesizing Inductive Invariants for Distributed Protocols via IC3 and Large Language
+  Models", https://arxiv.org/abs/2605.24619.
+- William Schultz, Ian Dardik and Stavros Tripakis, "Plain and Simple Inductive Invariant
+  Inference for Distributed Protocols in TLA+", FMCAD 2022, https://arxiv.org/abs/2205.06360.
+- Aman Goel and Karem A. Sakallah, "On Symmetry and Quantification: A New Approach to Verify
+  Distributed Protocols", NFM 2021, https://arxiv.org/abs/2103.14831.
+- Travis Hance, Marijn Heule, Ruben Martins and Bryan Parno, "Finding Invariants of
+  Distributed Systems: It's a Small (Enough) World After All", NSDI 2021,
+  https://www.usenix.org/conference/nsdi21/presentation/hance. It has no arXiv version.
+- Jianan Yao, Runzhou Tao, Ronghui Gu, Jason Nieh, Suman Jana and Gabriel Ryan, "DistAI:
+  Data-Driven Automated Invariant Learning for Distributed Protocols", OSDI 2021,
+  https://www.usenix.org/conference/osdi21/presentation/yao. It has no arXiv version.
+- Oded Padon, Kenneth L. McMillan, Aurojit Panda, Mooly Sagiv and Sharon Shoham, "Ivy:
+  Safety Verification by Interactive Generalization", PLDI 2016,
+  https://doi.org/10.1145/2908080.2908118. It has no arXiv version.
+
+### Stale properties
+
+A committed property can outlive its code. Each property records the function source it
+was written against, in `function_code`. When that source changes, **formal** reports the
+property as `stale` and does not check it:
+
+```json
+{ "work": [], "cached": [], "stale": ["apply_discount/bounded"], "complete": false }
+```
+
+A proof against code the property no longer describes yields a true theorem about
+nothing, so **formal** declines to check it. Read the function again, update the property and
+its `function_code`, and the session completes again.
+
+**formal** compares normalised text, not a parse, so this works for any language. Trailing
+whitespace is not a change. Indentation is: a function that moves one level deeper
+becomes stale, and its `function_code` needs the new indentation. A property without a
+`source_file` cannot become stale, because there is nothing to compare it with.
+
+### formal's own properties
+
+**formal** checks itself through Lean specs, one per module of its own code.
+
+- `spec/Pystr.lean` specifies the Python string rules the cache key depends on.
+- `spec/ProofCache.lean` imports it and specifies the cache key. Two of its properties
+  guard against collisions that really happened: an operator spelled as a word counts only
+  at a word boundary, and no field of the key can imitate the boundary between two others.
+  Its word boundary follows Unicode, as the regex in Rust does: the spec holds the regex's
+  table of word characters, and the compare checks it on every code point. The kind is
+  lowercased as ASCII, in the spec and in Rust.
+- `spec/Hints.lean` specifies how **formal** picks the advice for a failed proof: the first
+  rule that claims the error and answers wins.
+- `spec/Run.lean` specifies how **formal** reads Lean's verdict: a `sorry` is a warning to
+  Lean and a failure here, and the first error Lean reported stays first.
+- `spec/Specs.lean` imports `spec/ProofCache.lean` and specifies how **formal** reads a spec
+  file: when a property is stale, when two ids clash, and which fields are missing.
+- `spec/Verifier.lean` specifies how **formal** prepares a proof: imports split from the body,
+  proofs batched into one file with each error traced back to its proof, the pre-check, and
+  the rewrites that try an automatic tactic.
+
+Their proofs are in `proofs/<Namespace>/`. The test `formal-service/tests/spec_sessions.rs`
+checks every proof of every spec, and `formal-lean/tests/spec.rs` compares the code in
+Rust with each spec that names its code in a `code:` line.
+
+## What a result means
+
+### What "verified" means
+
+Lean's kernel accepted a proof of a theorem derived from your code, relative to Mathlib
+and the axioms `propext`, `Classical.choice` and `Quot.sound`. This is strong evidence
+against logical errors, which models make and Lean catches. It does not prove your source
+code correct. The theorem concerns a Lean model of the code, and nothing certifies that
+the model is faithful.
+
+**formal** helps with:
+
+- catching logical errors in generated code that tests might miss,
+- stating the assumptions about your code explicitly,
+- confidence in pure logic: calculations, transformations, validations, and
+- a machine-checked record of what holds, and under which assumptions.
+
+**formal** does not give you:
+
+- a guarantee that your source code is correct, only that a Lean model of it satisfies
+  the stated properties,
+- complete coverage, because whoever writes the properties chooses them and can miss
+  important ones, or
+- formal verification in the traditional sense, which requires a certified translation
+  from source code to Lean. **formal** has none.
+
+Properties that depend on reference equality, reflection or runtime behaviour lie outside
+what a Lean model can express. They are classified `unverifiable`: a limit of the
+modelling, not a failed proof.
+
+### What formal refuses
+
+A file that Lean accepts does not always establish its theorems. Lean accepts a theorem
+derived from an axiom the file itself declares, and `axiom cheat : False` derives
+anything. `#exit` ends elaboration without an error, so no declaration after it is
+checked. **formal** closes both gaps:
+
+- **It refuses proofs that can run code.** Code that runs during a check could print a
+  fake verdict. **formal** refuses `#eval`, `#exit`, `#guard_msgs`, `run_cmd` and the other
+  `run_` commands, `elab`, `macro`, `syntax`, `initialize`, `unsafe`, `implemented_by`,
+  `extern`, `simproc`, `println!`, `timeit`, the `IO`, `Lean` and `Meta` namespaces, and the
+  attributes that register code, such as `@[init]`. It blanks the comments first, and Lean
+  reads the same blanked text. From the first text that can be read two ways, **formal** keeps the
+  comments and reads them as code. An interpolated string, a raw string, an `«escaped name»`
+  and a `--` without a space before it are such texts.
+- **It refuses a spec that ends inside a comment or a string.** What **formal** adds after the
+  spec would not be read.
+- **It refuses a spec that Lean rejects.** `POST /session` answers 400 with Lean's first error
+  and its line, as `formal check` does. A spec may use what its proofs import, so **formal**
+  refuses it only when Lean also rejects it after `import Mathlib`.
+- **It audits the axioms behind every declaration.** The audit is a Lean
+  module, `FormalAudit`, that **formal** compiles on first use. Each check imports it, so
+  Lean elaborates the audit before it reads the proof, and nothing the proof declares,
+  a notation included, can change what the audit does. The audit lists every
+  declaration that depends, directly or through other declarations in the file, on an
+  axiom other than `propext`, `Classical.choice` and `Quot.sound`. That includes an
+  `example`, which Lean checks and then discards. A declared axiom, a
+  `sorry` (`sorryAx`) or `native_decide` fails the check at the line of that
+  declaration. This also catches a `sorry` whose warning `#guard_msgs` suppresses.
+- **The kernel checks every declaration again.** The audit adds a copy of each
+  declaration in the file under a new name, and the kernel checks the copy. An option
+  such as `debug.skipKernelTC` lets a declaration skip the kernel, but its copy cannot,
+  so the check fails however the option is spelled.
+- **It requires the audit to report.** The report carries a random nonce that the proof
+  cannot know. If no report comes back, the check fails. This happens when elaboration
+  stops before the end of the file, for example at an unclosed comment. A file that ends
+  in `... in` fails before Lean runs, because the `in` would apply to the audit.
+- **A second Lean checks every passing proof again and runs none of its code.** The check
+  ends with `#formal_export`, which writes the declarations of the file as text. A second
+  Lean reads the spec alone, then that text, with `#formal_recheck` from the module
+  `FormalCheck`:
+  - A name that the spec defines means what the spec says, whatever the check reported.
+  - The kernel checks every other declaration against the spec.
+  - `<id>.holds` must state the property, and rest only on the three axioms above.
+
+  Code that runs in the first Lean can print any verdict, but it cannot make the second
+  Lean accept a false proof. A proof without a spec gives the second Lean no statement to
+  compare, and reading the statements from the proof's own text would run its code there.
+  So for such a proof the second Lean replays the declarations that the first check reports,
+  reads their axioms, and returns each theorem it confirmed with its statement as the kernel
+  holds it. The check answer lists them under `proved`. Each theorem that the submitted text
+  declares must be among them, or the check fails.
+
+  A printed statement pins what it says only when it names nothing the proof defines: `2 + 2`
+  prints the same whether `+` is Lean's or an instance the proof declares. So each entry lists
+  under `uses` the proof's own constants that its statement names. An empty `uses` means the
+  statement rests on Lean and the imported libraries alone. Otherwise read those definitions
+  too, because a statement means what they say.
+
+  A warm Lean, apart from the one that checks proofs, does the second check of a Mathlib proof
+  in about 0.15 s. Cold, it takes about as long as the first check.
+- **A kernel written apart from Lean's checks every passing proof once more.** See
+  [An independent kernel](#an-independent-kernel).
+
+The audit takes imported Mathlib declarations as built, the same trust Lean extends to
+them. **formal** compiles the audit once for each version of **formal** and of Lean, which takes about
+a second.
+
+### An independent kernel
+
+Lean's kernel checks each proof your agent sends twice: once in the Lean that runs the check,
+and once in a second Lean that runs none of the proof's code. Both use the same kernel, so a
+bug in it would pass both. **formal** therefore replays each of those proofs that passes in
+con-ron, a kernel that the Lean FRO wrote apart from Lean's, in Rust. A proof that **formal**
+writes from the spec alone holds no code from anyone else, and Lean checks it once.
+
+```mermaid
+flowchart LR
+  P[proof] --> A["Lean<br/>runs the check"]
+  A -->|declarations| B["second Lean<br/>reads the spec alone"]
+  B -->|full export| C["con-ron<br/>a kernel apart from Lean's"]
+  C --> V[verified]
+```
+
+- **The second Lean writes the full export.** The export holds the proof and each declaration
+  it rests on, down to Lean's prelude, in Lean's export format. It holds the spec's own
+  statement, because the second Lean read the spec alone. Code in the first Lean cannot change
+  it.
+- **con-ron checks each declaration of the export again.** It ships with the Lean toolchain
+  that `formal setup` installs, so **formal** installs nothing more.
+- **A proof is verified only when con-ron accepts it too.** When con-ron refuses it, the check
+  fails with con-ron's reason.
+
+`tests/fixtures/replay/` holds the export of `theorem Small.two : 2 + 2 = 4 := rfl`, and a copy
+whose statement was changed by hand to `2 + 2 = 5`. con-ron refuses the copy:
+
+```text
+con-ron: rejected: type mismatch in theorem [at theorem Small.two, fold position 31] (--verified) t=0.041s
+```
+
+The replay costs little next to a check. These times come from four proofs that Lean
+accepts, with Lean 4.35.0:
+
+| Proof | Declarations | Full export | con-ron |
+|---|---|---|---|
+| `Sum.total_append`, in core Lean | 1273 | 1.0 s | 0.2 s |
+| `Pystr.strip_ends_are_not_space` | 931 | 0.6 s | 0.2 s |
+| `ProofCache.normalise_code_length_non_increasing` | 2490 | 2.0 s | 0.3 s |
+| `ProofCache.framed_shifting_a_boundary_changes_the_payload` | 3527 | 4.8 s | 0.5 s |
+
+The cache keeps each proof that passed, so a proof pays this once.
+
+### Check the statement yourself
+
+Lean guarantees that the stated theorem follows from its axioms. It cannot tell you
+whether that theorem is the property you meant. If the formalization misread your code,
+Lean proves the wrong statement and reports success. This failure is indistinguishable
+from a pass, which makes it the one **formal** is least able to detect.
+
+`GET /guide/formalize` includes questions for the agent to put to its own theorem before
+it submits:
+
+- Is every hypothesis necessary, or does it narrow the claim only so that the proof goes
+  through?
+- Are the hypotheses jointly satisfiable, or is the theorem vacuous?
+- Is it trivially true, a restatement of the definition that `rfl` closes?
+- Are the quantifiers, and the direction of every implication and equivalence, those of
+  the property?
+- Does it still match the `formal` and `description` fields of the spec file?
+
+This check is not blinded. The agent read both the property and its theorem, and cannot
+unread either. **formal** once ran a blinded check: it translated each theorem back into
+English without the original description, so it compared two independent readings. That
+check left with the model pipeline, and the self check is a weaker replacement.
+
+So read the result the way a reviewer would. On a cache hit, **formal** reports the
+description and assumptions recorded with the proof. If that model is not yours, the hit
+is not the property you meant.
+
+### Limitations
+
+- **The agent decides what is checked.** It can misread code, miss properties, or write
+  theorems that are true but beside the point. **formal** has no second opinion to offer.
+- **Preconditions and assumptions can be wrong.** A proof that rests on a wrong
+  assumption is not evidence about your code.
+- **Only pure logic.** **formal** excludes side effects by design.
+- **Modelling limits.** Floats are modelled as rationals, and strings with structural
+  equality. IEEE 754 rounding and reference semantics fall outside the model.
+- **It does not replace tests.** **formal** establishes a property for all inputs that
+  satisfy the stated assumptions. It does not replace integration or end-to-end tests.
+- **The refused words are a list.** Lean and Mathlib can be extended in many ways, and the
+  list cannot name every one. Code that gets past the list runs in the first Lean, inside the
+  sandbox. The second check stops it from passing a false proof of a spec property. For a
+  proof without a spec, such code can change what a theorem states through a definition of its
+  own, so read `proved` in the check answer and the definitions each statement `uses`. An
+  `example` declares no name, so nothing reports it.
+- **Complex proofs can time out.** Raise `LEAN_TIMEOUT` if they do.
+- **Mathlib is large.** Its prebuilt oleans take several GB and a few minutes, once,
+  during `formal setup --mathlib`.
+
+## API reference
+
+`formal serve` listens on `127.0.0.1:1337` (`FORMAL_HOST`, `FORMAL_PORT`).
+`GET /openapi.json` gives the full schema of every request and response.
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /health` | Answers when the server is up |
+| `GET /openapi.json` | The full schema |
+| `GET /guide` | The workflow, the spec file schema and the topic list |
+| `GET /guide/{extract\|formalize\|tactics\|machines}` | The instructions for one phase |
+| `POST /session` | `{"spec_file": path, "root"?: path}`, `{"spec": path}`, or `{"properties": [...]}` |
+| `GET /session/{id}` | The current state of a session |
+| `POST /session/{id}/check` | `{"proofs": {id: lean}}`, or `{"proof_files": {id: path}}` |
+| `GET /session/{id}/proof/{property_id}` | The proof Lean accepted for one property |
+| `DELETE /session/{id}` | Close a session early |
+
+A session expires after `SESSION_TTL_MINUTES` of inactivity (default 60). Inline
+`properties` suit a one off check, but nothing carries over to a later run. Paths in
+`proof_files` must be absolute, like `spec_file` and `spec`.
+
+## Running formal
+
+### Configuration
+
+**formal** reads an optional `.env` file in `FORMAL_HOME`. Environment variables override
+it. `formal status` prints the values in use and names any key in `.env` that nothing
+reads.
+
+| Variable | Meaning |
+|---|---|
+| `FORMAL_HOST` | Address the server listens on (default `127.0.0.1`) |
+| `FORMAL_PORT` | Port the server listens on (default `1337`) |
+| `SESSION_TTL_MINUTES` | How long an idle session lives (default `60`) |
+| `LEAN_TIMEOUT` | Seconds before a Lean check times out (default `120`) |
+| `FORMAL_SANDBOX` | `auto` (default), `bwrap` or `sandbox-exec` to require the sandbox, or `off` |
+| `FORMAL_WARM` | How many warm Lean processes keep each header loaded: `on` or unset for one, a number for more, `off` for none |
+| `ELAN_HOME` | Where the Lean toolchain lives (default `~/.elan`) |
+| `FORMAL_HOME` | The root for everything below (default: the clone, or `~/.local/share/formal`) |
+| `LEAN_PROJECT_DIR` | The Lean project that holds the toolchain pin and Mathlib |
+| `FORMAL_RESULTS_DIR` | Where results are saved |
+| `PROOF_CACHE_DIR` | Where accepted proofs are cached (default `$FORMAL_RESULTS_DIR/cache`) |
+| `PROOF_CACHE_TTL_DAYS` | Age after which the next save deletes an entry (default `7`). `0` keeps nothing: each save deletes every entry |
+| `XDG_DATA_HOME` | Used to find the default `FORMAL_HOME` outside a clone |
+| `NO_COLOR` | Turns off colour in progress output |
+
+An `.env` from before **formal** dropped its model pipeline lists keys that **formal** no longer
+reads. `formal status` names them so you can delete them.
+
+### Warm Lean
+
+Most of a cold Lean check goes to loading Mathlib, not to checking the proof. So the
+server keeps Lean processes with Mathlib already loaded, and sends them every proof they
+can take. It starts them when the server starts, inside the same sandbox as any other Lean
+run.
+
+Measured on one machine (Mathlib v4.29.0, 20 cores):
+
+| | Cold: a new Lean per check | Warm |
+|---|---|---|
+| Two simple proofs | 2.65 s | 20 to 25 ms |
+| `exact?` premise search | 7.0 s every time | 5 s once, then about 25 ms |
+| One `POST /check`: three proofs, one recovered | 13.9 to 16.7 s | 1.2 s (5.9 s on the first request) |
+
+A warm process reads one header, and takes a proof only when the proof has that header.
+There are five headers: `import Mathlib`, no import, and one import of a module that
+**formal** imports in the files it writes: `FormalGround`, `FormalLearn` or `Plausible`.
+Any other header runs cold, and so does any file that runs code. Warm checks share a
+process, so code run by one proof could write a false answer for the next. That is one more
+reason **formal** refuses proofs that can run code. Every warm check starts from the same
+environment, so declarations do not carry over from one check to the next.
+
+The server starts the processes for `import Mathlib` at once, and those for any other header
+on first use. `formal check` on a spec without imports starts the processes for its own files
+in the background at its first Lean run. A check that needs a process before it is ready
+starts it itself. A cached run starts none. A warm process elaborates the theorems of a file
+in parallel, as a cold Lean does.
+
+Measured on the machines of `tests/fixtures/machines/`, without the cache, Lean 4.35.0 on
+20 cores:
+
+| Spec | Every file cold | Warm |
+|---|---|---|
+| Lockserv | 17.0 s | 13.4 s |
+| ShardedKv | 34.0 s | 28.7 s |
+| TwoPhaseCommit | 6.9 s | 6.7 s |
+| RicartAgrawala | 4.9 s | 2.7 s |
+
+A warm process runs one check at a time. `FORMAL_WARM=3` keeps three for each header, and
+each check takes a free one. When all of them are busy, the check runs cold instead of waiting. In a
+test with three requests at the same moment, one process sent one request cold (2.9 s).
+Three processes kept all three warm (0.12 s or less).
+
+- **Timeouts.** A check that runs past `LEAN_TIMEOUT` stops its process. A later check
+  starts a new one.
+- **Memory.** A warm process shows about 6.3 GB resident, but most of that is Mathlib's
+  files, which all processes share. The first process takes about 600 MB of available
+  memory, and each further process about 650 MB.
+- **Replacement.** A process keeps about 300 KB for every check it runs, so **formal**
+  replaces it after 1,000 checks.
+
+`formal status` shows whether warm checking is on. Without the REPL, **formal** says so once
+for each header and checks everything cold. `formal setup` builds the REPL, with or without
+`--mathlib`. Without Mathlib, it clones the REPL at the tag the manifest pins and builds it
+there, as it does Plausible. For a Lean project that an older **formal** created,
+`formal setup --mathlib` first adds the REPL to `lakefile.toml`, at the tag that matches the
+project's `lean-toolchain`. It changes nothing else and downloads nothing from Mathlib.
+
+### Proof cache
+
+**formal** writes every proof that Lean accepted and the audit passed to disk, and reuses it.
+
+**The key is what is being proved:** the function source, the property kind, and the
+`formal` statement. **formal** normalises operator spelling and spacing, so
+`∀ x, p x → q x` and `forall x, p x -> q x` count as one statement.
+
+**The key leaves the prose out on purpose.** Descriptions, preconditions and
+assumptions are English, and English varies between writers and between runs. With prose
+in the key, every rephrasing meant a new key and a new proof of something already proved.
+Across the 148 properties of a real run, the function, the kind and the statement
+distinguished all of them. That is an observation about that corpus, not a theorem: the
+distinctness of keys rests on SHA-256.
+
+That choice has a cost: two callers can agree on a statement but model it differently.
+So a cache hit reports the description and assumptions recorded with the proof. Read them. If that model is not yours, change the
+`formal` statement so that it says what you mean.
+
+**formal** caches only proofs that Lean accepted and the audit passed. A proof that someone sent
+must also pass the second check. It never caches a failure, a proof that contains `sorry`, or a
+proof it refused.
+Cache entries from before the axiom audit or the second check are not trusted: **formal** checks
+each one again on first use.
+
+The cache holds one JSON file per entry under `PROOF_CACHE_DIR`. The next save deletes
+entries older than `PROOF_CACHE_TTL_DAYS`. The cache only saves time: when a write fails,
+**formal** logs it and the result stays the same.
+
+### Sandbox
+
+**formal** refuses proofs that can run code, but Lean itself remains a program that runs
+input written by a model. So **formal** also runs Lean inside
+[bubblewrap](https://github.com/containers/bubblewrap) on Linux:
+
+- **No network,** so a proof cannot send out anything it reads.
+- **No home directory.** A temporary file system hides it, so `~/.claude`, `~/.ssh` and
+  `~/.aws` stay invisible.
+- **No sockets of the machine.** A temporary file system hides `/run` too.
+- **A read only root,** with the Lean toolchain mounted read only.
+- **No writable directory.** The project and the modules that Lean trusts stay read only.
+  While **formal** compiles a native program, the build writes only in a fresh folder.
+
+Install bubblewrap (`pacman -S bubblewrap`, `apt install bubblewrap`) to turn it on.
+Without it, Lean runs outside a sandbox and **formal** warns once per run.
+`FORMAL_SANDBOX=bwrap` makes a missing bubblewrap an error, and `off` turns the sandbox
+off. `formal status` shows which one applies. A `formal check` that launched Lean outside
+the sandbox ends its answer with a line that says so and why, after a refusal too:
+
+```
+! Lean ran outside the sandbox, because no sandbox can run here. FORMAL_SANDBOX=bwrap, or sandbox-exec on macOS, refuses such a run.
+```
+
+A run that takes every answer from the cache launches no Lean and prints no such line. The
+line does not change the exit code. Set `FORMAL_SANDBOX=bwrap` in CI to make an
+unconfined run fail instead. The idea comes from Anneal, which marks a result as tainted
+when it ran without its sandbox
+([threat model](https://github.com/google/anneal/blob/main/THREAT_MODEL.md)).
+
+On macOS, **formal** runs Lean inside `sandbox-exec`, which macOS ships. Its profile keeps the
+same rules:
+
+- **No network,** and no socket of the machine.
+- **No system services** reachable through Mach lookups.
+- **No home directory,** and no temporary folder of the machine.
+- **No other process,** to signal or to read, and no shared memory.
+- **No writable directory,** except the fresh folder of a native build.
+
+Apple marks `sandbox-exec` as deprecated, but macOS still ships it.
+`FORMAL_SANDBOX=bwrap` and `FORMAL_SANDBOX=sandbox-exec` both require the sandbox.
+
+The sandbox costs nothing measurable: 3.19 s with it and 3.31 s without, for a cold proof
+that imports Mathlib.
+
+The server listens on localhost, and `POST /session/{id}/check` runs Lean that the caller
+sent. Do not expose it beyond the loopback interface.
+
+## Development
+
+From `rust/`:
+
+```sh
+cargo +nightly fmt --all       # format: rustfmt.toml uses options only nightly has
+cargo clippy --all-targets     # lint: clippy::pedantic is denied
+cargo test                     # test
+```
+
+The code uses Rust edition 2024. The tests that need Lean skip themselves when there is
+none, so `cargo test` is quick without Lean and thorough with it. They need Mathlib too, which
+`formal setup --mathlib` installs. Five suites need Lean:
+
+```sh
+cargo test -p formal-lean --test lean          # a true theorem, a false one, a hole, a batch
+cargo test -p formal-lean --test audit         # the false theorems Lean accepts and formal must not
+cargo test -p formal-lean --test warm          # a warm Lean gives the verdict a cold one gives
+cargo test -p formal-lean --test confinement   # the sandbox confines what it claims to
+cargo test -p formal-lean --test guide_lemmas  # every lemma the guide names still exists
+```
+
+CI runs all five inside the sandbox, in one of its parallel Lean jobs, on every push to
+`main` and on every pull request that changes more than `site/` and the version. Each job
+fails before its tests if Lean or the REPL is missing, so no suite can pass by skipping itself.
+
+Three data files decide whether a change may land:
+
+- `tests/conformance/golden/responses.json` pins the HTTP surface.
+- `tests/fixtures/cache_keys.toml` pins the digest that files each cached proof.
+- `tests/fixtures/hint_corpus.toml` pins every hint.
+
+See `AGENTS.md` for how to change them.
+
+### Updating Lean dependencies
+
+`lean_project/lake-manifest.json` pins the exact commit of Mathlib and of everything it
+pulls in. `lakefile.toml` names a revision only for the direct dependencies, so the
+manifest is what pins the rest. `formal setup --mathlib` skips `lake update` whenever the
+manifest exists.
+
+To move to a newer Mathlib:
+
+1. In `lakefile.toml`, bump both `rev` values. Mathlib and the REPL use the same Lean
+   version tag.
+2. Bump the version in `lean-toolchain`.
+3. Regenerate the manifest and the build, then commit:
+
+   ```sh
+   cd lean_project
+   lake update && lake exe cache get && lake build Warmup repl
+   ```
+
+Check a proof afterwards. A Mathlib update can break proofs that rely on lemma names or on
+`simp` behaviour that changed.

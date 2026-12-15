@@ -1,0 +1,29 @@
+[package]
+authors.workspace = true
+description = "Lean 4 specs for any code, written by your coding agent. Agents start with `formal guide`."
+edition.workspace = true
+license.workspace = true
+name = "formal-cli"
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[[bin]]
+name = "formal"
+path = "src/main.rs"
+
+[dependencies]
+clap = { workspace = true }
+formal-core = { path = "../formal-core" }
+formal-lean = { path = "../formal-lean" }
+formal-server = { path = "../formal-server" }
+formal-service = { path = "../formal-service" }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+toml = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

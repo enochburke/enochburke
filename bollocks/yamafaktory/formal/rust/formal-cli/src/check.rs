@@ -1,0 +1,1096 @@
+use std::{
+    fs,
+    path::{
+        Path,
+        PathBuf,
+    },
+    process::ExitCode,
+};
+
+use formal_core::{
+    lean_spec::{
+        Advice,
+        LeanSpec,
+    },
+    lean_text::{
+        blank_comments,
+        imports,
+    },
+};
+use formal_lean::{
+    env::Env,
+    logger,
+    toolchain::Toolchain,
+};
+use formal_server::AppState;
+use formal_service::{
+    checker::{
+        Checker,
+        Outcome,
+        Status,
+    },
+    session::{
+        CompareError,
+        Comparison,
+        Origin,
+        Session,
+        Step,
+        TraceCheck,
+        TraceError,
+        accepted_key,
+        check_traces,
+        dead_ends,
+        refusal,
+        rejection,
+    },
+};
+use serde_json::{
+    Value,
+    json,
+};
+
+use crate::{
+    DIFFERS,
+    FAILED,
+    REFUSED,
+    approve,
+};
+
+struct Proof {
+    id: String,
+    path: PathBuf,
+    found: bool,
+}
+
+const INLINE_INPUTS: usize = 200;
+
+const LONGEST_TRACE: usize = 200;
+
+pub(crate) struct Paths<'a> {
+    pub(crate) spec: &'a Path,
+    pub(crate) proofs: &'a Path,
+    pub(crate) answers: Option<&'a Path>,
+    pub(crate) inputs: Option<&'a Path>,
+    pub(crate) trace: Option<&'a Path>,
+}
+
+fn writes_core_files(source: &str) -> bool {
+    imports(source).is_empty()
+}
+
+pub(crate) fn run(env: &Env, paths: &Paths<'_>) -> ExitCode {
+    logger::silence();
+    let gated = approve::load(paths.spec).and_then(|spec| {
+        Ok(match approve::drift(paths.spec, &spec)? {
+            Some(report) => Err(report),
+            None => Ok(spec),
+        })
+    });
+    let spec = match gated {
+        Ok(Ok(spec)) => spec,
+        Ok(Err(report)) => {
+            println!("{report}");
+            return ExitCode::from(DIFFERS);
+        }
+        Err(refusal) => {
+            eprintln!("formal: {refusal}");
+            return ExitCode::from(REFUSED);
+        }
+    };
+    let state = match AppState::resolve(env) {
+        Ok(state) => state,
+        Err(e) => {
+            eprintln!("formal: {e}");
+            return ExitCode::from(REFUSED);
+        }
+    };
+    if writes_core_files(&spec.source) {
+        state.runner.start_formal_leans();
+    }
+    let checked = check(env, &state, paths, spec);
+    let unconfined = state
+        .runner
+        .unconfined()
+        .map(|reason| format!("\n! {reason}"))
+        .unwrap_or_default();
+    match checked {
+        Ok((report, true)) => {
+            println!("{report}{unconfined}");
+            ExitCode::SUCCESS
+        }
+        Ok((report, false)) => {
+            println!("{report}{unconfined}");
+            ExitCode::from(FAILED)
+        }
+        Err(refusal) => {
+            eprintln!("formal: {refusal}{unconfined}");
+            ExitCode::from(REFUSED)
+        }
+    }
+}
+
+fn check(
+    env: &Env,
+    state: &AppState,
+    paths: &Paths<'_>,
+    spec: LeanSpec,
+) -> Result<(String, bool), String> {
+    let path = spec.files[0].clone();
+    let answers = paths.answers.map(read_answers).transpose()?;
+    let recorded = paths.trace.map(read_traces).transpose()?;
+    let layout: Vec<(String, PathBuf)> = spec
+        .properties
+        .iter()
+        .map(|id| (id.clone(), spec.proof_path(paths.proofs, id)))
+        .collect();
+    let source = spec.source.clone();
+    let accepted = accepted_key(&spec.key_source());
+    let text = fs::read_to_string(&path).map_err(|e| format!("{}: {e}", paths.spec.display()))?;
+    let text = blank_comments(&text);
+    let session = state
+        .sessions
+        .open_spec(&state.runner, &state.cache, spec)
+        .map_err(|e| match e {
+            CompareError::Rejected(error) => rejection(&error, &source, &text, paths.spec),
+            e => e.to_string(),
+        })?;
+    let mut session = session
+        .lock()
+        .map_err(|_| "the session lock is poisoned".to_string())?;
+    session.weigh(&state.runner, &state.cache);
+
+    let comparison = answers
+        .map(|answers| session.compare(&answers))
+        .transpose()
+        .map_err(|e| e.to_string())?;
+    if let Some(file) = paths.inputs {
+        write_inputs(&session, file)?;
+    }
+    let traced = recorded
+        .map(|recorded| {
+            let spec = session
+                .lean_spec
+                .as_ref()
+                .ok_or_else(|| TraceError::NoMachine.to_string())?;
+            check_traces(&state.runner, &state.cache, spec, &recorded).map_err(|e| e.to_string())
+        })
+        .transpose()?;
+
+    let files = proof_files(&session, &layout);
+    let submitted: Vec<(String, String)> = files
+        .iter()
+        .filter(|proof| proof.found)
+        .map(|proof| {
+            fs::read_to_string(&proof.path)
+                .map(|lean| (proof.id.clone(), lean))
+                .map_err(|e| format!("{}: {e}", proof.path.display()))
+        })
+        .collect::<Result<_, _>>()?;
+    let checker = Checker::new(&state.runner, state.table);
+    let mut outcomes = session
+        .check(&checker, &state.cache, &submitted)
+        .map_err(|e| e.to_string())?;
+    session.dead_ends = session
+        .lean_spec
+        .as_ref()
+        .map(|spec| dead_ends(&state.runner, &state.cache, spec, &outcomes))
+        .unwrap_or_default();
+    let missing: Vec<String> = files
+        .iter()
+        .filter(|proof| !proof.found)
+        .map(|proof| proof.id.clone())
+        .collect();
+    outcomes.extend(session.prove(&checker, &state.cache, &missing));
+    if !session.work_ids().is_empty() && !outcomes.iter().any(reached_the_proof) {
+        let known = outcomes.is_empty()
+            && Toolchain::resolve(env).which("lake").is_some()
+            && state.cache.load::<Value>(&accepted).is_some();
+        if !known {
+            let alone = state.runner.verify(&source, None);
+            if let Some(refused) = refusal(&alone, &source, &text, paths.spec) {
+                return Err(refused);
+            }
+            state.cache.save(&accepted, &json!({ "accepted": true }));
+        }
+    }
+
+    Ok((
+        render(
+            &session,
+            &outcomes,
+            comparison.as_ref(),
+            traced.as_ref(),
+            &files,
+            paths.inputs,
+        ),
+        passed(&session, comparison.as_ref())
+            && traced.is_none_or(|check| check.departed.is_empty()),
+    ))
+}
+
+fn reached_the_proof(outcome: &Outcome) -> bool {
+    outcome.verified() || outcome.line.is_some()
+}
+
+fn read_answers(path: &Path) -> Result<Vec<(String, Vec<Value>)>, String> {
+    let text = fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    parse_answers(&text).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+fn parse_answers(text: &str) -> Result<Vec<(String, Vec<Value>)>, String> {
+    let parsed: serde_json::Map<String, Value> = serde_json::from_str(text)
+        .map_err(|e| format!("{e}: expected {{\"<function>\": [answers]}}"))?;
+    parsed
+        .into_iter()
+        .map(|(function, answers)| match answers {
+            Value::Array(answers) => Ok((function, answers)),
+            _ => Err(format!("the answers for {function} are not a list")),
+        })
+        .collect()
+}
+
+fn read_traces(path: &Path) -> Result<Vec<Vec<Step>>, String> {
+    let text = fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    serde_json::from_str(&text).map_err(|e| {
+        format!(
+            "{}: {e}: expected [[{{\"action\": ..., \"state\": ...}}]]",
+            path.display()
+        )
+    })
+}
+
+fn write_inputs(session: &Session, file: &Path) -> Result<(), String> {
+    let inputs: serde_json::Map<String, Value> = session
+        .evaluated
+        .iter()
+        .map(|function| {
+            (
+                function.function.clone(),
+                Value::Array(function.inputs.clone()),
+            )
+        })
+        .collect();
+    fs::write(file, Value::Object(inputs).to_string())
+        .map_err(|e| format!("{}: {e}", file.display()))
+}
+
+fn proof_files(session: &Session, layout: &[(String, PathBuf)]) -> Vec<Proof> {
+    let work = session.work_ids();
+    layout
+        .iter()
+        .filter(|(id, _)| work.contains(&id.as_str()))
+        .filter(|(id, _)| session.refuted.iter().all(|refuted| refuted.id != *id))
+        .map(|(id, path)| Proof {
+            id: id.clone(),
+            found: path.is_file(),
+            path: path.clone(),
+        })
+        .collect()
+}
+
+fn passed(session: &Session, comparison: Option<&Comparison>) -> bool {
+    let compared = session.evaluated.iter().all(|function| {
+        comparison.is_some_and(|comparison| comparison.matched.contains(&function.function))
+    });
+    session.complete() && compared
+}
+
+fn render(
+    session: &Session,
+    outcomes: &[Outcome],
+    comparison: Option<&Comparison>,
+    traced: Option<&TraceCheck>,
+    files: &[Proof],
+    inputs: Option<&Path>,
+) -> String {
+    let mut lines = Vec::new();
+    let mut hints: Vec<&str> = Vec::new();
+    for spec in &session.specs {
+        let id = spec.id.as_str();
+        property(session, outcomes, files, id, &mut hints, &mut lines);
+        if session.vacuous.iter().any(|vacuous| vacuous == id) {
+            lines.push(
+                "  maybe vacuous: on each input the search drew, a hypothesis failed".to_string(),
+            );
+        }
+        advise(&session.too_weak, id, &mut lines);
+        if let Some(bound) = session.bounded.iter().find(|bound| bound.id == id) {
+            lines.push(if id.ends_with(".always") {
+                format!(
+                    "  held in every state up to depth {} ({} states)",
+                    bound.depth, bound.states
+                )
+            } else {
+                format!("  held in all {} states the machine reaches", bound.states)
+            });
+        }
+        lines.extend(
+            session
+                .stopped
+                .iter()
+                .filter(|stopped| stopped.id == id)
+                .map(|stopped| format!("  {}", stopped.stop)),
+        );
+        if let Some(symbolic) = session.symbolic.iter().find(|found| found.id == id) {
+            lines.push(format!(
+                "  proved for any {} actions or fewer, whatever their arguments",
+                symbolic.steps
+            ));
+        }
+        if let Some(reached) = session.reached.iter().find(|reached| reached.id == id) {
+            lines.push(format!("  reached by {}", shown(&reached.trace)));
+        }
+        if let Some(missed) = session.unreached.iter().find(|missed| missed.id == id) {
+            lines.push(format!(
+                "  not reached up to depth {} ({} states)",
+                missed.depth, missed.states
+            ));
+        }
+        if let Some(step) = session
+            .not_inductive
+            .iter()
+            .find(|step| step.id == id && !session.verified.contains_key(id))
+        {
+            lines.push(format!(
+                "  not inductive: from {}, {} leads to {}",
+                step.state, step.action, step.next
+            ));
+        }
+    }
+    if !session.learned.is_empty() {
+        lines.push("· formal learned these invariants, and Lean proves them too:".to_string());
+        lines.extend(session.learned.iter().map(|clause| format!("    {clause}")));
+    }
+    for idle in &session.idle {
+        lines.push(format!(
+            "· {} never changes a state up to depth {} ({} states)",
+            idle.action, idle.depth, idle.states
+        ));
+    }
+    let left = |id: &String| !session.verified.contains_key(id);
+    if session.inductive_together.iter().any(left) {
+        lines.push(format!(
+            "· inductive together, prove them in one induction: {}",
+            session.inductive_together.join(", ")
+        ));
+    }
+    compared(session, comparison, inputs, &mut lines);
+    if let Some(check) = traced {
+        lines.extend(traced_lines(check));
+    }
+    lines.push(summary(session, comparison, traced));
+    lines.join("\n")
+}
+
+fn traced_lines(check: &TraceCheck) -> Vec<String> {
+    let mut lines: Vec<(usize, String)> = check
+        .allowed
+        .iter()
+        .map(|&trace| (trace, format!("✓ trace {trace}  allowed by the spec")))
+        .chain(check.departed.iter().map(|departure| {
+            (
+                departure.trace,
+                format!(
+                    "✗ trace {}  departs at step {}, {}: spec {}, trace {}",
+                    departure.trace,
+                    departure.step,
+                    departure.action,
+                    departure.spec,
+                    departure.recorded
+                ),
+            )
+        }))
+        .collect();
+    lines.sort_by_key(|(trace, _)| *trace);
+    lines.into_iter().map(|(_, line)| line).collect()
+}
+
+fn shown(trace: &str) -> String {
+    let line = trace.split_whitespace().collect::<Vec<_>>().join(" ");
+    if line.chars().count() <= LONGEST_TRACE {
+        return line;
+    }
+    let cut: String = line.chars().take(LONGEST_TRACE).collect();
+    format!("{cut}…")
+}
+
+fn property<'a>(
+    session: &Session,
+    outcomes: &'a [Outcome],
+    files: &[Proof],
+    id: &str,
+    hints: &mut Vec<&'a str>,
+    lines: &mut Vec<String>,
+) {
+    if let Some(refuted) = session.refuted.iter().find(|refuted| refuted.id == id) {
+        lines.push(format!(
+            "✗ {id}  refuted: {}",
+            refuted.counterexample.join(", ")
+        ));
+        if !refuted.issue.is_empty() {
+            lines.push(format!("  {}", refuted.issue));
+        }
+        return;
+    }
+    if session.verified.contains_key(id) {
+        let how = match session.origin(id) {
+            Origin::Cache => "cached",
+            Origin::Recovered => "verified by formal's own tactics",
+            Origin::Submitted => "verified",
+        };
+        lines.push(format!("✓ {id}  {how}"));
+        return;
+    }
+    let Some(file) = files.iter().find(|file| file.id == id) else {
+        return;
+    };
+    let Some(failed) = outcomes
+        .iter()
+        .find(|outcome| outcome.id == id && outcome.status == Status::Failed)
+    else {
+        lines.push(format!(
+            "· {id}  no proof: write {} declaring `theorem {id}.holds : {id}`",
+            file.path.display()
+        ));
+        return;
+    };
+    let place = match (failed.line, failed.col) {
+        (Some(line), Some(col)) => format!("{}:{line}:{col}", file.path.display()),
+        _ => file.path.display().to_string(),
+    };
+    lines.push(format!("✗ {id}  {place}"));
+    lines.extend(failed.error.lines().map(|line| format!("    {line}")));
+    let before = lines.len();
+    lines.extend(
+        session
+            .dead_ends
+            .iter()
+            .filter(|dead| dead.id == id)
+            .map(|dead| format!("  {dead}")),
+    );
+    if failed.hint.is_empty() || lines.len() > before {
+        return;
+    }
+    if hints.contains(&failed.hint.as_str()) {
+        lines.push("  hint: as above".to_string());
+    } else {
+        hints.push(&failed.hint);
+        let mut hint = failed.hint.lines();
+        lines.push(format!("  hint: {}", hint.next().unwrap_or_default()));
+        lines.extend(hint.map(|line| format!("    {line}")));
+    }
+}
+
+fn compared(
+    session: &Session,
+    comparison: Option<&Comparison>,
+    inputs: Option<&Path>,
+    lines: &mut Vec<String>,
+) {
+    for function in &session.evaluated {
+        let name = &function.function;
+        let differed =
+            comparison.and_then(|found| found.differed.iter().find(|d| d.function == *name));
+        let matched = comparison.is_some_and(|found| found.matched.contains(name));
+        if let Some(difference) = differed {
+            lines.push(format!(
+                "✗ {name}  differs from {} at {}: spec {}, code {}",
+                function.code, difference.input, difference.spec, difference.code
+            ));
+        } else if matched {
+            lines.push(format!("✓ {name}  matches {}", function.code));
+        } else {
+            let count = function.inputs.len();
+            let inline = Value::Array(function.inputs.clone()).to_string();
+            let what = match inputs {
+                Some(file) => format!(
+                    "run {} on the {count} inputs in {}",
+                    function.code,
+                    file.display()
+                ),
+                None if inline.len() <= INLINE_INPUTS => {
+                    format!("run {} on {inline}", function.code)
+                }
+                None => format!(
+                    "{count} inputs: write them with --inputs <file>, run {} on each",
+                    function.code
+                ),
+            };
+            lines.push(format!(
+                "· {name}  compare: {what}, then pass --answers <file> holding {{\"{name}\": [answers]}}"
+            ));
+        }
+        advise(&session.lints, name, lines);
+        advise(&session.too_few, name, lines);
+    }
+}
+
+fn advise(advice: &[Advice], subject: &str, lines: &mut Vec<String>) {
+    lines.extend(
+        advice
+            .iter()
+            .filter(|advice| advice.subject == subject)
+            .map(|advice| format!("  {}", advice.said)),
+    );
+}
+
+fn summary(
+    session: &Session,
+    comparison: Option<&Comparison>,
+    traced: Option<&TraceCheck>,
+) -> String {
+    let holding = session.cached_ids().len();
+    let total = session.specs.len();
+    let mut parts = vec![format!("{holding} of {total} properties hold")];
+    let open = session.work_ids();
+    let bounded = session
+        .bounded
+        .iter()
+        .filter(|bound| bound.id.ends_with(".always") && open.contains(&bound.id.as_str()))
+        .count();
+    if bounded > 0 {
+        parts.push(format!("{bounded} held only up to a depth"));
+    }
+    if !session.refuted.is_empty() {
+        parts.push(format!("{} refuted", session.refuted.len()));
+    }
+    let functions = session.evaluated.len();
+    if functions > 0 {
+        let matched = comparison.map_or(0, |found| found.matched.len());
+        parts.push(format!("{matched} of {functions} functions match the code"));
+    }
+    if let Some(check) = traced {
+        let allowed = check.allowed.len();
+        let total = allowed + check.departed.len();
+        parts.push(format!("{allowed} of {total} traces allowed"));
+    }
+    parts.join(", ")
+}
+
+#[cfg(test)]
+mod tests {
+    use std::{
+        collections::HashMap,
+        time::Instant,
+    };
+
+    use formal_core::{
+        lean_spec::{
+            Bound,
+            Difference,
+            Evaluated,
+            Refutation,
+        },
+        property::PropertySpec,
+    };
+    use formal_service::session::{
+        DeadEnd,
+        Departure,
+        Idle,
+        Interpreted,
+        Native,
+        Reached,
+        Stop,
+        Stopped,
+    };
+
+    use super::*;
+
+    #[test]
+    fn the_leans_for_formal_files_start_only_for_a_spec_without_imports() {
+        assert!(writes_core_files("namespace Demo\ndef p : Prop := True\n"));
+        for header in [
+            "import Mathlib",
+            "import Mathlib.Tactic",
+            "import Std.Data.HashSet",
+        ] {
+            assert!(
+                !writes_core_files(&format!("{header}\nnamespace Demo\n")),
+                "{header}"
+            );
+        }
+    }
+
+    fn session(ids: &[&str]) -> Session {
+        Session {
+            id: "s".to_string(),
+            created_at: Instant::now(),
+            specs: ids
+                .iter()
+                .map(|id| PropertySpec {
+                    id: (*id).to_string(),
+                    ..PropertySpec::default()
+                })
+                .collect(),
+            keys: HashMap::new(),
+            verified: HashMap::new(),
+            attempts: HashMap::new(),
+            hits: HashMap::new(),
+            stale: Vec::new(),
+            recovered: Vec::new(),
+            lean_spec: None,
+            evaluated: Vec::new(),
+            refuted: Vec::new(),
+            vacuous: Vec::new(),
+            bounded: Vec::new(),
+            not_inductive: Vec::new(),
+            inductive_together: Vec::new(),
+            idle: Vec::new(),
+            reached: Vec::new(),
+            unreached: Vec::new(),
+            stopped: Vec::new(),
+            dead_ends: Vec::new(),
+            symbolic: Vec::new(),
+            learned: Vec::new(),
+            too_few: Vec::new(),
+            too_weak: Vec::new(),
+            lints: Vec::new(),
+        }
+    }
+
+    fn file(id: &str, found: bool) -> Proof {
+        Proof {
+            id: id.to_string(),
+            path: PathBuf::from(format!("proofs/R/{}.lean", id.trim_start_matches("R."))),
+            found,
+        }
+    }
+
+    fn failure(id: &str, hint: &str) -> Outcome {
+        Outcome {
+            line: Some(4),
+            col: Some(2),
+            ..Outcome::rejected(id, "", "omega could not prove the goal\nb ≤ -1", hint)
+        }
+    }
+
+    fn wrap() -> Evaluated {
+        Evaluated {
+            function: "R.wrap".to_string(),
+            code: "ring.py wrap".to_string(),
+            inputs: vec![json!([7, -3])],
+            answers: vec![json!(1)],
+        }
+    }
+
+    #[test]
+    fn a_verified_property_is_one_line_and_the_run_passes() {
+        let mut session = session(&["R.p"]);
+        session.verified.insert("R.p".to_string(), String::new());
+        assert_eq!(
+            render(&session, &[], None, None, &[], None),
+            "✓ R.p  verified\n1 of 1 properties hold"
+        );
+        assert!(passed(&session, None));
+    }
+
+    #[test]
+    fn a_failure_names_its_place_and_its_hint() {
+        let session = session(&["R.p"]);
+        let report = render(
+            &session,
+            &[failure("R.p", "reduce the term first")],
+            None,
+            None,
+            &[file("R.p", true)],
+            None,
+        );
+        assert_eq!(
+            report,
+            "✗ R.p  proofs/R/p.lean:4:2\n    omega could not prove the goal\n    b ≤ -1\n  hint: reduce the term first\n0 of 1 properties hold"
+        );
+        assert!(!passed(&session, None));
+    }
+
+    #[test]
+    fn a_hint_already_given_is_not_repeated() {
+        let session = session(&["R.p", "R.q"]);
+        let report = render(
+            &session,
+            &[failure("R.p", "reduce it"), failure("R.q", "reduce it")],
+            None,
+            None,
+            &[file("R.p", true), file("R.q", true)],
+            None,
+        );
+        assert_eq!(report.matches("reduce it").count(), 1, "{report}");
+        assert!(report.contains("  hint: as above"), "{report}");
+    }
+
+    #[test]
+    fn a_missing_proof_names_the_file_and_the_theorem() {
+        let session = session(&["R.p"]);
+        let report = render(&session, &[], None, None, &[file("R.p", false)], None);
+        assert!(
+            report.starts_with(
+                "· R.p  no proof: write proofs/R/p.lean declaring `theorem R.p.holds : R.p`"
+            ),
+            "{report}"
+        );
+    }
+
+    #[test]
+    fn a_refuted_property_shows_its_counterexample_and_fails_the_run() {
+        let mut session = session(&["R.p"]);
+        session.refuted.push(Refutation {
+            id: "R.p".to_string(),
+            counterexample: vec!["x := 0".to_string()],
+            issue: "0 < 0 does not hold".to_string(),
+        });
+        let report = render(&session, &[], None, None, &[], None);
+        assert!(
+            report.starts_with("✗ R.p  refuted: x := 0\n  0 < 0 does not hold"),
+            "{report}"
+        );
+        assert!(!passed(&session, None));
+    }
+
+    #[test]
+    fn a_verified_property_the_search_never_met_is_marked_and_still_passes() {
+        let mut session = session(&["R.p"]);
+        session.verified.insert("R.p".to_string(), String::new());
+        session.vacuous.push("R.p".to_string());
+        assert_eq!(
+            render(&session, &[], None, None, &[], None),
+            "✓ R.p  verified\n  maybe vacuous: on each input the search drew, a hypothesis failed\n\
+             1 of 1 properties hold"
+        );
+        assert!(passed(&session, None));
+    }
+
+    #[test]
+    fn a_liveness_bound_says_the_walk_reached_every_state() {
+        let id = "Live.a_fair_reset_empties_it";
+        let mut session = session(&[id]);
+        session.bounded.push(Bound {
+            id: id.to_string(),
+            depth: 10,
+            states: 3,
+        });
+        let report = render(&session, &[], None, None, &[file(id, false)], None);
+        assert!(
+            report.contains("\n  held in all 3 states the machine reaches\n"),
+            "{report}"
+        );
+    }
+
+    #[test]
+    fn a_bound_is_shown_under_its_property() {
+        let mut session = session(&["R.inv.always", "R.live"]);
+        for id in ["R.inv.always", "R.live"] {
+            session.bounded.push(Bound {
+                id: id.to_string(),
+                depth: 10,
+                states: 42,
+            });
+        }
+        let report = render(
+            &session,
+            &[],
+            None,
+            None,
+            &[file("R.inv.always", false), file("R.live", false)],
+            None,
+        );
+        assert!(
+            report.contains("\n  held in every state up to depth 10 (42 states)"),
+            "{report}"
+        );
+        assert!(
+            report.ends_with("\n0 of 2 properties hold, 1 held only up to a depth"),
+            "{report}"
+        );
+    }
+
+    #[test]
+    fn a_dead_end_is_shown_under_its_failed_proof() {
+        let mut session = session(&["R.p"]);
+        session.dead_ends.push(DeadEnd {
+            id: "R.p".to_string(),
+            goal: "case right".to_string(),
+            refutation: Refutation {
+                id: "∀ (l : List Nat), l = []".to_string(),
+                counterexample: vec!["l := [0]".to_string()],
+                issue: "[0] = [] does not hold".to_string(),
+            },
+        });
+        let failed = Outcome::rejected("R.p", "", "unsolved goals", "Close each one.");
+        let report = render(&session, &[failed], None, None, &[file("R.p", true)], None);
+        assert!(
+            report.contains(
+                "\n    unsolved goals\n  dead end: case right fails for l := [0] ([0] = [] does \
+                 not hold). No tactic proves it, so go back to the step that made it.\n"
+            ),
+            "{report}"
+        );
+        assert!(!report.contains("Close each one."), "{report}");
+    }
+
+    #[test]
+    fn a_walk_that_stopped_says_why_under_its_property() {
+        let mut session = session(&["R.inv.always"]);
+        session.stopped.push(Stopped {
+            id: "R.inv.always".to_string(),
+            stop: Stop::Unwalked(Native::Unbuilt, Interpreted::Time),
+        });
+        let report = render(
+            &session,
+            &[],
+            None,
+            None,
+            &[file("R.inv.always", false)],
+            None,
+        );
+        assert!(
+            report.contains(
+                "\n  not walked: the native program did not build, and the interpreter ran out of \
+                 time\n"
+            ),
+            "{report}"
+        );
+    }
+
+    #[test]
+    fn a_machine_s_reach_and_its_idle_actions_are_shown() {
+        let mut session = session(&["R.seen", "R.missed"]);
+        session.reached.push(Reached {
+            id: "R.seen".to_string(),
+            trace: "[R.Action.up]".to_string(),
+        });
+        session.unreached.push(Bound {
+            id: "R.missed".to_string(),
+            depth: 2,
+            states: 3,
+        });
+        session.idle.push(Idle {
+            action: "R.Action.down".to_string(),
+            depth: 2,
+            states: 3,
+        });
+        let files = [file("R.seen", false), file("R.missed", false)];
+        let report = render(&session, &[], None, None, &files, None);
+        assert_eq!(shown("[a,\n b]"), "[a, b]");
+        assert_eq!(shown(&"x".repeat(600)).chars().count(), LONGEST_TRACE + 1);
+        for line in [
+            "\n  reached by [R.Action.up]\n",
+            "\n  not reached up to depth 2 (3 states)\n",
+            "\n· R.Action.down never changes a state up to depth 2 (3 states)\n",
+        ] {
+            assert!(report.contains(line), "{report}");
+        }
+    }
+
+    #[test]
+    fn a_function_without_answers_asks_for_them_and_fails_the_run() {
+        let mut session = session(&[]);
+        session.evaluated.push(wrap());
+        let report = render(&session, &[], None, None, &[], None);
+        assert!(
+            report.starts_with("· R.wrap  compare: run ring.py wrap on [[7,-3]], then pass --answers <file> holding {\"R.wrap\": [answers]}"),
+            "{report}"
+        );
+        assert!(!passed(&session, None));
+    }
+
+    #[test]
+    fn each_trace_is_listed_in_order_with_its_departure() {
+        let session = session(&[]);
+        let check = TraceCheck {
+            allowed: vec![0, 2],
+            departed: vec![Departure {
+                trace: 1,
+                step: 3,
+                action: json!("inc"),
+                spec: json!({ "count": 4 }),
+                recorded: json!({ "count": 5 }),
+            }],
+        };
+        let report = render(&session, &[], None, Some(&check), &[], None);
+        assert_eq!(
+            report,
+            "✓ trace 0  allowed by the spec\n\
+             ✗ trace 1  departs at step 3, \"inc\": spec {\"count\":4}, trace {\"count\":5}\n\
+             ✓ trace 2  allowed by the spec\n\
+             0 of 0 properties hold, 2 of 3 traces allowed"
+        );
+    }
+
+    #[test]
+    fn many_inputs_are_counted_rather_than_printed() {
+        let mut session = session(&[]);
+        let mut many = wrap();
+        many.inputs = (0..1000).map(|n| json!([n, 3])).collect();
+        session.evaluated.push(many);
+        let report = render(&session, &[], None, None, &[], None);
+        assert!(report.len() < 400, "{report}");
+        assert!(report.contains("1000 inputs"), "{report}");
+    }
+
+    #[test]
+    fn inputs_written_to_a_file_are_named_by_that_file() {
+        let mut session = session(&[]);
+        session.evaluated.push(wrap());
+        let report = render(
+            &session,
+            &[],
+            None,
+            None,
+            &[],
+            Some(Path::new("inputs.json")),
+        );
+        assert!(
+            report
+                .starts_with("· R.wrap  compare: run ring.py wrap on the 1 inputs in inputs.json,"),
+            "{report}"
+        );
+    }
+
+    #[test]
+    fn a_spec_that_imports_a_missing_mathlib_is_refused() {
+        let dir = tempfile::tempdir().expect("a temporary directory");
+        let env = Env::from_pairs([("FORMAL_HOME", dir.path().display().to_string())]);
+        let lib = formal_lean::paths::Paths::resolve(&env).package_lib("plausible");
+        fs::create_dir_all(&lib).expect("writable");
+        fs::write(lib.join("Plausible.olean"), "").expect("writable");
+        for import in ["Mathlib", "Mathlib.Tactic.Ring", "Batteries"] {
+            let spec = dir.path().join("M.lean");
+            fs::write(
+                &spec,
+                format!("import {import}\n\nnamespace M\ndef p : Prop := (1 : Nat) = 1\nend M\n"),
+            )
+            .expect("the spec is written");
+            let refusal = check(
+                &env,
+                &AppState::resolve(&env).expect("the configuration resolves"),
+                &super::Paths {
+                    spec: &spec,
+                    proofs: dir.path(),
+                    answers: None,
+                    inputs: None,
+                    trace: None,
+                },
+                approve::load(&spec).expect("the spec loads"),
+            )
+            .expect_err("Mathlib is not there");
+            assert!(refusal.contains("formal setup --mathlib"), "{refusal}");
+        }
+    }
+
+    #[test]
+    fn answers_are_read_by_function() {
+        assert_eq!(
+            parse_answers(r#"{"R.wrap": [1, -2]}"#),
+            Ok(vec![("R.wrap".to_string(), vec![json!(1), json!(-2)])])
+        );
+    }
+
+    #[test]
+    fn answers_that_are_not_a_list_are_refused() {
+        assert_eq!(
+            parse_answers(r#"{"R.wrap": 1}"#),
+            Err("the answers for R.wrap are not a list".to_string())
+        );
+    }
+
+    #[test]
+    fn only_work_that_is_not_refuted_looks_for_a_proof() {
+        let dir = tempfile::tempdir().expect("a temporary directory");
+        let written = dir.path().join("p.lean");
+        fs::write(&written, "").expect("the proof is written");
+        let mut session = session(&["R.p", "R.q", "R.r"]);
+        session.verified.insert("R.q".to_string(), String::new());
+        session.refuted.push(Refutation {
+            id: "R.r".to_string(),
+            counterexample: Vec::new(),
+            issue: String::new(),
+        });
+        let layout = vec![
+            ("R.p".to_string(), written.clone()),
+            ("R.q".to_string(), dir.path().join("q.lean")),
+            ("R.r".to_string(), dir.path().join("r.lean")),
+        ];
+        let files = proof_files(&session, &layout);
+        assert_eq!(files.len(), 1);
+        assert_eq!(files[0].id, "R.p");
+        assert!(files[0].found);
+    }
+
+    #[test]
+    fn a_difference_names_the_input_and_both_answers() {
+        let mut session = session(&[]);
+        session.evaluated.push(wrap());
+        let comparison = Comparison {
+            matched: Vec::new(),
+            differed: vec![Difference {
+                function: "R.wrap".to_string(),
+                input: json!([7, -3]),
+                spec: json!(1),
+                code: json!(-2),
+            }],
+        };
+        let report = render(&session, &[], Some(&comparison), None, &[], None);
+        assert!(
+            report.starts_with("✗ R.wrap  differs from ring.py wrap at [7,-3]: spec 1, code -2"),
+            "{report}"
+        );
+        assert!(!passed(&session, Some(&comparison)));
+    }
+
+    #[test]
+    fn advice_sits_under_its_function_and_its_property_and_fails_nothing() {
+        let mut session = session(&["R.p"]);
+        session.evaluated.push(wrap());
+        let advice = |subject: &str, said: &str| Advice {
+            subject: subject.to_string(),
+            said: said.to_string(),
+        };
+        session.lints.push(advice(
+            "R.wrap",
+            "`%` with no guard that the divisor is not 0",
+        ));
+        session.too_few.push(advice(
+            "R.wrap",
+            "inputs too few: `Int.fmod` for `%` gives the same answers",
+        ));
+        session.too_weak.push(advice(
+            "R.p",
+            "too weak: no counterexample when R.wrap uses `Int.fmod` for `%`",
+        ));
+        session.verified.insert("R.p".to_string(), String::new());
+        let comparison = Comparison {
+            matched: vec!["R.wrap".to_string()],
+            differed: Vec::new(),
+        };
+        let report = render(&session, &[], Some(&comparison), None, &[], None);
+        assert!(
+            report.contains(
+                "\n  too weak: no counterexample when R.wrap uses `Int.fmod` for `%`\n✓ R.wrap  matches ring.py \
+                 wrap\n  `%` with no guard that the divisor is not 0\n  inputs too few: `Int.fmod` \
+                 for `%` gives the same answers\n"
+            ),
+            "{report}"
+        );
+        assert!(passed(&session, Some(&comparison)));
+    }
+
+    #[test]
+    fn a_matching_function_passes() {
+        let mut session = session(&[]);
+        session.evaluated.push(wrap());
+        let comparison = Comparison {
+            matched: vec!["R.wrap".to_string()],
+            differed: Vec::new(),
+        };
+        assert_eq!(
+            render(&session, &[], Some(&comparison), None, &[], None),
+            "✓ R.wrap  matches ring.py wrap\n0 of 0 properties hold, 1 of 1 functions match the code"
+        );
+        assert!(passed(&session, Some(&comparison)));
+    }
+
+    #[test]
+    fn only_a_proof_lean_reached_shows_that_the_spec_is_usable() {
+        assert!(reached_the_proof(&failure("R.p", "")));
+        assert!(!reached_the_proof(&Outcome::rejected("R.p", "", "e", "")));
+    }
+}

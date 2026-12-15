@@ -1,0 +1,193 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+defaults:
+  run:
+    working-directory: rust
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      core: ${{ steps.changes.outputs.core }}
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: changes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+        run: echo "core=$(scripts/touches-core.sh "origin/$BASE")" >> "$GITHUB_OUTPUT"
+
+  # rustfmt.toml uses group_imports, imports_granularity and imports_layout, which
+  # are nightly-only rustfmt options. Nothing else here needs nightly, so nothing
+  # else uses it: a new nightly lint should not be able to fail a build.
+  fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install nightly --profile minimal --component rustfmt
+      - run: cargo +nightly fmt --all --check
+      - run: scripts/check-lean-format.sh
+        working-directory: .
+
+  clippy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal --component clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - run: cargo +stable clippy --all-targets --locked
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      # The tests that need Lean do nothing when there is none, so this is the rest:
+      # the frozen cache keys, the hint corpus, the guide digests, and the HTTP
+      # surface against tests/conformance/golden/responses.json. The lean-suite jobs
+      # run the ones that need Lean.
+      - run: cargo +stable test --workspace --locked
+
+  installer:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v7
+      - run: >-
+          shellcheck install.sh scripts/release.sh scripts/check-specs.sh scripts/check-specs.test.sh
+          scripts/check-lean-format.sh scripts/check-lean-format.test.sh
+          scripts/touches-core.sh scripts/touches-core.test.sh scripts/install.test.sh
+      - run: scripts/check-specs.test.sh
+      - run: scripts/check-lean-format.test.sh
+      - run: scripts/touches-core.test.sh
+      - run: scripts/install.test.sh
+
+  action:
+    needs: changes
+    if: needs.changes.outputs.core != 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./
+        with:
+          specs: tests/fixtures/lean_spec/Demo.lean
+
+  setup:
+    needs: changes
+    if: needs.changes.outputs.core != 'false'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    env:
+      FORMAL_HOME: ${{ github.workspace }}/../formal-home
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - run: cargo +stable build --locked -p formal-cli --manifest-path rust/Cargo.toml
+      - run: rust/target/debug/formal setup < /dev/null
+      - run: rust/target/debug/formal status
+      - run: test ! -e "$FORMAL_HOME/lean_project/.lake/packages/mathlib"
+      - run: test -x "$FORMAL_HOME/lean_project/.lake/packages/REPL/.lake/build/bin/repl"
+      - run: rust/target/debug/formal check tests/fixtures/lean_spec/Demo.lean
+      - run: |
+          "$GITHUB_WORKSPACE/rust/target/debug/formal" check Lists.lean > "$RUNNER_TEMP/report" || status=$?
+          test "${status:-0}" -eq 1
+          diff output.txt "$RUNNER_TEMP/report"
+        working-directory: tests/fixtures/check/lists_refuted
+
+  lean-suite:
+    needs: changes
+    if: needs.changes.outputs.core != 'false'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: formal-lean
+            run: >-
+              cargo +stable test --locked -p formal-lean
+              --test lean --test warm --test audit --test guide_lemmas --test confinement --test spec
+              -- --test-threads=1
+          - suite: spec_sessions
+            run: cargo +stable test --locked -p formal-service --test spec_sessions -- --test-threads=1
+          - suite: budget
+            run: cargo +stable test --locked -p formal-cli --test budget -- --test-threads=1
+          - suite: action
+            run: >-
+              cargo +stable build --locked -p formal-cli &&
+              cargo +stable build --locked -p formal-lean --example answers
+    name: lean (${{ matrix.suite }})
+    env:
+      FORMAL_SANDBOX: bwrap
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          bwrap --ro-bind / / --unshare-net --unshare-pid true
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          use-mathlib-cache: true
+          lake-package-directory: lean_project
+      - run: lake build repl
+        working-directory: lean_project
+      - run: |
+          test -d lean_project/.lake/packages/mathlib/.lake/build/lib
+          test -x lean_project/.lake/packages/REPL/.lake/build/bin/repl
+        working-directory: .
+      - run: rustup toolchain install stable --profile minimal
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+          key: ${{ matrix.suite }}
+      - run: ${{ matrix.run }}
+      - if: matrix.suite == 'action'
+        uses: ./
+        with:
+          formal: rust/target/debug/formal
+          specs: spec/*.lean
+          answers: rust/target/debug/examples/answers "$FORMAL_SPEC" "$FORMAL_INPUTS" "$FORMAL_ANSWERS"
+
+  lean:
+    needs: [changes, lean-suite]
+    if: always() && needs.changes.outputs.core != 'false'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - run: test "${{ needs.lean-suite.result }}" = success
+
+  msrv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install 1.95 --profile minimal
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - run: cargo +1.95 check --workspace --all-targets --locked
