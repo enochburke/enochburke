@@ -1,0 +1,113 @@
+# Machines from other tools
+
+Each spec is written for formal from a machine in Veil v4.35.0
+(https://github.com/verse-lab/veil, Apache-2.0), or from a protocol in the Endive collection
+at commit `8b6f2abd1988eeb308f965813635e9871f253e2d` (https://github.com/will62794/endive,
+which states no licence), with `Nat` for its abstract node and time types. A row that names
+neither is a machine of formal's own. The text of each model is formal's own. `results.toml` holds what
+`formal check` finds on each one.
+
+| Spec | Machine in Veil | Origin |
+|---|---|---|
+| `RicartAgrawala` | `Examples/Ivy/RicartAgrawala.lean` | ivybench, which states no licence |
+| `RicartAgrawalaEarly` | the same, and a node enters without the replies | formal's own change |
+| `DecentralizedLock` | `Examples/Ivy/DecentralizedLock.lean` | ivybench, which states no licence |
+| `TwoPhaseCommit` | `Examples/Ivy/TwoPhaseCommit.lean` | ivybench, which states no licence |
+| `RicartAgrawalaSafety`, `DecentralizedLockSafety`, `TwoPhaseCommitSafety` | the same three, with the safety property alone | as above |
+| `Ring` | `Examples/Ivy/Ring.lean` | Veil's file names none |
+| `RingSafety` | the same, with the safety property alone | as above |
+| `RingForwardsAll` | the same, and a node forwards each message | formal's own change |
+| `CommitWeakAbort` | none, and its proof needs "some node voted no" | formal's own |
+| `UnguardedEdge` | none, and its proof needs "some node has an edge to this one" | formal's own |
+| `HoleSecond` | none, and a clause of its proof says that some node voted no in a round | formal's own |
+| `UnusedHelpers` | `DecentralizedLockSafety`, and two helpers that nothing calls | as `DecentralizedLock` |
+| `DiagEq` | none, and a clause of its proof gives a helper the same node twice | formal's own |
+| `FixedNodes` | none, and each node watches one of three fixed nodes | formal's own |
+| `SortsMergedByFalse`, `SortsMergedByTrue` | none, and an invariant, false or true, compares values of two sorts | formal's own |
+| `EdgePair` | none, and its safety property is inductive on its own, as a negated conjunction | formal's own |
+| `UnguardedSets` | none, and a clause of its proof says that some node is in one of two sets | formal's own |
+| `DieHard` | `Examples/Puzzles/DieHard.lean` | tlaplus/Examples, MIT |
+| `BuggyCircularBuffer` | `Examples/TLA/BuggyCircularBuffer.lean` | konnov/cyclic-buffer-challenge, Apache-2.0 |
+| `Lockserv` | Endive `benchmarks/lockserv.tla` | Endive |
+| `QuorumLeaderElection` | Endive `benchmarks/quorum_leader_election.tla` | Endive |
+| `ShardedKv` | Endive `benchmarks/sharded_kv.tla` | Endive |
+| `ConsensusEpr` | Endive `benchmarks/consensus_epr.tla` | Endive |
+| `TokenRing` | `Examples/LivenessMC/TLAPlus/TokenRing.lean` | tlaplus/Examples `specifications/ewd426/TokenRing.tla`, MIT |
+| `TokenRingAny` | the same, for any N ≥ 2 nodes and M ≥ N values | formal's own change |
+| `TokenRingFewValues` | the same, with 3 values for 6 nodes | formal's own change |
+| `TokenRingSeven` | the same, with 7 nodes and 7 values | formal's own change |
+| `CountUp` | none, and its walk stops at its depth before its stable property holds | formal's own |
+| `FairClimb` | none, and a fair action raises a level until the top, while the other actions keep it | formal's own |
+| `Queue` | none, and it derives its own instances, and states an invariant as a `match` | formal's own |
+
+What differs from Veil and Endive:
+
+- `DecentralizedLock` writes the total order on time as `<` on `Nat`. It drops the `max` time,
+  and the unused `x` of `take`.
+- `Ring` starts empty. Nodes join it one by one, each at a free position, until `start`. Veil
+  fixes one set of nodes, with any total order and any ring order on it. A node of `Ring` is
+  its id, so the order is `≤` on `Nat`. The ring order is the cyclic order of the positions.
+  `pending_members`, `distinct`, `leader_member`, `quiet` and `quiet_leader` are formal's own.
+- `BuggyCircularBuffer` puts any `Nat`, where Veil picks from {0, 1}, into a buffer
+  `Nat → Nat`. `in_range` is formal's own.
+- `DieHard` states Veil's `not_solved` as the reachability property `solved`.
+- `TwoPhaseCommit` splits Veil's safety clause into three invariants.
+- `QuorumLeaderElection` and `ConsensusEpr` fix 3 nodes, and a quorum is a list of distinct
+  nodes that holds more than half of them. In Endive the nodes and, for `consensus_epr`, the
+  quorums are constants of the model's configuration.
+- `ShardedKv` starts with node `k` owning key `k`. Endive starts from any ownership in which
+  no two nodes own the same key. `Nil` is `none`.
+- `ConsensusEpr` holds the decided value of a node as an `Option`, because a node decides
+  once. Its `sendVote` takes a `Bool` that says whether the request message stays, where
+  Endive lets either happen. It drops the unused node of `Decide`.
+- `TokenRing` fixes 6 nodes and 6 values, as the theory Veil runs it with does, and writes
+  them as `Fin` types. Its state is Veil's one field `c`, as a function. `stab` starts from
+  every state, as Veil's `after_init` picks any `c`. In Veil v4.35.0, the lines that check the
+  machine, `#model_check` and `#temporal_check`, are commented out.
+
+Papers:
+
+- Veil: George Pîrlea, Vladimir Gladshtein, Elad Kinsbruner, Qiyuan Zhao and Ilya Sergey,
+  "Veil: A Framework for Automated and Interactive Verification of Transition Systems",
+  CAV 2025, https://doi.org/10.1007/978-3-031-98682-6_2. It has no arXiv version.
+- Endive: William Schultz, Ian Dardik and Stavros Tripakis, "Plain and Simple Inductive
+  Invariant Inference for Distributed Protocols in TLA+", FMCAD 2022,
+  https://arxiv.org/abs/2205.06360.
+- IC3Syn: Weining Cao, Guangyuan Wu, Yuan Yao, Hengfeng Wei, Taolue Chen and Xiaoxing Ma,
+  "Synthesizing Inductive Invariants for Distributed Protocols via IC3 and Large Language
+  Models", https://arxiv.org/abs/2605.24619. It reports results for Endive, IC3PO, SWISS, DistAI
+  and its own tool on the Endive protocols.
+- DistAI: Jianan Yao, Runzhou Tao, Ronghui Gu, Jason Nieh, Suman Jana and Gabriel Ryan,
+  "DistAI: Data-Driven Automated Invariant Learning for Distributed Protocols", OSDI 2021,
+  https://www.usenix.org/conference/osdi21/presentation/yao. formal's learner takes its
+  ordered variables and its random runs from it.
+- Edsger W. Dijkstra, "Self-stabilizing Systems in Spite of Distributed Control",
+  Communications of the ACM 17(11), 1974, https://doi.org/10.1145/361179.361202. It has no
+  arXiv version. `TokenRing` is its ring of K-state machines.
+
+- Pascal Berrang, Mirco Giacobbe, Jacob Swales and Xiao Yang, "Zero-Knowledge Model
+  Checking", https://arxiv.org/abs/2605.00487, and Jianan Yao, Runzhou Tao, Ronghui Gu and
+  Jason Nieh, "Mostly Automated Verification of Liveness Properties for Distributed Protocols
+  with Ranking Functions", POPL 2024, https://par.nsf.gov/biblio/10477169, which has no arXiv
+  version. `FairClimb` is proved with ranks, the ranking functions of both papers.
+
+The MIT notice of tlaplus/Examples:
+
+> Copyright (c) 2016: The TLA+ project and other contributors:
+> https://github.com/tlaplus/Examples/graphs/contributors
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this
+> software and associated documentation files (the "Software"), to deal in the Software
+> without restriction, including without limitation the rights to use, copy, modify, merge,
+> publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons
+> to whom the Software is furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all copies or
+> substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+> INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+> PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
+> FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+> OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+> DEALINGS IN THE SOFTWARE.

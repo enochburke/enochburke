@@ -1,0 +1,418 @@
+//! The runner against a real Lean, not a fixture.
+//!
+//! Nothing else in the port can answer whether formal still checks proofs. These
+//! pay a Mathlib import each, so there are few of them and each asks several
+//! questions.
+//!
+//! They do nothing where Lean or the Lake project is not there — a machine that
+//! cannot run Lean has no verdict to give.
+
+use std::{
+    fs,
+    path::Path,
+    time::Duration,
+};
+
+use formal_core::{
+    hints::Table,
+    lean_spec::{
+        LeanSpec,
+        Traced,
+        read_exploration,
+        read_traces,
+    },
+};
+use formal_lean::{
+    env::Env,
+    run::Runner,
+    sandbox::{
+        Mode,
+        Sandbox,
+    },
+    toolchain::Toolchain,
+    verifier::BatchEntry,
+};
+
+fn runner() -> Option<Runner> {
+    let runner = Runner::from_env();
+    let project = &runner.paths().lean_project_dir;
+    (project.join("lakefile.toml").is_file() && project.join(".lake").is_dir()).then_some(runner)
+}
+
+#[test]
+fn formal_first_names_a_goal_by_the_text_a_person_reads() {
+    let Some(runner) = runner() else {
+        return;
+    };
+    let result = runner.verify(
+        "import FormalGround\n\n\
+         theorem t : ∀ n : Nat, n = 1 → n + 0 = 1 := by\n  \
+         intro n h\n  \
+         formal_first [assumption | (omega; done)]\n\n\
+         #eval IO.println s!\"read {mixHash (hash \"n + 0 = 1\") (hash 2)}\"\n",
+        None,
+    );
+    assert!(result.success, "{}", result.output);
+    let printed = result.printed();
+    let said = |prefix: &str| {
+        printed
+            .iter()
+            .find_map(|line| line.strip_prefix(prefix))
+            .map(|rest| rest.trim().to_string())
+    };
+    let read = said("read ").expect("the hash of the text");
+    assert_eq!(said("formal_first "), Some(format!("{read}:0")));
+}
+
+#[test]
+fn formal_first_moves_on_from_a_branch_that_logs_an_error_as_first_does() {
+    let Some(runner) = runner() else {
+        return;
+    };
+    for combinator in ["first |", "formal_first ["] {
+        let close = if combinator == "first |" { "" } else { "]" };
+        let result = runner.verify(
+            &format!(
+                "import FormalGround\n\n\
+                 theorem t (n : Nat) (h : n = 1) : n + 0 = 1 := by\n  \
+                 {combinator} (simp only [missing, Nat.add_zero]; exact h) | omega{close}\n"
+            ),
+            None,
+        );
+        assert!(result.success, "{combinator}: {}", result.output);
+    }
+}
+
+#[test]
+fn the_full_export_is_the_one_lean_s_exporter_writes() {
+    let Some(runner) = runner() else {
+        return;
+    };
+    let compared = runner.verify(
+        "import FormalCheck\n\n\
+         theorem Small.two : 2 + 2 = 4 := rfl\n\
+         theorem Small.quot : Nonempty (Quot (fun (_ _ : Nat) => True)) := ⟨Quot.mk _ 3⟩\n\
+         theorem Small.text : \"ab\".length = 2 := by decide\n\
+         open Lean Elab Command in\n\
+         #eval show CommandElabM Unit from do\n  \
+           let env ← getEnv\n  \
+           for root in [`Small.two, `Small.quot, `Small.text] do\n    \
+             let ours ← FormalCheck.fullExport env.toKernelEnv [root]\n    \
+             let buffer ← IO.mkRef {}\n    \
+             IO.withStdout (IO.FS.Stream.ofBuffer buffer) (LeanExport.dumpEnv env (some [root]))\n    \
+             unless ours == String.fromUTF8! (← buffer.get).data do\n      \
+               throwError s!\"{root} differs\"\n",
+        None,
+    );
+    assert!(compared.success, "{:?}", compared.errors);
+}
+
+#[test]
+fn con_ron_accepts_a_true_export_and_refuses_a_changed_one() {
+    let Some(runner) = runner() else {
+        return;
+    };
+    let replay = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/replay");
+    let read = |name: &str| fs::read_to_string(replay.join(name)).expect("the fixture is readable");
+    let timeout = Duration::from_secs(30);
+    for (true_export, changed, at) in [
+        ("two.ndjson", "five.ndjson", "Small.two"),
+        ("projection.ndjson", "other.ndjson", "Other.n"),
+    ] {
+        assert_eq!(runner.independent(&read(true_export), timeout), None);
+        let refused = runner
+            .independent(&read(changed), timeout)
+            .expect("con-ron refuses the changed export");
+        assert!(
+            refused.starts_with("con-ron, a kernel written apart from Lean's, refuses it: ")
+                && refused.contains(at),
+            "{refused}"
+        );
+    }
+}
+
+#[test]
+fn the_lean_version_is_the_one_the_project_pins() {
+    let Some(runner) = runner() else {
+        return;
+    };
+    let pinned = runner
+        .paths()
+        .pinned_lean()
+        .expect("the project pins a Lean");
+    let release = pinned
+        .trim()
+        .rsplit(":v")
+        .next()
+        .expect("the pin names a release");
+    let version = runner.lean_version().unwrap_or_default();
+    assert!(
+        version.starts_with(&format!("Lean (version {release}")),
+        "{version}"
+    );
+}
+
+#[test]
+fn lean_accepts_a_true_theorem_and_rejects_a_false_one() {
+    let Some(runner) = runner() else {
+        return;
+    };
+
+    let accepted = runner.verify("import Mathlib\n\ntheorem t : True := trivial\n", None);
+    assert!(accepted.success, "{}", accepted.output);
+    assert!(accepted.errors.is_empty(), "{:?}", accepted.errors);
+
+    let rejected = runner.verify(
+        "import Mathlib\n\ntheorem t : (1 : Nat) = 2 := by rfl\n",
+        None,
+    );
+    assert!(!rejected.success);
+    let first = rejected.first_error().expect("Lean said what was wrong");
+    assert_ne!(first.data, "");
+    assert_eq!(first.position().0, Some(3), "{first:?}");
+}
+
+#[test]
+fn a_proof_with_a_hole_in_it_does_not_pass() {
+    let Some(runner) = runner() else {
+        return;
+    };
+    let result = runner.verify(
+        "import Mathlib\n\ntheorem t : (1 : Nat) = 1 := by sorry\n",
+        None,
+    );
+    assert!(!result.success, "{}", result.output);
+    assert!(
+        result
+            .errors
+            .iter()
+            .any(|error| error.data.contains("sorry")),
+        "{:?}",
+        result.errors
+    );
+}
+
+#[test]
+fn a_batch_attributes_each_failure_to_the_proof_that_caused_it() {
+    let Some(runner) = runner() else {
+        return;
+    };
+    let mut entries = vec![
+        BatchEntry::new("good", "import Mathlib\n\ntheorem good : True := trivial\n"),
+        BatchEntry::new(
+            "bad",
+            "import Mathlib\n\ntheorem bad : (1 : Nat) = 2 := by rfl\n",
+        ),
+    ];
+    let results = runner
+        .verify_batch(&mut entries, None)
+        .expect("the batch ran");
+    let verdicts: Vec<(String, bool)> = results
+        .iter()
+        .map(|(key, result)| (key.clone(), result.success))
+        .collect();
+    assert_eq!(
+        verdicts,
+        [("good".to_string(), true), ("bad".to_string(), false)]
+    );
+
+    let failed = &results[1].1;
+    let line = failed.first_error().expect("a diagnostic").position().0;
+    assert_eq!(
+        line,
+        Some(3),
+        "the position points into the submitted proof, not the batch"
+    );
+}
+
+#[test]
+fn a_run_that_will_not_finish_is_killed_rather_than_waited_on() {
+    let Some(runner) = runner() else {
+        return;
+    };
+    let result = runner.verify(
+        "import Mathlib\n\ntheorem t : True := by\n  sleep 60000\n  trivial\n",
+        Some(Duration::from_secs(2)),
+    );
+    assert!(!result.success);
+    assert!(
+        result.output.contains("timed out after 2s"),
+        "{}",
+        result.output
+    );
+    assert_eq!(
+        result.first_error().map(|e| e.data.as_str()),
+        Some("timeout")
+    );
+}
+
+fn copy(from: &Path, to: &Path) {
+    fs::create_dir_all(to).expect("writable");
+    for entry in fs::read_dir(from).expect("readable") {
+        let entry = entry.expect("an entry");
+        let target = to.join(entry.file_name());
+        if entry.path().is_dir() {
+            copy(&entry.path(), &target);
+        } else {
+            fs::copy(entry.path(), target).expect("writable");
+        }
+    }
+}
+
+#[test]
+fn a_project_without_mathlib_checks_core_lean_and_searches() {
+    let Some(full) = runner() else {
+        return;
+    };
+    let home = tempfile::tempdir().expect("a temporary directory");
+    let here = std::env::vars().filter(|(key, _)| key != "LEAN_PROJECT_DIR");
+    let moved = ("FORMAL_HOME".to_string(), home.path().display().to_string());
+    let bare = Runner::resolve(&Env::from_pairs(here.chain([moved])));
+    let project = &bare.paths().lean_project_dir;
+    copy(
+        &full.paths().package_lib("plausible"),
+        &bare.paths().package_lib("plausible"),
+    );
+    fs::copy(
+        full.paths().lean_project_dir.join("lean-toolchain"),
+        project.join("lean-toolchain"),
+    )
+    .expect("writable");
+
+    let accepted = bare.verify("theorem t (a b : Nat) : a + b = b + a := by omega\n", None);
+    assert!(accepted.success, "{}", accepted.output);
+
+    let refuted = bare.verify(
+        "import Plausible\n\nexample (n : Nat) : n < 5 := by plausible\n",
+        None,
+    );
+    assert!(
+        refuted.output.contains("Found a counter-example"),
+        "{}",
+        refuted.output
+    );
+
+    let missing = bare.verify("import Mathlib\n\ntheorem t : True := trivial\n", None);
+    assert!(!missing.success);
+    let hint = missing.hint_for_error(Table::shipped().expect("the table parses"));
+    assert!(hint.contains("formal setup --mathlib"), "{hint}");
+}
+
+#[test]
+fn a_native_program_runs_where_lean_runs_unconfined() {
+    let Some(confined) = runner() else {
+        return;
+    };
+    let without = |mode| {
+        let paths = confined.paths().clone();
+        let toolchain = Toolchain::resolve(&Env::process());
+        let sandbox = Sandbox::new(mode, None, &paths, &toolchain);
+        Runner::new(paths, toolchain, sandbox, Duration::from_mins(1))
+    };
+    let program = "def main : IO Unit := do\n  \
+                   let some path ← IO.getEnv \"FORMAL_INPUT\" | return\n  \
+                   IO.print (← IO.FS.readFile path)\n";
+    let run = |mode| {
+        let printed = without(mode).compute(program, "told", Duration::from_mins(1), &|| false);
+        printed.map(|ran| ran.stdout)
+    };
+    assert_eq!(run(Mode::Auto).as_deref(), Some("told"));
+    assert_eq!(run(Mode::Required), None);
+}
+
+const EVERY: &str = "import Formal.Temporal\n\nnamespace Every\n\nabbrev State := Fin 3\n\ninductive Action where\n  | inc\n\ndef init : State := ⟨0, by decide⟩\n\ndef step (s : State) : Action → State\n  | .inc => if h : s.val + 1 < 3 then ⟨s.val + 1, h⟩ else s\n\ndef small (s : State) : Prop := s.val < 3\n\ndef top : Prop := Temporal.reachable init step (fun s => s.val = 2)\n\ndef comes : Prop :=\n  Temporal.eventually init step (Temporal.fair Action.inc) (fun s => s.val = 2)\n\ndef settles : Prop := Temporal.stable (fun _ => True) step (fun s => s.val = 2)\n\nend Every\n";
+
+#[test]
+fn a_native_walk_answers_every_kind_of_property() {
+    let Some(runner) = runner() else {
+        return;
+    };
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    let path = dir.path().join("Every.lean");
+    fs::write(&path, EVERY).expect("the spec is written");
+    let spec = LeanSpec::load(path.to_str().expect("the path is text")).expect("the spec loads");
+    let mut ids = spec.explorable();
+    ids.extend(spec.stepped());
+    let ids: Vec<&str> = ids.iter().map(String::as_str).collect();
+    assert_eq!(
+        ids,
+        [
+            "Every.small.always",
+            "Every.comes",
+            "Every.top",
+            "Every.settles",
+            "Every.step"
+        ]
+    );
+    let program = spec.exploration_program(&ids).expect("a program");
+    let ran = runner
+        .compute(&program.lean_code, "", Duration::from_mins(2), &|| false)
+        .expect("the program builds");
+    assert_eq!(ran.code, Some(0), "{}", ran.stderr);
+    let records: Vec<&str> = ran.stdout.split('\u{1e}').collect();
+    let read = read_exploration(&program, &records);
+    let answered: Vec<&str> = read.iter().map(|(id, _)| id.as_str()).collect();
+    assert_eq!(answered, ids, "{}", ran.stdout);
+    let progress: Vec<&str> = ran.stderr.lines().rev().collect();
+    let last = read_exploration(&program, &progress);
+    assert_eq!(last, read[..1], "{}", ran.stderr);
+}
+
+const COUNTER: &str = "namespace Counter\n\nstructure State where\n  count : Nat\n  name : List Char\n\ninductive Action where\n  | inc\n  | add (n : Nat)\n  | rename (s : List Char)\n\ndef init : State := ⟨0, []⟩\n\ndef step (s : State) : Action → State\n  | .inc => { s with count := s.count + 1 }\n  | .add n => { s with count := s.count + n }\n  | .rename t => { s with name := t }\n\ndef small (s : State) : Prop := s.count < 100\n\nend Counter\n";
+
+#[test]
+fn a_trace_runs_the_spec_along_its_actions() {
+    let Some(runner) = runner() else {
+        return;
+    };
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    let path = dir.path().join("Counter.lean");
+    fs::write(&path, COUNTER).expect("the spec is written");
+    let spec = LeanSpec::load(path.to_str().expect("the path is text")).expect("the spec loads");
+    let file = spec.trace_check(&[
+        r#"["inc",{"add":{"n":3}},{"rename":{"s":"a\"b"}}]"#,
+        r#"["jump"]"#,
+    ]);
+    let result = runner.verify(&file, Some(Duration::from_mins(2)));
+    let printed = result.printed();
+    let printed: Vec<&str> = printed.iter().map(String::as_str).collect();
+    let read = read_traces(2, &printed).expect("an answer for each trace");
+    assert_eq!(
+        read[0],
+        Traced::States(vec![
+            serde_json::json!({ "count": 1, "name": "" }),
+            serde_json::json!({ "count": 4, "name": "" }),
+            serde_json::json!({ "count": 4, "name": "a\"b" }),
+        ]),
+        "{}",
+        result.output
+    );
+    assert!(matches!(read[1], Traced::Unread(_)), "{:?}", read[1]);
+}
+
+const TYPED: &str = "namespace Typed\n\nstructure State where\n  seen : List Char\n\ndef init : State := ⟨[]⟩\n\ndef step (s : State) (c : Char) : State := ⟨c :: s.seen⟩\n\ndef short (s : State) : Prop := s.seen.length < 100\n\nend Typed\n";
+
+#[test]
+fn a_trace_of_an_action_type_the_spec_does_not_declare_runs() {
+    let Some(runner) = runner() else {
+        return;
+    };
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    let path = dir.path().join("Typed.lean");
+    fs::write(&path, TYPED).expect("the spec is written");
+    let spec = LeanSpec::load(path.to_str().expect("the path is text")).expect("the spec loads");
+    let file = spec.trace_check(&[r#"["a","b"]"#]);
+    let result = runner.verify(&file, Some(Duration::from_mins(2)));
+    let printed = result.printed();
+    let printed: Vec<&str> = printed.iter().map(String::as_str).collect();
+    let read = read_traces(1, &printed);
+    assert_eq!(
+        read,
+        Ok(vec![Traced::States(vec![
+            serde_json::json!({ "seen": "a" }),
+            serde_json::json!({ "seen": "ba" }),
+        ])]),
+        "{}",
+        result.output
+    );
+}

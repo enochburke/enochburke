@@ -1,0 +1,2451 @@
+//! Sessions for caller-supplied proofs.
+//!
+//! A session holds the property metadata once, so a retry carries only Lean. The
+//! caller registers what it intends to prove, learns which properties the cache
+//! has already settled, and then submits proofs by id until nothing is left
+//! failing.
+//!
+//! Registering is also what makes the cache work in both directions: the key is
+//! derived from the material the property is made of, so a proof written now is a
+//! cache hit for a later run, and the reverse.
+
+use std::{
+    collections::HashMap,
+    path::Path,
+    sync::{
+        Arc,
+        Mutex,
+    },
+    thread,
+    time::{
+        Duration,
+        Instant,
+        SystemTime,
+        UNIX_EPOCH,
+    },
+};
+
+use formal_core::{
+    goals::unsolved,
+    hints::Table,
+    lean_spec::{
+        Advice,
+        Answer,
+        Bound,
+        Broken,
+        Clauses,
+        Compared,
+        Difference,
+        Evaluated,
+        Explored,
+        Inductive,
+        LeanSpec,
+        Mutant,
+        Mutation,
+        NATIVE_BUDGET,
+        RANKED_STATES,
+        Ranking,
+        Refutation,
+        STATE_BUDGET,
+        Search,
+        Traced,
+        read_evaluation,
+        read_exploration,
+        read_induction,
+        read_mutation,
+        read_search,
+        read_traces,
+    },
+    lean_text::{
+        key_text,
+        runs_code,
+    },
+    proof_cache::sha256_hex,
+    property::{
+        PropertyResult,
+        PropertySpec,
+    },
+};
+use formal_lean::{
+    audit::UNAUDITED,
+    env::Env,
+    logger::{
+        Tag,
+        log,
+    },
+    run::Captured,
+    verifier::{
+        LeanError,
+        LeanResult,
+    },
+};
+use thiserror::Error;
+use uuid::Uuid;
+
+use crate::{
+    cache::ProofCache,
+    checker::{
+        AUTO_TACTIC_TIMEOUT,
+        Checker,
+        Outcome,
+        Settled,
+        Submission,
+        Verifier,
+        answered,
+        can_cache,
+        inductive_together,
+        learned_together,
+    },
+};
+
+const LEARNING_BUDGET: Duration = Duration::from_mins(1);
+
+const UNSETTLED_FOR: Duration = Duration::from_hours(1);
+
+const EXPLORATION_TIMEOUT: Duration = Duration::from_mins(2);
+
+/// How long the check of a ranked proof may take for each state it covers.
+const RANKED_CHECK_PER_STATE: Duration = Duration::from_millis(30);
+
+/// How long the check of a ranked proof may take for each state and action it covers.
+const RANKED_CHECK_PER_PAIR: Duration = Duration::from_millis(10);
+
+/// How long an idle session survives, and the least it can be set to.
+const DEFAULT_TTL: Duration = Duration::from_hours(1);
+
+/// The floor `SESSION_TTL_MINUTES` is clamped to.
+const MINIMUM_TTL: Duration = Duration::from_mins(1);
+
+/// A proof was submitted for an id the session never registered.
+#[derive(Clone, Debug, Error)]
+#[error("Not registered in this session: {}", ids.join(", "))]
+pub struct UnknownProperty {
+    /// The ids that are not in the session, sorted.
+    pub ids: Vec<String>,
+}
+
+/// Why the code's answers could not be compared with the spec's.
+#[derive(Clone, Debug, Error)]
+pub enum CompareError {
+    /// The session compares no function under these names.
+    #[error("Not compared in this session: {}", .0.join(", "))]
+    Unknown(Vec<String>),
+    /// The code gave a different number of answers than the spec has inputs.
+    #[error("{function}: {answers} answers for {inputs} inputs")]
+    Count {
+        /// The function.
+        function: String,
+        /// How many answers the code gave.
+        answers: usize,
+        /// How many inputs the spec has.
+        inputs: usize,
+    },
+    /// Lean did not print the spec's answers.
+    #[error("Lean could not evaluate the inputs of the spec: {0}")]
+    Evaluation(String),
+    /// The spec imports a module that comes with Mathlib, which is not installed.
+    #[error("The spec imports {0}, and Mathlib is not installed. Run: formal setup --mathlib")]
+    NoMathlib(String),
+    /// Lean gave no verdict on the spec, because formal could not run it.
+    #[error("formal could not run Lean on the spec: {0}")]
+    Unrun(String),
+    /// Lean rejected the spec on its own.
+    #[error("Lean rejected the spec: {}", .0.data)]
+    Rejected(Box<LeanError>),
+}
+
+const LONGEST_REJECTION: usize = 300;
+
+/// The cache key under which formal remembers that Lean accepted the spec `source` on its own.
+#[must_use]
+pub fn accepted_key(source: &str) -> String {
+    sha256_hex(&format!("accepted spec\n{source}"))
+}
+
+fn lean_answered(alone: &LeanResult) -> bool {
+    alone
+        .first_error()
+        .is_some_and(|error| error.data != "timeout" && error.data != UNAUDITED)
+}
+
+/// Why `alone`, Lean's verdict on the spec `source` from the file `spec` that reads `text`,
+/// leaves nothing to check, or nothing when Lean accepted it.
+#[must_use]
+pub fn refusal(alone: &LeanResult, source: &str, text: &str, spec: &Path) -> Option<String> {
+    if alone.success {
+        return None;
+    }
+    let first = alone.first_error();
+    if !lean_answered(alone) {
+        let output = alone.output.trim();
+        let why = match first {
+            Some(error) if output.is_empty() => &error.data,
+            _ => output,
+        };
+        return Some(format!("could not run Lean on the spec: {why}"));
+    }
+    first.map(|error| rejection(error, source, text, spec))
+}
+
+/// Where Lean's `error` lies in the spec `source` from the file `spec` that reads `text`, and
+/// what it says.
+#[must_use]
+pub fn rejection(error: &LeanError, source: &str, text: &str, spec: &Path) -> String {
+    let lines = u32::try_from(text.lines().count()).unwrap_or(u32::MAX);
+    let place = match error.position() {
+        _ if !source.starts_with(text) => format!("{} or a spec it imports", spec.display()),
+        (Some(line), Some(col)) if line <= lines => format!("{}:{line}:{col}", spec.display()),
+        _ => spec.display().to_string(),
+    };
+    let what: String = error
+        .data
+        .split("\n\n")
+        .next()
+        .unwrap_or_default()
+        .chars()
+        .take(LONGEST_REJECTION)
+        .collect();
+    let hint = Table::shipped()
+        .ok()
+        .and_then(|table| table.spec_hint_for(&error.data))
+        .map(|hint| format!("\nhint: {hint}"))
+        .unwrap_or_default();
+    format!("Lean rejected the spec: {place}\n{what}{hint}")
+}
+
+fn accepted<V: Verifier>(
+    verifier: &V,
+    cache: &ProofCache,
+    spec: &LeanSpec,
+) -> Result<(), CompareError> {
+    let imported = format!("import Mathlib\n{}", spec.source);
+    let keys = [
+        accepted_key(&spec.key_source()),
+        accepted_key(&key_text(&imported)),
+    ];
+    if keys
+        .iter()
+        .any(|key| cache.load::<serde_json::Value>(key).is_some())
+    {
+        return Ok(());
+    }
+    let alone = verifier.verify(&spec.source, None);
+    let rejected = match alone.first_error() {
+        _ if alone.success => {
+            cache.save(&keys[0], &serde_json::json!({ "accepted": true }));
+            return Ok(());
+        }
+        Some(error) if lean_answered(&alone) => Box::new(error.clone()),
+        _ => return Ok(()),
+    };
+    if verifier.missing_import(&imported).is_some() {
+        return Err(CompareError::Rejected(rejected));
+    }
+    let with_mathlib = verifier.verify(&imported, None);
+    if with_mathlib.success {
+        cache.save(&keys[1], &serde_json::json!({ "accepted": true }));
+    }
+    if with_mathlib.success || !lean_answered(&with_mathlib) {
+        return Ok(());
+    }
+    Err(CompareError::Rejected(rejected))
+}
+
+/// What came of comparing the code's answers with the spec's.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Comparison {
+    /// The functions whose code answers what the spec answers on every input.
+    pub matched: Vec<String>,
+    /// The functions whose code differs, with the first input where it does.
+    pub differed: Vec<Difference>,
+}
+
+/// What a cached proof actually established, so a caller can reject a mismatch.
+///
+/// The key covers the function, the kind and the formal statement — not the prose
+/// that came with them. Two callers can therefore agree on a statement while
+/// modelling it differently, so the modelling recorded when the proof was accepted
+/// travels back with the hit rather than being taken on trust.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct CacheHit {
+    /// The property it settles.
+    pub id: String,
+    /// How it was described when it was proved.
+    pub description: String,
+    /// What kind of claim it was.
+    pub kind: String,
+    /// How the code was modelled in Lean.
+    pub assumptions: Vec<String>,
+}
+
+/// Where an accepted proof came from.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Origin {
+    /// It was already proved, before this session opened.
+    Cache,
+    /// The recovery chain produced it, not the caller.
+    Recovered,
+    /// The caller wrote it.
+    Submitted,
+}
+
+impl Origin {
+    /// How the wire spells it.
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Cache => "cache",
+            Self::Recovered => "recovered",
+            Self::Submitted => "submitted",
+        }
+    }
+}
+
+/// One caller's run: what it means to prove, and how far it has got.
+#[derive(Clone, Debug)]
+pub struct Session {
+    /// What the caller refers to it as.
+    pub id: String,
+    /// When it opened, for the idle timeout.
+    pub created_at: Instant,
+    /// The properties, in the order they were registered.
+    pub specs: Vec<PropertySpec>,
+    /// The cache key of each, by id.
+    pub keys: HashMap<String, String>,
+    /// The accepted Lean for each settled property, by id.
+    pub verified: HashMap<String, String>,
+    /// How many times each property has been submitted.
+    pub attempts: HashMap<String, u32>,
+    /// What the cache already knew, by id.
+    pub hits: HashMap<String, CacheHit>,
+    /// Ids reported rather than registered, because their source moved.
+    pub stale: Vec<String>,
+    /// Ids whose accepted proof came from the recovery chain.
+    ///
+    /// Without this a caller cannot tell whether its own tactic worked, and the
+    /// proof that gets cached is the accepted one, not the submitted one.
+    pub recovered: Vec<String>,
+    /// The Lean spec every proof is checked against, when the session opened on one.
+    pub lean_spec: Option<LeanSpec>,
+    /// The inputs and the spec's answers for each compared function, once Lean printed them.
+    pub evaluated: Vec<Evaluated>,
+    /// The properties of the Lean spec the search found a counterexample to.
+    pub refuted: Vec<Refutation>,
+    /// The properties of the Lean spec where a hypothesis failed on each input the search drew.
+    pub vacuous: Vec<String>,
+    /// The invariants the bounded check found to hold in every state up to its depth, and the
+    /// liveness properties that held on a walk that reached every state.
+    pub bounded: Vec<Bound>,
+    /// The invariants a step can break from a state where they hold, with that state.
+    pub not_inductive: Vec<NotInductive>,
+    /// Invariants that are not inductive one by one, and are kept by every step together.
+    pub inductive_together: Vec<String>,
+    /// The actions of the machine that change no state the walk reached.
+    pub idle: Vec<Idle>,
+    /// The reachability properties some run satisfies, with its actions.
+    pub reached: Vec<Reached>,
+    /// The reachability properties the walk did not settle.
+    pub unreached: Vec<Bound>,
+    /// The properties whose walk stopped before its depth or gave no answer, and why.
+    pub stopped: Vec<Stopped>,
+    /// The goals the failed proofs left that the search shows false.
+    pub dead_ends: Vec<DeadEnd>,
+    /// The invariants left unproved, and how many actions each survives.
+    pub symbolic: Vec<Symbolic>,
+    /// The invariants formal learned, when a proof needed them.
+    pub learned: Vec<String>,
+    /// The compared functions whose inputs give the same answers for a changed function.
+    pub too_few: Vec<Advice>,
+    /// The properties that still pass the search when a compared function is changed.
+    pub too_weak: Vec<Advice>,
+    /// The operations of compared functions that Lean defines where the code may not.
+    pub lints: Vec<Advice>,
+}
+
+const MUTANTS_SEARCHED: usize = 8;
+
+/// An invariant that holds after any few actions.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Symbolic {
+    /// The property, as `<namespace>.<name>.always`.
+    pub id: String,
+    /// How many actions it survives.
+    pub steps: u32,
+}
+
+/// An action that changes no state the walk reached.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Idle {
+    /// The action, as Lean prints it.
+    pub action: String,
+    /// How deep the check explored.
+    pub depth: u32,
+    /// How many distinct states it reached.
+    pub states: u32,
+}
+
+/// A reachability property, and the actions to a state that satisfies it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Reached {
+    /// The property, as `<namespace>.<name>`.
+    pub id: String,
+    /// The actions, as Lean prints them.
+    pub trace: String,
+}
+
+/// An invariant a step breaks from a state where it holds, so its proof needs a stronger one.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct NotInductive {
+    /// The property, as `<namespace>.<name>.always`.
+    pub id: String,
+    /// The state where the invariant holds, as Lean prints it.
+    pub state: String,
+    /// The action, as Lean prints it.
+    pub action: String,
+    /// The state after the action, where the invariant does not hold.
+    pub next: String,
+}
+
+#[derive(Default)]
+struct Checked {
+    evaluated: Vec<Evaluated>,
+    refuted: Vec<Refutation>,
+    vacuous: Vec<String>,
+    not_inductive: Vec<NotInductive>,
+    inductive_together: Vec<String>,
+    walked: Walked,
+}
+
+#[derive(Default)]
+struct Walked {
+    refuted: Vec<Refutation>,
+    bounded: Vec<Bound>,
+    idle: Vec<Idle>,
+    reached: Vec<Reached>,
+    unreached: Vec<Bound>,
+    stopped: Vec<Stopped>,
+}
+
+impl Session {
+    /// Advise on how much the spec pins its compared functions down: the inputs that cannot
+    /// tell a changed function from the spec's, the properties that still pass the search with
+    /// one, and the operations Lean defines where the code may not. The advice fails nothing.
+    pub fn weigh<V: Verifier>(&mut self, verifier: &V, cache: &ProofCache) {
+        let Some(spec) = &self.lean_spec else {
+            return;
+        };
+        let Some(mutation) = mutation(verifier, cache, spec) else {
+            return;
+        };
+        let (too_few, differing) = sort_mutants(&mutation, &self.evaluated);
+        let standing: Vec<&str> = spec
+            .properties
+            .iter()
+            .map(String::as_str)
+            .filter(|id| self.refuted.iter().all(|known| known.id != *id))
+            .filter(|id| !self.vacuous.iter().any(|vacuous| vacuous == id))
+            .collect();
+        self.too_weak = weak(verifier, cache, spec, &differing, &standing);
+        self.too_few = too_few;
+        self.lints = mutation.lints;
+    }
+
+    fn spec(&self, property_id: &str) -> Option<&PropertySpec> {
+        self.specs.iter().find(|spec| spec.id == property_id)
+    }
+
+    fn registered(&self, property_id: &str) -> bool {
+        self.spec(property_id).is_some()
+    }
+
+    /// Where the accepted proof for a property came from.
+    #[must_use]
+    pub fn origin(&self, property_id: &str) -> Origin {
+        if self.hits.contains_key(property_id) {
+            return Origin::Cache;
+        }
+        if self.recovered.iter().any(|id| id == property_id) {
+            Origin::Recovered
+        } else {
+            Origin::Submitted
+        }
+    }
+
+    /// The properties nothing more needs to be done about.
+    #[must_use]
+    pub fn cached_ids(&self) -> Vec<&str> {
+        self.settled(true)
+    }
+
+    /// The properties still wanting a proof.
+    #[must_use]
+    pub fn work_ids(&self) -> Vec<&str> {
+        self.settled(false)
+    }
+
+    fn settled(&self, done: bool) -> Vec<&str> {
+        self.specs
+            .iter()
+            .filter(|spec| self.verified.contains_key(&spec.id) == done)
+            .map(|spec| spec.id.as_str())
+            .collect()
+    }
+
+    /// Whether there is nothing left to prove and nothing left to rewrite.
+    #[must_use]
+    pub fn complete(&self) -> bool {
+        self.work_ids().is_empty() && self.stale.is_empty()
+    }
+
+    /// Check submitted proofs, caching what Lean accepts.
+    ///
+    /// Ids already verified are skipped rather than re-checked — resubmitting the
+    /// whole set after a partial failure is the natural thing for a caller to do,
+    /// and it should not cost another Mathlib import per settled property.
+    ///
+    /// # Errors
+    ///
+    /// [`UnknownProperty`] naming every id the session never registered. Nothing
+    /// is checked when one is present: a caller that has the wrong session or the
+    /// wrong ids should learn that before paying for Lean.
+    pub fn check<V: Verifier>(
+        &mut self,
+        checker: &Checker<'_, V>,
+        cache: &ProofCache,
+        proofs: &[(String, String)],
+    ) -> Result<Vec<Outcome>, UnknownProperty> {
+        let mut unknown: Vec<String> = proofs
+            .iter()
+            .filter(|(id, _)| !self.registered(id))
+            .map(|(id, _)| id.clone())
+            .collect();
+        unknown.sort();
+        unknown.dedup();
+        if !unknown.is_empty() {
+            return Err(UnknownProperty { ids: unknown });
+        }
+
+        let submissions: Vec<Submission> = proofs
+            .iter()
+            .filter(|(id, _)| !self.verified.contains_key(id))
+            .map(|(id, lean)| Submission::new(id, lean))
+            .collect();
+        for submission in &submissions {
+            *self.attempts.entry(submission.id.clone()).or_default() += 1;
+        }
+        if submissions.is_empty() {
+            return Ok(Vec::new());
+        }
+
+        let outcomes: Vec<Outcome> = match &self.lean_spec {
+            Some(spec) => submissions
+                .iter()
+                .flat_map(|submission| checker.check_against(spec, submission, None))
+                .collect(),
+            None => checker.check_batch(&submissions, None),
+        };
+        self.accept(cache, &outcomes);
+        Ok(outcomes)
+    }
+
+    /// Prove each property in `ids` that has no accepted proof with formal's own
+    /// tactics, and keep what they prove.
+    pub fn prove<V: Verifier>(
+        &mut self,
+        checker: &Checker<'_, V>,
+        cache: &ProofCache,
+        ids: &[String],
+    ) -> Vec<Outcome> {
+        let Some(spec) = &self.lean_spec else {
+            return Vec::new();
+        };
+        recall_memory(checker, cache, spec);
+        let candidates: Vec<&str> = spec
+            .invariants()
+            .into_iter()
+            .filter(|name| {
+                let id = spec.always(name);
+                self.refuted.iter().all(|refuted| refuted.id != id)
+            })
+            .collect();
+        let mut proved = Vec::new();
+        if candidates
+            .iter()
+            .any(|name| ids.contains(&spec.always(name)))
+        {
+            proved.extend(
+                by_induction(checker, cache, spec, &candidates)
+                    .into_iter()
+                    .filter(|outcome| ids.contains(&outcome.id)),
+            );
+        }
+        for id in ids {
+            if proved.iter().all(|outcome: &Outcome| outcome.id != *id) {
+                proved.extend(self.by_tactics(checker, cache, spec, id));
+            }
+        }
+        let open: Vec<&str> = candidates
+            .iter()
+            .copied()
+            .filter(|name| {
+                let id = spec.always(name);
+                ids.contains(&id) && proved.iter().all(|outcome| outcome.id != id)
+            })
+            .collect();
+        let settled = self.settle(checker, cache, spec, &candidates, &open);
+        keep_memory(checker, cache, spec);
+        proved.extend(
+            settled
+                .proved
+                .into_iter()
+                .filter(|outcome| ids.contains(&outcome.id)),
+        );
+        self.learned = settled.learned;
+        self.symbolic = settled.symbolic;
+        self.refuted.extend(settled.refuted);
+        self.accept(cache, &proved);
+        proved
+    }
+
+    fn by_tactics<V: Verifier>(
+        &self,
+        checker: &Checker<'_, V>,
+        cache: &ProofCache,
+        spec: &LeanSpec,
+        id: &str,
+    ) -> Option<Outcome> {
+        let witness = self
+            .reached
+            .iter()
+            .find(|reached| reached.id == id)
+            .and_then(|reached| spec.witness(id, &reached.trace));
+        let ranked = self
+            .bounded
+            .iter()
+            .find(|bound| bound.id == id && bound.states <= RANKED_STATES)
+            .and_then(|_| {
+                let file = spec.ranking(id)?;
+                let ranking: Ranking =
+                    remembered(cache, &versioned(spec, "ranking", &file), || {
+                        checker.ranking(&file, id)
+                    })?;
+                let states = u32::try_from(ranking.entries.len()).unwrap_or(u32::MAX);
+                let timeout = RANKED_CHECK_PER_STATE
+                    .saturating_mul(states)
+                    .saturating_add(RANKED_CHECK_PER_PAIR.saturating_mul(ranking.pairs()))
+                    .max(AUTO_TACTIC_TIMEOUT);
+                Some((spec.ranked_proof(id, &ranking)?, timeout))
+            });
+        let attempts = witness
+            .map(|witness| (witness, AUTO_TACTIC_TIMEOUT))
+            .into_iter()
+            .chain(ranked)
+            .chain(
+                checker
+                    .attempt(spec, id)
+                    .map(|attempt| (attempt, AUTO_TACTIC_TIMEOUT)),
+            );
+        for (attempt, timeout) in attempts {
+            let key = spec.attempt_key(id, &attempt);
+            if cache.load::<Unproved>(&key).is_some() {
+                continue;
+            }
+            let outcome = checker.prove_against(spec, id, &attempt, timeout);
+            if outcome.verified() {
+                return Some(outcome);
+            }
+            if outcome.line.is_some() {
+                cache.save(&key, &Unproved {});
+            }
+        }
+        None
+    }
+
+    fn settle<V: Verifier>(
+        &self,
+        checker: &Checker<'_, V>,
+        cache: &ProofCache,
+        spec: &LeanSpec,
+        candidates: &[&str],
+        open: &[&str],
+    ) -> Settling {
+        let (explored, unexplored): (Vec<&str>, Vec<&str>) = open
+            .iter()
+            .partition(|name| walked_in_full(&self.bounded, &self.stopped, &spec.always(name)));
+        let (refuted, guessed, waited) = thread::scope(|scope| {
+            let search = scope.spawn(|| refutations(checker, cache, spec, &unexplored));
+            let guessed = learning(checker, cache, spec, candidates, open, &[], LEARNING_BUDGET);
+            let learned_at = Instant::now();
+            let refuted = search
+                .join()
+                .unwrap_or_else(|panic| std::panic::resume_unwind(panic));
+            (refuted, guessed, learned_at.elapsed())
+        });
+        let refuted_names: Vec<&str> = refuted.iter().map(|(name, _)| *name).collect();
+        let Learning {
+            proved,
+            learned,
+            waiting,
+            until,
+            skipped,
+        } = if refuted.is_empty() {
+            Learning {
+                until: guessed.until + waited,
+                ..guessed
+            }
+        } else {
+            checker.resume_learning();
+            learning(
+                checker,
+                cache,
+                spec,
+                candidates,
+                open,
+                &refuted_names,
+                LEARNING_BUDGET,
+            )
+        };
+        for key in &skipped {
+            unsettled(cache, key);
+        }
+        let symbolic = waiting
+            .into_iter()
+            .filter(|name| !explored.contains(name))
+            .filter_map(|name| survived(checker, cache, spec, name, until))
+            .collect();
+        let refuted = refuted
+            .into_iter()
+            .map(|(name, found)| Refutation {
+                id: spec.always(name),
+                counterexample: vec![format!("actions := {}", found.trace)],
+                issue: "Lean proves that the invariant does not hold after these actions"
+                    .to_string(),
+            })
+            .collect();
+        Settling {
+            proved,
+            refuted,
+            learned,
+            symbolic,
+        }
+    }
+
+    fn accept(&mut self, cache: &ProofCache, outcomes: &[Outcome]) {
+        for outcome in outcomes {
+            if !outcome.verified() {
+                continue;
+            }
+            self.verified
+                .insert(outcome.id.clone(), outcome.lean_code.clone());
+            if outcome.recovered && !self.recovered.contains(&outcome.id) {
+                self.recovered.push(outcome.id.clone());
+            }
+            if can_cache(outcome) {
+                self.remember(cache, outcome);
+            } else {
+                log(
+                    Tag::Cache,
+                    &format!(
+                        "{} verified but not cached — no evidence Lean accepted this proof",
+                        outcome.id
+                    ),
+                );
+            }
+        }
+    }
+
+    /// Compare the code's answers, by function, with the spec's answers.
+    ///
+    /// # Errors
+    ///
+    /// [`CompareError`] when the session compares no such function, or when the
+    /// code gave a different number of answers than the spec has inputs.
+    pub fn compare(
+        &self,
+        answers: &[(String, Vec<serde_json::Value>)],
+    ) -> Result<Comparison, CompareError> {
+        let mut paired = Vec::new();
+        let mut unknown = Vec::new();
+        for (function, code) in answers {
+            match self
+                .evaluated
+                .iter()
+                .find(|spec| spec.function == *function)
+            {
+                Some(spec) => paired.push((spec, code)),
+                None => unknown.push(function.clone()),
+            }
+        }
+        if !unknown.is_empty() {
+            return Err(CompareError::Unknown(unknown));
+        }
+        let mut comparison = Comparison::default();
+        for (spec, code) in paired {
+            if code.len() != spec.inputs.len() {
+                return Err(CompareError::Count {
+                    function: spec.function.clone(),
+                    answers: code.len(),
+                    inputs: spec.inputs.len(),
+                });
+            }
+            match spec.first_difference(code) {
+                Some(difference) => comparison.differed.push(difference),
+                None => comparison.matched.push(spec.function.clone()),
+            }
+        }
+        Ok(comparison)
+    }
+
+    fn remember(&self, cache: &ProofCache, outcome: &Outcome) {
+        let (Some(spec), Some(key)) = (self.spec(&outcome.id), self.keys.get(&outcome.id)) else {
+            return;
+        };
+        cache.save_trusted(
+            key,
+            &PropertyResult {
+                property_id: spec.id.clone(),
+                description: spec.description.clone(),
+                kind: spec.kind.clone(),
+                function: spec.function.clone(),
+                verified: true,
+                lean_code: outcome.lean_code.clone(),
+                lean_output: String::new(),
+                retries: self
+                    .attempts
+                    .get(&outcome.id)
+                    .copied()
+                    .unwrap_or(1)
+                    .saturating_sub(1),
+                status: "verified".to_string(),
+                fidelity: "unchecked".to_string(),
+                preconditions: spec.preconditions.clone(),
+                assumptions: spec.assumptions.clone(),
+                ..PropertyResult::default()
+            },
+        );
+    }
+}
+
+#[derive(serde::Deserialize, serde::Serialize)]
+struct Unproved {}
+
+/// What the search found over the properties of a spec.
+#[derive(Debug, Default)]
+pub struct Found {
+    /// The properties it found a counterexample to.
+    pub refuted: Vec<Refutation>,
+    /// The properties where a hypothesis failed on each input it drew.
+    pub vacuous: Vec<String>,
+}
+
+fn exploration_timeout(budget: u32) -> Duration {
+    EXPLORATION_TIMEOUT
+        .mul_f64(f64::from(budget) / f64::from(NATIVE_BUDGET))
+        .max(EXPLORATION_TIMEOUT)
+}
+
+/// A property whose walk stopped before its depth, or gave no answer.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Stopped {
+    /// The property, as `<namespace>.<name>.always` for an invariant.
+    pub id: String,
+    /// Why.
+    pub stop: Stop,
+}
+
+/// Why a walk stopped before its depth, or why no walk answered.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Stop {
+    /// The native walk ran out of its time, and the bound is the last depth it finished.
+    Time(Duration),
+    /// The walk visited more states than its limit, and the bound is the last depth it
+    /// finished.
+    States(u32),
+    /// No walk answered: what stopped the native walk, then the interpreter.
+    Unwalked(Native, Interpreted),
+    /// The walk of a liveness or stable property missed part of the machine, so it gave no
+    /// answer.
+    Unsettled,
+}
+
+/// What stopped the native walk.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Native {
+    /// The spec cannot become a native program.
+    Uncompiled,
+    /// The native program did not build.
+    Unbuilt,
+    /// It ran out of its time before it answered.
+    Time(Duration),
+    /// It exited with this code.
+    Exited(i32),
+    /// Something killed it.
+    Killed,
+}
+
+/// What stopped the walk in the interpreter.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Interpreted {
+    /// It ran out of its time.
+    Time,
+    /// Lean stopped on this error.
+    Error(String),
+    /// Lean printed no answer.
+    Silent,
+}
+
+/// The first line of a Lean message and the lines Lean indents under it, as one line.
+fn sentence(message: &str) -> String {
+    let mut lines = message.lines();
+    let first = lines.next().unwrap_or_default();
+    std::iter::once(first)
+        .chain(lines.take_while(|line| line.starts_with(char::is_whitespace)))
+        .flat_map(str::split_whitespace)
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn lasting(span: Duration) -> String {
+    let seconds = span.as_secs();
+    match (seconds / 60, seconds % 60) {
+        (1, 0) => "1 minute".to_string(),
+        (minutes, 0) => format!("{minutes} minutes"),
+        _ => format!("{seconds} seconds"),
+    }
+}
+
+impl std::fmt::Display for Native {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Uncompiled => write!(f, "the spec cannot run as a native program"),
+            Self::Unbuilt => write!(f, "the native program did not build"),
+            Self::Time(span) => write!(f, "the native walk ran out of its {}", lasting(*span)),
+            Self::Exited(code) => write!(f, "the native walk exited with code {code}"),
+            Self::Killed => write!(f, "the native walk was killed"),
+        }
+    }
+}
+
+impl std::fmt::Display for Interpreted {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Time => write!(f, "ran out of time"),
+            Self::Error(error) => write!(f, "stopped on an error: {error}"),
+            Self::Silent => write!(f, "printed no answer"),
+        }
+    }
+}
+
+impl std::fmt::Display for Stop {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Time(span) => {
+                write!(f, "stopped: {}", Native::Time(*span))
+            }
+            Self::States(limit) => {
+                write!(f, "stopped: the walk reached its limit of {limit} states")
+            }
+            Self::Unwalked(native, interpreted) => {
+                write!(f, "not walked: {native}, and the interpreter {interpreted}")
+            }
+            Self::Unsettled => write!(
+                f,
+                "not settled: the walk missed part of the machine, so it gives no answer"
+            ),
+        }
+    }
+}
+
+/// Where the cache keeps an answer of the walk.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Kept {
+    Native,
+    Interpreter,
+    Not,
+}
+
+struct WalkAnswer {
+    id: String,
+    explored: Explored,
+    kept: Kept,
+}
+
+#[derive(Default)]
+struct Walk {
+    answers: Vec<WalkAnswer>,
+    stopped: Vec<Stopped>,
+}
+
+/// Whether a walk answered `id` without a time limit cutting it short. The finite search
+/// leaves such an invariant alone.
+fn walked_in_full(bounded: &[Bound], stopped: &[Stopped], id: &str) -> bool {
+    let timed = |stopped: &Stopped| stopped.id == id && matches!(stopped.stop, Stop::Time(_));
+    bounded.iter().any(|bound| bound.id == id) && !stopped.iter().any(timed)
+}
+
+fn deeper(cut: &Explored, interpreted: &Explored) -> bool {
+    match (cut, interpreted) {
+        (Explored::Bounded { depth: native, .. }, Explored::Bounded { depth, .. }) => {
+            depth > native
+        }
+        _ => true,
+    }
+}
+
+fn walk<V: Verifier>(verifier: &V, spec: &LeanSpec, missing: &[&str]) -> Walk {
+    let mut walk = Walk::default();
+    let mut left = missing.to_vec();
+    let mut cut = Vec::new();
+    let budget = spec.native_budget();
+    let timeout = exploration_timeout(budget);
+    let native = match spec.exploration_program(missing) {
+        None => Native::Uncompiled,
+        Some(program) => {
+            match verifier.compute(&program.lean_code, &budget.to_string(), timeout, &|| false) {
+                None => Native::Unbuilt,
+                Some(ran) if ran.timed_out || ran.code == Some(0) => {
+                    let mut records: Vec<&str> = ran.stdout.split('\u{1e}').collect();
+                    records.pop();
+                    for (id, explored) in read_exploration(&program, &records) {
+                        walk.answers.push(WalkAnswer {
+                            id,
+                            explored,
+                            kept: Kept::Native,
+                        });
+                    }
+                    let answered = |id: &str| walk.answers.iter().any(|answer| answer.id == id);
+                    if !ran.timed_out {
+                        return walk;
+                    }
+                    let progress: Vec<&str> = ran.stderr.lines().rev().collect();
+                    cut = read_exploration(&program, &progress)
+                        .into_iter()
+                        .filter(|(id, _)| !answered(id))
+                        .collect();
+                    left.retain(|id| !answered(id));
+                    Native::Time(timeout)
+                }
+                Some(Captured {
+                    code: Some(code), ..
+                }) => Native::Exited(code),
+                Some(_) => Native::Killed,
+            }
+        }
+    };
+    if left.is_empty() {
+        return walk;
+    }
+    let file = spec.exploration(&left);
+    let result = verifier.verify(&file.lean_code, None);
+    let printed = result.printed();
+    let printed: Vec<&str> = printed.iter().map(String::as_str).collect();
+    let interpreted = read_exploration(&file, &printed);
+    for (id, explored) in cut {
+        let better = interpreted
+            .iter()
+            .any(|(done, answer)| *done == id && deeper(&explored, answer));
+        if !better {
+            walk.stopped.push(Stopped {
+                id: id.clone(),
+                stop: Stop::Time(timeout),
+            });
+            walk.answers.push(WalkAnswer {
+                id,
+                explored,
+                kept: Kept::Not,
+            });
+        }
+    }
+    for (id, explored) in interpreted {
+        if !walk.answers.iter().any(|answer| answer.id == id) {
+            walk.answers.push(WalkAnswer {
+                id,
+                explored,
+                kept: Kept::Interpreter,
+            });
+        }
+    }
+    let why = match result.first_error() {
+        Some(error) if error.data == "timeout" => Interpreted::Time,
+        Some(error) => Interpreted::Error(sentence(&error.data)),
+        None => Interpreted::Silent,
+    };
+    for id in left {
+        if !walk.answers.iter().any(|answer| answer.id == id) {
+            walk.stopped.push(Stopped {
+                id: id.to_string(),
+                stop: Stop::Unwalked(native.clone(), why.clone()),
+            });
+        }
+    }
+    walk
+}
+
+/// The answer the cache keeps for the walk of each of `ids`, and under which key. An answer
+/// the interpreter's state budget cut gives way to a native walk.
+fn remembered_walks(
+    cache: &ProofCache,
+    spec: &LeanSpec,
+    ids: &[String],
+) -> Vec<Option<(Explored, Kept)>> {
+    let compiles = spec.compiles();
+    ids.iter()
+        .map(|id| {
+            let interpreted = || {
+                cache
+                    .load::<Answered>(&spec.exploration_key(id, false))
+                    .filter(|answered| !(compiles && answered.explored.cut()))
+                    .map(|answered| (answered.explored, Kept::Interpreter))
+            };
+            cache
+                .load::<Answered>(&spec.exploration_key(id, true))
+                .map(|answered| (answered.explored, Kept::Native))
+                .or_else(interpreted)
+        })
+        .collect()
+}
+
+/// What the bounded check found for each invariant, liveness property and reachability
+/// property of `spec`, and its idle actions, from the cache or from Lean.
+///
+/// A falsified invariant comes back as a refutation with its shortest trace, and a broken
+/// liveness property with its lasso. A property that held comes back as a bound. A property
+/// Lean cannot decide, or a Lean that never ran, gives neither, and says why. Only an answer
+/// Lean gave in full is cached: a native walk the time limit cut short is walked again.
+fn explore<V: Verifier>(verifier: &V, cache: &ProofCache, spec: &LeanSpec) -> Walked {
+    let mut ids = spec.explorable();
+    ids.extend(spec.stepped());
+    let mut found = remembered_walks(cache, spec, &ids);
+    let missing: Vec<&str> = ids
+        .iter()
+        .zip(&found)
+        .filter(|(_, found)| found.is_none())
+        .map(|(id, _)| id.as_str())
+        .collect();
+    let mut walked = Walked::default();
+    if !missing.is_empty() {
+        let Walk { answers, stopped } = walk(verifier, spec, &missing);
+        walked.stopped = stopped;
+        for WalkAnswer { id, explored, kept } in answers {
+            if kept != Kept::Not {
+                cache.save(
+                    &spec.exploration_key(&id, kept == Kept::Native),
+                    &Answered {
+                        explored: explored.clone(),
+                    },
+                );
+            }
+            if let Some(slot) = ids.iter().position(|known| *known == id) {
+                found[slot] = Some((explored, kept));
+            }
+        }
+    }
+    for (id, found) in ids.into_iter().zip(found) {
+        let limit = match found.as_ref().map(|(_, kept)| *kept) {
+            Some(Kept::Native) => spec.native_budget(),
+            _ => STATE_BUDGET,
+        };
+        match found.map(|(explored, _)| explored) {
+            Some(Explored::Reached(trace)) => walked.reached.push(Reached { id, trace }),
+            Some(Explored::Unreached {
+                settled: true,
+                states,
+                ..
+            }) => walked.refuted.push(Refutation {
+                id,
+                counterexample: vec![format!("all {states} reachable states")],
+                issue: "no run reaches a state where it holds".to_string(),
+            }),
+            Some(Explored::Unreached { depth, states, .. }) => {
+                walked.unreached.push(Bound { id, depth, states });
+            }
+            Some(Explored::Idle {
+                actions,
+                depth,
+                states,
+            }) => walked.idle.extend(actions.into_iter().map(|action| Idle {
+                action,
+                depth,
+                states,
+            })),
+            Some(Explored::Falsified(trace)) => walked.refuted.push(Refutation {
+                counterexample: vec![format!("actions := {trace}")],
+                issue: "the invariant does not hold after these actions".to_string(),
+                id,
+            }),
+            Some(Explored::Lasso { prefix, cycle }) => walked.refuted.push(Refutation {
+                counterexample: vec![
+                    format!("actions := {prefix}"),
+                    format!("then forever := {cycle}"),
+                ],
+                issue: "on this fair run, what the property promises never comes".to_string(),
+                id,
+            }),
+            Some(Explored::Unstable {
+                start,
+                prefix,
+                cycle,
+            }) => walked.refuted.push(Refutation {
+                counterexample: vec![
+                    format!("start := {start}"),
+                    format!("actions := {prefix}"),
+                    format!("then forever := {cycle}"),
+                ],
+                issue: "on this run, the property never holds for good".to_string(),
+                id,
+            }),
+            Some(Explored::Bounded { depth, states }) => {
+                if states > limit {
+                    walked.stopped.push(Stopped {
+                        id: id.clone(),
+                        stop: Stop::States(limit),
+                    });
+                }
+                walked.bounded.push(Bound { id, depth, states });
+            }
+            Some(Explored::Unsettled) => walked.stopped.push(Stopped {
+                id,
+                stop: Stop::Unsettled,
+            }),
+            None => {}
+        }
+    }
+    walked
+}
+
+/// Which invariants of `spec` a step can break from a state where they hold, and
+/// whether those that can are kept by every step together.
+///
+/// Only the invariants the bounded check answered and nothing refuted are tested:
+/// those are the ones Lean can decide and that hold. Only an answer Lean gave is
+/// cached, and a test no drawn state reached gives none.
+pub fn induct<V: Verifier>(
+    verifier: &V,
+    cache: &ProofCache,
+    spec: &LeanSpec,
+    bounded: &[Bound],
+    refuted: &[Refutation],
+) -> (Vec<NotInductive>, Vec<String>) {
+    let ids: Vec<&str> = bounded
+        .iter()
+        .map(|bound| bound.id.as_str())
+        .filter(|id| refuted.iter().all(|refutation| refutation.id != *id))
+        .collect();
+    let induction = spec.induction(&ids);
+    let key = |group: &[String]| {
+        let group: Vec<&str> = group.iter().map(String::as_str).collect();
+        spec.induction_key(&group)
+    };
+    let mut found: Vec<Option<Inductive>> = induction
+        .groups
+        .iter()
+        .map(|group| {
+            cache
+                .load::<Tested>(&key(group))
+                .map(|tested| tested.inductive)
+        })
+        .collect();
+    if found.iter().any(Option::is_none) {
+        let printed = verifier.verify(&induction.lean_code, None).printed();
+        let printed: Vec<&str> = printed.iter().map(String::as_str).collect();
+        for (group, inductive) in read_induction(&induction, &printed) {
+            cache.save(
+                &key(&group),
+                &Tested {
+                    inductive: inductive.clone(),
+                },
+            );
+            if let Some(slot) = induction.groups.iter().position(|known| *known == group) {
+                found[slot] = Some(inductive);
+            }
+        }
+    }
+    let mut not_inductive = Vec::new();
+    let mut together = Vec::new();
+    for (group, inductive) in induction.groups.iter().zip(&found) {
+        match (group.as_slice(), inductive) {
+            (
+                [id],
+                Some(Inductive::Broken {
+                    state,
+                    action,
+                    next,
+                }),
+            ) => not_inductive.push(NotInductive {
+                id: id.clone(),
+                state: state.clone(),
+                action: action.clone(),
+                next: next.clone(),
+            }),
+            ([_, _, ..], Some(Inductive::Kept)) => together.clone_from(group),
+            _ => {}
+        }
+    }
+    if not_inductive.is_empty() {
+        together.clear();
+    }
+    (not_inductive, together)
+}
+
+fn refutations<'a, V: Verifier>(
+    checker: &Checker<'_, V>,
+    cache: &ProofCache,
+    spec: &LeanSpec,
+    names: &[&'a str],
+) -> Vec<(&'a str, Broken)> {
+    names
+        .iter()
+        .filter_map(|name| {
+            let found = broken_by(checker, cache, spec, name)?;
+            checker.stop_learning();
+            Some((*name, found))
+        })
+        .collect()
+}
+
+struct Learning<'a> {
+    proved: Vec<Outcome>,
+    learned: Vec<String>,
+    waiting: Vec<&'a str>,
+    until: Instant,
+    skipped: Vec<String>,
+}
+
+fn learning<'a, V: Verifier>(
+    checker: &Checker<'_, V>,
+    cache: &ProofCache,
+    spec: &LeanSpec,
+    candidates: &[&'a str],
+    open: &[&'a str],
+    refuted: &[&str],
+    budget: Duration,
+) -> Learning<'a> {
+    let stands = |name: &&str| !refuted.contains(name);
+    let standing: Vec<&str> = candidates.iter().copied().filter(stands).collect();
+    let mut waiting: Vec<&str> = open.iter().copied().filter(stands).collect();
+    let mut groups: Vec<Vec<&str>> = std::iter::once(standing)
+        .chain(waiting.iter().map(|name| vec![*name]))
+        .collect();
+    groups.dedup();
+    let until = Instant::now() + budget;
+    let mut proved: Vec<Outcome> = Vec::new();
+    let mut learned = Vec::new();
+    let mut skipped = Vec::new();
+    let tries = [Clauses::Plain, Clauses::Existential]
+        .into_iter()
+        .flat_map(|kind| {
+            let until = Instant::now() + budget;
+            groups.iter().map(move |group| (kind, group, until))
+        });
+    for (kind, group, until) in tries {
+        if checker.learning_stopped() {
+            break;
+        }
+        if !group.iter().any(|name| waiting.contains(name)) {
+            continue;
+        }
+        let (outcomes, helpers) =
+            by_learning(checker, cache, spec, group, kind, until, &mut skipped);
+        for outcome in outcomes {
+            let before = waiting.len();
+            waiting.retain(|name| spec.always(name) != outcome.id);
+            if waiting.len() < before {
+                proved.push(outcome);
+            }
+        }
+        learned.extend(helpers);
+        learned.sort();
+        learned.dedup();
+    }
+    Learning {
+        proved,
+        learned,
+        waiting,
+        until,
+        skipped,
+    }
+}
+
+fn broken_by<V: Verifier>(
+    checker: &Checker<'_, V>,
+    cache: &ProofCache,
+    spec: &LeanSpec,
+    name: &str,
+) -> Option<Broken> {
+    let text = spec.refuted_by(name, &Broken::default());
+    let what = format!("broken {name} {:?}", crate::checker::FINITE_SIZES);
+    let key = versioned(spec, &what, &text);
+    remembered(cache, &key, || checker.broken(spec, name))
+}
+
+struct Settling {
+    proved: Vec<Outcome>,
+    refuted: Vec<Refutation>,
+    learned: Vec<String>,
+    symbolic: Vec<Symbolic>,
+}
+
+fn survived<V: Verifier>(
+    checker: &Checker<'_, V>,
+    cache: &ProofCache,
+    spec: &LeanSpec,
+    name: &str,
+    until: Instant,
+) -> Option<Symbolic> {
+    let id = spec.always(name);
+    let key = versioned(spec, "bound", &id);
+    let steps = remembered(cache, &key, || {
+        if Instant::now() > until {
+            return Settled {
+                by_lean: false,
+                ..checker.unrolled(spec, name)
+            };
+        }
+        checker.symbolic(spec, name)
+    });
+    (steps > 0).then_some(Symbolic { id, steps })
+}
+
+fn by_learning<V: Verifier>(
+    checker: &Checker<'_, V>,
+    cache: &ProofCache,
+    spec: &LeanSpec,
+    invariants: &[&str],
+    kind: Clauses,
+    until: Instant,
+    skipped: &mut Vec<String>,
+) -> (Vec<Outcome>, Vec<String>) {
+    let what = format!("learned {kind:?}");
+    let key = versioned(spec, &what, &invariants.join(" "));
+    let learned = match fresh(cache, &key) {
+        Some(found) => found,
+        None if Instant::now() > until => {
+            skipped.push(key);
+            Vec::new()
+        }
+        None => {
+            let settled = checker.learned(spec, invariants, kind);
+            if checker.learning_stopped() {
+                return (Vec::new(), Vec::new());
+            }
+            kept(cache, &key, settled)
+        }
+    };
+    let Some(together) = learned_together(spec, invariants, &learned) else {
+        return (Vec::new(), Vec::new());
+    };
+    let proved: Vec<Outcome> = checker
+        .prove_together(&together)
+        .into_iter()
+        .filter(Outcome::verified)
+        .collect();
+    let helpers = if proved.is_empty() {
+        Vec::new()
+    } else {
+        learned
+    };
+    (proved, helpers)
+}
+
+#[derive(serde::Deserialize, serde::Serialize)]
+struct Remembered<T> {
+    found: T,
+    until: Option<u64>,
+}
+
+fn now() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |since| since.as_secs())
+}
+
+fn unsettled(cache: &ProofCache, key: &str) {
+    let entry = Remembered {
+        found: Vec::<String>::new(),
+        until: Some(now() + UNSETTLED_FOR.as_secs()),
+    };
+    cache.save(key, &entry);
+}
+
+fn fresh<T: serde::de::DeserializeOwned>(cache: &ProofCache, key: &str) -> Option<T> {
+    cache
+        .load::<Remembered<T>>(key)
+        .filter(|known| known.until.is_none_or(|until| now() < until))
+        .map(|known| known.found)
+}
+
+fn remembered<T>(cache: &ProofCache, key: &str, ask: impl FnOnce() -> Settled<T>) -> T
+where
+    T: serde::Serialize + serde::de::DeserializeOwned,
+{
+    if let Some(found) = fresh(cache, key) {
+        return found;
+    }
+    kept(cache, key, ask())
+}
+
+fn memory_key(spec: &LeanSpec) -> String {
+    sha256_hex(&format!("formal_first memory\n{}", spec.namespace))
+}
+
+#[derive(Default, serde::Deserialize, serde::Serialize)]
+struct Memory {
+    goals: Vec<(String, usize)>,
+}
+
+fn recall_memory<V: Verifier>(checker: &Checker<'_, V>, cache: &ProofCache, spec: &LeanSpec) {
+    let memory: Memory = cache.load(&memory_key(spec)).unwrap_or_default();
+    checker.recall(memory.goals);
+}
+
+fn keep_memory<V: Verifier>(checker: &Checker<'_, V>, cache: &ProofCache, spec: &LeanSpec) {
+    let memory = Memory {
+        goals: checker.memory(),
+    };
+    cache.save(&memory_key(spec), &memory);
+}
+
+fn kept<T: serde::Serialize>(cache: &ProofCache, key: &str, settled: Settled<T>) -> T {
+    let entry = Remembered {
+        found: settled.found,
+        until: (!settled.by_lean).then(|| now() + UNSETTLED_FOR.as_secs()),
+    };
+    cache.save(key, &entry);
+    entry.found
+}
+
+fn versioned(spec: &LeanSpec, what: &str, text: &str) -> String {
+    let text = format!("{}\n{text}", env!("CARGO_PKG_VERSION"));
+    spec.attempt_key(what, &text)
+}
+
+fn by_induction<V: Verifier>(
+    checker: &Checker<'_, V>,
+    cache: &ProofCache,
+    spec: &LeanSpec,
+    candidates: &[&str],
+) -> Vec<Outcome> {
+    let key = versioned(spec, "inductive set", &spec.steps(candidates).lean_code);
+    let kept = remembered(cache, &key, || {
+        checker.kept(spec, candidates, &|left| {
+            Some(inductive_together(spec, left))
+        })
+    });
+    if kept.is_empty() {
+        return Vec::new();
+    }
+    let names: Vec<&str> = kept.iter().map(String::as_str).collect();
+    checker
+        .prove_together(&inductive_together(spec, &names))
+        .into_iter()
+        .filter(Outcome::verified)
+        .collect()
+}
+
+#[derive(serde::Deserialize, serde::Serialize)]
+struct Tested {
+    inductive: Inductive,
+}
+
+#[derive(serde::Deserialize, serde::Serialize)]
+struct Answered {
+    explored: Explored,
+}
+
+/// The properties of `spec` that have a counterexample, and those where a hypothesis failed on
+/// each input the search drew, from the cache or from Lean.
+///
+/// The search only advises: a property it cannot test, or a Lean that never
+/// ran, refutes nothing, and only a search Lean answered is cached.
+pub fn search<V: Verifier>(verifier: &V, cache: &ProofCache, spec: &LeanSpec) -> Found {
+    let keys: Vec<String> = spec
+        .properties
+        .iter()
+        .map(|id| spec.search_key(id))
+        .collect();
+    let found = searched(verifier, cache, &keys, |missing| {
+        let ids: Vec<&str> = missing
+            .iter()
+            .map(|&at| spec.properties[at].as_str())
+            .collect();
+        spec.search(&ids)
+    });
+    let mut answer = Found::default();
+    for (id, found) in spec.properties.iter().zip(found) {
+        match found {
+            Some(Answer::Refuted(refutation)) => answer.refuted.push(refutation),
+            Some(Answer::Vacuous) => answer.vacuous.push(id.clone()),
+            _ => {}
+        }
+    }
+    answer
+}
+
+/// The answer of each search under `keys`, from the cache or from one Lean run of the file
+/// `search` builds for those the cache misses. Only an answer Lean gave is cached.
+fn searched<V: Verifier>(
+    verifier: &V,
+    cache: &ProofCache,
+    keys: &[String],
+    search: impl FnOnce(&[usize]) -> Search,
+) -> Vec<Option<Answer>> {
+    let mut found: Vec<Option<Answer>> = keys.iter().map(|key| cache.load(key)).collect();
+    let missing: Vec<usize> = (0..keys.len()).filter(|&at| found[at].is_none()).collect();
+    if missing.is_empty() {
+        return found;
+    }
+    let search = search(&missing);
+    let said = verifier.verify(&search.lean_code, None).said();
+    for (at, answer) in missing.into_iter().zip(read_search(&search, &said)) {
+        if answer != Answer::Silent {
+            cache.save(&keys[at], &answer);
+            found[at] = Some(answer);
+        }
+    }
+    found
+}
+
+/// A goal a failed proof leaves, with values that make it false.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct DeadEnd {
+    /// The property the proof is for.
+    pub id: String,
+    /// Which goal: its case, its place among the goals, or the only one.
+    pub goal: String,
+    /// The values, and what does not hold for them.
+    pub refutation: Refutation,
+}
+
+impl std::fmt::Display for DeadEnd {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "dead end: {} fails for {} ({}). No tactic proves it, so go back to the step that made it.",
+            self.goal,
+            self.refutation.counterexample.join(", "),
+            self.refutation.issue
+        )
+    }
+}
+
+/// The goals that `outcomes` leave unsolved and that Plausible shows false, all searched in
+/// one Lean run. Each failed proof runs once more, so that its goals print with the types of
+/// their coercions and numerals. A goal whose text would run code is not searched.
+pub fn dead_ends<V: Verifier>(
+    verifier: &V,
+    cache: &ProofCache,
+    spec: &LeanSpec,
+    outcomes: &[Outcome],
+) -> Vec<DeadEnd> {
+    let mut goals: Vec<(String, String, String)> = Vec::new();
+    for outcome in outcomes {
+        if unsolved(&outcome.error).is_empty() {
+            continue;
+        }
+        let Some(error) = typed_goals(verifier, cache, spec, outcome) else {
+            continue;
+        };
+        let unsolved = unsolved(&error);
+        let count = unsolved.len();
+        for (at, goal) in unsolved.into_iter().enumerate() {
+            if runs_code(&goal.proposition).is_some() {
+                continue;
+            }
+            let name = match goal.case {
+                Some(case) => format!("case {case}"),
+                None if count == 1 => "the goal".to_string(),
+                None => format!("goal {}", at + 1),
+            };
+            goals.push((outcome.id.clone(), name, goal.proposition));
+        }
+    }
+    let keys: Vec<String> = goals
+        .iter()
+        .map(|(_, _, proposition)| spec.goal_key(proposition))
+        .collect();
+    let found = searched(verifier, cache, &keys, |missing| {
+        let propositions: Vec<&str> = missing.iter().map(|&at| goals[at].2.as_str()).collect();
+        spec.goal_search(&propositions)
+    });
+    goals
+        .into_iter()
+        .zip(found)
+        .filter_map(|((id, goal, _), found)| match found {
+            Some(Answer::Refuted(refutation)) => Some(DeadEnd {
+                id,
+                goal,
+                refutation,
+            }),
+            _ => None,
+        })
+        .collect()
+}
+
+fn typed_goals<V: Verifier>(
+    verifier: &V,
+    cache: &ProofCache,
+    spec: &LeanSpec,
+    outcome: &Outcome,
+) -> Option<String> {
+    let file = spec.typed_goals(&outcome.id, &outcome.lean_code);
+    let key = sha256_hex(&format!("lean-spec-typed-goals:{}", key_text(&file)));
+    if let Some(typed) = cache.load::<Typed>(&key) {
+        return Some(typed.unsolved);
+    }
+    let typed = Typed {
+        unsolved: verifier
+            .verify(&file, None)
+            .errors
+            .into_iter()
+            .map(|error| error.data)
+            .find(|data| !unsolved(data).is_empty())?,
+    };
+    cache.save(&key, &typed);
+    Some(typed.unsolved)
+}
+
+/// The `unsolved goals` error of a failed proof, with the types of its coercions and numerals.
+#[derive(serde::Deserialize, serde::Serialize)]
+struct Typed {
+    unsolved: String,
+}
+
+fn mutation<V: Verifier>(verifier: &V, cache: &ProofCache, spec: &LeanSpec) -> Option<Mutation> {
+    let functions = spec.mutable();
+    if functions.is_empty() {
+        return None;
+    }
+    let file = spec.mutation(&functions);
+    let mutation: Mutation = remembered(cache, &versioned(spec, "mutation", &file), || {
+        let result = verifier.verify(&file, None);
+        let printed = result.printed();
+        let printed: Vec<&str> = printed.iter().map(String::as_str).collect();
+        let found = read_mutation(&printed);
+        Settled {
+            by_lean: result.success || !found.mutants.is_empty() || answered(&result),
+            found,
+        }
+    });
+    Some(mutation)
+}
+
+/// The mutants whose answers on the inputs equal the spec's, one per function, and the mutants
+/// the inputs tell apart, at most [`MUTANTS_SEARCHED`] of them.
+#[must_use]
+pub fn sort_mutants<'a>(
+    mutation: &'a Mutation,
+    evaluated: &[Evaluated],
+) -> (Vec<Advice>, Vec<&'a Mutant>) {
+    let answers = |function: &str| {
+        evaluated
+            .iter()
+            .find(|evaluated| evaluated.function == function)
+            .map(|evaluated| &evaluated.answers)
+    };
+    let mut too_few: Vec<Advice> = Vec::new();
+    let mut differing: Vec<&Mutant> = Vec::new();
+    for mutant in &mutation.mutants {
+        let Some(answers) = answers(&mutant.function) else {
+            continue;
+        };
+        if mutant.answers == *answers {
+            if too_few.iter().all(|known| known.subject != mutant.function) {
+                too_few.push(Advice {
+                    subject: mutant.function.clone(),
+                    said: format!("inputs too few: {} gives the same answers", mutant.said),
+                });
+            }
+        } else if mutant.answers.len() == answers.len() {
+            differing.push(mutant);
+        }
+    }
+    differing.truncate(MUTANTS_SEARCHED);
+    (too_few, differing)
+}
+
+fn weak<V: Verifier>(
+    verifier: &V,
+    cache: &ProofCache,
+    spec: &LeanSpec,
+    mutants: &[&Mutant],
+    standing: &[&str],
+) -> Vec<Advice> {
+    if mutants.is_empty() || standing.is_empty() {
+        return Vec::new();
+    }
+    let pairs: Vec<(&str, u32)> = mutants
+        .iter()
+        .map(|mutant| (mutant.function.as_str(), mutant.index))
+        .collect();
+    let search = spec.weak_search(&pairs, standing);
+    let key = versioned(spec, "weak", &search.lean_code);
+    let passed: Vec<String> = remembered(cache, &key, || {
+        let result = verifier.verify(&search.lean_code, None);
+        let read = read_search(&search, &result.said());
+        let by_lean = answered(&result) || read.iter().any(|answer| *answer != Answer::Silent);
+        let erred: Vec<u32> = result
+            .messages()
+            .into_iter()
+            .filter(|message| message.severity == "error")
+            .filter_map(|message| message.position().0)
+            .collect();
+        let found = search
+            .lines
+            .iter()
+            .zip(read)
+            .filter(|((_, line), answer)| *answer == Answer::Unrefuted && !erred.contains(line))
+            .map(|((id, _), _)| id.clone())
+            .collect();
+        Settled { found, by_lean }
+    });
+    standing
+        .iter()
+        .filter_map(|id| {
+            let mutant = (0..mutants.len())
+                .find(|position| passed.contains(&LeanSpec::weak_id(id, *position)))
+                .map(|position| mutants[position])?;
+            Some(Advice {
+                subject: (*id).to_string(),
+                said: format!(
+                    "too weak: no counterexample when {} uses {}",
+                    mutant.function, mutant.said
+                ),
+            })
+        })
+        .collect()
+}
+
+/// The inputs of each function `spec` compares, and the spec's answer to each.
+///
+/// The cache answers for a spec text it has seen; Lean evaluates the rest, in
+/// one run.
+///
+/// # Errors
+///
+/// [`CompareError::Evaluation`] when Lean did not print the answers, and
+/// [`CompareError::Unrun`] when formal could not run Lean.
+pub fn evaluate<V: Verifier>(
+    verifier: &V,
+    cache: &ProofCache,
+    spec: &LeanSpec,
+) -> Result<Vec<Evaluated>, CompareError> {
+    let found: Vec<Option<Evaluated>> = spec
+        .compared
+        .iter()
+        .map(|compared| {
+            cache
+                .load::<Evaluated>(&spec.answers_key(&compared.function))
+                .map(|evaluated| Evaluated {
+                    code: compared.code.clone(),
+                    ..evaluated
+                })
+        })
+        .collect();
+    let missing: Vec<&Compared> = spec
+        .compared
+        .iter()
+        .zip(&found)
+        .filter(|(_, found)| found.is_none())
+        .map(|(compared, _)| compared)
+        .collect();
+    if missing.is_empty() {
+        return Ok(found.into_iter().flatten().collect());
+    }
+    let functions: Vec<&str> = missing
+        .iter()
+        .map(|compared| compared.function.as_str())
+        .collect();
+    let result = verifier.verify(&spec.evaluation(&functions), None);
+    let printed = result.printed();
+    let printed: Vec<&str> = printed.iter().map(String::as_str).collect();
+    let read = read_evaluation(&missing, &printed).map_err(|unread| {
+        unprinted(
+            &result,
+            unread,
+            CompareError::Evaluation,
+            CompareError::Unrun,
+        )
+    })?;
+    for evaluated in &read {
+        cache.save(&spec.answers_key(&evaluated.function), evaluated);
+    }
+    let mut read = read.into_iter();
+    Ok(found
+        .into_iter()
+        .filter_map(|found| found.or_else(|| read.next()))
+        .collect())
+}
+
+/// One step of a trace recorded from the real system.
+#[derive(Clone, Debug, PartialEq, serde::Deserialize)]
+pub struct Step {
+    /// The action, in the JSON formal prints for the spec's actions.
+    pub action: serde_json::Value,
+    /// The state the system recorded after the action.
+    pub state: serde_json::Value,
+}
+
+/// The first step of a trace where the spec reaches another state than the one recorded.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Departure {
+    /// The trace, counted from 0.
+    pub trace: usize,
+    /// The step, counted from 0.
+    pub step: usize,
+    /// The action of that step.
+    pub action: serde_json::Value,
+    /// The state the spec reaches.
+    pub spec: serde_json::Value,
+    /// The state the trace records.
+    pub recorded: serde_json::Value,
+}
+
+/// What came of checking traces against the spec.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct TraceCheck {
+    /// The traces whose every state is the one the spec reaches.
+    pub allowed: Vec<usize>,
+    /// The other traces, each with its first departure.
+    pub departed: Vec<Departure>,
+}
+
+/// Why traces could not be checked against the spec.
+#[derive(Clone, Debug, Error)]
+pub enum TraceError {
+    /// The spec has no `init`, no computable `step` over a named action type, or no invariant
+    /// or temporal property.
+    #[error(
+        "The spec has no machine to check a trace against: it needs `init`, a computable `step` \
+         over a named action type, and an invariant or a temporal property"
+    )]
+    NoMachine,
+    /// Lean could not read the actions of one trace.
+    #[error("Trace {trace}: Lean could not read its actions: {reason}")]
+    Unread {
+        /// The trace, counted from 0.
+        trace: usize,
+        /// What Lean said.
+        reason: String,
+    },
+    /// Lean did not print the states.
+    #[error("Lean could not run the spec on the traces: {0}")]
+    Evaluation(String),
+    /// formal could not run Lean.
+    #[error("formal could not run Lean on the spec: {0}")]
+    Unrun(String),
+}
+
+fn unprinted<E>(
+    result: &LeanResult,
+    unread: String,
+    evaluation: fn(String) -> E,
+    unrun: fn(String) -> E,
+) -> E {
+    if result.success {
+        evaluation(unread)
+    } else {
+        result.first_error().map_or_else(
+            || unrun(result.output.clone()),
+            |error| evaluation(error.data.clone()),
+        )
+    }
+}
+
+#[derive(serde::Deserialize, serde::Serialize)]
+struct Stepped {
+    states: Vec<serde_json::Value>,
+}
+
+/// Check each trace against the spec: run `step` from `init` along its actions, and compare
+/// each state with the recorded one. The states of each trace are cached, and the traces the
+/// cache misses run in one Lean file.
+///
+/// # Errors
+///
+/// The [`TraceError`] that says why the traces could not be checked.
+pub fn check_traces<V: Verifier>(
+    verifier: &V,
+    cache: &ProofCache,
+    spec: &LeanSpec,
+    traces: &[Vec<Step>],
+) -> Result<TraceCheck, TraceError> {
+    if !spec.traceable() {
+        return Err(TraceError::NoMachine);
+    }
+    let actions: Vec<String> = traces
+        .iter()
+        .map(|trace| {
+            serde_json::Value::Array(trace.iter().map(|step| step.action.clone()).collect())
+                .to_string()
+        })
+        .collect();
+    let keys: Vec<String> = actions
+        .iter()
+        .map(|actions| spec.trace_key(actions))
+        .collect();
+    let mut states: Vec<Option<Vec<serde_json::Value>>> = keys
+        .iter()
+        .map(|key| cache.load::<Stepped>(key).map(|stepped| stepped.states))
+        .collect();
+    let missing: Vec<usize> = (0..traces.len()).filter(|&i| states[i].is_none()).collect();
+    if !missing.is_empty() {
+        let asked: Vec<&str> = missing.iter().map(|&i| actions[i].as_str()).collect();
+        let result = verifier.verify(&spec.trace_check(&asked), None);
+        let printed = result.printed();
+        let printed: Vec<&str> = printed.iter().map(String::as_str).collect();
+        let read = read_traces(asked.len(), &printed).map_err(|unread| {
+            unprinted(&result, unread, TraceError::Evaluation, TraceError::Unrun)
+        })?;
+        for (&i, traced) in missing.iter().zip(read) {
+            match traced {
+                Traced::States(found) => {
+                    cache.save(
+                        &keys[i],
+                        &Stepped {
+                            states: found.clone(),
+                        },
+                    );
+                    states[i] = Some(found);
+                }
+                Traced::Unread(reason) => return Err(TraceError::Unread { trace: i, reason }),
+            }
+        }
+    }
+    let mut check = TraceCheck::default();
+    for (i, (trace, states)) in traces.iter().zip(states.into_iter().flatten()).enumerate() {
+        match trace
+            .iter()
+            .zip(&states)
+            .position(|(step, spec)| step.state != *spec)
+        {
+            Some(at) => check.departed.push(Departure {
+                trace: i,
+                step: at,
+                action: trace[at].action.clone(),
+                spec: states[at].clone(),
+                recorded: trace[at].state.clone(),
+            }),
+            None => check.allowed.push(i),
+        }
+    }
+    Ok(check)
+}
+
+/// The open sessions.
+///
+/// The lock covers the registry only — never a Lean run, which is slow and
+/// belongs to exactly one session anyway. That is why a session comes back
+/// wrapped rather than copied: the caller holds it for as long as its own check
+/// takes, and nobody else waits on the registry meanwhile.
+#[derive(Debug)]
+pub struct Sessions {
+    ttl: Duration,
+    open: Mutex<HashMap<String, Arc<Mutex<Session>>>>,
+}
+
+impl Sessions {
+    /// A registry whose sessions expire after `ttl`.
+    #[must_use]
+    pub fn new(ttl: Duration) -> Self {
+        Self {
+            ttl: ttl.max(MINIMUM_TTL),
+            open: Mutex::new(HashMap::new()),
+        }
+    }
+
+    /// The registry this process would use, `SESSION_TTL_MINUTES` included.
+    #[must_use]
+    pub fn from_env() -> Self {
+        Self::resolve(&Env::process())
+    }
+
+    /// The same, from configuration that was collected rather than read.
+    #[must_use]
+    pub fn resolve(env: &Env) -> Self {
+        Self::new(
+            env.number("SESSION_TTL_MINUTES")
+                .map_or(DEFAULT_TTL, Duration::from_mins),
+        )
+    }
+
+    /// How long an idle session lasts.
+    #[must_use]
+    pub fn ttl(&self) -> Duration {
+        self.ttl
+    }
+
+    /// Open a session, settling whatever the proof cache already knows.
+    ///
+    /// `stale` names properties whose source has changed since they were written
+    /// down. They are reported rather than registered: proving a property against
+    /// code it no longer describes produces a true theorem about nothing.
+    pub fn open(
+        &self,
+        cache: &ProofCache,
+        specs: Vec<PropertySpec>,
+        stale: Vec<String>,
+    ) -> Arc<Mutex<Session>> {
+        self.open_as(Uuid::new_v4().simple().to_string(), cache, specs, stale)
+    }
+
+    /// Open a session on a Lean spec, with one property per `def … : Prop` in it.
+    ///
+    /// Lean evaluates the inputs of each function the spec compares, and
+    /// searches each property for a counterexample, unless the cache already
+    /// holds the answer.
+    ///
+    /// # Errors
+    ///
+    /// [`CompareError::NoMathlib`] when the spec imports Mathlib and it is not installed,
+    /// [`CompareError::Rejected`] when Lean rejects the spec even after `import Mathlib`,
+    /// [`CompareError::Evaluation`] when Lean did not print the spec's answers, and
+    /// [`CompareError::Unrun`] when formal could not run Lean.
+    pub fn open_spec<V: Verifier>(
+        &self,
+        verifier: &V,
+        cache: &ProofCache,
+        spec: LeanSpec,
+    ) -> Result<Arc<Mutex<Session>>, CompareError> {
+        if let Some(module) = verifier.missing_import(&spec.source) {
+            return Err(CompareError::NoMathlib(module));
+        }
+        accepted(verifier, cache, &spec)?;
+        let evaluated = evaluate(verifier, cache, &spec)?;
+        let mut walked = explore(verifier, cache, &spec);
+        let falsified = std::mem::take(&mut walked.refuted);
+        let Found {
+            refuted: searched,
+            vacuous,
+        } = search(verifier, cache, &spec);
+        let searched: Vec<Refutation> = searched
+            .into_iter()
+            .filter(|found| falsified.iter().all(|known| known.id != found.id))
+            .collect();
+        let refuted: Vec<Refutation> = falsified.into_iter().chain(searched).collect();
+        let vacuous: Vec<String> = vacuous
+            .into_iter()
+            .filter(|id| refuted.iter().all(|known| known.id != *id))
+            .filter(|id| walked.bounded.iter().all(|held| held.id != *id))
+            .collect();
+        let (not_inductive, inductive_together) =
+            induct(verifier, cache, &spec, &walked.bounded, &refuted);
+        let keys = spec
+            .properties
+            .iter()
+            .map(|id| (id.clone(), spec.key(id)))
+            .collect();
+        Ok(self.register(
+            Uuid::new_v4().simple().to_string(),
+            cache,
+            spec.property_specs(),
+            keys,
+            Vec::new(),
+            Some((
+                spec,
+                Checked {
+                    evaluated,
+                    refuted,
+                    vacuous,
+                    not_inductive,
+                    inductive_together,
+                    walked,
+                },
+            )),
+        ))
+    }
+
+    /// The same, under an id chosen by the caller rather than generated.
+    pub fn open_as(
+        &self,
+        id: String,
+        cache: &ProofCache,
+        specs: Vec<PropertySpec>,
+        stale: Vec<String>,
+    ) -> Arc<Mutex<Session>> {
+        let keys = specs
+            .iter()
+            .map(|spec| (spec.id.clone(), spec.cache_key()))
+            .collect();
+        self.register(id, cache, specs, keys, stale, None)
+    }
+
+    fn register(
+        &self,
+        id: String,
+        cache: &ProofCache,
+        specs: Vec<PropertySpec>,
+        keys: HashMap<String, String>,
+        stale: Vec<String>,
+        spec: Option<(LeanSpec, Checked)>,
+    ) -> Arc<Mutex<Session>> {
+        self.evict_expired();
+        let (lean_spec, checked) = spec.map_or_else(
+            || (None, Checked::default()),
+            |(spec, checked)| (Some(spec), checked),
+        );
+        let Checked {
+            evaluated,
+            refuted,
+            vacuous,
+            not_inductive,
+            inductive_together,
+            walked,
+        } = checked;
+
+        let mut session = Session {
+            id,
+            created_at: Instant::now(),
+            keys,
+            specs,
+            verified: HashMap::new(),
+            attempts: HashMap::new(),
+            hits: HashMap::new(),
+            stale,
+            recovered: Vec::new(),
+            lean_spec,
+            evaluated,
+            refuted,
+            vacuous,
+            bounded: walked.bounded,
+            not_inductive,
+            inductive_together,
+            idle: walked.idle,
+            reached: walked.reached,
+            unreached: walked.unreached,
+            stopped: walked.stopped,
+            dead_ends: Vec::new(),
+            symbolic: Vec::new(),
+            learned: Vec::new(),
+            too_few: Vec::new(),
+            too_weak: Vec::new(),
+            lints: Vec::new(),
+        };
+
+        for spec in session.specs.clone() {
+            let Some(key) = session.keys.get(&spec.id) else {
+                continue;
+            };
+            let Some(cached) = cache
+                .load_trusted::<PropertyResult>(key)
+                .filter(|cached| cached.verified)
+            else {
+                continue;
+            };
+            session.verified.insert(spec.id.clone(), cached.lean_code);
+            session.hits.insert(
+                spec.id.clone(),
+                CacheHit {
+                    id: spec.id.clone(),
+                    description: cached.description,
+                    kind: cached.kind,
+                    assumptions: cached.assumptions,
+                },
+            );
+            log(
+                Tag::Cache,
+                &format!("{} cache hit — no proof needed", spec.id),
+            );
+        }
+
+        log(
+            Tag::Session,
+            &format!(
+                "{} opened — {} cached, {} to prove",
+                &session.id[..8.min(session.id.len())],
+                session.cached_ids().len(),
+                session.work_ids().len()
+            ),
+        );
+
+        let id = session.id.clone();
+        let handle = Arc::new(Mutex::new(session));
+        self.registry().insert(id, Arc::clone(&handle));
+        handle
+    }
+
+    /// The session under `id`, if it is still open.
+    #[must_use]
+    pub fn get(&self, id: &str) -> Option<Arc<Mutex<Session>>> {
+        self.evict_expired();
+        self.registry().get(id).map(Arc::clone)
+    }
+
+    /// Close a session, reporting whether there was one to close.
+    pub fn close(&self, id: &str) -> bool {
+        self.registry().remove(id).is_some()
+    }
+
+    /// How many sessions are open.
+    #[must_use]
+    pub fn len(&self) -> usize {
+        self.registry().len()
+    }
+
+    /// Whether nothing is open.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
+    fn registry(&self) -> std::sync::MutexGuard<'_, HashMap<String, Arc<Mutex<Session>>>> {
+        self.open
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    fn evict_expired(&self) {
+        let ttl = self.ttl;
+        self.registry().retain(|_, session| {
+            session
+                .lock()
+                .is_ok_and(|session| session.created_at.elapsed() < ttl)
+        });
+    }
+}
+
+impl Default for Sessions {
+    fn default() -> Self {
+        Self::new(DEFAULT_TTL)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use tempfile::TempDir;
+
+    use super::*;
+
+    const MACHINE: &str = "namespace M\n\ninductive Action where\n  | up\n\nstructure State where\n  n : Nat\n\ndef init : State := ⟨0⟩\n\ndef step (s : State) : Action → State\n  | .up => ⟨s.n + 1⟩\n\ndef a (s : State) : Prop := 0 ≤ s.n\n\ndef b (s : State) : Prop := s.n < 5\n\nend M\n";
+
+    #[derive(Default)]
+    struct Failing {
+        asked: std::sync::atomic::AtomicUsize,
+    }
+
+    impl Verifier for Failing {
+        fn verify(&self, _lean_code: &str, _timeout: Option<Duration>) -> LeanResult {
+            self.asked
+                .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            LeanResult::default()
+        }
+
+        fn verify_batch(
+            &self,
+            _entries: &mut [formal_lean::verifier::BatchEntry],
+            _timeout: Option<Duration>,
+        ) -> Option<Vec<(String, LeanResult)>> {
+            None
+        }
+
+        fn recheck(
+            &self,
+            result: LeanResult,
+            _lean_code: &str,
+            _spec: Option<(&str, &str)>,
+            _timeout: Option<Duration>,
+        ) -> LeanResult {
+            result
+        }
+
+        fn recheck_batch(
+            &self,
+            results: Vec<(String, LeanResult)>,
+            _timeout: Option<Duration>,
+        ) -> Vec<(String, LeanResult)> {
+            results
+        }
+    }
+
+    fn machine(dir: &TempDir) -> (LeanSpec, ProofCache) {
+        let path = dir.path().join("M.lean");
+        std::fs::write(&path, MACHINE).expect("writable");
+        let spec = LeanSpec::load(&path.to_string_lossy()).expect("it loads");
+        let cache = ProofCache::new(dir.path().join("cache"), Duration::from_hours(1), || {
+            Some("Lean".to_string())
+        });
+        (spec, cache)
+    }
+
+    fn table() -> &'static formal_core::hints::Table {
+        formal_core::hints::Table::shipped().expect("the shipped table is valid")
+    }
+
+    #[test]
+    fn the_memory_of_formal_first_reaches_the_next_run_through_the_cache() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let (spec, cache) = machine(&dir);
+        let taken = vec![("7".to_string(), 3), ("5".to_string(), 0)];
+        let failing = Failing::default();
+        let first = Checker::new(&failing, table());
+        first.recall(taken.clone());
+        keep_memory(&first, &cache, &spec);
+        let next = Checker::new(&failing, table());
+        recall_memory(&next, &cache, &spec);
+        assert_eq!(next.memory(), taken);
+    }
+
+    #[test]
+    fn only_a_bound_the_time_limit_cut_leaves_an_invariant_to_the_finite_search() {
+        let id = "M.inv.always";
+        let bounded = [Bound {
+            id: id.to_string(),
+            depth: 1,
+            states: 9,
+        }];
+        let stopped = |stop: Stop| {
+            vec![Stopped {
+                id: id.to_string(),
+                stop,
+            }]
+        };
+        assert!(walked_in_full(&bounded, &[], id));
+        assert!(walked_in_full(&bounded, &stopped(Stop::States(8)), id));
+        assert!(!walked_in_full(
+            &bounded,
+            &stopped(Stop::Time(Duration::from_mins(2))),
+            id
+        ));
+        assert!(!walked_in_full(&[], &[], id));
+    }
+
+    #[test]
+    fn a_stopped_learning_asks_lean_nothing_and_caches_nothing() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let (spec, cache) = machine(&dir);
+        let failing = Failing::default();
+        let checker = Checker::new(&failing, table());
+        checker.stop_learning();
+        let names = ["a", "b"];
+        let learned = learning(
+            &checker,
+            &cache,
+            &spec,
+            &names,
+            &names,
+            &[],
+            LEARNING_BUDGET,
+        );
+        assert_eq!(failing.asked.load(std::sync::atomic::Ordering::Relaxed), 0);
+        assert_eq!(learned.waiting, names);
+        assert_eq!(learned.skipped, Vec::<String>::new());
+        let key = versioned(&spec, "learned Plain", "a b");
+        assert!(cache.load::<Remembered<Vec<String>>>(&key).is_none());
+    }
+
+    #[test]
+    fn a_learning_past_its_budget_leaves_the_cache_to_the_caller() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let (spec, cache) = machine(&dir);
+        let failing = Failing::default();
+        let checker = Checker::new(&failing, table());
+        let names = ["a", "b"];
+        let learned = learning(&checker, &cache, &spec, &names, &names, &[], Duration::ZERO);
+        assert_eq!(learned.skipped.len(), 6, "{:?}", learned.skipped);
+        for key in &learned.skipped {
+            assert!(
+                cache.load::<Remembered<Vec<String>>>(key).is_none(),
+                "{key}"
+            );
+        }
+    }
+}

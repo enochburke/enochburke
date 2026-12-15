@@ -1,0 +1,2544 @@
+//! Tests for sessions — registration, the cache round trip, and the lifetime.
+//!
+//! The property worth guarding hardest is the round trip: a proof accepted in one
+//! session must be a cache hit in the next, and a proof Lean never actually saw
+//! must never become one.
+
+mod support;
+
+use std::{
+    sync::Arc,
+    time::Duration,
+};
+
+use formal_core::{
+    hints::Table,
+    lean_spec::{
+        Advice,
+        LeanSpec,
+    },
+    property::{
+        PropertyResult,
+        PropertySpec,
+    },
+};
+use formal_lean::{
+    run::Captured,
+    verifier::{
+        BatchEntry,
+        LeanError,
+        LeanResult,
+        Pos,
+    },
+};
+use formal_service::{
+    cache::ProofCache,
+    checker::{
+        Checker,
+        Outcome,
+        Verifier,
+    },
+    session::{
+        CompareError,
+        Origin,
+        Session,
+        Sessions,
+        accepted_key,
+        dead_ends,
+    },
+};
+use support::Shared;
+use tempfile::TempDir;
+
+const PROOF: &str = "import Mathlib\ntheorem t : True := by trivial";
+
+fn table() -> &'static Table {
+    Table::shipped().expect("the shipped table is valid")
+}
+
+fn spec(id: &str, formal: &str) -> PropertySpec {
+    PropertySpec {
+        id: id.to_string(),
+        description: "the result is never empty".to_string(),
+        kind: "bound".to_string(),
+        function: "f".to_string(),
+        function_code: "def f(x): return x".to_string(),
+        formal: formal.to_string(),
+        preconditions: vec!["n > 0".to_string()],
+        assumptions: vec!["strings modelled as List Char".to_string()],
+    }
+}
+
+fn specs() -> Vec<PropertySpec> {
+    vec![
+        spec("p1", "forall x, f x = x"),
+        spec("p2", "forall x, f x >= 0"),
+    ]
+}
+
+fn proofs(ids: &[&str]) -> Vec<(String, String)> {
+    ids.iter()
+        .map(|id| ((*id).to_string(), PROOF.to_string()))
+        .collect()
+}
+
+/// Answers as told, and remembers how often it was asked.
+#[derive(Default)]
+struct Fake {
+    result: Option<LeanResult>,
+    answers: Vec<(String, LeanResult)>,
+    without_mathlib: bool,
+    computed: Option<Captured>,
+    programs: Shared<Vec<String>>,
+    told: Shared<Vec<(String, Duration)>>,
+    calls: Shared<usize>,
+    seen: Shared<Vec<String>>,
+}
+
+impl Fake {
+    fn accepting() -> Self {
+        Self {
+            result: Some(LeanResult {
+                success: true,
+                output: "ok".to_string(),
+                errors: Vec::new(),
+                ..LeanResult::default()
+            }),
+            ..Self::default()
+        }
+    }
+
+    fn rejecting() -> Self {
+        Self {
+            result: Some(LeanResult {
+                success: false,
+                output: "noise".to_string(),
+                errors: vec![LeanError {
+                    severity: "error".to_string(),
+                    data: "unsolved goals".to_string(),
+                    ..LeanError::default()
+                }],
+                ..LeanResult::default()
+            }),
+            ..Self::default()
+        }
+    }
+}
+
+impl Verifier for Fake {
+    fn recheck(
+        &self,
+        result: LeanResult,
+        _lean_code: &str,
+        _spec: Option<(&str, &str)>,
+        _timeout: Option<Duration>,
+    ) -> LeanResult {
+        result
+    }
+
+    fn recheck_batch(
+        &self,
+        results: Vec<(String, LeanResult)>,
+        _timeout: Option<Duration>,
+    ) -> Vec<(String, LeanResult)> {
+        results
+    }
+
+    fn verify(&self, lean_code: &str, _timeout: Option<Duration>) -> LeanResult {
+        *self.calls.lock() += 1;
+        self.seen.lock().push(lean_code.to_string());
+        let answered = self.answers.iter().find(|(code, _)| code == lean_code);
+        answered.map_or_else(
+            || self.result.clone().unwrap_or_default(),
+            |(_, result)| result.clone(),
+        )
+    }
+
+    fn compute(
+        &self,
+        program: &str,
+        input: &str,
+        timeout: Duration,
+        _stop: &dyn Fn() -> bool,
+    ) -> Option<Captured> {
+        self.programs.lock().push(program.to_string());
+        self.told.lock().push((input.to_string(), timeout));
+        self.computed.clone()
+    }
+
+    fn missing_import(&self, lean_code: &str) -> Option<String> {
+        let imports = lean_code
+            .lines()
+            .any(|line| line.trim() == "import Mathlib");
+        (self.without_mathlib && imports).then(|| "Mathlib".to_string())
+    }
+
+    fn verify_batch(
+        &self,
+        entries: &mut [BatchEntry],
+        _timeout: Option<Duration>,
+    ) -> Option<Vec<(String, LeanResult)>> {
+        *self.calls.lock() += 1;
+        self.seen
+            .lock()
+            .extend(entries.iter().map(|entry| entry.lean_code.clone()));
+        let result = self.result.clone().unwrap_or_default();
+        Some(
+            entries
+                .iter()
+                .map(|entry| (entry.key.clone(), result.clone()))
+                .collect(),
+        )
+    }
+}
+
+fn cache(dir: &TempDir) -> ProofCache {
+    ProofCache::new(
+        dir.path().join("cache"),
+        Duration::from_hours(24 * 7),
+        || Some("Lean".to_string()),
+    )
+}
+
+mod opening {
+    use super::*;
+
+    #[test]
+    fn everything_is_work_when_the_cache_is_empty() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let sessions = Sessions::default();
+        let session = sessions.open(&cache(&dir), specs(), Vec::new());
+        let session = session.lock().expect("a fresh session");
+        assert_eq!(session.work_ids(), ["p1", "p2"]);
+        assert_eq!(session.cached_ids(), Vec::<&str>::new());
+        assert!(!session.complete());
+    }
+
+    #[test]
+    fn distinct_properties_get_distinct_keys() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let session = Sessions::default().open(&cache(&dir), specs(), Vec::new());
+        let session = session.lock().expect("a fresh session");
+        assert_ne!(session.keys["p1"], session.keys["p2"]);
+    }
+
+    #[test]
+    fn a_stale_property_is_reported_and_never_registered() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let session = Sessions::default().open(&cache(&dir), specs(), vec!["p3".to_string()]);
+        let session = session.lock().expect("a fresh session");
+        assert_eq!(session.stale, ["p3"]);
+        assert!(
+            !session.complete(),
+            "a stale property is unfinished business"
+        );
+        assert!(!session.work_ids().contains(&"p3"));
+    }
+
+    #[test]
+    fn the_session_is_retrievable_and_an_unknown_one_is_not() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let sessions = Sessions::default();
+        let opened = sessions.open(&cache(&dir), specs(), Vec::new());
+        let id = opened.lock().expect("a fresh session").id.clone();
+        assert!(sessions.get(&id).is_some());
+        assert!(sessions.get("nothing").is_none());
+    }
+}
+
+mod checking {
+    use super::*;
+
+    #[test]
+    fn a_verified_proof_settles_the_property() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let fake = Fake::accepting();
+        let sessions = Sessions::default();
+        let session = sessions.open(&cache(&dir), specs(), Vec::new());
+        let mut session = session.lock().expect("a fresh session");
+        let outcomes = session
+            .check(
+                &Checker::new(&fake, table()),
+                &cache(&dir),
+                &proofs(&["p1"]),
+            )
+            .expect("p1 is registered");
+        assert_eq!(outcomes.len(), 1);
+        assert!(outcomes[0].verified());
+        assert_eq!(session.work_ids(), ["p2"]);
+        assert_eq!(session.origin("p1"), Origin::Submitted);
+    }
+
+    #[test]
+    fn a_failed_proof_stays_outstanding() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let fake = Fake::rejecting();
+        let session = Sessions::default().open(&cache(&dir), specs(), Vec::new());
+        let mut session = session.lock().expect("a fresh session");
+        session
+            .check(
+                &Checker::new(&fake, table()),
+                &cache(&dir),
+                &proofs(&["p1"]),
+            )
+            .expect("p1 is registered");
+        assert_eq!(session.work_ids(), ["p1", "p2"]);
+    }
+
+    #[test]
+    fn an_unregistered_id_is_rejected_before_lean_is_paid_for() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let fake = Fake::accepting();
+        let session = Sessions::default().open(&cache(&dir), specs(), Vec::new());
+        let mut session = session.lock().expect("a fresh session");
+        let error = session
+            .check(
+                &Checker::new(&fake, table()),
+                &cache(&dir),
+                &proofs(&["nope", "also"]),
+            )
+            .expect_err("neither is registered");
+        assert_eq!(
+            error.to_string(),
+            "Not registered in this session: also, nope"
+        );
+        assert_eq!(*fake.calls.lock(), 0);
+    }
+
+    #[test]
+    fn a_settled_property_is_not_rechecked() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let fake = Fake::accepting();
+        let checker = Checker::new(&fake, table());
+        let cache = cache(&dir);
+        let session = Sessions::default().open(&cache, specs(), Vec::new());
+        let mut session = session.lock().expect("a fresh session");
+
+        session
+            .check(&checker, &cache, &proofs(&["p1"]))
+            .expect("p1 is registered");
+        let after_first = *fake.calls.lock();
+        let again = session
+            .check(&checker, &cache, &proofs(&["p1"]))
+            .expect("p1 is registered");
+
+        assert!(again.is_empty(), "nothing was left to check");
+        assert_eq!(
+            *fake.calls.lock(),
+            after_first,
+            "and so Lean was not asked again"
+        );
+    }
+
+    #[test]
+    fn nothing_to_check_runs_no_lean() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let fake = Fake::accepting();
+        let cache = cache(&dir);
+        let session = Sessions::default().open(&cache, specs(), Vec::new());
+        let mut session = session.lock().expect("a fresh session");
+        let outcomes = session
+            .check(&Checker::new(&fake, table()), &cache, &[])
+            .expect("nothing is unregistered");
+        assert_eq!(outcomes, []);
+        assert_eq!(*fake.calls.lock(), 0);
+    }
+
+    #[test]
+    fn attempts_are_counted_per_property() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let fake = Fake::rejecting();
+        let checker = Checker::new(&fake, table());
+        let cache = cache(&dir);
+        let session = Sessions::default().open(&cache, specs(), Vec::new());
+        let mut session = session.lock().expect("a fresh session");
+
+        for _ in 0..3 {
+            session
+                .check(&checker, &cache, &proofs(&["p1"]))
+                .expect("p1 is registered");
+        }
+        session
+            .check(&checker, &cache, &proofs(&["p2"]))
+            .expect("p2 is registered");
+
+        assert_eq!(session.attempts["p1"], 3);
+        assert_eq!(session.attempts["p2"], 1);
+    }
+}
+
+mod cache_round_trip {
+    use super::*;
+
+    #[test]
+    fn a_proof_accepted_now_is_a_cache_hit_next_time() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let fake = Fake::accepting();
+        let sessions = Sessions::default();
+
+        let first = sessions.open(&cache, specs(), Vec::new());
+        first
+            .lock()
+            .expect("a fresh session")
+            .check(&Checker::new(&fake, table()), &cache, &proofs(&["p1"]))
+            .expect("p1 is registered");
+
+        let second = sessions.open(&cache, specs(), Vec::new());
+        let second = second.lock().expect("a fresh session");
+        assert_eq!(second.cached_ids(), ["p1"]);
+        assert_eq!(second.work_ids(), ["p2"]);
+        assert_eq!(second.origin("p1"), Origin::Cache);
+    }
+
+    #[test]
+    fn a_proof_cached_before_the_second_check_is_work_again() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let fake = Fake::accepting();
+        let sessions = Sessions::default();
+
+        let first = sessions.open(&cache, specs(), Vec::new());
+        first
+            .lock()
+            .expect("a fresh session")
+            .check(&Checker::new(&fake, table()), &cache, &proofs(&["p1"]))
+            .expect("p1 is registered");
+        for entry in std::fs::read_dir(dir.path().join("cache")).expect("the cache was written") {
+            let path = entry.expect("readable").path();
+            let mut saved: serde_json::Value =
+                serde_json::from_str(&std::fs::read_to_string(&path).expect("readable"))
+                    .expect("an entry is JSON");
+            saved
+                .as_object_mut()
+                .expect("an entry is an object")
+                .remove("trusted");
+            std::fs::write(&path, saved.to_string()).expect("writable");
+        }
+
+        let second = sessions.open(&cache, specs(), Vec::new());
+        let second = second.lock().expect("a fresh session");
+        assert_eq!(second.cached_ids(), Vec::<&str>::new());
+        assert_eq!(second.work_ids(), ["p1", "p2"]);
+    }
+
+    #[test]
+    fn a_hit_carries_the_modelling_the_proof_was_accepted_under() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let fake = Fake::accepting();
+        let sessions = Sessions::default();
+
+        let first = sessions.open(&cache, specs(), Vec::new());
+        first
+            .lock()
+            .expect("a fresh session")
+            .check(&Checker::new(&fake, table()), &cache, &proofs(&["p1"]))
+            .expect("p1 is registered");
+
+        let second = sessions.open(&cache, specs(), Vec::new());
+        let hit = second.lock().expect("a fresh session").hits["p1"].clone();
+        assert_eq!(hit.kind, "bound");
+        assert_eq!(hit.description, "the result is never empty");
+        assert_eq!(hit.assumptions, ["strings modelled as List Char"]);
+    }
+
+    #[test]
+    fn a_failure_is_never_cached() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let sessions = Sessions::default();
+
+        let rejecting = Fake::rejecting();
+        let first = sessions.open(&cache, specs(), Vec::new());
+        first
+            .lock()
+            .expect("a fresh session")
+            .check(&Checker::new(&rejecting, table()), &cache, &proofs(&["p1"]))
+            .expect("p1 is registered");
+
+        let second = sessions.open(&cache, specs(), Vec::new());
+        assert_eq!(
+            second.lock().expect("a fresh session").cached_ids(),
+            Vec::<&str>::new()
+        );
+    }
+
+    #[test]
+    fn retries_are_recorded_on_the_cached_result() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let sessions = Sessions::default();
+        let session = sessions.open(&cache, specs(), Vec::new());
+        let key = session.lock().expect("a fresh session").keys["p1"].clone();
+
+        let rejecting = Fake::rejecting();
+        let accepting = Fake::accepting();
+        {
+            let mut held = session.lock().expect("a fresh session");
+            held.check(&Checker::new(&rejecting, table()), &cache, &proofs(&["p1"]))
+                .expect("p1 is registered");
+            held.check(&Checker::new(&rejecting, table()), &cache, &proofs(&["p1"]))
+                .expect("p1 is registered");
+            held.check(&Checker::new(&accepting, table()), &cache, &proofs(&["p1"]))
+                .expect("p1 is registered");
+        }
+
+        let entry = cache
+            .load::<PropertyResult>(&key)
+            .expect("the third attempt was cached");
+        assert_eq!(entry.retries, 2);
+        assert_eq!(entry.status, "verified");
+        assert_eq!(entry.preconditions, ["n > 0"]);
+    }
+
+    #[test]
+    fn a_verdict_lean_never_produced_is_not_cached() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let sessions = Sessions::default();
+
+        // A proof with a sorry in it: accepted by this verifier, but never cacheable.
+        let fake = Fake::accepting();
+        let session = sessions.open(&cache, specs(), Vec::new());
+        let key = session.lock().expect("a fresh session").keys["p1"].clone();
+        let holed = vec![("p1".to_string(), "theorem t : True := by sorry".to_string())];
+        let outcomes = session
+            .lock()
+            .expect("a fresh session")
+            .check(&Checker::new(&fake, table()), &cache, &holed)
+            .expect("p1 is registered");
+
+        assert!(
+            outcomes[0].verified(),
+            "the session still reports what it was told"
+        );
+        assert_eq!(
+            cache.load::<PropertyResult>(&key),
+            None,
+            "but nothing durable was written"
+        );
+    }
+}
+
+mod lifetime {
+    use super::*;
+
+    #[test]
+    fn closing_removes_the_session_and_saying_so_twice_is_honest() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let sessions = Sessions::default();
+        let session = sessions.open(&cache(&dir), specs(), Vec::new());
+        let id = session.lock().expect("a fresh session").id.clone();
+
+        assert!(sessions.close(&id));
+        assert!(!sessions.close(&id));
+        assert!(sessions.get(&id).is_none());
+    }
+
+    #[test]
+    fn an_expired_session_is_evicted() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let sessions = Sessions::new(Duration::from_secs(0));
+        let session = sessions.open(&cache(&dir), specs(), Vec::new());
+        let id = session.lock().expect("a fresh session").id.clone();
+        assert_eq!(
+            sessions.ttl(),
+            Duration::from_mins(1),
+            "a floor stops a zero from expiring everything instantly"
+        );
+        assert!(sessions.get(&id).is_some());
+    }
+
+    #[test]
+    fn a_session_past_its_lifetime_is_gone() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let sessions = Sessions::new(Duration::from_mins(1));
+        let session = sessions.open(&cache(&dir), specs(), Vec::new());
+        let id = session.lock().expect("a fresh session").id.clone();
+
+        session.lock().expect("a fresh session").created_at -= Duration::from_mins(2);
+        assert!(sessions.get(&id).is_none());
+        assert!(sessions.is_empty());
+    }
+
+    #[test]
+    fn a_fresh_session_survives_the_sweep() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let sessions = Sessions::new(Duration::from_hours(1));
+        let first = sessions.open(&cache(&dir), specs(), Vec::new());
+        let id = first.lock().expect("a fresh session").id.clone();
+        sessions.open(&cache(&dir), specs(), Vec::new());
+        assert!(sessions.get(&id).is_some());
+        assert_eq!(sessions.len(), 2);
+    }
+
+    #[test]
+    fn two_sessions_do_not_share_an_id() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let sessions = Sessions::default();
+        let first = sessions.open(&cache(&dir), specs(), Vec::new());
+        let second = sessions.open(&cache(&dir), specs(), Vec::new());
+        assert_ne!(
+            first.lock().expect("a fresh session").id,
+            second.lock().expect("a fresh session").id
+        );
+    }
+
+    #[test]
+    fn a_handle_taken_before_closing_still_works() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let sessions = Sessions::default();
+        let session = sessions.open(&cache(&dir), specs(), Vec::new());
+        let id = session.lock().expect("a fresh session").id.clone();
+        let held = sessions.get(&id).expect("it is open");
+
+        sessions.close(&id);
+
+        assert_eq!(
+            Arc::strong_count(&held),
+            2,
+            "the registry let go, the holder did not"
+        );
+        assert_eq!(held.lock().expect("still usable").work_ids(), ["p1", "p2"]);
+    }
+}
+
+mod configuration {
+    use formal_lean::env::Env;
+
+    use super::*;
+
+    #[test]
+    fn a_stated_lifetime_is_what_a_session_gets() {
+        let sessions = Sessions::resolve(&Env::from_pairs([("SESSION_TTL_MINUTES", "5")]));
+        assert_eq!(sessions.ttl(), Duration::from_mins(5));
+    }
+
+    #[test]
+    fn a_lifetime_below_the_floor_is_raised_to_it() {
+        let sessions = Sessions::resolve(&Env::from_pairs([("SESSION_TTL_MINUTES", "0")]));
+        assert_eq!(sessions.ttl(), Duration::from_mins(1));
+    }
+
+    #[test]
+    fn a_lifetime_that_is_not_a_number_leaves_the_default() {
+        let sessions = Sessions::resolve(&Env::from_pairs([("SESSION_TTL_MINUTES", "soon")]));
+        assert_eq!(sessions.ttl(), Duration::from_hours(1));
+    }
+}
+
+mod origins {
+    use super::*;
+
+    #[test]
+    fn the_wire_spelling_is_what_the_guide_promises() {
+        assert_eq!(Origin::Cache.as_str(), "cache");
+        assert_eq!(Origin::Recovered.as_str(), "recovered");
+        assert_eq!(Origin::Submitted.as_str(), "submitted");
+    }
+
+    #[test]
+    fn an_unproved_property_reads_as_submitted() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let session = Sessions::default().open(&cache(&dir), specs(), Vec::new());
+        assert_eq!(
+            session.lock().expect("a fresh session").origin("p1"),
+            Origin::Submitted
+        );
+    }
+}
+
+mod on_a_lean_spec {
+    use std::fs;
+
+    use super::*;
+
+    const SPEC: &str = include_str!("../../../tests/fixtures/lean_spec/Demo.lean");
+
+    const PROOF: &str = "import Mathlib\n\nnamespace Demo\n\ntheorem double_even.holds : double_even := by\n  intro n\n  omega\n\nend Demo\n";
+
+    fn lean_spec(dir: &TempDir, text: &str) -> LeanSpec {
+        let path = dir.path().join("Demo.lean");
+        fs::write(&path, text).expect("the spec is written");
+        LeanSpec::load(path.to_str().expect("the path is text")).expect("the spec loads")
+    }
+
+    fn proof() -> Vec<(String, String)> {
+        vec![("Demo.double_even".to_string(), PROOF.to_string())]
+    }
+
+    fn rejecting_at(line: u32) -> Fake {
+        Fake {
+            result: Some(LeanResult {
+                success: false,
+                output: String::new(),
+                errors: vec![LeanError {
+                    severity: "error".to_string(),
+                    data: "omega could not prove the goal".to_string(),
+                    pos: Some(Pos {
+                        line: Some(line),
+                        column: Some(2),
+                    }),
+                    ..LeanError::default()
+                }],
+                ..LeanResult::default()
+            }),
+            ..Fake::default()
+        }
+    }
+
+    #[test]
+    fn a_spec_lean_rejects_opens_no_session() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let opened =
+            Sessions::default().open_spec(&Fake::rejecting(), &cache(&dir), lean_spec(&dir, SPEC));
+        assert!(
+            matches!(opened, Err(CompareError::Rejected(_))),
+            "{:?}",
+            opened.err()
+        );
+    }
+
+    fn unknown(what: &str) -> LeanResult {
+        LeanResult {
+            success: false,
+            errors: vec![LeanError {
+                severity: "error".to_string(),
+                data: format!("unknown identifier '{what}'"),
+                ..LeanError::default()
+            }],
+            ..LeanResult::default()
+        }
+    }
+
+    fn needing_mathlib(dir: &TempDir, with_mathlib: LeanResult) -> Fake {
+        let source = lean_spec(dir, SPEC).source;
+        Fake {
+            answers: vec![
+                (source.clone(), unknown("ℝ")),
+                (format!("import Mathlib\n{source}"), with_mathlib),
+            ],
+            ..Fake::accepting()
+        }
+    }
+
+    #[test]
+    fn a_spec_that_compiles_once_a_proof_imports_mathlib_opens_and_is_remembered() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let fake = needing_mathlib(&dir, Fake::accepting().result.expect("an answer"));
+        for _ in 0..2 {
+            Sessions::default()
+                .open_spec(&fake, &cache, lean_spec(&dir, SPEC))
+                .expect("a proof can import Mathlib");
+        }
+        let source = lean_spec(&dir, SPEC).source;
+        let alone = fake
+            .seen
+            .lock()
+            .iter()
+            .filter(|code| **code == source)
+            .count();
+        assert_eq!(alone, 1);
+    }
+
+    #[test]
+    fn a_spec_whose_run_with_mathlib_gives_no_verdict_opens() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let fake = needing_mathlib(&dir, LeanResult::default());
+        let opened = Sessions::default().open_spec(&fake, &cache(&dir), lean_spec(&dir, SPEC));
+        assert!(opened.is_ok(), "{:?}", opened.err());
+    }
+
+    #[test]
+    fn without_mathlib_a_spec_lean_rejects_is_refused_at_once() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let fake = Fake {
+            without_mathlib: true,
+            ..needing_mathlib(&dir, Fake::accepting().result.expect("an answer"))
+        };
+        let opened = Sessions::default().open_spec(&fake, &cache(&dir), lean_spec(&dir, SPEC));
+        assert!(
+            matches!(opened, Err(CompareError::Rejected(_))),
+            "{:?}",
+            opened.err()
+        );
+        let tried = fake
+            .seen
+            .lock()
+            .iter()
+            .any(|code| code.starts_with("import Mathlib\n"));
+        assert!(!tried);
+    }
+
+    #[test]
+    fn a_spec_lean_accepted_once_is_not_checked_alone_again() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let fake = Fake::accepting();
+        let source = lean_spec(&dir, SPEC).source;
+        for _ in 0..2 {
+            Sessions::default()
+                .open_spec(&fake, &cache, lean_spec(&dir, SPEC))
+                .expect("Lean accepts the spec");
+        }
+        let alone = fake
+            .seen
+            .lock()
+            .iter()
+            .filter(|code| **code == source)
+            .count();
+        assert_eq!(alone, 1);
+    }
+
+    #[test]
+    fn every_property_of_the_spec_is_work() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let session = Sessions::default()
+            .open_spec(&Fake::default(), &cache(&dir), lean_spec(&dir, SPEC))
+            .expect("Lean evaluates the spec");
+        let session = session.lock().expect("a fresh session");
+        assert_eq!(session.work_ids(), ["Demo.double_even", "Demo.double_mono"]);
+    }
+
+    #[test]
+    fn lean_sees_the_proof_after_the_spec_and_held_to_its_statement() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let fake = Fake::accepting();
+        let session = Sessions::default()
+            .open_spec(&Fake::default(), &cache, lean_spec(&dir, SPEC))
+            .expect("Lean evaluates the spec");
+        session
+            .lock()
+            .expect("a fresh session")
+            .check(&Checker::new(&fake, table()), &cache, &proof())
+            .expect("the property is registered");
+
+        let seen = fake.seen.lock();
+        let code = seen.first().expect("Lean was asked");
+        assert!(
+            code.starts_with("import Mathlib\nnamespace Demo\n"),
+            "{code}"
+        );
+        assert!(
+            code.ends_with("\n#formal_holds \"Demo.double_even\"\n"),
+            "{code}"
+        );
+    }
+
+    fn proving(dir: &TempDir, cache: &ProofCache, fake: &Fake) -> Vec<String> {
+        let session = Sessions::default()
+            .open_spec(&Fake::default(), cache, lean_spec(dir, SPEC))
+            .expect("Lean evaluates the spec");
+        let mut session = session.lock().expect("a fresh session");
+        session
+            .prove(
+                &Checker::new(fake, table()),
+                cache,
+                &["Demo.double_even".to_string()],
+            )
+            .into_iter()
+            .map(|outcome| outcome.id)
+            .collect()
+    }
+
+    #[test]
+    fn a_property_the_tactics_prove_is_recovered() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let fake = Fake::accepting();
+        assert_eq!(proving(&dir, &cache, &fake), ["Demo.double_even"]);
+        let session = Sessions::default()
+            .open_spec(&Fake::default(), &cache, lean_spec(&dir, SPEC))
+            .expect("Lean evaluates the spec");
+        let session = session.lock().expect("a fresh session");
+        assert_eq!(session.origin("Demo.double_even"), Origin::Cache);
+    }
+
+    #[test]
+    fn the_attempt_on_a_core_spec_opens_with_its_definitions_and_holds_no_mathlib_tactic() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let fake = rejecting_at(5);
+        proving(&dir, &cache(&dir), &fake);
+        let seen = fake.seen.lock();
+        let code = seen.first().expect("Lean was asked");
+        assert!(code.contains("simp only [Demo.double,"), "{code}");
+        assert!(!code.contains("linarith"), "{code}");
+    }
+
+    fn attempt_line(dir: &TempDir) -> u32 {
+        let index = lean_spec(dir, SPEC)
+            .compose(
+                "Demo.double_even",
+                "theorem Demo.double_even.holds : Demo.double_even := by\n  sorry\n",
+            )
+            .lean_code
+            .split('\n')
+            .position(|line| line.starts_with("theorem Demo.double_even.holds"))
+            .expect("the attempt is in the file");
+        u32::try_from(index + 1).expect("a small file")
+    }
+
+    #[test]
+    fn a_property_lean_answered_no_to_is_not_tried_again() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let fake = rejecting_at(attempt_line(&dir));
+        assert_eq!(proving(&dir, &cache, &fake), Vec::<String>::new());
+        assert_eq!(proving(&dir, &cache, &fake), Vec::<String>::new());
+        assert_eq!(*fake.calls.lock(), 1);
+    }
+
+    #[test]
+    fn an_error_outside_the_attempt_is_tried_again() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let fake = rejecting_at(1);
+        proving(&dir, &cache, &fake);
+        proving(&dir, &cache, &fake);
+        assert_eq!(*fake.calls.lock(), 2);
+    }
+
+    #[test]
+    fn a_property_lean_gave_no_answer_on_is_tried_again() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let fake = Fake::default();
+        proving(&dir, &cache, &fake);
+        proving(&dir, &cache, &fake);
+        assert_eq!(*fake.calls.lock(), 2);
+    }
+
+    #[test]
+    fn an_error_in_the_proof_names_the_proof_line() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let spec = lean_spec(&dir, SPEC);
+        let omega = spec
+            .compose("Demo.double_even", PROOF)
+            .lean_code
+            .split('\n')
+            .position(|line| line == "  omega")
+            .expect("the proof is in the file");
+        let fake = rejecting_at(u32::try_from(omega + 1).expect("it fits"));
+        let session = Sessions::default()
+            .open_spec(&Fake::default(), &cache, spec)
+            .expect("Lean evaluates the spec");
+        let outcomes = session
+            .lock()
+            .expect("a fresh session")
+            .check(&Checker::new(&fake, table()), &cache, &proof())
+            .expect("the property is registered");
+        let outcome = outcomes.first().expect("one outcome");
+        assert_eq!((outcome.line, outcome.col), (Some(7), Some(2)));
+    }
+
+    #[test]
+    fn an_error_in_the_spec_names_no_line() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let fake = rejecting_at(3);
+        let session = Sessions::default()
+            .open_spec(&Fake::default(), &cache, lean_spec(&dir, SPEC))
+            .expect("Lean evaluates the spec");
+        let outcomes = session
+            .lock()
+            .expect("a fresh session")
+            .check(&Checker::new(&fake, table()), &cache, &proof())
+            .expect("the property is registered");
+        let outcome = outcomes.first().expect("one outcome");
+        assert_eq!((outcome.line, outcome.col), (None, None));
+    }
+
+    #[test]
+    fn a_proof_stays_cached_until_the_spec_changes() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let fake = Fake::accepting();
+        let sessions = Sessions::default();
+        sessions
+            .open_spec(&Fake::default(), &cache, lean_spec(&dir, SPEC))
+            .expect("Lean evaluates the spec")
+            .lock()
+            .expect("a fresh session")
+            .check(&Checker::new(&fake, table()), &cache, &proof())
+            .expect("the property is registered");
+
+        let same = sessions
+            .open_spec(&Fake::default(), &cache, lean_spec(&dir, SPEC))
+            .expect("Lean evaluates the spec");
+        assert_eq!(
+            same.lock().expect("a fresh session").cached_ids(),
+            ["Demo.double_even"]
+        );
+        let edited = sessions
+            .open_spec(
+                &Fake::default(),
+                &cache,
+                lean_spec(&dir, &SPEC.replace("n + n", "2 * n")),
+            )
+            .expect("Lean evaluates the spec");
+        assert_eq!(
+            edited.lock().expect("a fresh session").cached_ids(),
+            Vec::<&str>::new()
+        );
+    }
+}
+
+mod comparing {
+    use std::fs;
+
+    use formal_service::session::CompareError;
+    use serde_json::{
+        Value,
+        json,
+    };
+
+    use super::*;
+
+    const SPEC: &str = "namespace Demo\n\n/-- code: src/double.rs double -/\ndef double (n : Nat) : Nat := n + n\n\ndef double.inputs : List Nat := [0, 1, 2]\n\ndef double_even : Prop := ∀ n, double n % 2 = 0\n\nend Demo\n";
+
+    fn lean_spec(dir: &TempDir) -> LeanSpec {
+        let path = dir.path().join("Demo.lean");
+        fs::write(&path, SPEC).expect("the spec is written");
+        LeanSpec::load(path.to_str().expect("the path is text")).expect("the spec loads")
+    }
+
+    fn printing(data: &str) -> Fake {
+        Fake {
+            result: Some(LeanResult {
+                success: true,
+                output: json!({ "severity": "information", "data": data }).to_string(),
+                errors: Vec::new(),
+                ..LeanResult::default()
+            }),
+            ..Fake::default()
+        }
+    }
+
+    fn evaluating() -> Fake {
+        printing("formal-compare Demo.double [[0,0],[1,2],[2,4]]\n")
+    }
+
+    fn answers(code: &[Value]) -> Vec<(String, Vec<Value>)> {
+        vec![("Demo.double".to_string(), code.to_vec())]
+    }
+
+    #[test]
+    fn a_session_on_a_spec_that_compares_holds_the_inputs_lean_printed() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let fake = evaluating();
+        let session = Sessions::default()
+            .open_spec(&fake, &cache(&dir), lean_spec(&dir))
+            .expect("Lean evaluates the spec");
+        let session = session.lock().expect("a fresh session");
+        assert_eq!(session.evaluated.len(), 1);
+        assert_eq!(session.evaluated[0].inputs, [json!(0), json!(1), json!(2)]);
+        let seen = fake.seen.lock();
+        assert!(
+            seen.iter()
+                .any(|code| code.contains("#eval IO.println (\"formal-compare Demo.double \"")),
+            "{seen:?}"
+        );
+    }
+
+    fn weighing(dir: &TempDir, weak: Option<(&str, &str)>) -> Session {
+        let cache = cache(dir);
+        let session = Sessions::default()
+            .open_spec(&evaluating(), &cache, lean_spec(dir))
+            .expect("Lean evaluates the spec");
+        let mut session = session.lock().expect("a fresh session").clone();
+        let spec = lean_spec(dir);
+        let mutation = spec.mutation(&spec.mutable());
+        let printed = [
+            "formal-mutant Demo.double\u{1f}0\u{1f}`-` for `+`\u{1f}[0,0,0]",
+            "formal-mutant Demo.double\u{1f}1\u{1f}`n` for `n + n`\u{1f}[0,2,4]",
+            "formal-lint Demo.double\u{1f}Nat subtraction stops at 0",
+        ]
+        .map(|data| json!({ "severity": "information", "data": data }).to_string())
+        .join("\n");
+        let search = spec.weak_search(&[("Demo.double", 0)], &["Demo.double_even"]);
+        let line = search.lines[0].1;
+        let fake = Fake {
+            answers: vec![
+                (
+                    mutation,
+                    LeanResult {
+                        success: true,
+                        output: printed,
+                        ..LeanResult::default()
+                    },
+                ),
+                (
+                    search.lean_code,
+                    LeanResult {
+                        success: true,
+                        output: weak.map_or_else(String::new, |(severity, data)| {
+                            json!({
+                                "severity": severity,
+                                "data": data,
+                                "pos": { "line": line, "column": 0 },
+                            })
+                            .to_string()
+                        }),
+                        ..LeanResult::default()
+                    },
+                ),
+            ],
+            ..Fake::default()
+        };
+        session.weigh(&fake, &cache);
+        session
+    }
+
+    fn advice(subject: &str, said: &str) -> Advice {
+        Advice {
+            subject: subject.to_string(),
+            said: said.to_string(),
+        }
+    }
+
+    #[test]
+    fn a_mutant_with_the_specs_answers_says_the_inputs_are_too_few() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let session = weighing(&dir, None);
+        assert_eq!(
+            session.too_few,
+            [advice(
+                "Demo.double",
+                "inputs too few: `n` for `n + n` gives the same answers"
+            )]
+        );
+        assert_eq!(
+            session.lints,
+            [advice("Demo.double", "Nat subtraction stops at 0")]
+        );
+    }
+
+    #[test]
+    fn a_property_the_search_passes_with_a_mutant_is_too_weak() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let session = weighing(
+            &dir,
+            Some(("information", "Unable to find a counter-example")),
+        );
+        assert_eq!(
+            session.too_weak,
+            [advice(
+                "Demo.double_even",
+                "too weak: no counterexample when Demo.double uses `-` for `+`"
+            )]
+        );
+    }
+
+    #[test]
+    fn a_property_whose_search_with_a_mutant_errs_is_not_too_weak() {
+        let dir = TempDir::new().expect("a temporary directory");
+        for data in [
+            "Unknown constant `Demo.double_even.formal_weak_0`",
+            "Failed to create a testable instance",
+        ] {
+            let session = weighing(&dir, Some(("error", data)));
+            assert_eq!(session.too_weak, [], "{data}");
+        }
+    }
+
+    #[test]
+    fn the_spec_is_evaluated_once_per_text() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let fake = evaluating();
+        let sessions = Sessions::default();
+        sessions
+            .open_spec(&fake, &cache, lean_spec(&dir))
+            .expect("Lean evaluates the spec");
+        let again = sessions
+            .open_spec(&fake, &cache, lean_spec(&dir))
+            .expect("the cache answers");
+        let evaluations = fake
+            .seen
+            .lock()
+            .iter()
+            .filter(|code| code.contains("formal-compare"))
+            .count();
+        assert_eq!(evaluations, 1);
+        assert_eq!(
+            again.lock().expect("a fresh session").evaluated[0].answers,
+            [json!(0), json!(2), json!(4)]
+        );
+    }
+
+    #[test]
+    fn a_spec_lean_rejects_says_so_though_its_evaluation_fails_too() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let refused =
+            Sessions::default().open_spec(&Fake::rejecting(), &cache(&dir), lean_spec(&dir));
+        assert!(
+            matches!(refused, Err(CompareError::Rejected(_))),
+            "{:?}",
+            refused.map(|_| ())
+        );
+    }
+
+    #[test]
+    fn a_spec_lean_cannot_evaluate_opens_no_session() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let spec = lean_spec(&dir);
+        cache.save(
+            &accepted_key(&spec.key_source()),
+            &json!({ "accepted": true }),
+        );
+        let refused = Sessions::default().open_spec(&Fake::rejecting(), &cache, spec);
+        assert!(
+            matches!(refused, Err(CompareError::Evaluation(ref why)) if why == "unsolved goals"),
+            "{:?}",
+            refused.map(|_| ())
+        );
+        let silent = Sessions::default().open_spec(&printing("nothing"), &cache, lean_spec(&dir));
+        assert!(matches!(silent, Err(CompareError::Evaluation(_))));
+    }
+
+    #[test]
+    fn code_that_answers_what_the_spec_answers_matches_and_other_code_differs() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let session = Sessions::default()
+            .open_spec(&evaluating(), &cache(&dir), lean_spec(&dir))
+            .expect("Lean evaluates the spec");
+        let session = session.lock().expect("a fresh session");
+
+        let same = session
+            .compare(&answers(&[json!(0), json!(2), json!(4)]))
+            .expect("the function is compared");
+        assert_eq!(same.matched, ["Demo.double"]);
+        assert_eq!(same.differed, []);
+
+        let other = session
+            .compare(&answers(&[json!(0), json!(1), json!(4)]))
+            .expect("the function is compared");
+        assert_eq!(other.matched, Vec::<String>::new());
+        let [difference] = other.differed.as_slice() else {
+            panic!("one difference, got {:?}", other.differed);
+        };
+        assert_eq!(
+            (&difference.input, &difference.spec, &difference.code),
+            (&json!(1), &json!(2), &json!(1))
+        );
+    }
+
+    #[test]
+    fn an_unknown_function_or_a_wrong_count_of_answers_is_refused() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let session = Sessions::default()
+            .open_spec(&evaluating(), &cache(&dir), lean_spec(&dir))
+            .expect("Lean evaluates the spec");
+        let session = session.lock().expect("a fresh session");
+
+        let unknown = session.compare(&[
+            ("Demo.triple".to_string(), Vec::new()),
+            ("Demo.double".to_string(), vec![json!(0)]),
+        ]);
+        assert!(
+            matches!(unknown, Err(CompareError::Unknown(ref names)) if names == &["Demo.triple"]),
+            "{unknown:?}"
+        );
+        let short = session.compare(&answers(&[json!(0)]));
+        assert!(
+            matches!(
+                short,
+                Err(CompareError::Count {
+                    answers: 1,
+                    inputs: 3,
+                    ..
+                })
+            ),
+            "{short:?}"
+        );
+    }
+}
+
+mod searching {
+    use std::fs;
+
+    use serde_json::json;
+
+    use super::*;
+
+    const SPEC: &str = "namespace Demo\n\ndef double (n : Nat) : Nat := n + n\n\ndef double_odd : Prop := ∀ n, double n % 2 = 1\n\ndef double_mono : Prop := ∀ a b, a ≤ b → double a ≤ double b\n\nend Demo\n";
+
+    const FOUND: &str = "\n===================\nFound a counter-example!\nn := 0\nissue: 0 = 1 does not hold\n(0 shrinks)\n-------------------";
+
+    fn lean_spec(dir: &TempDir) -> LeanSpec {
+        let path = dir.path().join("Demo.lean");
+        fs::write(&path, SPEC).expect("the spec is written");
+        LeanSpec::load(path.to_str().expect("the path is text")).expect("the spec loads")
+    }
+
+    fn answering(spec: &LeanSpec, said: &[(&str, &str)]) -> Fake {
+        let ids: Vec<&str> = spec.properties.iter().map(String::as_str).collect();
+        let search = spec.search(&ids);
+        let output: Vec<String> = said
+            .iter()
+            .map(|(id, data)| {
+                let line = search
+                    .lines
+                    .iter()
+                    .find(|(searched, _)| searched == id)
+                    .map(|(_, line)| *line)
+                    .expect("the property is searched");
+                json!({ "severity": "error", "data": data, "pos": { "line": line, "column": 0 } })
+                    .to_string()
+            })
+            .collect();
+        Fake {
+            result: Some(LeanResult {
+                success: false,
+                output: output.join("\n"),
+                errors: Vec::new(),
+                ..LeanResult::default()
+            }),
+            ..Fake::default()
+        }
+    }
+
+    const SPLIT: &str =
+        "unsolved goals\ncase left\nn : Nat\n⊢ double n % 2 = 0\n\ncase right\nn : Nat\n⊢ n = 5";
+
+    fn goals_answering(spec: &LeanSpec, said: &[(&str, &str)]) -> Fake {
+        let goals: Vec<&str> = said.iter().map(|(goal, _)| *goal).collect();
+        let search = spec.goal_search(&goals);
+        let output: Vec<String> = said
+            .iter()
+            .zip(&search.lines)
+            .map(|((_, data), (_, line))| {
+                json!({ "severity": "error", "data": data, "pos": { "line": line, "column": 0 } })
+                    .to_string()
+            })
+            .collect();
+        Fake {
+            answers: vec![(
+                search.lean_code,
+                LeanResult {
+                    output: output.join("\n"),
+                    ..LeanResult::default()
+                },
+            )],
+            ..Fake::default()
+        }
+    }
+
+    fn rerunning(mut fake: Fake, spec: &LeanSpec, failed: &[Outcome]) -> Fake {
+        fake.answers.extend(failed.iter().map(|outcome| {
+            (
+                spec.typed_goals(&outcome.id, &outcome.lean_code),
+                LeanResult {
+                    errors: vec![LeanError {
+                        severity: "error".to_string(),
+                        data: outcome.error.clone(),
+                        ..LeanError::default()
+                    }],
+                    ..LeanResult::default()
+                },
+            )
+        }));
+        fake
+    }
+
+    #[test]
+    fn a_false_goal_a_failed_proof_leaves_is_a_dead_end_and_the_answer_is_kept() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let spec = lean_spec(&dir);
+        let fake = goals_answering(
+            &spec,
+            &[
+                (
+                    "∀ (n : Nat), double n % 2 = 0",
+                    "Unable to find a counter-example",
+                ),
+                ("∀ (n : Nat), n = 5", FOUND),
+            ],
+        );
+        let failed = [Outcome::rejected("Demo.double_odd", "", SPLIT, "")];
+        let fake = rerunning(fake, &spec, &failed);
+        let found = dead_ends(&fake, &cache, &spec, &failed);
+        let [dead] = found.as_slice() else {
+            panic!("one dead end, got {found:?}");
+        };
+        assert_eq!(dead.id, "Demo.double_odd");
+        assert_eq!(
+            dead.to_string(),
+            "dead end: case right fails for n := 0 (0 = 1 does not hold). No tactic proves it, so go back to the step that made it."
+        );
+        let again = Fake::default();
+        assert_eq!(dead_ends(&again, &cache, &spec, &failed), found);
+        assert_eq!(*again.calls.lock(), 0);
+    }
+
+    #[test]
+    fn goals_without_a_case_are_named_by_their_place() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let spec = lean_spec(&dir);
+        let fake = goals_answering(
+            &spec,
+            &[
+                ("∀ (n : Nat), n = 4", FOUND),
+                ("∀ (n : Nat), n = 5", FOUND),
+                ("∀ (n : Nat), n = 6", FOUND),
+            ],
+        );
+        let two = "unsolved goals\nn : Nat\n⊢ n = 4\n\nn : Nat\n⊢ n = 5";
+        let one = "unsolved goals\nn : Nat\n⊢ n = 6";
+        let failed = [
+            Outcome::rejected("Demo.double_odd", "", two, ""),
+            Outcome::rejected("Demo.double_mono", "", one, ""),
+        ];
+        let fake = rerunning(fake, &spec, &failed);
+        let goals: Vec<String> = dead_ends(&fake, &cache(&dir), &spec, &failed)
+            .into_iter()
+            .map(|dead| format!("{} {}", dead.id, dead.goal))
+            .collect();
+        assert_eq!(
+            goals,
+            [
+                "Demo.double_odd goal 1",
+                "Demo.double_odd goal 2",
+                "Demo.double_mono the goal"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_goal_whose_text_runs_code_is_never_searched() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let spec = lean_spec(&dir);
+        let error = "unsolved goals\n⊢ IO.println \"x\" = pure ()";
+        let failed = [Outcome::rejected("Demo.double_odd", "", error, "")];
+        let fake = rerunning(Fake::default(), &spec, &failed);
+        assert_eq!(dead_ends(&fake, &cache(&dir), &spec, &failed), []);
+        assert_eq!(*fake.seen.lock(), [spec.typed_goals("Demo.double_odd", "")]);
+    }
+
+    #[test]
+    fn a_counterexample_lean_found_is_a_refutation_and_the_property_stays_work() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let spec = lean_spec(&dir);
+        let fake = answering(
+            &spec,
+            &[
+                ("Demo.double_odd", FOUND),
+                ("Demo.double_mono", "Unable to find a counter-example"),
+            ],
+        );
+        let session = Sessions::default()
+            .open_spec(&fake, &cache(&dir), spec)
+            .expect("the spec compares nothing");
+        let session = session.lock().expect("a fresh session");
+        let [refutation] = session.refuted.as_slice() else {
+            panic!("one refutation, got {:?}", session.refuted);
+        };
+        assert_eq!(refutation.id, "Demo.double_odd");
+        assert_eq!(refutation.counterexample, ["n := 0"]);
+        assert_eq!(refutation.issue, "0 = 1 does not hold");
+        assert_eq!(session.work_ids(), ["Demo.double_odd", "Demo.double_mono"]);
+    }
+
+    #[test]
+    fn a_search_that_never_met_the_hypotheses_marks_the_property_vacuous_and_keeps_it_work() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let spec = lean_spec(&dir);
+        let fake = answering(
+            &spec,
+            &[
+                ("Demo.double_odd", "Unable to find a counter-example"),
+                (
+                    "Demo.double_mono",
+                    "Gave up after failing to generate values that fulfill the preconditions 100 times.",
+                ),
+            ],
+        );
+        let sessions = Sessions::default();
+        for _ in 0..2 {
+            let session = sessions
+                .open_spec(&fake, &cache, spec.clone())
+                .expect("the spec compares nothing");
+            let session = session.lock().expect("a fresh session");
+            assert_eq!(session.vacuous, ["Demo.double_mono"]);
+            assert_eq!(session.refuted, []);
+            assert_eq!(session.work_ids(), ["Demo.double_odd", "Demo.double_mono"]);
+        }
+        let search_file = spec
+            .search(&["Demo.double_odd", "Demo.double_mono"])
+            .lean_code;
+        let searches = fake
+            .seen
+            .lock()
+            .iter()
+            .filter(|code| **code == search_file)
+            .count();
+        assert_eq!(searches, 1);
+    }
+
+    #[test]
+    fn a_search_lean_answered_is_not_run_again() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let spec = lean_spec(&dir);
+        let fake = answering(
+            &spec,
+            &[
+                ("Demo.double_odd", FOUND),
+                ("Demo.double_mono", "Unable to find a counter-example"),
+            ],
+        );
+        let sessions = Sessions::default();
+        sessions
+            .open_spec(&fake, &cache, spec.clone())
+            .expect("the spec compares nothing");
+        let search_file = spec
+            .search(&["Demo.double_odd", "Demo.double_mono"])
+            .lean_code;
+        let again = sessions
+            .open_spec(&fake, &cache, spec)
+            .expect("the spec compares nothing");
+        let searches = fake
+            .seen
+            .lock()
+            .iter()
+            .filter(|code| **code == search_file)
+            .count();
+        assert_eq!(searches, 1);
+        assert_eq!(again.lock().expect("a fresh session").refuted.len(), 1);
+    }
+
+    #[test]
+    fn a_lean_that_never_ran_refutes_nothing_and_is_asked_again() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let fake = Fake::default();
+        let sessions = Sessions::default();
+        let spec = lean_spec(&dir);
+        let ids: Vec<&str> = spec.properties.iter().map(String::as_str).collect();
+        let search_file = spec.search(&ids).lean_code;
+        let session = sessions
+            .open_spec(&fake, &cache, lean_spec(&dir))
+            .expect("the spec compares nothing");
+        assert_eq!(session.lock().expect("a fresh session").refuted, []);
+        sessions
+            .open_spec(&fake, &cache, lean_spec(&dir))
+            .expect("the spec compares nothing");
+        let searches = fake
+            .seen
+            .lock()
+            .iter()
+            .filter(|code| **code == search_file)
+            .count();
+        assert_eq!(searches, 2);
+    }
+}
+
+mod exploring {
+    use std::fs;
+
+    use serde_json::json;
+
+    use super::*;
+
+    const SPEC: &str = "namespace Bounded\n\ninductive Action where\n  | inc\n  | reset\n\nstructure State where\n  count : Nat\n\ndef init : State := ⟨0⟩\n\ndef step (s : State) : Action → State\n  | .inc => ⟨min (s.count + 1) 2⟩\n  | .reset => ⟨0⟩\n\ndef count_at_most_two : State → Prop := fun s => s.count ≤ 2\n\ndef count_below_two : State → Prop := fun s => s.count < 2\n\nend Bounded\n";
+
+    fn lean_spec(dir: &TempDir) -> LeanSpec {
+        written(dir, SPEC)
+    }
+
+    fn written(dir: &TempDir, text: &str) -> LeanSpec {
+        let path = dir.path().join("Bounded.lean");
+        fs::write(&path, text).expect("the spec is written");
+        LeanSpec::load(path.to_str().expect("the path is text")).expect("the spec loads")
+    }
+
+    fn told(fake: &Fake) -> Vec<(String, Duration)> {
+        fake.told.lock().clone()
+    }
+
+    #[test]
+    fn a_native_walk_stops_at_two_million_states_after_two_minutes() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let fake = compiled("", 1);
+        Sessions::default()
+            .open_spec(&fake, &cache(&dir), lean_spec(&dir))
+            .expect("the spec compares nothing");
+        assert_eq!(
+            told(&fake),
+            [("2000000".to_string(), Duration::from_mins(2))]
+        );
+    }
+
+    #[test]
+    fn a_spec_that_raises_its_states_gets_a_longer_native_walk() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let text = SPEC.replace(
+            "end Bounded",
+            "def states : Nat := 5_000_000\n\nend Bounded",
+        );
+        let fake = compiled("", 1);
+        Sessions::default()
+            .open_spec(&fake, &cache(&dir), written(&dir, &text))
+            .expect("the spec compares nothing");
+        assert_eq!(
+            told(&fake),
+            [("5000000".to_string(), Duration::from_mins(5))]
+        );
+    }
+
+    #[test]
+    fn a_spec_that_lowers_its_states_keeps_two_minutes() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let text = SPEC.replace("end Bounded", "def states : Nat := 1000\n\nend Bounded");
+        let fake = compiled("", 1);
+        Sessions::default()
+            .open_spec(&fake, &cache(&dir), written(&dir, &text))
+            .expect("the spec compares nothing");
+        assert_eq!(told(&fake), [("1000".to_string(), Duration::from_mins(2))]);
+    }
+
+    fn printing(data: &[&str]) -> Fake {
+        let output: Vec<String> = data
+            .iter()
+            .map(|data| json!({ "severity": "information", "data": data }).to_string())
+            .collect();
+        Fake {
+            result: Some(LeanResult {
+                success: true,
+                output: output.join("\n"),
+                errors: Vec::new(),
+                ..LeanResult::default()
+            }),
+            ..Fake::default()
+        }
+    }
+
+    fn explorations(fake: &Fake) -> usize {
+        fake.seen
+            .lock()
+            .iter()
+            .filter(|code| code.contains("FormalBounded.explore"))
+            .count()
+    }
+
+    #[test]
+    fn an_invariant_that_held_to_the_depth_is_a_bound_and_is_not_explored_again() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let fake = printing(&[
+            "formal-bounded Bounded.count_at_most_two.always bounded 10 3\n",
+            "formal-bounded Bounded.count_below_two.always falsified [Bounded.Action.inc, Bounded.Action.inc]\n",
+        ]);
+        let sessions = Sessions::default();
+        let session = sessions
+            .open_spec(&fake, &cache, lean_spec(&dir))
+            .expect("the spec compares nothing");
+        let bounded = session.lock().expect("a fresh session").bounded.clone();
+        assert_eq!(bounded.len(), 1);
+        assert_eq!(
+            (bounded[0].id.as_str(), bounded[0].depth, bounded[0].states),
+            ("Bounded.count_at_most_two.always", 10, 3)
+        );
+        sessions
+            .open_spec(&fake, &cache, lean_spec(&dir))
+            .expect("the spec compares nothing");
+        assert_eq!(explorations(&fake), 1);
+    }
+
+    fn compiled(stdout: &str, code: i32) -> Fake {
+        Fake {
+            computed: Some(Captured {
+                code: Some(code),
+                stdout: stdout.to_string(),
+                stderr: String::new(),
+                timed_out: false,
+            }),
+            ..printing(&[])
+        }
+    }
+
+    fn programs(fake: &Fake) -> usize {
+        fake.programs.lock().len()
+    }
+
+    #[test]
+    fn an_invariant_the_walk_held_is_not_called_vacuous_by_the_search() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let spec = lean_spec(&dir);
+        let ids: Vec<&str> = spec.properties.iter().map(String::as_str).collect();
+        let line = spec
+            .search(&ids)
+            .lines
+            .into_iter()
+            .find(|(id, _)| id == "Bounded.count_at_most_two.always")
+            .map(|(_, line)| line)
+            .expect("the invariant is searched");
+        let gave_up = json!({
+            "severity": "warning",
+            "data": "Gave up after failing to generate values that fulfill the preconditions 100 times.",
+            "pos": { "line": line, "column": 0 },
+        });
+        let fake = Fake {
+            result: Some(LeanResult {
+                success: true,
+                output: gave_up.to_string(),
+                errors: Vec::new(),
+                ..LeanResult::default()
+            }),
+            ..compiled(
+                "formal-bounded Bounded.count_at_most_two.always bounded 10 3\u{1e}",
+                0,
+            )
+        };
+        let session = Sessions::default()
+            .open_spec(&fake, &cache(&dir), spec)
+            .expect("the spec compares nothing");
+        let session = session.lock().expect("a fresh session");
+        assert_eq!(session.bounded.len(), 1);
+        assert_eq!(session.vacuous, Vec::<String>::new());
+    }
+
+    #[test]
+    fn a_native_walk_answers_and_the_interpreter_never_runs() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let fake = compiled(
+            "formal-bounded Bounded.count_at_most_two.always bounded 10 3\u{1e}formal-bounded Bounded.count_below_two.always falsified [Bounded.Action.inc,\n Bounded.Action.inc]\u{1e}formal-bounded Bounded.step idle 10 3\u{1e}",
+            0,
+        );
+        let sessions = Sessions::default();
+        let session = sessions
+            .open_spec(&fake, &cache, lean_spec(&dir))
+            .expect("the spec compares nothing");
+        {
+            let session = session.lock().expect("a fresh session");
+            assert_eq!(session.bounded.len(), 1);
+            let [refutation] = session.refuted.as_slice() else {
+                panic!("one refutation, got {:?}", session.refuted);
+            };
+            assert_eq!(
+                refutation.counterexample,
+                ["actions := [Bounded.Action.inc,\n Bounded.Action.inc]"]
+            );
+        }
+        sessions
+            .open_spec(&fake, &cache, lean_spec(&dir))
+            .expect("the spec compares nothing");
+        assert_eq!((programs(&fake), explorations(&fake)), (1, 0));
+    }
+
+    #[test]
+    fn a_program_that_fails_leaves_the_walk_to_the_interpreter() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let fake = Fake {
+            computed: compiled("", 1).computed,
+            ..printing(&["formal-bounded Bounded.count_at_most_two.always bounded 10 3\n"])
+        };
+        let session = Sessions::default()
+            .open_spec(&fake, &cache(&dir), lean_spec(&dir))
+            .expect("the spec compares nothing");
+        assert_eq!(session.lock().expect("a fresh session").bounded.len(), 1);
+        assert_eq!((programs(&fake), explorations(&fake)), (1, 1));
+    }
+
+    #[test]
+    fn a_native_walk_that_timed_out_leaves_what_it_did_not_finish_to_the_interpreter() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let mut fake = printing(&[
+            "formal-bounded Bounded.count_below_two.always falsified [Bounded.Action.inc, Bounded.Action.inc]\n",
+        ]);
+        fake.computed = Some(Captured {
+            code: None,
+            stdout: "formal-bounded Bounded.count_at_most_two.always bounded 10 3\u{1e}formal-bounded Bounded.count_below_two.always falsified [Bounded.Action.inc".to_string(),
+            stderr: String::new(),
+            timed_out: true,
+        });
+        let session = Sessions::default()
+            .open_spec(&fake, &cache(&dir), lean_spec(&dir))
+            .expect("the spec compares nothing");
+        let session = session.lock().expect("a fresh session");
+        assert_eq!(session.bounded.len(), 1);
+        let [refutation] = session.refuted.as_slice() else {
+            panic!("one refutation, got {:?}", session.refuted);
+        };
+        assert_eq!(
+            refutation.counterexample,
+            ["actions := [Bounded.Action.inc, Bounded.Action.inc]"]
+        );
+        assert_eq!((programs(&fake), explorations(&fake)), (1, 1));
+    }
+
+    fn said(session: &Session, id: &str) -> Vec<String> {
+        session
+            .stopped
+            .iter()
+            .filter(|stopped| stopped.id == id)
+            .map(|stopped| stopped.stop.to_string())
+            .collect()
+    }
+
+    #[test]
+    fn a_native_walk_out_of_time_keeps_the_last_depth_it_finished_and_says_why() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let mut fake = printing(&[]);
+        fake.computed = Some(Captured {
+            code: None,
+            stdout: String::new(),
+            stderr: "formal-bounded Bounded.count_at_most_two.always bounded 1 2\nformal-bounded Bounded.count_at_most_two.always bounded 2 3\n".to_string(),
+            timed_out: true,
+        });
+        let sessions = Sessions::default();
+        let session = sessions
+            .open_spec(&fake, &cache, lean_spec(&dir))
+            .expect("the spec compares nothing");
+        {
+            let session = session.lock().expect("a fresh session");
+            let bounded: Vec<(&str, u32, u32)> = session
+                .bounded
+                .iter()
+                .map(|bound| (bound.id.as_str(), bound.depth, bound.states))
+                .collect();
+            assert_eq!(bounded, [("Bounded.count_at_most_two.always", 2, 3)]);
+            assert_eq!(
+                said(&session, "Bounded.count_at_most_two.always"),
+                ["stopped: the native walk ran out of its 2 minutes"]
+            );
+        }
+        sessions
+            .open_spec(&fake, &cache, lean_spec(&dir))
+            .expect("the spec compares nothing");
+        assert_eq!(programs(&fake), 2);
+    }
+
+    #[test]
+    fn an_interpreter_that_walks_deeper_than_a_cut_native_walk_gives_the_answer() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let mut fake = printing(&[
+            "formal-bounded Bounded.count_at_most_two.always bounded 10 3\n",
+            "formal-bounded Bounded.count_below_two.always falsified [Bounded.Action.inc, Bounded.Action.inc]\n",
+            "formal-bounded Bounded.step idle 10 3\n",
+        ]);
+        fake.computed = Some(Captured {
+            code: None,
+            stdout: String::new(),
+            stderr: "formal-bounded Bounded.count_at_most_two.always bounded 1 2\n".to_string(),
+            timed_out: true,
+        });
+        let sessions = Sessions::default();
+        let session = sessions
+            .open_spec(&fake, &cache, lean_spec(&dir))
+            .expect("the spec compares nothing");
+        {
+            let session = session.lock().expect("a fresh session");
+            let depths: Vec<u32> = session.bounded.iter().map(|bound| bound.depth).collect();
+            assert_eq!(depths, [10]);
+            assert_eq!(
+                said(&session, "Bounded.count_at_most_two.always"),
+                Vec::<String>::new()
+            );
+        }
+        sessions
+            .open_spec(&fake, &cache, lean_spec(&dir))
+            .expect("the spec compares nothing");
+        assert_eq!(explorations(&fake), 1);
+    }
+
+    #[test]
+    fn a_walk_cut_at_its_state_limit_says_so() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let fake =
+            printing(&["formal-bounded Bounded.count_at_most_two.always bounded 3 100001\n"]);
+        let session = Sessions::default()
+            .open_spec(&fake, &cache(&dir), lean_spec(&dir))
+            .expect("the spec compares nothing");
+        let session = session.lock().expect("a fresh session");
+        assert_eq!(
+            said(&session, "Bounded.count_at_most_two.always"),
+            ["stopped: the walk reached its limit of 100000 states"]
+        );
+    }
+
+    #[test]
+    fn a_walk_that_gives_no_answer_says_why() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let mut fake = Fake {
+            result: Some(LeanResult {
+                success: false,
+                output: "Lean verification timed out after 120s".to_string(),
+                errors: vec![LeanError {
+                    severity: "error".to_string(),
+                    data: "timeout".to_string(),
+                    ..LeanError::default()
+                }],
+                ..LeanResult::default()
+            }),
+            ..Fake::default()
+        };
+        fake.computed = Some(Captured {
+            code: None,
+            stdout: String::new(),
+            stderr: String::new(),
+            timed_out: true,
+        });
+        let session = Sessions::default()
+            .open_spec(&fake, &cache(&dir), lean_spec(&dir))
+            .expect("the spec compares nothing");
+        let session = session.lock().expect("a fresh session");
+        assert_eq!(session.bounded, []);
+        assert_eq!(
+            said(&session, "Bounded.count_below_two.always"),
+            [
+                "not walked: the native walk ran out of its 2 minutes, and the interpreter ran out of time"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_walk_without_a_program_names_the_interpreter_error() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let spec = lean_spec(&dir);
+        let mut ids = spec.explorable();
+        ids.extend(spec.stepped());
+        let ids: Vec<&str> = ids.iter().map(String::as_str).collect();
+        let fake = Fake {
+            answers: vec![(
+                spec.exploration(&ids).lean_code,
+                LeanResult {
+                    success: false,
+                    output: String::new(),
+                    errors: vec![LeanError {
+                        severity: "error".to_string(),
+                        data: "maximum recursion depth has been reached\nuse `set_option maxRecDepth <num>`".to_string(),
+                        ..LeanError::default()
+                    }],
+                    ..LeanResult::default()
+                },
+            )],
+            ..printing(&[])
+        };
+        let session = Sessions::default()
+            .open_spec(&fake, &cache(&dir), lean_spec(&dir))
+            .expect("the spec compares nothing");
+        let session = session.lock().expect("a fresh session");
+        assert_eq!(
+            said(&session, "Bounded.count_at_most_two.always"),
+            [
+                "not walked: the native program did not build, and the interpreter stopped on an error: maximum recursion depth has been reached"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_walk_error_keeps_the_lines_lean_indents_under_it() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let spec = lean_spec(&dir);
+        let mut ids = spec.explorable();
+        ids.extend(spec.stepped());
+        let ids: Vec<&str> = ids.iter().map(String::as_str).collect();
+        let fake = Fake {
+            answers: vec![(
+                spec.exploration(&ids).lean_code,
+                LeanResult {
+                    success: false,
+                    output: String::new(),
+                    errors: vec![LeanError {
+                        severity: "error".to_string(),
+                        data: "failed to synthesize instance of type class\n  Decidable\n    (match s.count with\n    | 0 => True\n    | n => n < 2)\n\nHint: Type class instance resolution failures can be inspected".to_string(),
+                        ..LeanError::default()
+                    }],
+                    ..LeanResult::default()
+                },
+            )],
+            ..printing(&[])
+        };
+        let session = Sessions::default()
+            .open_spec(&fake, &cache(&dir), lean_spec(&dir))
+            .expect("the spec compares nothing");
+        let session = session.lock().expect("a fresh session");
+        assert_eq!(
+            said(&session, "Bounded.count_at_most_two.always"),
+            [
+                "not walked: the native program did not build, and the interpreter stopped on an error: failed to synthesize instance of type class Decidable (match s.count with | 0 => True | n => n < 2)"
+            ]
+        );
+    }
+
+    #[test]
+    fn an_answer_the_interpreter_budget_cut_gives_way_to_a_native_walk() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let interpreted =
+            printing(&["formal-bounded Bounded.count_at_most_two.always bounded 3 100001\n"]);
+        let sessions = Sessions::default();
+        sessions
+            .open_spec(&interpreted, &cache, lean_spec(&dir))
+            .expect("the spec compares nothing");
+        let native = compiled(
+            "formal-bounded Bounded.count_at_most_two.always bounded 10 3\u{1e}",
+            0,
+        );
+        let session = sessions
+            .open_spec(&native, &cache, lean_spec(&dir))
+            .expect("the spec compares nothing");
+        let bounded = session.lock().expect("a fresh session").bounded.clone();
+        assert_eq!(
+            (bounded[0].depth, bounded[0].states, programs(&native)),
+            (10, 3, 1)
+        );
+    }
+
+    #[test]
+    fn a_violation_the_exploration_found_is_a_refutation_with_its_trace() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let fake = printing(&[
+            "formal-bounded Bounded.count_below_two.always falsified [Bounded.Action.inc, Bounded.Action.inc]\n",
+        ]);
+        let session = Sessions::default()
+            .open_spec(&fake, &cache(&dir), lean_spec(&dir))
+            .expect("the spec compares nothing");
+        let session = session.lock().expect("a fresh session");
+        let [refutation] = session.refuted.as_slice() else {
+            panic!("one refutation, got {:?}", session.refuted);
+        };
+        assert_eq!(refutation.id, "Bounded.count_below_two.always");
+        assert_eq!(
+            refutation.counterexample,
+            ["actions := [Bounded.Action.inc, Bounded.Action.inc]"]
+        );
+        assert_eq!(session.bounded, []);
+        assert_eq!(
+            session.work_ids(),
+            [
+                "Bounded.count_at_most_two.always",
+                "Bounded.count_below_two.always"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_lean_that_printed_nothing_bounds_nothing_and_is_asked_again() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let fake = Fake::default();
+        let sessions = Sessions::default();
+        for _ in 0..2 {
+            let session = sessions
+                .open_spec(&fake, &cache, lean_spec(&dir))
+                .expect("the spec compares nothing");
+            assert_eq!(session.lock().expect("a fresh session").bounded, []);
+        }
+        assert_eq!(explorations(&fake), 2);
+    }
+}
+
+mod inducting {
+    use std::fs;
+
+    use serde_json::json;
+
+    use super::*;
+
+    const SPEC: &str = "namespace Cycle\n\ninductive Action where\n  | inc\n  | reset\n\nstructure State where\n  count : Nat\n\ndef init : State := ⟨0⟩\n\ndef step (s : State) : Action → State\n  | .inc => ⟨if s.count = 2 then 0 else s.count + 1⟩\n  | .reset => ⟨0⟩\n\ndef count_at_most_two : State → Prop := fun s => s.count ≤ 2\n\ndef count_is_not_five : State → Prop := fun s => s.count ≠ 5\n\nend Cycle\n";
+
+    const BOTH_BOUNDED: [&str; 2] = [
+        "formal-bounded Cycle.count_at_most_two.always bounded 10 3\n",
+        "formal-bounded Cycle.count_is_not_five.always bounded 10 3\n",
+    ];
+
+    const INDUCTION: [&str; 3] = [
+        "formal-inductive Cycle.count_at_most_two.always kept 120\n",
+        "formal-inductive Cycle.count_is_not_five.always broken\u{1f}{ count := 4 }\u{1f}Cycle.Action.inc\u{1f}{ count := 5 }\n",
+        "formal-inductive Cycle.count_at_most_two.always,Cycle.count_is_not_five.always kept 129\n",
+    ];
+
+    fn lean_spec(dir: &TempDir) -> LeanSpec {
+        let path = dir.path().join("Cycle.lean");
+        fs::write(&path, SPEC).expect("the spec is written");
+        LeanSpec::load(path.to_str().expect("the path is text")).expect("the spec loads")
+    }
+
+    fn printing(data: &[&str]) -> Fake {
+        let output: Vec<String> = data
+            .iter()
+            .map(|data| json!({ "severity": "information", "data": data }).to_string())
+            .collect();
+        Fake {
+            result: Some(LeanResult {
+                success: true,
+                output: output.join("\n"),
+                errors: Vec::new(),
+                ..LeanResult::default()
+            }),
+            ..Fake::default()
+        }
+    }
+
+    fn inductions(fake: &Fake) -> usize {
+        fake.seen
+            .lock()
+            .iter()
+            .filter(|code| code.contains("FormalInductive.search"))
+            .count()
+    }
+
+    #[test]
+    fn a_broken_step_is_not_inductive_and_a_kept_conjunction_is_inductive_together() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let lines: Vec<&str> = BOTH_BOUNDED.iter().chain(&INDUCTION).copied().collect();
+        let session = Sessions::default()
+            .open_spec(&printing(&lines), &cache(&dir), lean_spec(&dir))
+            .expect("the spec compares nothing");
+        let session = session.lock().expect("a fresh session");
+        let found: Vec<(&str, &str, &str, &str)> = session
+            .not_inductive
+            .iter()
+            .map(|found| {
+                (
+                    found.id.as_str(),
+                    found.state.as_str(),
+                    found.action.as_str(),
+                    found.next.as_str(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            found,
+            [(
+                "Cycle.count_is_not_five.always",
+                "{ count := 4 }",
+                "Cycle.Action.inc",
+                "{ count := 5 }"
+            )]
+        );
+        assert_eq!(
+            session.inductive_together,
+            [
+                "Cycle.count_at_most_two.always",
+                "Cycle.count_is_not_five.always"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_refuted_invariant_is_not_tested_and_an_answer_is_not_asked_twice() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let fake = printing(&[
+            "formal-bounded Cycle.count_at_most_two.always bounded 10 3\n",
+            "formal-bounded Cycle.count_is_not_five.always falsified [Cycle.Action.inc]\n",
+            "formal-inductive Cycle.count_at_most_two.always kept 120\n",
+        ]);
+        let sessions = Sessions::default();
+        for _ in 0..2 {
+            let session = sessions
+                .open_spec(&fake, &cache, lean_spec(&dir))
+                .expect("the spec compares nothing");
+            let session = session.lock().expect("a fresh session");
+            assert_eq!(session.not_inductive, []);
+            assert_eq!(session.inductive_together, Vec::<String>::new());
+        }
+        assert_eq!(inductions(&fake), 1);
+        let seen = fake.seen.lock();
+        let induction = seen
+            .iter()
+            .find(|code| code.contains("FormalInductive.search"))
+            .expect("the induction ran");
+        assert!(
+            !induction.contains("\"Cycle.count_is_not_five.always\""),
+            "{induction}"
+        );
+        assert!(
+            induction.contains("\"Cycle.count_at_most_two.always\""),
+            "{induction}"
+        );
+    }
+
+    #[test]
+    fn a_test_no_drawn_state_reached_gives_no_answer_and_runs_again() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let lines: Vec<&str> = BOTH_BOUNDED
+            .iter()
+            .copied()
+            .chain([
+                "formal-inductive Cycle.count_at_most_two.always kept 120\n",
+                "formal-inductive Cycle.count_is_not_five.always broken\u{1f}{ count := 4 }\u{1f}Cycle.Action.inc\u{1f}{ count := 5 }\n",
+                "formal-inductive Cycle.count_at_most_two.always,Cycle.count_is_not_five.always kept 0\n",
+            ])
+            .collect();
+        let fake = printing(&lines);
+        let sessions = Sessions::default();
+        for _ in 0..2 {
+            let session = sessions
+                .open_spec(&fake, &cache, lean_spec(&dir))
+                .expect("the spec compares nothing");
+            assert_eq!(
+                session.lock().expect("a fresh session").inductive_together,
+                Vec::<String>::new()
+            );
+        }
+        assert_eq!(inductions(&fake), 2);
+    }
+}
+
+mod lasso {
+    use std::fs;
+
+    use serde_json::json;
+
+    use super::*;
+
+    const SPEC: &str = include_str!("../../../tests/fixtures/lean_spec/Live.lean");
+
+    fn lean_spec(dir: &TempDir) -> LeanSpec {
+        let path = dir.path().join("Live.lean");
+        fs::write(&path, SPEC).expect("the spec is written");
+        LeanSpec::load(path.to_str().expect("the path is text")).expect("the spec loads")
+    }
+
+    fn printing(data: &[&str]) -> Fake {
+        let output: Vec<String> = data
+            .iter()
+            .map(|data| json!({ "severity": "information", "data": data }).to_string())
+            .collect();
+        Fake {
+            result: Some(LeanResult {
+                success: true,
+                output: output.join("\n"),
+                errors: Vec::new(),
+                ..LeanResult::default()
+            }),
+            ..Fake::default()
+        }
+    }
+
+    #[test]
+    fn a_lasso_is_refuted_a_complete_walk_is_a_bound_and_nothing_runs_twice() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let fake = printing(&[
+            "formal-bounded Live.positive.always falsified []\n",
+            "formal-bounded Live.a_fair_reset_empties_it bounded 10 3\n",
+            "formal-bounded Live.two_comes lasso\u{1f}[]\u{1f}[Live.Action.inc, Live.Action.reset]\n",
+            "formal-bounded Live.unfair lasso\u{1f}[Live.Action.inc, Live.Action.inc]\u{1f}[Live.Action.inc]\n",
+        ]);
+        let sessions = Sessions::default();
+        for _ in 0..2 {
+            let session = sessions
+                .open_spec(&fake, &cache, lean_spec(&dir))
+                .expect("the spec compares nothing");
+            let session = session.lock().expect("a fresh session");
+            let refuted: Vec<(&str, Vec<&str>)> = session
+                .refuted
+                .iter()
+                .map(|refutation| {
+                    (
+                        refutation.id.as_str(),
+                        refutation
+                            .counterexample
+                            .iter()
+                            .map(String::as_str)
+                            .collect(),
+                    )
+                })
+                .collect();
+            assert_eq!(
+                refuted,
+                [
+                    ("Live.positive.always", vec!["actions := []"]),
+                    (
+                        "Live.two_comes",
+                        vec![
+                            "actions := []",
+                            "then forever := [Live.Action.inc, Live.Action.reset]"
+                        ]
+                    ),
+                    (
+                        "Live.unfair",
+                        vec![
+                            "actions := [Live.Action.inc, Live.Action.inc]",
+                            "then forever := [Live.Action.inc]"
+                        ]
+                    ),
+                ]
+            );
+            let bounded: Vec<(&str, u32, u32)> = session
+                .bounded
+                .iter()
+                .map(|bound| (bound.id.as_str(), bound.depth, bound.states))
+                .collect();
+            assert_eq!(bounded, [("Live.a_fair_reset_empties_it", 10, 3)]);
+        }
+        let explorations = fake
+            .seen
+            .lock()
+            .iter()
+            .filter(|code| code.contains("FormalLasso.search Live"))
+            .count();
+        assert_eq!(explorations, 1);
+    }
+
+    #[test]
+    fn a_walk_that_missed_part_of_the_machine_says_so_under_the_property() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let fake = printing(&["formal-bounded Live.a_fair_reset_empties_it unsettled\n"]);
+        let sessions = Sessions::default();
+        for _ in 0..2 {
+            let session = sessions
+                .open_spec(&fake, &cache, lean_spec(&dir))
+                .expect("the spec compares nothing");
+            let session = session.lock().expect("a fresh session");
+            let said: Vec<String> = session
+                .stopped
+                .iter()
+                .filter(|stopped| stopped.id == "Live.a_fair_reset_empties_it")
+                .map(|stopped| stopped.stop.to_string())
+                .collect();
+            assert_eq!(
+                said,
+                ["not settled: the walk missed part of the machine, so it gives no answer"]
+            );
+        }
+    }
+}
+
+mod the_spec_alone {
+    use std::path::Path;
+
+    use formal_lean::{
+        audit::UNAUDITED,
+        verifier::{
+            LeanError,
+            LeanResult,
+        },
+    };
+    use formal_service::session::refusal;
+
+    fn said(data: &str, line: u32, output: &str) -> LeanResult {
+        LeanResult {
+            success: false,
+            output: output.to_string(),
+            errors: vec![LeanError {
+                severity: "error".to_string(),
+                data: data.to_string(),
+                line: Some(line),
+                col: Some(4),
+                pos: None,
+            }],
+            ..LeanResult::default()
+        }
+    }
+
+    fn told(alone: &LeanResult, source: &str, text: &str) -> Option<String> {
+        refusal(alone, source, text, Path::new("S.lean"))
+    }
+
+    #[test]
+    fn a_spec_lean_accepts_is_usable() {
+        let alone = LeanResult {
+            success: true,
+            ..LeanResult::default()
+        };
+        assert_eq!(told(&alone, "a\n", "a\n"), None);
+    }
+
+    #[test]
+    fn an_error_is_placed_in_the_file_that_holds_it() {
+        let alone = said("boom\n\nnote", 2, "");
+        assert_eq!(
+            told(&alone, "a\nb\n", "a\nb\n").as_deref(),
+            Some("Lean rejected the spec: S.lean:2:4\nboom")
+        );
+    }
+
+    #[test]
+    fn an_error_in_what_formal_adds_to_a_machine_has_no_line() {
+        let refusal = told(&said("boom", 9, ""), "a\nb\nrun", "a\nb\n");
+        assert_eq!(
+            refusal.as_deref(),
+            Some("Lean rejected the spec: S.lean\nboom")
+        );
+    }
+
+    #[test]
+    fn an_error_in_a_spec_with_imports_is_not_blamed_on_one_file() {
+        let refusal = told(&said("boom", 1, ""), "other\na\n", "import Spec.X\na\n");
+        assert_eq!(
+            refusal.as_deref(),
+            Some("Lean rejected the spec: S.lean or a spec it imports\nboom")
+        );
+    }
+
+    #[test]
+    fn a_keyword_used_as_a_name_comes_with_its_hint() {
+        let error = "unexpected token 'at'; expected command";
+        let refusal = told(&said(error, 2, ""), "a\nb\n", "a\nb\n");
+        assert_eq!(
+            refusal.as_deref(),
+            Some(
+                "Lean rejected the spec: S.lean:2:4\nunexpected token 'at'; expected command\n\
+                 hint: The token in the error is a Lean keyword. A keyword such as `at`, `from`, \
+                 `have`, `show`, `by`, `fun`, `end`, `in`, `do`, `with` or `where` cannot name a \
+                 field, a parameter or a constructor argument. When you chose it as a name, rename it."
+            )
+        );
+    }
+
+    #[test]
+    fn a_crash_is_not_a_rejection() {
+        for alone in [
+            said(UNAUDITED, 1, "bwrap: no permission"),
+            said("timeout", 0, "Lean verification timed out after 40s"),
+            LeanResult {
+                output: "Could not run Lean".to_string(),
+                ..LeanResult::default()
+            },
+        ] {
+            let refusal = told(&alone, "a\n", "a\n").expect("it is refused");
+            assert_eq!(
+                refusal,
+                format!("could not run Lean on the spec: {}", alone.output)
+            );
+        }
+    }
+}
+
+mod tracing {
+    use std::fs;
+
+    use formal_service::session::{
+        Step,
+        TraceError,
+        check_traces,
+    };
+    use serde_json::json;
+
+    use super::*;
+
+    const SPEC: &str = "namespace Counter\n\nstructure State where\n  count : Nat\n\ninductive Action where\n  | inc\n  | add (n : Nat)\n\ndef init : State := ⟨0⟩\n\ndef step (s : State) : Action → State\n  | .inc => ⟨s.count + 1⟩\n  | .add n => ⟨s.count + n⟩\n\ndef small (s : State) : Prop := s.count < 100\n\nend Counter\n";
+
+    fn lean_spec(dir: &TempDir, text: &str) -> LeanSpec {
+        let path = dir.path().join("Counter.lean");
+        fs::write(&path, text).expect("the spec is written");
+        LeanSpec::load(path.to_str().expect("the path is text")).expect("the spec loads")
+    }
+
+    fn printing(data: &[&str]) -> Fake {
+        let output: Vec<String> = data
+            .iter()
+            .map(|data| json!({ "severity": "information", "data": data }).to_string())
+            .collect();
+        Fake {
+            result: Some(LeanResult {
+                success: true,
+                output: output.join("\n"),
+                errors: Vec::new(),
+                ..LeanResult::default()
+            }),
+            ..Fake::default()
+        }
+    }
+
+    fn step(action: serde_json::Value, count: u32) -> Step {
+        Step {
+            action,
+            state: json!({ "count": count }),
+        }
+    }
+
+    fn traces() -> Vec<Vec<Step>> {
+        vec![
+            vec![step(json!("inc"), 1), step(json!({ "add": { "n": 2 } }), 3)],
+            vec![step(json!("inc"), 1), step(json!("inc"), 3)],
+        ]
+    }
+
+    const PRINTED: [&str; 2] = [
+        "formal-trace {\"states\":[{\"count\":1},{\"count\":3}]}\n",
+        "formal-trace {\"states\":[{\"count\":1},{\"count\":2}]}\n",
+    ];
+
+    #[test]
+    fn a_trace_the_spec_allows_passes_and_one_that_departs_names_its_step() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let fake = printing(&PRINTED);
+        let check = check_traces(&fake, &cache(&dir), &lean_spec(&dir, SPEC), &traces())
+            .expect("Lean read both traces");
+        assert_eq!(check.allowed, [0]);
+        let [departure] = check.departed.as_slice() else {
+            panic!("one departure, got {:?}", check.departed);
+        };
+        assert_eq!(
+            (departure.trace, departure.step, &departure.action),
+            (1, 1, &json!("inc"))
+        );
+        assert_eq!(
+            (&departure.spec, &departure.recorded),
+            (&json!({ "count": 2 }), &json!({ "count": 3 }))
+        );
+        let file = fake.seen.lock()[0].clone();
+        assert!(
+            file.contains("deriving instance Lean.FromJson for Counter.Action"),
+            "{file}"
+        );
+        assert!(
+            file.contains("[\\\"inc\\\",{\\\"add\\\":{\\\"n\\\":2}}]"),
+            "{file}"
+        );
+    }
+
+    #[test]
+    fn a_checked_trace_runs_lean_once() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let cache = cache(&dir);
+        let spec = lean_spec(&dir, SPEC);
+        let fake = printing(&PRINTED);
+        let first = check_traces(&fake, &cache, &spec, &traces()).expect("Lean read both");
+        let again = check_traces(&fake, &cache, &spec, &traces()).expect("the cache answers");
+        assert_eq!(first, again);
+        assert_eq!(*fake.calls.lock(), 1);
+    }
+
+    #[test]
+    fn an_action_lean_cannot_read_names_its_trace() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let fake = printing(&[
+            PRINTED[0],
+            "formal-trace {\"unread\":\"no inductive constructor matched\"}\n",
+        ]);
+        let refused = check_traces(&fake, &cache(&dir), &lean_spec(&dir, SPEC), &traces());
+        let Err(TraceError::Unread { trace, reason }) = refused else {
+            panic!("an unread trace, got {refused:?}");
+        };
+        assert_eq!(
+            (trace, reason.as_str()),
+            (1, "no inductive constructor matched")
+        );
+    }
+
+    #[test]
+    fn a_spec_without_init_has_no_machine_to_check() {
+        let dir = TempDir::new().expect("a temporary directory");
+        let fake = printing(&[]);
+        let spec = lean_spec(
+            &dir,
+            &SPEC.replace(
+                "def init : State := ⟨0⟩\n\n",
+                "def fixed : Prop := ∀ n : Nat, n = n\n\n",
+            ),
+        );
+        let refused = check_traces(&fake, &cache(&dir), &spec, &traces());
+        assert!(matches!(refused, Err(TraceError::NoMachine)), "{refused:?}");
+        assert_eq!(*fake.calls.lock(), 0);
+    }
+}
