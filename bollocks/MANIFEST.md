@@ -23,6 +23,6 @@ github.com:nefarius/powerconnectcli | 2026-12-15 | Show HN | unknown | unknown |
 github.com:uncooks/unc | 2026-12-15 | Show HN | unknown | unknown | PENDING
 github.com:breaktroughf1/appward | 2026-12-15 | Show HN | 5eababcfc6c586971708dd8974c1d1b065e0684d | Apache-2.0 | MERGED-PR#161
 github.com:maystudios/transcribber | 2026-12-15 | Show HN | unknown | unknown | MERGED-PR#165
-github.com:harnessrouter/gremlinpp | 2026-12-15 | Show HN | unknown | unknown | PENDING
-github.com:immane/nxa | 2026-12-15 | Show HN | unknown | unknown | PENDING
+github.com:harnessrouter/gremlinpp | 2026-12-15 | Show HN | unknown | unknown | MERGED-PR#167
+github.com:immane/nxa | 2026-12-15 | Show HN | unknown | unknown | MERGED-PR#170
 github.com:sam-blakeman/retrotv | 2026-12-15 | Show HN | unknown | unknown | MERGED-PR#164
