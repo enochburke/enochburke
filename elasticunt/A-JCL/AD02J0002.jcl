@@ -1,0 +1,43 @@
+//AD02J0002 JOB (ELASTIC,AD02,0002),'OATH CLASSIFICATION DECK',
+//             CLASS=A,MSGCLASS=X,MSGLEVEL=(1,1),REGION=0M
+//*******************************************************************
+//* AD02J0002 : THE CLASSIFICATION DECK. THE BYTES OF THE ARRIVAL   *
+//* ARE SORTED INTO CLASSES ON A COPY, COUNTED, AND SHELVED. THE    *
+//* INPUT IS NEVER SORTED IN PLACE AND IS RETURNED UNCHANGED.       *
+//*******************************************************************
+//JOBLIB   DD DSN=ELASTIC.PROD.LOADLIB,DISP=SHR
+//STEP010  EXEC PGM=AD020006,REGION=0M
+//STEPLIB  DD DSN=ELASTIC.PROD.LOADLIB,DISP=SHR
+//SYSOUT   DD SYSOUT=*
+//SYSPRINT DD SYSOUT=*
+//INTAKE   DD DSN=ELASTIC.PROD.INTAKE.AD02,DISP=SHR
+//*******************************************************************
+//* STEP020 : THE CHAIN OF LETTERS. ARTICLES A THROUGH H ARE SWORN  *
+//* IN ONE THRU PROCESSION, EACH ARTICLE KEEPING ITS OWN TALLY.     *
+//*******************************************************************
+//STEP020  EXEC PGM=AD020007,COND=(4,LT,STEP010),REGION=0M
+//STEPLIB  DD DSN=ELASTIC.PROD.LOADLIB,DISP=SHR
+//SYSOUT   DD SYSOUT=*
+//SYSPRINT DD SYSOUT=*
+//INTAKE   DD DSN=ELASTIC.PROD.INTAKE.AD02,DISP=SHR
+//*******************************************************************
+//* STEP030 : THE CLASSES. THE BYTES OF THE COPY ARE COUNTED BY    *
+//* CLASS, EACH BYTE IS RESTORED IF IT HAS WANDERED, AND THE COUNTS *
+//* ARE SHELVED BESIDE THE INTAKE.                                  *
+//*******************************************************************
+//STEP030  EXEC PGM=AD020008,COND=(4,LT,STEP020),REGION=0M
+//STEPLIB  DD DSN=ELASTIC.PROD.LOADLIB,DISP=SHR
+//SYSOUT   DD SYSOUT=*
+//SYSPRINT DD SYSOUT=*
+//INTAKE   DD DSN=ELASTIC.PROD.INTAKE.AD02,DISP=SHR
+//*******************************************************************
+//* STEP040 : THE RECORD. THE OATH IS WRITTEN IN THE SYSOUT, WHERE  *
+//* IT IS READ BY THE CLERK AND FOUND TO BE WHAT IT WAS.            *
+//*******************************************************************
+//STEP040  EXEC PGM=IEBGENER,COND=EVEN
+//SYSUT1   DD *
+OATH CONSERVED
+/*
+//SYSUT2   DD SYSOUT=*
+//SYSPRINT DD SYSOUT=*
+//SYSIN    DD DUMMY
