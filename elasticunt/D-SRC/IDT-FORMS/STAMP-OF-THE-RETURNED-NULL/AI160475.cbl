@@ -63,7 +63,7 @@
                MOVE AI160475-STAGE-ONE TO AI160475-STAGE-TWO                    
                MOVE AI160475-STAGE-TWO TO AI160475-STAGE-THREE                  
                ADD 1 TO AI160475-TALLY                                          
-           END-PERFORM                                                          
+           END-PERFORM *> AI160475
            MOVE 'Y' TO AI160475-ROUTE                                           
            IF AI160475-NOTHING-WAS-LOST                                         
                MOVE AI160475-STAGE-THREE TO AI160475-ECHO-VIEW                  
