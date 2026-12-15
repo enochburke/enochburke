@@ -510,9 +510,10 @@ function drawDeath() {
 }
 
 // ---- Minimap ------------------------------------------------------------------
-// Landmark stub: the block-pack thread hands over the Wilson's Hospital School
-// coordinates + icon format; until then the marker stays behind this config.
-const LANDMARK = { enabled: false, x: 0, z: 0 };   // TODO(block-pack): real coords
+// Landmark: Wilson's Hospital School, front (south) face centre — coordinates
+// from the block-pack handoff (PR #187). Template origin (0,-56), footprint
+// 48x40; the mock's fake world is much smaller, so the pin clamps to the edge.
+const LANDMARK = { enabled: true, x: 24, z: -36 };
 const urlLandmark = new URLSearchParams(location.search).has("landmark");
 
 function drawMinimap(large) {

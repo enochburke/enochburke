@@ -68,10 +68,12 @@ only. This is a content rule, not an oversight; do not add entity damage.
 variants, hearts (Martina-faced), teacups, launcher icon, smoke, logo,
 minimap pin + blank tile.
 
-## Landmark handoff (block-pack thread → here)
+## Landmark (live — from the block-pack handoff, PR enochburke/enochburke#187)
 
-`Landmarks.WILSONS_HOSPITAL_SCHOOL` is a disabled stub. When the block-pack
-thread delivers the Wilson's Hospital School coordinates + marker template,
-set `enabled/x/z/iconTexture` (via `SimpleMinimapSource.setLandmark` or by
-editing `Landmarks`). The pin clamps to the minimap edge when the site is
-out of view. No text is drawn on the map — icon only.
+`Landmarks.WILSONS_HOSPITAL_SCHOOL` is enabled: pin at (24, -36), the front
+(south) face centre of the school (template origin (0, -56), footprint 48x40,
+lawn y=49 at seed 20261215). The pin clamps to the minimap edge when the site
+is out of view. No text is drawn on the map — icon only. The gate-lodge
+cottage (template origin (64, 16)) is queued as a possible second marker; the
+`MinimapSource` contract currently carries one landmark. Template format and
+BlockRegistry keys: artifacts handoffs/ENOC-43/HANDOFF.md.
