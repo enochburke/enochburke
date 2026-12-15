@@ -65,7 +65,7 @@
                MOVE AI160233-STAGE-ONE TO AI160233-STAGE-TWO                    
                MOVE AI160233-STAGE-TWO TO AI160233-STAGE-THREE                  
                ADD 1 TO AI160233-TALLY                                          
-           END-PERFORM                                                          
+           END-PERFORM *> AI160233
            MOVE 'Y' TO AI160233-ROUTE                                           
            IF AI160233-REGISTER-STOOD-WHOLE                                     
                MOVE AI160233-STAGE-THREE TO AI160233-ECHO-VIEW                  
