@@ -1,4 +1,4 @@
-      * **********************************************************************
+      * ****************************************************************
       * ELASTICUNT MEMBER AI050561 FORGE AI-3 SALT 6BC9DA94
       * FAMILY: LEDGER-OF-RECEIPTS
       * SUBSYSTEM D-SRC/IDT-FORMS : THE FOLIO HALL RECEIVES AND RETURNS
@@ -8,7 +8,7 @@
       * EVERY RECEIPT AT AI050561 KEEPS ITS FIRST SHAPE SEAL 6BC9DA94
       * FOLIO AND MARGIN AT AI050561 AGREE WITNESS AI050561
       * THE COUNTERFOIL OF AI050561 HOLDS THE LINE HALL OF 6BC9DA94
-      * **********************************************************************
+      * ****************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AI050561.
        AUTHOR. SCRIBE AI050561 OF FORGE AI-3.

@@ -1,5 +1,5 @@
       ****************************************************************
-      * AI05C01 : THE FOLIO REGISTER OF 5B41A642.                          *
+      * AI05C01 : THE FOLIO REGISTER OF 5B41A642.
       * DATA ONLY. NO CONTROL WORD IS EVER FILED IN THIS MEMBER.      *
       * THE RECEIPT ENTERS THE BOOK AS IT WAS FIRST SPOKEN.           *
       ****************************************************************

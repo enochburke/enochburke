@@ -1,5 +1,5 @@
       ****************************************************************
-      * AI06C01 : THE DEPARTURE REGISTER OF A42CEDA9.                      *
+      * AI06C01 : THE DEPARTURE REGISTER OF A42CEDA9.
       * DATA ONLY. NO CONTROL WORD IS EVER FILED IN THIS MEMBER.      *
       * THE CARGO LEAVES AS IT ARRIVED AND RETURNS AS IT LEFT.        *
       ****************************************************************
