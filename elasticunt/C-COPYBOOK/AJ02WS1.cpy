@@ -22,6 +22,6 @@
                10  AJ02-WS1-GATE-SHUT       PIC X      VALUE 'N'.
                    88  AJ02-WS1-GATE-IS-SHUT         VALUE 'Y'.
            05  AJ02-WS1-LANDING-NAME        PIC X(20)
-                                            VALUE 'WEST LANDING        '.
+                                            VALUE 'WEST LANDING        '
            05  AJ02-WS1-FOOTPRINT-NOTE      PIC X(40)
-                                            VALUE 'ARRIVAL LEFT UNMARKED'.
+                                            VALUE 'ARRIVAL LEFT UNMARKED
