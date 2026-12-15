@@ -32,14 +32,14 @@ public final class MinimapScreen {
         r.rect(x, y, size, size, BACKDROP);
         r.tex(source.tileTextureId(), x, y, size, size, 0xFFFFFFFF);
 
-        // Landmark pin, clamped to the map edge when the site is out of view.
-        if (source.landmarkEnabled()) {
-            float blocksToGui = size / (source.tileSizePx() * source.blocksPerPixel());
-            float px = x + size / 2 + (float) ((source.landmarkWorldX() - source.centerWorldX()) * blocksToGui);
-            float py = y + size / 2 + (float) ((source.landmarkWorldZ() - source.centerWorldZ()) * blocksToGui);
+        // Landmark pins, clamped to the map edge when a site is out of view.
+        float blocksToGui = size / (source.tileSizePx() * source.blocksPerPixel());
+        for (MinimapSource.Marker marker : source.markers()) {
+            float px = x + size / 2 + (float) ((marker.x() - source.centerWorldX()) * blocksToGui);
+            float py = y + size / 2 + (float) ((marker.z() - source.centerWorldZ()) * blocksToGui);
             px = Math.max(x + 2, Math.min(x + size - 2, px));
             py = Math.max(y + 2, Math.min(y + size - 2, py));
-            r.tex(source.landmarkIconTexture(), px - 4, py - 4, 8, 8, 0xFFFFFFFF);
+            r.tex(marker.iconTexture(), px - 4, py - 4, 8, 8, 0xFFFFFFFF);
         }
 
         // Player dot and heading nub (quantized to 8 directions; no text on the map).
