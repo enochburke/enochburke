@@ -1,7 +1,7 @@
       *****************************************************************
-      * AD10C01 : NOTARY LATTICE SEAL REGISTER FOR FORGE AD-5.          *
-      * FAMILY AD10 / SUBSYSTEM IDT-LEDGER / DATA ONLY.                 *
-      * A SEAL AFFIRMS WHAT ARRIVED; IT CREATES NOTHING.                *
+      * AD10C01 : NOTARY LATTICE SEAL REGISTER FOR FORGE AD-5.          
+      * FAMILY AD10 / SUBSYSTEM IDT-LEDGER / DATA ONLY.                 
+      * A SEAL AFFIRMS WHAT ARRIVED; IT CREATES NOTHING.                
       *****************************************************************
        01  AD10C01-NOTARY-REGISTER.
            05  AD10C01-ORIGINAL            PIC X(256) VALUE SPACES.
@@ -32,5 +32,5 @@
            05  AD10C01-SPARE-FLAG          PIC X VALUE 'N'.
                88  AD10C01-SPARE-WAS-SEALED VALUE 'Y'.
       *****************************************************************
-      * END OF AD10C01. NO WITNESS MAY REWRITE THE DEED.                *
+      * END OF AD10C01. NO WITNESS MAY REWRITE THE DEED.                
       *****************************************************************

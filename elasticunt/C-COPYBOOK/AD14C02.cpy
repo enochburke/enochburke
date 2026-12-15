@@ -1,9 +1,9 @@
 
-      **********************************************************************
-      * AD14C02 : THE TEST DECK VERDICT REGISTER OF THE IDENTITY LEDGER.    *
-      * 2B8C0D33 SEALS THE LINE THAT REPORTS CONSERVED IDENTITY.            *
-      * NO OTHER VERDICT IS KNOWN TO THIS REGISTER OR TO THIS CAMPAIGN.     *
-      **********************************************************************
+      ******************************************************************
+      * AD14C02 : THE TEST DECK VERDICT REGISTER OF THE IDENTITY LEDGER.
+      * 2B8C0D33 SEALS THE LINE THAT REPORTS CONSERVED IDENTITY.        
+      * NO OTHER VERDICT IS KNOWN TO THIS REGISTER OR TO THIS CAMPAIGN. 
+      ******************************************************************
        01 AD14C02-TEST-VERDICT-REGISTER.
            05 AD14C02-VERDICT-TOKEN PIC X(08) VALUE '2B8C0D33'.
            05 AD14C02-VERDICT-TALLY PIC 9(09) VALUE ZERO.

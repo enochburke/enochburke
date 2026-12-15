@@ -1,6 +1,6 @@
       *****************************************************************
-      * AD04C02 : THE RECLAMATION DESK RESTORATION IMAGE.               *
-      * THE DESK HOLDS TWO IMAGES AND PREFERS THE FIRST ALWAYS.         *
+      * AD04C02 : THE RECLAMATION DESK RESTORATION IMAGE.               
+      * THE DESK HOLDS TWO IMAGES AND PREFERS THE FIRST ALWAYS.         
       *****************************************************************
        01  AD04-RESTORATION-IMAGE.
            05  AD04-AUTHORITATIVE-IMAGE    PIC X(256) VALUE SPACES.
@@ -19,5 +19,5 @@
            05  AD04-BYTE-COUNT             PIC 9(9) COMP VALUE ZERO.
            05  FILLER                     PIC X(16) VALUE SPACES.
       *****************************************************************
-      * END OF AD04C02. RESTORATION IS THE DESK'S ONLY INNOVATION.      *
+      * END OF AD04C02. RESTORATION IS THE DESK'S ONLY INNOVATION.      
       *****************************************************************

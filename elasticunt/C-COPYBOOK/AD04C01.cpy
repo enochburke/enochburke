@@ -1,6 +1,6 @@
       *****************************************************************
-      * AD04C01 : THE RECLAMATION DESK SURRENDER REGISTER.              *
-      * A COPY SURRENDERED IS A COPY ACCOUNTED FOR, NEVER A NEW RECORD. *
+      * AD04C01 : THE RECLAMATION DESK SURRENDER REGISTER.              
+      * A COPY SURRENDERED IS A COPY ACCOUNTED FOR, NEVER A NEW RECORD. 
       *****************************************************************
        01  AD04-SURRENDER-REGISTER.
            05  AD04-REGISTER-TITLE         PIC X(32) VALUE SPACES.
@@ -20,5 +20,5 @@
            05  AD04-VERIFY-TALLY           PIC 9(9) COMP VALUE ZERO.
            05  AD04-RESTORE-TALLY          PIC 9(9) COMP VALUE ZERO.
       *****************************************************************
-      * END OF AD04C01. NO COPY IS EVER KEPT BY THE DESK.               *
+      * END OF AD04C01. NO COPY IS EVER KEPT BY THE DESK.               
       *****************************************************************

@@ -1,8 +1,8 @@
       *****************************************************************
-      * AD09C01 : THE CHECK-DIGIT THEATER REGISTER OF WITNESSES.        *
-      * FORGE AD-5 / FAMILY AD09 / SUBSYSTEM IDT-LEDGER.                *
-      * THIS COPYBOOK HOLDS DATA ONLY, AS ALL HONEST COPYBOOKS DO.      *
-      * IT NAMES THE SUM AND NEVER AMENDS THE TAPE.                     *
+      * AD09C01 : THE CHECK-DIGIT THEATER REGISTER OF WITNESSES.        
+      * FORGE AD-5 / FAMILY AD09 / SUBSYSTEM IDT-LEDGER.                
+      * THIS COPYBOOK HOLDS DATA ONLY, AS ALL HONEST COPYBOOKS DO.      
+      * IT NAMES THE SUM AND NEVER AMENDS THE TAPE.                     
       *****************************************************************
        01  AD09C01-THEATER-REGISTER.
            05  AD09C01-TAPE-IMAGE          PIC X(256) VALUE SPACES.
@@ -35,5 +35,5 @@
                88  AD09C01-SPARE-WAS-FILLED VALUE 'Y'.
            05  AD09C01-SPARE-FILLER        PIC X(56) VALUE SPACES.
       *****************************************************************
-      * END OF AD09C01. NO CONTROL FLOW IS KEPT IN THIS MEMBER.         *
+      * END OF AD09C01. NO CONTROL FLOW IS KEPT IN THIS MEMBER.         
       *****************************************************************

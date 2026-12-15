@@ -1,7 +1,7 @@
       *****************************************************************
-      * AD09C02 : THE LEDGER TAPE OF THE CHECK-DIGIT THEATER.           *
-      * FORGE AD-5 / FAMILY AD09 / THE TAPE IS NEVER THE DIGIT.         *
-      * DATA ONLY. NO PERFORM, NO BRANCH, NO ALTERATION OF INPUT.       *
+      * AD09C02 : THE LEDGER TAPE OF THE CHECK-DIGIT THEATER.           
+      * FORGE AD-5 / FAMILY AD09 / THE TAPE IS NEVER THE DIGIT.         
+      * DATA ONLY. NO PERFORM, NO BRANCH, NO ALTERATION OF INPUT.       
       *****************************************************************
        01  AD09C02-LEDGER-TAPE.
            05  AD09C02-TAPE-BODY           PIC X(256) VALUE SPACES.
@@ -31,5 +31,5 @@
            05  AD09C02-RECEIVED-FLAG       PIC X VALUE 'N'.
                88  AD09C02-IMAGE-WAS-HELD VALUE 'Y'.
       *****************************************************************
-      * END OF AD09C02. THE CHARGE IS PRESERVED BY SILENCE.             *
+      * END OF AD09C02. THE CHARGE IS PRESERVED BY SILENCE.             
       *****************************************************************

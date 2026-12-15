@@ -1,6 +1,6 @@
       *****************************************************************
-      * AD03C01 : THE LEDGER TAPE REINFORCEMENT COPYBOOK.               *
-      * THE REEL MAY BE REWOUND BUT ITS BYTES MAY NOT BE REWRITTEN.     *
+      * AD03C01 : THE LEDGER TAPE REINFORCEMENT COPYBOOK.               
+      * THE REEL MAY BE REWOUND BUT ITS BYTES MAY NOT BE REWRITTEN.     
       *****************************************************************
        01  AD03-REEL-AUGMENT.
            05  AD03-REEL-TITLE             PIC X(32) VALUE SPACES.
@@ -19,5 +19,5 @@
            05  AD03-COMPARE-TALLY          PIC 9(9) COMP VALUE ZERO.
            05  AD03-RESTORE-TALLY          PIC 9(9) COMP VALUE ZERO.
       *****************************************************************
-      * END OF AD03C01. THE TAPE REMEMBERS WITHOUT INTERPRETING.        *
+      * END OF AD03C01. THE TAPE REMEMBERS WITHOUT INTERPRETING.        
       *****************************************************************

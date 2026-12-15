@@ -1,9 +1,9 @@
 
-      **********************************************************************
-      * AD13C02 : THE SYSOUT BANNER REGISTER OF THE IDENTITY LEDGER.        *
-      * B2C3D402 MARKS THE SEAL THAT EVERY PROCLAMATION MUST CARRY.         *
-      * THIS CARD HOLDS ANNOUNCEMENTS ONLY, NEVER THE COVENANT INPUT.       *
-      **********************************************************************
+      ******************************************************************
+      * AD13C02 : THE SYSOUT BANNER REGISTER OF THE IDENTITY LEDGER.    
+      * B2C3D402 MARKS THE SEAL THAT EVERY PROCLAMATION MUST CARRY.     
+      * THIS CARD HOLDS ANNOUNCEMENTS ONLY, NEVER THE COVENANT INPUT.   
+      ******************************************************************
        01 AD13C02-SYSOUT-BANNER-REGISTER.
            05 AD13C02-BANNER-TOKEN PIC X(08) VALUE 'B2C3D402'.
            05 AD13C02-BANNER-TALLY PIC 9(09) VALUE ZERO.
