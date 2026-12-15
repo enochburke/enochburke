@@ -1,0 +1,104 @@
+% Every entry was checked against its source on 2026-12-12: the UBM, NeuralBench and Liu 2024 entries against the
+% BibTeX blocks in ~/universal-brain/README.md, ~/neuroai/neuralbench-repo/README.md and NeuralFetch's Liu2024Eeg;
+% arXiv titles and authors against their abstract pages; the BHI entry against its code repository's README; the
+% MOABB pull requests against their GitHub pages. Numbers quoted from these works in the paper come from
+% PREREGISTRATION.md section 9, recorded before any result.
+
+% IEEEtran.bst control: print repeated author names in full, so [7] does not render as a bare dash
+@IEEEtranBSTCTL{IEEEexample:BSTcontrol,
+  CTLdash_repeated_names = "no"
+}
+
+@misc{banville2026universal,
+  title        = {{Universal Brain Model}: A unified architecture to scale with human brain activity},
+  author       = {Banville, Hubert and d'Ascoli, St{\'e}phane and Dahan, Simon and Gadonneix, Julien and
+                  Aristimunha, Bruno and Benchetrit, Yohann and Guetschel, Pierre and Rapin, J{\'e}r{\'e}my and
+                  others},
+  year         = {2026},
+  howpublished = {Meta FAIR; checkpoints v0.1 on Hugging Face; code MIT, weights CC~BY-NC~4.0},
+  url          = {https://aidemos.atmeta.com/universal-brain/}
+}
+
+@article{banville2026neuralbench,
+  title   = {{NeuralBench}: A Unifying Framework to Benchmark {NeuroAI} Models},
+  author  = {Banville, Hubert and d'Ascoli, St{\'e}phane and Dahan, Simon and Rapin, J{\'e}r{\'e}my and
+             Careil, Marl{\`e}ne and Benchetrit, Yohann and L{\'e}vy, Jarod and Panchavati, Saarang and
+             Ratouchniak, Antoine and Zhang, Mingfang and Cascardi, Elisa and Begany, Katelyn and Brooks, Teon and
+             King, Jean-R{\'e}mi},
+  journal = {arXiv preprint arXiv:2605.08495},
+  year    = {2026},
+  note    = {Code: \url{https://github.com/facebookresearch/neuroai}, NeuralBench 0.5.0}
+}
+
+@article{liu2024eeg,
+  title   = {An {EEG} motor imagery dataset for brain computer interface in acute stroke patients},
+  author  = {Liu, Haijie and Wei, Penghu and Wang, Haochong and Lv, Xiaodong and Duan, Wei and Li, Meijie and
+             Zhao, Yan and Wang, Qingmei and Chen, Xinyuan and Shi, Gaige and Han, Bo and Hao, Junwei},
+  journal = {Scientific Data},
+  volume  = {11},
+  number  = {1},
+  pages   = {131},
+  year    = {2024},
+  doi     = {10.1038/s41597-023-02787-8},
+  note    = {Data licence CC~BY~4.0}
+}
+
+@article{chen2026eegarena,
+  title   = {Benchmarking {EEG} Foundation Models at Scale: Lessons from 20,000 Evaluations},
+  author  = {Chen, Zhige and Peng, Shu and Qin, Chengxuan and Liu, Rui and Yang, Rui and Tan, Kay Chen and
+             Wu, Jibin},
+  journal = {arXiv preprint arXiv:2609.32743},
+  year    = {2026},
+  note    = {{EEG-Arena}}
+}
+
+@inproceedings{liu2026limits,
+  title     = {The Limits of Clinical Metadata for Cross-Subject Stroke Motor Imagery Decoding: Evidence from
+               Anatomy-Aware Relabelling and Alignment},
+  author    = {Liu, Yuehan and Ye, Linjia and Kuang, Mengfei and Duan, Shengcai and Tao, Wei and Yang, Yi and
+               Wan, Feng},
+  booktitle = {Proc. IEEE Int. Conf. Biomedical and Health Informatics (BHI)},
+  year      = {2026},
+  note      = {Accepted. Code: \url{https://github.com/Masquerade51256/stroke-mi-clinical-transfer}}
+}
+
+@article{wang2026patcnet,
+  title   = {{PA-TCNet}: Pathology-Aware Temporal Calibration with Physiology-Guided Target Refinement for
+             Cross-Subject Motor Imagery {EEG} Decoding in Stroke Patients},
+  author  = {Wang, Xiangkai and Zhao, Yun and He, Dongyi and Xia, Qingling and Li, Gen and Wang, Nizhuan and
+             Peng, Ningxiao and Jiang, Bin},
+  journal = {arXiv preprint arXiv:2604.16554},
+  year    = {2026}
+}
+
+@article{cruz2025optimizing,
+  title   = {Optimizing {BCI} Rehabilitation Protocols for Stroke: Exploring Task Design and Training Duration},
+  author  = {Cruz, Aniana and Kuzmanoski, Marko and Pires, Gabriel},
+  journal = {arXiv preprint arXiv:2510.08082},
+  year    = {2025}
+}
+
+@misc{moabb1016,
+  title        = {Fix critical trigger alignment bug in {Liu2024} dataset},
+  author       = {{MOABB contributors}},
+  year         = {2026},
+  howpublished = {MOABB pull request \#1016, merged into \texttt{develop} 2026-03-03},
+  url          = {https://github.com/NeuroTechX/moabb/pull/1016}
+}
+
+@misc{moabb1273,
+  title        = {Exclude {Liu2024} subjects 5, 15 and 49 by default (\#1248)},
+  author       = {{MOABB contributors}},
+  year         = {2026},
+  howpublished = {MOABB pull request \#1273, merged into \texttt{develop} 2026-10-15},
+  url          = {https://github.com/NeuroTechX/moabb/pull/1273}
+}
+
+@misc{bajpai2026dcdrls,
+  title        = {Fixed-Point Ridge {DCD-RLS} Adaptive Filtering for Wearable {EEG}: Hardware Fidelity and
+                  Real-Data Comparison Against {NLMS}},
+  author       = {Bajpai, Varun},
+  year         = {2026},
+  howpublished = {Preprint (arXiv identifier pending)},
+  url          = {https://github.com/MACVXACE/dcd-rls-eeg}
+}

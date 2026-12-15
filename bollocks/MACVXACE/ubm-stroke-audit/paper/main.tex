@@ -1,0 +1,250 @@
+% Every result number below is a macro from ../results/macros.tex or a cell of ../results/tables.tex, both written by
+% src/ubm_audit/report.py from results/*.csv and results/*.json. Numbers typed here are pre-registered protocol
+% constants or literature values quoted in PREREGISTRATION.md section 9; tests/test_release.py enforces this.
+\RequirePackage[T1]{fontenc}% before the class, so IEEEtran selects Times in T1, not in XeTeX's default TU
+\documentclass[conference]{IEEEtran}
+% Times has no italic small caps; table captions are small caps with \emph inside: use upright small caps
+\DeclareFontShape{T1}{ptm}{m}{scit}{<->ssub*ptm/m/sc}{}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{seqsplit}
+\usepackage{cite}
+% URLs break only at / . - and similar characters (url's hyphens option), never inside a word as xurl allows
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+\setlength{\tabcolsep}{4.5pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\dblfloatpagefraction}{0.85}
+\renewcommand{\floatpagefraction}{0.85}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}% space between floats and text
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{8pt plus 2pt minus 2pt}% space between stacked floats
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+
+\input{../results/macros.tex}
+\newcommand{\pp}{\,pp}
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+\begin{document}
+\bstctlcite{IEEEexample:BSTcontrol}% print every author name in full, never as a dash
+
+\title{Is the Signal There? A Pre-Registered, Positive-Controlled Audit of Meta's Universal Brain Model on
+Acute-Stroke Motor Imagery}
+
+\author{\IEEEauthorblockN{Varun Bajpai}
+\IEEEauthorblockA{Independent Researcher, Kanpur, India\\
+ORCID: \href{https://orcid.org/0009-0008-3604-7579}{0009-0008-3604-7579}}}
+
+\maketitle
+
+\begin{abstract}
+Published decoders of left- versus right-hand motor imagery (MI) on the Liu~2024 acute-stroke dataset disagree
+(near chance across subjects, 61--72\% with screening or within subjects), and NeuralBench lists the task as
+unvalidated. In a plan frozen before any trial was embedded, we asked whether the frozen Universal Brain
+Model (UBM, v0.1) carries hand information that transfers to unseen patients. A positive control passed first
+(UBM-tiny \GzeroUbmAcc\% on MNE sample data; pass range \GzeroPassLow--\GzeroPassHigh\%). On \NPatients{} patients
+(\NTrialsTotalGrouped{} trigger-aligned trials), leave-one-subject-out ridge probes reached at most
+\HtwoSmallTokensBAcc\% balanced accuracy, while common spatial patterns with linear discriminant analysis
+(CSP-LDA) and Riemannian minimum distance to mean (MDM) were equivalent to chance. Within-subject chronological
+probes scored \HthreeaDiff\pp{} above cross-subject ones (95\% CI \HthreeaDiffCiLow{} to \HthreeaDiffCiHigh);
+there was no evidence of scaling with encoder size or of a register gain, and shuffled within-subject splits did
+not inflate accuracy. The cross-patient signal is therefore small: \HtwoNSignal{} of 8 frozen UBM
+configurations met the pre-registered signal criterion, while \HtwoNEquivalent{} were equivalent to chance and
+\HtwoNInconclusive{} inconclusive.
+\end{abstract}
+
+\section{Introduction}
+The Liu~2024 dataset~\cite{liu2024eeg} contains 40 left- or right-hand MI trials from each of 50 acute-stroke
+patients. Cross-subject evaluations of it sit near 50\%, including the cross-subject baselines reported in
+EEG-Arena~\cite{chen2026eegarena} and the leave-one-subject-out (LOSO) pipelines of~\cite{liu2026limits}; higher
+figures (61--72\%; pre-registration \S9) come from a screened 24-patient subcohort (PA-TCNet~\cite{wang2026patcnet}), from within-subject
+cross-validation on 42 patients in which trial shuffling is not stated (Cruz et al.~\cite{cruz2025optimizing}), and
+from the 72.21\% reported with the dataset, which we have not independently verified against the source text.
+Candidate explanations include trial misalignment in MOABB before PR~\#1016~\cite{moabb1016}, duplicated
+recordings~\cite{moabb1273}, patient screening and split design.
+
+Meta FAIR's UBM~\cite{banville2026universal} is evaluated by NeuralBench~\cite{banville2026neuralbench}, which
+includes this dataset as \code{\_liu2024imagery}, an unvalidated variant that runs only when named and has no
+results page; with the literature in conflict, there is no reference against which to validate it. A null result
+is informative only if the pipeline is shown to work and an absence of signal is distinguished from a lack of
+power, so we pre-registered a gating positive control, an equivalence test (two one-sided tests, TOST, $\pm$3\pp)
+beside the superiority test, label-permutation nulls and a temporal-leakage diagnostic. As in the author's earlier
+DCD-RLS preprint~\cite{bajpai2026dcdrls}, every reported number is generated programmatically from saved outputs.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.72\textwidth]{../figures/fig1_two_worlds.pdf}
+\caption{Gate G0 and H2. (A) Positive control on MNE sample data, mean $\pm$ SD over 5 folds. (B) Per-patient LOSO
+balanced accuracy; condition mean and 95\% CI coloured by verdict, permutation null and $\pm$3\pp{} equivalence band.}
+\label{fig:two}
+\end{figure*}
+
+\section{Methods and Verification}
+\textbf{Pre-registration.} The analysis plan was frozen at git tag \code{prereg-v1} (commit \code{9d790cc}) before
+any Liu trial was embedded, and \code{PREREGISTRATION.md} (SHA-256 {\ttfamily\footnotesize\seqsplit{852b7ab3a2db9d224a72a881ccd28dd02922dc2b13f7ff4d1edf06906b0a0788}})
+has not changed since. The pre-registration, code and results are available at
+\url{https://github.com/MACVXACE/ubm-stroke-audit}. Five dated deviations define the MI onset (D1, below), the
+standard deviation for the G0 null check (D2), a Wilcoxon-only signal test for CSP-LDA and MDM without a
+permutation null (D3), and the scope and seed (33) of the exploratory NeuralBench run (D4, D5).
+
+\textbf{Data and screening.} We read the raw EDF recordings (33 signals, 500\,Hz, 320\,s) and screened them for
+two defects of the MOABB loading path. A block identity check over 1-s segments of all 29 EEG channels
+found sub-05 identical to sub-04 for the full 320\,s and sub-49 sharing 3\,s with sub-47; sub-05, sub-15 and
+sub-49 were therefore excluded, as in MOABB PR~\#1273~\cite{moabb1273}. Before PR~\#1016, MOABB paired the first 40
+trigger pulses of any type with the labels, and in 18 of the 47 retained patients the trigger channel also holds
+stray, trailing or interrupted pulses. Following D1, an MI onset is a value-2 pulse immediately followed by the
+value-3 break pulse, which yields 40 trials per patient; MOABB's rule of taking the first 40 value-2 pulses shifts
+the labels of sub-20 from trial 14 and of sub-43 from trial 26. The cohort is thus \NPatients{} patients $\times$
+\NTrialsPerPatient{} = \NTrialsTotalGrouped{} trials with strictly alternating labels.
+
+\textbf{Encoders.} Following NeuralBench's \code{\_liu2024imagery}, each window spans 0.5--3.5\,s after MI onset on
+29 channels (the CPz reference, HEOL, HEOR and trigger channels excluded). Windows pass through UBM's own
+pre-processing at revision v0.1: resampling to 200\,Hz, a 0.1--75\,Hz band-pass, 50/60\,Hz notch filters,
+per-channel robust scaling and clipping at $\pm$20. The scaling is fitted per recording across all samples in the
+session without using labels. Four frozen encoder sizes (\ParamsXtiny, \ParamsTiny, \ParamsSmall{} and
+\ParamsBase\,M parameters, pinned v0.1 commits) supply two representations per trial: the mean of the patch tokens
+($d=\FeatDimXtiny$, \FeatDimTiny, \FeatDimSmall{} and \FeatDimBase{} features) and the four register tokens,
+flattened ($4d$ features).
+
+\textbf{Verification checks.} Ten automated checks (C1--C10), run as tests that stop the pipeline on any
+violation, cover pinned model commits, parameter counts, finite inputs and valid electrode positions, the 29-channel
+set, clipping telemetry, trial alignment, labels and duplicates, output shapes, held-out patients kept out of every
+fitted step, determinism, and the absence of silent error suppression.
+
+\textbf{Gate G0 (H1).} UBM-tiny had to reproduce the official four-class MNE-sample tutorial result (pass range
+\GzeroPassLow--\GzeroPassHigh\%), outperform a ridge probe on the raw signal, and keep a shuffled-label run within
+chance $\pm$3\,SD; a failure would have stopped the study.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.72\textwidth]{../figures/fig2_scaling_and_shift.pdf}
+\caption{(A) LOSO balanced accuracy vs.\ encoder size (H3b, H3c). (B) H3a, base tokens. (C) Temporal-leakage
+diagnostic (prereg \S6); not a performance score.}
+\label{fig:scale}
+\end{figure*}
+
+\textbf{H2 (primary).} Eight conditions (4 sizes $\times$ 2 representations) were scored by LOSO ridge probes on
+standardised features, with the penalty chosen from $10^{-2}$ to $10^{6}$ by five-fold subject-grouped
+cross-validation within the training patients; the outcome is per-patient balanced accuracy. A condition shows
+\emph{signal} if a one-sided Wilcoxon test against 0.5, Holm-corrected over the 8, gives $p<.05$ and its mean
+exceeds the 95th percentile of a \NPermutations-permutation within-patient label null. It is \emph{equivalent} to
+chance if its 90\% CI (\NBootstrap{} paired patient bootstraps) lies inside [47, 53]\%, and \emph{inconclusive}
+otherwise. Three baseline comparators sit outside the family (prereg \S8a): CSP-LDA and MDM on the 8--30\,Hz
+band-passed recordings, and the same ridge probe on the pre-processed signal flattened to $29\times600$ values.
+
+\textbf{H3 (secondary).} Secondary analyses (H3) tested whether the 95\% bootstrap CI of a paired difference lies
+above 0: H3a, within-subject probes trained on contiguous chronological blocks (five folds, no shuffling) minus
+LOSO, for base tokens; H3b, base minus xtiny (tokens); and H3c, registers minus tokens (base). \textbf{The
+temporal-leakage diagnostic} (prereg \S6) repeats the within-subject probe with shuffled stratified folds and is
+reported only as shuffled minus blocked, never as a performance score.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{../figures/fig3_signal_physics.pdf}
+\caption{Signal quality and montage checks. (A) Share of samples at the $\pm$20 clip per recording and channel.
+(B) The 29 encoder channel positions (MNI305), identical for every patient. (C) \textbf{Exploratory}: clip fraction
+per recording vs.\ LOSO balanced accuracy (small tokens).}
+\label{fig:physics}
+\end{figure*}
+
+\section{Results}
+\input{../results/tables.tex}
+
+\textbf{Gate G0 passed} (Table~\ref{tab:g0}, Fig.~\ref{fig:two}A): UBM-tiny scored \GzeroUbmAcc\% $\pm$
+\GzeroUbmAccSd\% accuracy (balanced \GzeroUbmBAcc\%), against \GzeroRawAcc\% for the raw signal and
+\GzeroNullAcc\% for the shuffled-label null (chance \GzeroChance\%).
+
+\textbf{H2: signal in \HtwoNSignal{} of 8 conditions} (Table~\ref{tab:h2}, Fig.~\ref{fig:two}B). Small tokens
+(\HtwoSmallTokensBAcc\%, Holm $p=\HtwoSmallTokensPHolm$), tiny registers (\HtwoTinyRegistersBAcc\%, Holm
+$p=\HtwoTinyRegistersPHolm$) and tiny tokens (\HtwoTinyTokensBAcc\%, Holm $p=\HtwoTinyTokensPHolm$) met both
+criteria; xtiny tokens, small registers and base tokens were equivalent to chance, and xtiny and base registers were
+inconclusive. Accuracy equals balanced accuracy throughout, because every patient has 20 trials per class. CSP-LDA
+(\CompCspLdaBAcc\%) and MDM (\CompRiemannMdmBAcc\%) were equivalent to chance; MDM scored exactly 50\% for
+\CompRiemannMdmNAtChance{} of the \NPatients{} patients ($n_{\neq50}=\CompRiemannMdmNNonzero$). The raw-signal
+control (\CompRawSignalBAcc\%) was inconclusive (Table~\ref{tab:comparators}). Among the pipelines evaluated here,
+only \HtwoNSignal{} frozen UBM configurations met the pre-registered signal criterion.
+
+\textbf{H3} (Table~\ref{tab:h3}, Fig.~\ref{fig:scale}). H3a is supported: within-subject chronological probes
+reached \HthreeaWithinBAcc\% (95\% CI \HthreeaWithinCiLow\% to \HthreeaWithinCiHigh\%), \HthreeaDiff\pp{} above
+LOSO (CI \HthreeaDiffCiLow{} to \HthreeaDiffCiHigh). Base minus xtiny (H3b, \HthreebDiff\pp, CI
+\HthreebDiffCiLow{} to \HthreebDiffCiHigh) and registers minus tokens at base (H3c, \HthreecDiff\pp, CI
+\HthreecDiffCiLow{} to \HthreecDiffCiHigh) both include 0: there is no evidence of scaling or of a register gain
+on this task. No recording clipped above \ClipFlagPct\%
+(\ClipNFlagged{} flagged), so the pre-registered sensitivity analysis equals the full-cohort one.
+
+\textbf{Temporal-leakage diagnostic (prereg \S6).} This diagnostic, not a performance score
+(Table~\ref{tab:leakage}, Fig.~\ref{fig:scale}C), found shuffled splits scoring \emph{lower} than blocked splits in all \LeakNNegative{} conditions
+(\LeakXtinyRegistersDiff{} to \LeakTinyTokensDiff\pp; 95\% CI below 0 in \LeakNCiBelowZero), so shuffling did not
+inflate accuracy here. In these within-subject fits, \WithinUpperEdgePctMin--\WithinUpperEdgePctMax\% of folds
+chose the largest ridge penalty on the grid ($10^{6}$; H3a: \HthreeaUpperEdgeFolds{} of \HthreeaFolds{} folds),
+consistent with strong regularization being favoured when features far outnumber the \WithinTrainTrials{} training
+trials per fold and the single-trial signal-to-noise ratio is low. We do not read the negative sign as a property
+of UBM: labels strictly alternate, so the trials nearest in time to a test trial carry the other label, and a probe
+tracking slow drift under shuffled splits could be pushed toward the wrong class (an untested hypothesis).
+
+\textbf{Signal quality} (Fig.~\ref{fig:physics}). The $\pm$20 clip fraction had a cohort median of
+\ClipCohortMedianPct\% (largest recording mean \ClipMaxPatientPct\%, patient~\ClipMaxPatient; largest channel
+\ClipPeakPct\%, patient~\ClipPeakPatient{} \ClipPeakChannel), and \ClipNZeroPatients{} recordings never clipped. Clip
+fraction was not associated with LOSO balanced accuracy in any of the \ClipCorrNConditions{} conditions
+(exploratory Spearman, smallest unadjusted $p=\ClipCorrMinP$; Fig.~\ref{fig:physics}C).
+
+\textbf{Exploratory attentive probe (prereg \S8).} One NeuralBench \code{frozen\_no-agg\_attentive} run of
+universal-brain-base (commit \ExploratoryAttentiveSha, seed \ExploratoryAttentiveSeed, \ExploratoryAttentiveGpu;
+encoder frozen, \ExploratoryAttentiveTrainableParams\,M trainable parameters) reached
+\ExploratoryAttentiveAcc\% test accuracy, \ExploratoryAttentiveBAcc\% balanced accuracy and AUROC
+\ExploratoryAttentiveAuroc{} on \ExploratoryAttentiveNTest{} test patients (\ExploratoryAttentiveNTestTrials{}
+trials). It enters no hypothesis test and is not comparable with H2: it is a single seed without a confidence
+interval, on NeuralBench's own split (\ExploratoryAttentiveNTrain/\ExploratoryAttentiveNVal/\ExploratoryAttentiveNTest{}
+patients) of all \ExploratoryAttentiveNSubjects{} released recordings, loaded through MOABB
+\ExploratoryAttentiveMoabb. All \ExploratoryAttentiveNPreregExcludedPresent{} pre-registered exclusions (sub-05, sub-15, sub-49) were
+present, both overlapping pairs shared a split (sub-04/05:
+\ExploratoryAttentiveSubFourSplit; sub-47/49: \ExploratoryAttentiveSubFortySevenSplit), so no duplicate crossed
+splits, and MOABB's trigger rule shifts labels for sub-43 (in \ExploratoryAttentiveSubFortyThreeSplit) and sub-20
+(in \ExploratoryAttentiveSubTwentySplit; D1). It ran on Python \ExploratoryAttentivePython{} (Colab), not the
+pre-registered local 3.12.16.
+
+\section{Discussion}
+First, frozen UBM features carry a small cross-patient MI signal in \HtwoNSignal{}
+configurations, whereas the 8--30\,Hz classical baselines were equivalent to chance.
+Second, the within-subject gain of \HthreeaDiff\pp{} (H3a), beside an encoder-size interval that includes 0 (H3b),
+suggests that differences between patients, rather than encoder capacity, limit cross-patient decoding here. Third,
+the exploratory \ExploratoryAttentiveTrainableParams\,M-parameter attentive head
+(\ExploratoryAttentiveBAcc\%) is not directly comparable with H2 but gives no indication that a larger nonlinear
+head removes that limitation. Fourth, \code{\_liu2024imagery} needs the
+duplicated recordings excluded and trial onsets aligned to completed MI stages before it can serve as a validated
+benchmark: as shipped, it loads all \ExploratoryAttentiveNSubjects{} recordings and uses MOABB's trigger rule.
+
+\section{Limitations, Ethics and AI Disclosure}
+\textbf{Scope.} With one dataset, one window and linear probes on frozen encoders, the answer concerns this task
+rather than UBM in general; a nonlinear or fine-tuned probe could find more. No clinical
+metadata were in the cached release, so decoding could not be related to lesion side or severity. Robust
+scaling uses no labels but is fitted over whole sessions, so each test window contributes to its own normalisation.
+The UBM repository states only that v0.1 was trained on a subset of the pretraining studies, so whether Liu~2024 was
+among them could not be determined. The sub-43 labels after its restarted trial assume that the alternation
+continues, which cannot be confirmed from the trigger channel alone (D1).
+
+\textbf{Ethics and licences.} This secondary analysis of a public dataset (CC~BY~4.0~\cite{liu2024eeg})
+collected no data and redistributes neither recordings nor UBM weights (CC~BY-NC~4.0); UBM's code and this study's
+code are MIT-licensed.
+
+\textbf{AI assistance.} Claude (Anthropic) was used for coding, testing and drafting. The author reviewed the
+pre-registration, the verification checks, the code and every empirical claim, and takes responsibility for them.
+
+\section*{Acknowledgment}
+The author thanks Liu et al.~\cite{liu2024eeg} for making the acute-stroke motor imagery EEG dataset publicly
+available, Meta FAIR for releasing the UBM checkpoints and
+NeuralBench~\cite{banville2026universal,banville2026neuralbench}, and the MNE-Python and MOABB contributors,
+particularly the authors of PRs \#1016 and \#1273~\cite{moabb1016,moabb1273}, for maintaining open EEG tooling and
+documenting dataset anomalies. Google Colab provided the GPU compute for the exploratory attentive-probe run.
+The author's broader independent research is supported by an Emergent Ventures grant; the sponsor had no role in
+study design, data analysis, interpretation, or manuscript preparation.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
