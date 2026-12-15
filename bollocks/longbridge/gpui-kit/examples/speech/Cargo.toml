@@ -1,0 +1,19 @@
+[package]
+name = "speech"
+description = "A notepad you can talk into, for trying out and testing GPUI Component speech input."
+version = "1.0.0"
+publish = false
+edition.workspace = true
+
+[dependencies]
+cpal = "0.15.3"
+gpui-kit = { workspace = true, features = ["speech"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"
+
+[lints]
+workspace = true
+
+[features]
+gpui-fast = ["gpui-kit/gpui-fast"]

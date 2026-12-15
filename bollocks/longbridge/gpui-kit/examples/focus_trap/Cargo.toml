@@ -1,0 +1,15 @@
+[package]
+name = "focus_trap"
+description = "Example demonstrating focus trap functionality."
+version = "1.0.0"
+publish = false
+edition.workspace = true
+
+[dependencies]
+gpui-kit.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+gpui-fast = ["gpui-kit/gpui-fast"]
