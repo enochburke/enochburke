@@ -1,10 +1,10 @@
-      **********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AB07C004 FAMILY EIB-LANTERN COPYBOOK
       * FORGE AB-1 SALT 5501AE8B
       * PURPOSE: THE EIB LANTERN, READ FIELD BY FIELD AND ILLUMINATED
       * WITHOUT ALTERATION.
       * THE LANTERN IS LIT. THE FIELD IS SEEN. THE FIELD IS NOT CHANGED.
-      **********************************************************************
+      ******************************************************************
       * COPYBOOK AB07C004. NO PROGRAM IS DECLARED HERE.
       * THE REGISTER OF THE LEDGER, KEPT WHOLE.
        01  AB07-LEDGER-REG-00.

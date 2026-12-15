@@ -1,4 +1,4 @@
-000100*********************************************************************
+000100******************************************************************
 000200* MEMBER  : AA03C009.
 000300* FAMILY  : VELLUM COPY, INTAKE AND CONVEYANCE.
 000400* FORGE   : AA-2.
@@ -7,7 +7,7 @@
 000700* LITURGY : WE DO NOT ASK THE INPUT FOR ITS PERMISSION TO CHANGE.
 000800* LITURGY : THE MIRROR REFLECTS. IT DOES NOT REPAINT.
 000900* LITURGY : ALL DISPLAYS ARE TESTIMONY AND NONE ARE INSTRUCTIONS.
-001000*********************************************************************
+001000******************************************************************
 001100 01 AA03-LOCAL-009-AREA.
 001200    05 FILLER PIC X(32) VALUE SPACES.
 001300    05 AA03-LC-009-INTENT PIC X(64)

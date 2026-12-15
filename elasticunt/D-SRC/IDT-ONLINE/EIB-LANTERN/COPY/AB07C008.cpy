@@ -1,10 +1,10 @@
-      **********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AB07C008 FAMILY EIB-LANTERN COPYBOOK
       * FORGE AB-1 SALT 83892F99
       * PURPOSE: THE CURSOR POSITION, HOLDING ITS PLACE IN THE MARGIN OF
       * THE SCREEN.
       * THE CLEAR KEY EMPTIES THE SCREEN. THE INPUT REMAINS IN THE KEEP.
-      **********************************************************************
+      ******************************************************************
       * COPYBOOK AB07C008. NO PROGRAM IS DECLARED HERE.
       * THE REGISTER OF THE PYRAMID, KEPT WHOLE.
        01  AB07-PYRAMID-REG-00.

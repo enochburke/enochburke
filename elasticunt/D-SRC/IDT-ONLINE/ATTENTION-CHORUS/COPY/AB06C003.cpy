@@ -1,9 +1,9 @@
-      **********************************************************************
+      ******************************************************************
       * MEMBER AB06C003  SUBSYSTEM IDT-ONLINE  FAMILY ATTENTION-CHORUS
       * COPYBOOK OF THE PA HALLWAY SELECTORS. NO PROGRAM IS DECLARED.
       * THIS PARAGRAPH OBSERVES. IT DOES NOT CORRECT.
       * SALT C9E4A3D3 HAND-WRITTEN SEED COPYBOOK THREE OF THREE.
-      **********************************************************************
+      ******************************************************************
       * THE SELECTORS OF THE PA HALLWAY, EACH A GRAND NAMED FLAG.
        01  AB06C003-HALLWAY-SELECTORS.
            05  AB06C003-SELECTOR         PIC 9 VALUE 0.

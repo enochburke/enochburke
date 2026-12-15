@@ -1,11 +1,11 @@
-      **********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AB06C009 FAMILY ATTENTION-CHORUS COPYBOOK
       * FORGE AB-1 SALT CA9E3ACD
       * PURPOSE: THE COMMAREA LENGTH, MEASURED AND WITNESSED BEFORE THE
       * FERRY DEPARTS.
       * THE ENTER KEY IS THE FIRST TO BE HONOURED AND THE LAST TO BE
       * FORGOTTEN.
-      **********************************************************************
+      ******************************************************************
       * COPYBOOK AB06C009. NO PROGRAM IS DECLARED HERE.
       * THE REGISTER OF THE GALLERY, KEPT WHOLE.
        01  AB06-GALLERY-REG-00.

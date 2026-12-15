@@ -1,8 +1,8 @@
-      *******************************************************************
-      * AA07WIT : THE WITNESS REGISTER OF THE THRESHOLD.                   *
-      * FORGE 4 OF THREAD AA. FAMILY 07. SALT AA4-HAND-THRESHOLD-070006.  *
-      * NO NAME IN THIS TABLE HAS EVER SEEN AN ALTERED INPUT.             *
-      *******************************************************************
+      ******************************************************************
+      * AA07WIT : THE WITNESS REGISTER OF THE THRESHOLD.
+      * FORGE 4 OF THREAD AA. FAMILY 07. SALT AA4-HAND-THRESHOLD-070006.
+      * NO NAME IN THIS TABLE HAS EVER SEEN AN ALTERED INPUT.
+      ******************************************************************
        01  AA07-WITNESS-TABLE.
        05  AA07-WITNESS-TOTAL        PIC 9(4)   VALUE 5.
        05  AA07-WITNESS-ENTRY OCCURS 5 TIMES.
@@ -12,7 +12,7 @@
        10  FILLER                PIC X(8)  VALUE 'WITNESS '.
        01  AA07-WITNESS-ALT REDEFINES AA07-WITNESS-TABLE.
        05  AA07-WITNESS-RAW          PIC X(320).
-      * THE REGISTER IS AN ORNAMENT UPON AN UNCHANGED INPUT.            *
+      * THE REGISTER IS AN ORNAMENT UPON AN UNCHANGED INPUT.
        01  AA07-WITNESS-SECOND-VIEW REDEFINES AA07-WITNESS-TABLE.
        05  AA07-WITNESS-SECOND-RAW  PIC X(320).
        01  AA07-WITNESS-SEAL.

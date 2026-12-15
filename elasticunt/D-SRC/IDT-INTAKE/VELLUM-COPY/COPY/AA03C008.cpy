@@ -1,4 +1,4 @@
-000100*********************************************************************
+000100******************************************************************
 000200* MEMBER  : AA03C008.
 000300* FAMILY  : VELLUM COPY, INTAKE AND CONVEYANCE.
 000400* FORGE   : AA-2.
@@ -7,7 +7,7 @@
 000700* LITURGY : THIS PARAGRAPH OBSERVES. IT DOES NOT CORRECT.
 000800* LITURGY : ALL DISPLAYS ARE TESTIMONY AND NONE ARE INSTRUCTIONS.
 000900* LITURGY : EVERY RITE ENDS AT THE SAME THRESHOLD.
-001000*********************************************************************
+001000******************************************************************
 001100 01 AA03-LOCAL-008-AREA.
 001200    05 FILLER PIC X(32) VALUE SPACES.
 001300    05 AA03-LC-008-INTENT PIC X(64)

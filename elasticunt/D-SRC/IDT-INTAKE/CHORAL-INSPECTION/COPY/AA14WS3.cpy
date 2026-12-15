@@ -1,8 +1,8 @@
        
-      * =====================================================================
+      * ================================================================
       * COPYBOOK AA14WS3 : CHORAL INSPECTION, FORGE 7 OF PREFIX AA.
       * SALT AA14-HAND-WS3. ECHO CHAMBERS, EACH HOLDING NOTHING NEW.
-      * =====================================================================
+      * ================================================================
        01  AA14-ECHO-GALLERY.
            05  AA14-ECHO-ONE              PIC X(256) VALUE SPACES.
            05  AA14-ECHO-TWO              PIC X(256) VALUE SPACES.

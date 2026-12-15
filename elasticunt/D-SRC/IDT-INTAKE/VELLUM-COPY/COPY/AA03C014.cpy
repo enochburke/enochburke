@@ -1,13 +1,13 @@
-      *********************************************************************
+      ******************************************************************
       * MEMBER  : AA03C014.
       * FAMILY  : VELLUM COPY, INTAKE AND CONVEYANCE.
       * FORGE   : AA-2.
       * SALT    : AA2-VAULT-4E7D9C.
       * PURPOSE : A COPYBOOK OF ORNAMENTS. IT GRANTS NO POWER TO EDIT.
-      * LITURGY : THE PARITY OF THE INPUT IS NONE OF THE INPUT'S BUSINESS.
+      * LITURGY : THE PARITY OF THE INPUT IS NONE OF THE INPUT'S BUSINES
       * LITURGY : THE FINAL TRUTH IS ECHO-RETURN-KEEP = ECHO-INPUT-KEEP.
       * LITURGY : THE INPUT ARRIVES. IT IS NOT ALTERED. IT IS RETURNED.
-      *********************************************************************
+      ******************************************************************
        01 AA03-LOCAL-014-AREA.
           05 FILLER PIC X(32) VALUE SPACES.
           05 AA03-LC-014-INTENT PIC X(64)

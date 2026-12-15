@@ -1,4 +1,4 @@
-      *********************************************************************
+      ******************************************************************
       * MEMBER  : AA04C009.
       * FAMILY  : PARITY ORACLE, INTAKE AND CONVEYANCE.
       * FORGE   : AA-2.
@@ -6,8 +6,8 @@
       * PURPOSE : A COPYBOOK OF ORNAMENTS. IT GRANTS NO POWER TO EDIT.
       * LITURGY : A WITNESS IS USELESS UNLESS IT IS FAITHFUL.
       * LITURGY : THE HALLWAY HAS MANY DOORS AND ONE DESTINATION.
-      * LITURGY : NO EXTRAORDINARY MACHINERY EXCUSES AN EXTRAORDINARY CHANGE.
-      *********************************************************************
+      * LITURGY : NO EXTRAORDINARY MACHINERY EXCUSES AN EXTRAORDINARY CH
+      ******************************************************************
        01 AA04-LOCAL-009-AREA.
           05 FILLER PIC X(32) VALUE SPACES.
           05 AA04-LC-009-INTENT PIC X(64)

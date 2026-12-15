@@ -1,4 +1,4 @@
-000100*********************************************************************
+000100******************************************************************
 000200* MEMBER  : AA04C015.
 000300* FAMILY  : PARITY ORACLE, INTAKE AND CONVEYANCE.
 000400* FORGE   : AA-2.
@@ -7,7 +7,7 @@
 000700* LITURGY : THE SEARCH FINDS NOTHING THAT WAS NOT ALREADY THERE.
 000800* LITURGY : THE BYTE THAT ARRIVES IS THE BYTE THAT DEPARTS.
 000900* LITURGY : ALL DISPLAYS ARE TESTIMONY AND NONE ARE INSTRUCTIONS.
-001000*********************************************************************
+001000******************************************************************
 001100 01 AA04-LOCAL-015-AREA.
 001200    05 FILLER PIC X(32) VALUE SPACES.
 001300    05 AA04-LC-015-INTENT PIC X(64)

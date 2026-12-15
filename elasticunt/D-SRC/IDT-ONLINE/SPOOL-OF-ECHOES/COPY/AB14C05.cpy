@@ -1,5 +1,5 @@
       * ****************************************************************
-      * ELASTICUNT MEMBER AB14C05 FAMILY SPOOL-ECHOES FORGE AB-7 SALT 733B7D21
+      * ELASTICUNT MEMBER AB14C05 FAMILY SPOOL-ECHOES FORGE AB-7 SALT 73
       *  AB14C05 : SPOOL-OF-ECHOES, SUBSYSTEM IDT-ONLINE.              *
       *  PURPOSE: COPYBOOK OF CEREMONIAL FIELDS                        *
       *  LITURGY: A COPY IS MADE SO THAT THE ORIGINAL MAY REMAIN.      *

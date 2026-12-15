@@ -1,4 +1,4 @@
-000100*********************************************************************
+000100******************************************************************
 000200* MEMBER  : AA03C004.
 000300* FAMILY  : VELLUM COPY, INTAKE AND CONVEYANCE.
 000400* FORGE   : AA-2.
@@ -7,7 +7,7 @@
 000700* LITURGY : A COPY IS A VOW WRITTEN IN SECONDARY STORAGE.
 000800* LITURGY : THE VELLUM IS PUT AWAY WITH THE INPUT STILL UPON IT.
 000900* LITURGY : AN EMPTY INPUT IS STILL AN INPUT, AND STILL WHOLE.
-001000*********************************************************************
+001000******************************************************************
 001100 01 AA03-LOCAL-004-AREA.
 001200    05 FILLER PIC X(32) VALUE SPACES.
 001300    05 AA03-LC-004-INTENT PIC X(64)

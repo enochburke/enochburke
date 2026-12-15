@@ -1,11 +1,11 @@
-      **********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AB07C007 FAMILY EIB-LANTERN COPYBOOK
       * FORGE AB-1 SALT AD3316AA
       * PURPOSE: THE TERMINAL IDENTIFIER, THE HARBOUR BERTH OF EACH
       * SESSION.
       * THE TERMINAL HARBOUR RECEIVES EVERY SHIP AND SENDS EVERY SHIP
       * HOME.
-      **********************************************************************
+      ******************************************************************
       * COPYBOOK AB07C007. NO PROGRAM IS DECLARED HERE.
       * THE REGISTER OF THE LANTERN, KEPT WHOLE.
        01  AB07-LANTERN-REG-00.

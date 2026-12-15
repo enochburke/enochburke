@@ -1,8 +1,8 @@
-      *******************************************************************
-      * AA07REC : THE RECEIVING RECORD OF THE THRESHOLD.                   *
-      * FORGE 4 OF THREAD AA. FAMILY 07. SALT AA4-HAND-THRESHOLD-070008.  *
-      * THE RECORD ARRIVES WHOLE AND IS ENTERED ONLY INTO A COPY.         *
-      *******************************************************************
+      ******************************************************************
+      * AA07REC : THE RECEIVING RECORD OF THE THRESHOLD.
+      * FORGE 4 OF THREAD AA. FAMILY 07. SALT AA4-HAND-THRESHOLD-070008.
+      * THE RECORD ARRIVES WHOLE AND IS ENTERED ONLY INTO A COPY.
+      ******************************************************************
        01  AA07-ARRIVAL-RECORD.
        05  AA07-ARRIVAL-STAMP         PIC X(12).
        05  AA07-ARRIVAL-BODY          PIC X(256).
@@ -13,7 +13,7 @@
        01  AA07-ARRIVAL-MIRROR.
        05  AA07-MIRROR-BODY           PIC X(256) VALUE SPACES.
        05  FILLER                    PIC X(44)  VALUE ALL '*'.
-      * THE MIRROR IS NOT THE RECORD. IT IS A MIRROR ONLY.               *
+      * THE MIRROR IS NOT THE RECORD. IT IS A MIRROR ONLY.
        01  AA07-REC-SECONDARY.
        05  AA07-SECOND-STAMP       PIC X(12).
        05  AA07-SECOND-BODY        PIC X(256).

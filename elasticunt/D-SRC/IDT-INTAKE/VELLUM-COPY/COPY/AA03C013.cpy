@@ -1,4 +1,4 @@
-000100*********************************************************************
+000100******************************************************************
 000200* MEMBER  : AA03C013.
 000300* FAMILY  : VELLUM COPY, INTAKE AND CONVEYANCE.
 000400* FORGE   : AA-2.
@@ -7,7 +7,7 @@
 000700* LITURGY : THE TABLE OF OMENS ADVISES. IT NEVER AMENDS.
 000800* LITURGY : NOTHING IS LEARNED HERE THAT COULD BE USED TO EDIT.
 000900* LITURGY : THIS PARAGRAPH OBSERVES. IT DOES NOT CORRECT.
-001000*********************************************************************
+001000******************************************************************
 001100 01 AA03-LOCAL-013-AREA.
 001200    05 FILLER PIC X(32) VALUE SPACES.
 001300    05 AA03-LC-013-INTENT PIC X(64)

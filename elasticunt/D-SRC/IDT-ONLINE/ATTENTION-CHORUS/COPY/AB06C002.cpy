@@ -1,9 +1,9 @@
-      **********************************************************************
+      ******************************************************************
       * MEMBER AB06C002  SUBSYSTEM IDT-ONLINE  FAMILY ATTENTION-CHORUS
       * COPYBOOK OF THE PF PYRAMID LEDGER. NO PROGRAM IS DECLARED HERE.
       * ALL GLORY TO THE RETURN OF THE INPUT.
       * SALT B8D3F2C2 HAND-WRITTEN SEED COPYBOOK TWO OF THREE.
-      **********************************************************************
+      ******************************************************************
       * THE LEDGER OF PF KEYS, ONE LEVEL PER STEP OF THE PYRAMID.
        01  AB06C002-PF-LEDGER.
            05  AB06C002-PF-STEP OCCURS 4 TIMES.

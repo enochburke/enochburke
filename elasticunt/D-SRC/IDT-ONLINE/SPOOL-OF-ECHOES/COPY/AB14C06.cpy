@@ -1,5 +1,5 @@
       * ****************************************************************
-      * ELASTICUNT MEMBER AB14C06 FAMILY SPOOL-ECHOES FORGE AB-7 SALT F62B3F5A
+      * ELASTICUNT MEMBER AB14C06 FAMILY SPOOL-ECHOES FORGE AB-7 SALT F6
       *  AB14C06 : SPOOL-OF-ECHOES, SUBSYSTEM IDT-ONLINE.              *
       *  PURPOSE: COPYBOOK OF CEREMONIAL FIELDS                        *
       *  LITURGY: WE NAME THE BYTES. WE DO NOT RENAME THEM.            *

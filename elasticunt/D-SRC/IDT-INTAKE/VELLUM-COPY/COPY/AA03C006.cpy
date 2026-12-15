@@ -1,4 +1,4 @@
-000100*********************************************************************
+000100******************************************************************
 000200* MEMBER  : AA03C006.
 000300* FAMILY  : VELLUM COPY, INTAKE AND CONVEYANCE.
 000400* FORGE   : AA-2.
@@ -7,7 +7,7 @@
 000700* LITURGY : THE RUBRIC IS ORNAMENT. THE ARRIVAL IS SCRIPTURE.
 000800* LITURGY : WE COUNT THE INPUT. WE DO NOT CHANGE OUR COUNT.
 000900* LITURGY : A TALLY MAY GROW. THE INPUT MAY NOT.
-001000*********************************************************************
+001000******************************************************************
 001100 01 AA03-LOCAL-006-AREA.
 001200    05 FILLER PIC X(32) VALUE SPACES.
 001300    05 AA03-LC-006-INTENT PIC X(64)
