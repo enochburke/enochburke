@@ -1,0 +1,245 @@
+/* See the Tailwind configuration guide for advanced usage
+   https://tailwindcss.com/docs/configuration */
+
+/* Fontes dos mockups (docs/mockups): Inter (texto), Space Grotesk (títulos), Caveat (manuscrito do quadro).
+   @import url() precisa vir antes de qualquer outra regra. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=Caveat:wght@500;600;700&display=swap");
+
+@import "tailwindcss" source(none);
+@import "phoenix-colocated/chalk_pair/colocated.css";
+@source "../css";
+@source "../js";
+@source "../../lib/chalk_pair_web";
+/* Required for Tailwind to automatically pick up changes in colocated CSS files in dev */
+@source "../../_build/*/phoenix-colocated/chalk_pair/*/";
+
+/* A Tailwind plugin that makes "hero-#{ICON}" classes available.
+   The heroicons installation itself is managed by your mix.exs */
+@plugin "../vendor/heroicons";
+
+/* daisyUI Tailwind Plugin. */
+@plugin "daisyui/packages/bundle/daisyui" {
+  themes: false;
+}
+
+/* daisyUI theme plugin.
+  We ship with two themes, a light one inspired on Phoenix colors and a dark one inspired
+  on Elixir colors. Build your own at: https://daisyui.com/theme-generator/ */
+@plugin "daisyui/packages/bundle/daisyui-theme" {
+  name: "dark";
+  default: false;
+  prefersdark: false;
+  color-scheme: "dark";
+  --color-base-100: oklch(30.33% 0.016 252.42);
+  --color-base-200: oklch(25.26% 0.014 253.1);
+  --color-base-300: oklch(20.15% 0.012 254.09);
+  --color-base-content: oklch(97.807% 0.029 256.847);
+  --color-primary: oklch(58% 0.233 277.117);
+  --color-primary-content: oklch(96% 0.018 272.314);
+  --color-secondary: oklch(58% 0.233 277.117);
+  --color-secondary-content: oklch(96% 0.018 272.314);
+  --color-accent: oklch(60% 0.25 292.717);
+  --color-accent-content: oklch(96% 0.016 293.756);
+  --color-neutral: oklch(37% 0.044 257.287);
+  --color-neutral-content: oklch(98% 0.003 247.858);
+  --color-info: oklch(58% 0.158 241.966);
+  --color-info-content: oklch(97% 0.013 236.62);
+  --color-success: oklch(60% 0.118 184.704);
+  --color-success-content: oklch(98% 0.014 180.72);
+  --color-warning: oklch(66% 0.179 58.318);
+  --color-warning-content: oklch(98% 0.022 95.277);
+  --color-error: oklch(58% 0.253 17.585);
+  --color-error-content: oklch(96% 0.015 12.422);
+  --radius-selector: 0.25rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.21875rem;
+  --size-field: 0.21875rem;
+  --border: 1.5px;
+  --depth: 1;
+  --noise: 0;
+}
+
+/* Tema "light" = paleta dos mockups ChalkPair (ver docs/design.md).
+   base-100 = superfície (cards, inputs, barras); base-200 = fundo da página; base-300 = borda sutil. */
+@plugin "daisyui/packages/bundle/daisyui-theme" {
+  name: "light";
+  default: true;
+  prefersdark: false;
+  color-scheme: "light";
+  --color-base-100: #FFFFFF;
+  --color-base-200: #F6F5F1;
+  --color-base-300: #E4E2DC;
+  --color-base-content: #1C1B19;
+  --color-primary: #0E6B63;
+  --color-primary-content: #FFFFFF;
+  --color-secondary: #7C3AED;
+  --color-secondary-content: #FFFFFF;
+  --color-accent: #C2410C;
+  --color-accent-content: #FFFFFF;
+  --color-neutral: #23312F;
+  --color-neutral-content: #E3F1EF;
+  --color-info: #2563EB;
+  --color-info-content: #FFFFFF;
+  --color-success: #1F9D6B;
+  --color-success-content: #FFFFFF;
+  --color-warning: #B45309;
+  --color-warning-content: #FFFFFF;
+  --color-error: #B42318;
+  --color-error-content: #FFFFFF;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.625rem;
+  --radius-box: 0.875rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* Tokens semânticos dos mockups que o daisyUI não cobre. */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-hand: "Caveat", cursive;
+
+  /* texto secundário e bordas */
+  --color-muted: #5E5B55;
+  --color-line-strong: #D6D3CB;
+  --color-surface-muted: #F1EFEA;
+
+  /* verde da marca (primary vem do daisyUI) */
+  --color-primary-dark: #0A4F49;
+  --color-primary-soft: #E3F1EF;
+  --color-primary-mist: #D5ECE9;
+
+  /* participante 2 (cliente): cursor, avatar */
+  --color-secondary-soft: #EDE7FE;
+  --color-secondary-ink: #4C2A9E;
+
+  /* callout "Próximo passo" / notas combinadas */
+  --color-note: #FDF3E3;
+  --color-note-line: #E8D2AE;
+  --color-note-title: #8A4A0B;
+  --color-note-ink: #3D2A10;
+
+  /* estado desligado (mic/câmera) */
+  --color-danger-soft: #FBE9E7;
+  --color-danger-ink: #9A2B1C;
+
+  /* quadro */
+  --color-board: #FBFAF7;
+  --color-board-dot: #DAD7CF;
+
+  /* áreas de vídeo (escuras) */
+  --color-video: #23312F;
+  --color-video-avatar: #3A4C49;
+  --color-video-ink: #C9D6D4;
+  --color-video-peer: #2E2A45;
+  --color-video-peer-avatar: #4B4370;
+  --color-video-scrim: rgb(0 0 0 / 0.6);
+
+  /* raios (14 / 10 / 18); 12px = rounded-xl, 9px = rounded-[9px] */
+  --radius-card: 0.875rem;
+  --radius-control: 0.625rem;
+  --radius-media: 1.125rem;
+
+  /* tamanhos de fonte usados nos mockups fora da escala padrão */
+  --text-micro: 0.6875rem;
+  --text-caption: 0.8125rem;
+  --text-body: 0.9375rem;
+  --text-page: 2.125rem;
+  --text-page--line-height: 1.15;
+  --text-hero: 3.25rem;
+  --text-hero--line-height: 1.08;
+}
+
+/* Add variants based on LiveView classes */
+@custom-variant phx-click-loading (.phx-click-loading&, .phx-click-loading &);
+@custom-variant phx-submit-loading (.phx-submit-loading&, .phx-submit-loading &);
+@custom-variant phx-change-loading (.phx-change-loading&, .phx-change-loading &);
+
+/* Use the data attribute for dark mode  */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* Make LiveView wrapper divs transparent for layout */
+[data-phx-session], [data-phx-teleported-src] { display: contents }
+
+/* Fundo da página = base-200 (#F6F5F1); superfícies usam bg-base-100 (branco). */
+:root { background-color: var(--color-base-200); }
+body { font-family: var(--font-sans); }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; }
+
+/* Botões dos mockups usam peso 500 (daisyUI usa 600). */
+.btn { font-weight: 500; }
+
+/* Padrões que se repetem nos mockups. Sem sombras: só borda de 1px. */
+@layer components {
+  /* Card branco (Painel: clientes; Login: aviso de cliente). */
+  .cp-card {
+    background-color: var(--color-base-100);
+    border: 1px solid var(--color-base-300);
+    border-radius: var(--radius-card);
+  }
+
+  /* Callout âmbar: "Próximo passo", "Combinado na sessão N", textarea de notas. */
+  .cp-note {
+    background-color: var(--color-note);
+    color: var(--color-note-ink);
+    border-radius: var(--radius-control);
+  }
+
+  /* Avatar redondo com iniciais; defina o tamanho com size-* e o texto com text-*. */
+  .cp-avatar {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background-color: var(--color-primary-soft);
+    color: var(--color-primary-dark);
+    font-weight: 600;
+  }
+
+  /* Painel flutuante sobre o quadro (toolbar, zoom, controles da chamada). */
+  .cp-float {
+    background-color: var(--color-base-100);
+    border: 1px solid var(--color-base-300);
+  }
+
+  /* Fundo pontilhado do quadro. */
+  .cp-board {
+    background-color: var(--color-board);
+    background-image: radial-gradient(var(--color-board-dot) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+}
+
+/* Impressão do relatório da recomendação (C3): o PDF vem do "Salvar como PDF" do
+   navegador. A4 com margem de 16 mm; texto preto sobre branco; sem fundos nem sombras. */
+@page {
+  size: A4;
+  margin: 16mm;
+}
+
+@media print {
+  :root,
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  /* Tabelas e seções não se partem no meio da página. */
+  table,
+  tr,
+  figure {
+    break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+}

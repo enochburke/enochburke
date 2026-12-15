@@ -1,0 +1,3 @@
+# secret_key_base for local dev and tests only (production reads SECRET_KEY_BASE from the environment)
+config/dev.exs:generic-api-key:31
+config/test.exs:generic-api-key:23
