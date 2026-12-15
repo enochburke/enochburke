@@ -1,0 +1,49 @@
+# Blueprint da Render para o ChalkPair: um web service gratuito, em Docker.
+# O banco fica na Neon (Postgres gratuito), nao na Render. Passo a passo: docs/deploy.md.
+# Campos: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: chalkpair
+    runtime: docker
+    plan: free
+    # Nao ha regiao no Brasil. Virginia fica mais perto de Sao Paulo e combina com o
+    # banco da Neon em aws-us-east-1. A regiao nao muda depois de criada.
+    region: virginia
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    # Responde sem tocar no banco (nao acorda a Neon). 3xx tambem conta como saudavel:
+    # https://render.com/docs/health-checks
+    healthCheckPath: /users/log-in
+    autoDeployTrigger: commit
+    envVars:
+      # --- Obrigatorias (a Render pergunta os valores ao criar o Blueprint) ---
+      # String de conexao DIRETA da Neon (host sem "-pooler"), postgresql://...
+      - key: DATABASE_URL
+        sync: false
+      # Gere com `mix phx.gen.secret` (64 caracteres). Nao use generateValue: o valor da
+      # Render tem so 44 caracteres e o cookie de sessao exige no minimo 64 bytes.
+      - key: SECRET_KEY_BASE
+        sync: false
+      # E-mails que podem ter conta de consultora, separados por virgula.
+      - key: CONSULTANT_EMAILS
+        sync: false
+      # --- E-mail (so por API; SMTP e bloqueado no plano gratuito da Render) ---
+      # MAILER_ADAPTER: resend, postmark, sendgrid, brevo ou mailgun.
+      - key: MAILER_ADAPTER
+        sync: false
+      - key: MAILER_API_KEY
+        sync: false
+      - key: MAILER_FROM
+        sync: false
+      # Voz e video: chave TURN da Cloudflare (opcional; sem ela so ha STUN).
+      - key: TURN_KEY_ID
+        sync: false
+      - key: TURN_KEY_API_TOKEN
+        sync: false
+      # --- Fixas ---
+      - key: PHX_SERVER
+        value: "true"
+      - key: POOL_SIZE
+        value: "5"
+      # PHX_HOST: nao defina. Sem ele o app usa RENDER_EXTERNAL_HOSTNAME (host onrender.com).
+      # Com dominio proprio, acrescente PHX_HOST no painel.

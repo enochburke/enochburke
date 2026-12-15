@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520" font-family="Inter, Helvetica, Arial, sans-serif">
+  <rect width="960" height="520" rx="16" fill="#F6F5F1"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1C1B19"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0E6B63"/></marker>
+  </defs>
+  <!-- browsers -->
+  <rect x="40" y="70" width="230" height="110" rx="12" fill="#fff" stroke="#D6D3CB"/>
+  <text x="155" y="112" text-anchor="middle" font-size="18" font-weight="600" fill="#1C1B19">Consultant's browser</text>
+  <text x="155" y="140" text-anchor="middle" font-size="14" fill="#5E5B55">LiveView + Excalidraw + WebRTC</text>
+  <rect x="690" y="70" width="230" height="110" rx="12" fill="#fff" stroke="#D6D3CB"/>
+  <text x="805" y="112" text-anchor="middle" font-size="18" font-weight="600" fill="#1C1B19">Client's browser</text>
+  <text x="805" y="140" text-anchor="middle" font-size="14" fill="#5E5B55">LiveView + Excalidraw + WebRTC</text>
+  <!-- direct media -->
+  <line x1="276" y1="105" x2="684" y2="105" stroke="#0E6B63" stroke-width="3" marker-start="url(#g)" marker-end="url(#g)"/>
+  <text x="480" y="92" text-anchor="middle" font-size="15" font-weight="600" fill="#0E6B63">voice and video, peer to peer (WebRTC)</text>
+  <text x="480" y="128" text-anchor="middle" font-size="13" fill="#5E5B55">never touches the server</text>
+  <!-- phoenix -->
+  <rect x="300" y="250" width="360" height="130" rx="14" fill="#fff" stroke="#1C1B19" stroke-width="1.5"/>
+  <text x="480" y="290" text-anchor="middle" font-size="20" font-weight="700" fill="#1C1B19">Phoenix 1.8</text>
+  <text x="480" y="318" text-anchor="middle" font-size="14" fill="#5E5B55">one LiveView socket per person</text>
+  <text x="480" y="342" text-anchor="middle" font-size="14" fill="#5E5B55">PubSub topic per live session + Presence</text>
+  <text x="480" y="366" text-anchor="middle" font-size="14" fill="#5E5B55">Decimal math, SVG charts, server-side TURN keys</text>
+  <!-- socket links -->
+  <line x1="170" y1="186" x2="330" y2="246" stroke="#1C1B19" stroke-width="1.6" marker-start="url(#a)" marker-end="url(#a)"/>
+  <line x1="790" y1="186" x2="630" y2="246" stroke="#1C1B19" stroke-width="1.6" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="120" y="232" font-size="13" fill="#5E5B55">board deltas, cursors,</text>
+  <text x="120" y="250" font-size="13" fill="#5E5B55">call signaling, forms</text>
+  <text x="700" y="232" font-size="13" fill="#5E5B55">same socket,</text>
+  <text x="700" y="250" font-size="13" fill="#5E5B55">same login</text>
+  <!-- db + turn -->
+  <rect x="300" y="430" width="170" height="60" rx="10" fill="#E3F1EF" stroke="#0E6B63"/>
+  <text x="385" y="457" text-anchor="middle" font-size="15" font-weight="600" fill="#0A4F49">Postgres (Neon)</text>
+  <text x="385" y="477" text-anchor="middle" font-size="12" fill="#0A4F49">immutable records via triggers</text>
+  <rect x="490" y="430" width="170" height="60" rx="10" fill="#fff" stroke="#D6D3CB"/>
+  <text x="575" y="457" text-anchor="middle" font-size="15" font-weight="600" fill="#1C1B19">Cloudflare TURN</text>
+  <text x="575" y="477" text-anchor="middle" font-size="12" fill="#5E5B55">relay only if direct fails</text>
+  <line x1="385" y1="384" x2="385" y2="426" stroke="#1C1B19" stroke-width="1.6" marker-end="url(#a)"/>
+  <line x1="575" y1="384" x2="575" y2="426" stroke="#1C1B19" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#a)"/>
+  <text x="40" y="40" font-size="13" font-weight="600" fill="#5E5B55" letter-spacing="1">CHALKPAIR · HOW THE PIECES TALK</text>
+  <text x="920" y="500" text-anchor="end" font-size="12" fill="#5E5B55">Hosting: Render free tier · cost: $0/month</text>
+</svg>
