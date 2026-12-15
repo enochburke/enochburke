@@ -1,0 +1,206 @@
+/* The dictation pill in the look of Wispr Flow's pill (DESIGN.md, "Dictation pill"): a near-black
+   capsule with a light cream rim and white rounded bars that follow the voice; live text sits
+   beside the bars on the dark surface, as in Superwhisper's window. The window is a transparent,
+   click-through stage (overlay.rs); the pill sits at its bottom centre and widens smoothly
+   (overlay.js sets its width). Tokens: tokens.css. */
+:root { font-family: var(--font-text); }
+
+/* The rim's turning highlight while finishing. */
+@property --rim-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+html, body { height: 100%; margin: 0; background: transparent; }
+
+body {
+  overflow: hidden;
+  color: var(--pill-text);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage {
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: var(--pill-shadow-room);
+}
+
+.pill {
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--pill-height);
+  max-width: var(--pill-max-width);
+  padding: 0 var(--pill-pad);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--pill-fill);
+  box-shadow: inset 0 0 0 var(--pill-rim-width) var(--pill-rim), var(--pill-shadow);
+  transition: width var(--pill-widen) var(--ease-out);
+}
+body[data-phase="idle"] .pill { visibility: hidden; }
+
+/* The level bars: white rounded bars of the same width, centred; overlay.js sets each height. */
+.bars {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--pill-bar-gap);
+  height: var(--pill-bar-max);
+}
+.bars i {
+  display: block;
+  width: var(--pill-bar-width);
+  height: var(--pill-bar-min);
+  border-radius: var(--radius-pill);
+  background: var(--pill-bar);
+}
+
+.text { flex: none; min-width: 0; display: flex; flex-direction: column; }
+.text:has(#committed:empty):has(#interim:empty) { display: none; }
+.line {
+  margin: 0;
+  display: flex;
+  overflow: hidden;
+  white-space: pre;
+  font-size: 14px;
+  line-height: 20px;
+}
+.line > span { flex: none; }
+/* Newest words stay visible: a line too long for the pill is anchored right and starts with a
+   leading ellipsis and a whole word (overlay.js drops the words cut by the left edge). Only a
+   single word longer than the whole line cannot be cut that way; it fades out on the left. */
+.line.overflow { justify-content: flex-end; }
+.line.overflow.cut { justify-content: flex-start; }
+.line.overflow:not(.cut) {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 36px);
+  mask-image: linear-gradient(90deg, transparent 0, #000 36px);
+}
+.ellipsis { display: none; color: var(--pill-text-2); }
+.line.overflow .ellipsis { display: inline; }
+.line.overflow:not(.cut) .ellipsis { visibility: hidden; }
+#committed { font-weight: 500; }
+#interim { color: var(--pill-text-2); }
+.untyped { display: none; margin: 0; }
+
+/* The state at the right end: shown for finishing, done, a notice and errors; while listening it
+   is only read out (the bars say it). */
+.state {
+  flex: none;
+  max-width: 220px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12.5px;
+  color: var(--pill-text-2);
+}
+.state:empty { display: none; }
+body[data-phase="listening"] .state:not(.notice) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.state.notice { color: var(--pill-text); }
+
+/* A dictation starts: the pill rises in. */
+body.enter .pill { animation: pill-in 200ms var(--ease-out); }
+
+/* Finishing: the rim takes the route colour with a turning highlight (Wispr Flow's "Cleaning up"),
+   and the bars breathe in a slow wave. Both stop after a few turns; the coloured rim stays. */
+body[data-phase="finishing"] .pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: var(--pill-rim-width);
+  background:
+    conic-gradient(from var(--rim-angle), var(--route-rim-bright) 0deg, transparent 90deg, transparent 180deg, var(--route-rim-bright) 260deg, var(--route-rim-bright) 360deg),
+    var(--route-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: rim-turn var(--pill-rim-turn) linear 6;
+  pointer-events: none;
+}
+body[data-route="claude"] { --route-rim: var(--claude-rim); --route-rim-bright: var(--claude-rim-bright); }
+body[data-route="codex"] { --route-rim: var(--codex-rim); --route-rim-bright: var(--codex-rim-bright); }
+body[data-phase="finishing"] .bars i { animation: breathe 900ms ease-in-out 6; }
+body[data-phase="finishing"] .bars i:nth-child(2n) { animation-delay: 90ms; }
+body[data-phase="finishing"] .bars i:nth-child(3n) { animation-delay: 180ms; }
+
+/* Done: the bars rest and a small check mark (drawn, not a glyph) sits before the label. */
+body[data-phase="done"] .state { color: var(--pill-text); }
+body[data-phase="done"] .state::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 4px;
+  margin: 0 7px 3px 1px;
+  border-left: 1.75px solid var(--ok);
+  border-bottom: 1.75px solid var(--ok);
+  transform: rotate(-45deg);
+}
+/* A notice after the end (the text was not copied) is not a success: no check mark. */
+body[data-phase="done"] .state.notice::before { content: none; }
+
+/* Errors: the pill becomes a rounded slab with the message (up to four lines, or three when the
+   untyped text follows on its own lines, quieter and smaller, up to two). */
+body[data-phase="error"] .pill {
+  height: auto;
+  max-height: var(--pill-error-max-height);
+  align-items: flex-start;
+  padding: var(--space-3) var(--pill-pad);
+  border-radius: var(--pill-radius-error);
+}
+body[data-phase="error"] .bars { margin-top: var(--space-half); }
+body[data-phase="error"] .bars i { background: var(--pill-error); }
+body[data-phase="error"] .text { flex: 1 1 auto; display: flex; gap: var(--space-1); }
+body[data-phase="error"] .line {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 1.4;
+  color: var(--pill-error);
+  font-weight: 500;
+}
+body[data-phase="error"] .text.has-untyped .line { -webkit-line-clamp: 3; }
+body[data-phase="error"] .untyped:not(:empty) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--pill-text-2);
+}
+body[data-phase="error"] .state { line-height: 20px; }
+
+/* Errors are also read out by screen readers through this otherwise invisible element. */
+.announce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes pill-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.94); }
+}
+@keyframes rim-turn {
+  to { --rim-angle: 360deg; }
+}
+@keyframes breathe {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(2.4); }
+}
