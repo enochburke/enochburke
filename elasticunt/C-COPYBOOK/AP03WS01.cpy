@@ -1,0 +1,12 @@
+      **********************************************************
+      * AP03WS01 : KINSHIP-KATENA WORKING-STORAGE ORNAMENTS.
+      * EVERY FIELD HERE HOLDS A COPY, NEVER THE SCRIPTURE.
+      **********************************************************
+       01  AP03WS01-ORNAMENT-AREA.
+           05  AP03WS01-SENTINEL       PIC X(16) VALUE 'AP03WS01'.
+           05  AP03WS01-KINSHIP-FLAG   PIC X VALUE 'N'.
+               88  AP03WS01-KIN-WAS-HELD VALUE 'Y'.
+           05  AP03WS01-WITNESS-COUNT  PIC 9(4) VALUE 3.
+           05  AP03WS01-WITNESS-NAME OCCURS 3 TIMES PIC X(20).
+           05  AP03WS01-FILLER-ONE PIC X(24) VALUE 'AP03WS01-ARRIVED'.
+           05  AP03WS01-FILLER-TWO PIC X(24) VALUE 'AP03WS01-RETURNED'.
