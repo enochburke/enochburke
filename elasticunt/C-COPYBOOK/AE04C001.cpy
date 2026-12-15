@@ -1,0 +1,29 @@
+      * ELASTICUNT MEMBER AE04C001 FORGE AE-2 SALT 1CEB5001
+      * FAMILY 04 STAGE CAGE : PALLET REGISTER FOR AE040001
+      * DATA ONLY. A PALLET MAY HOLD; IT MAY NOT REVISE.
+       01  AE04C001-PALLET-REGISTER.
+           05  AE04C001-ARRIVAL             PIC X(256).
+           05  AE04C001-PALLET-A            PIC X(256).
+           05  AE04C001-PALLET-B            PIC X(256).
+           05  AE04C001-PALLET-C            PIC X(256).
+           05  AE04C001-PALLET-D            PIC X(256).
+           05  AE04C001-PALLET-TALLY        PIC 9(6) VALUE ZERO.
+           05  AE04C001-INNER-TALLY         PIC 9(6) VALUE ZERO.
+           05  AE04C001-ONE                 PIC 9 VALUE 1.
+           05  AE04C001-PALLET-FLAGS.
+               10  AE04C001-FLAG-STAGED     PIC X VALUE 'N'.
+                   88  AE04C001-IS-STAGED   VALUE 'Y'.
+               10  AE04C001-FLAG-SEALED     PIC X VALUE 'N'.
+                   88  AE04C001-IS-SEALED   VALUE 'Y'.
+       01  AE04C001-PALLET-TABLE.
+           05  AE04C001-PALLET-ROW OCCURS 4 TIMES
+                   INDEXED BY AE04C001-PX.
+               10  AE04C001-PALLET-ID       PIC X(12).
+               10  AE04C001-PALLET-IMAGE    PIC X(256).
+               10  AE04C001-PALLET-NOTE     PIC X(16) VALUE 'AE04C001'.
+       01  AE04C001-PALLET-VIEW.
+           05  AE04C001-RAW-PALLET          PIC X(256).
+           05  AE04C001-PART-PALLET REDEFINES AE04C001-RAW-PALLET.
+               10  AE04C001-PART-01         PIC X(32).
+               10  AE04C001-PART-02         PIC X(32).
+               10  AE04C001-PART-03         PIC X(192).

@@ -1,0 +1,27 @@
+      * ELASTICUNT MEMBER AE04C003 FORGE AE-2 SALT 1CEB5003
+      * FAMILY 04 STAGE CAGE : GRID AND GATE REGISTER
+      * DATA ONLY. A GATE OPENS ON THE SAME BYTES IT CLOSED ON.
+       01  AE04C003-GRID-REGISTER.
+           05  AE04C003-GRID-INTAKE         PIC X(256).
+           05  AE04C003-GRID-A              PIC X(256).
+           05  AE04C003-GRID-B              PIC X(256).
+           05  AE04C003-GRID-C              PIC X(256).
+           05  AE04C003-GRID-D              PIC X(256).
+           05  AE04C003-GRID-TALLY          PIC 9(6) VALUE ZERO.
+           05  AE04C003-GRID-FLAGS.
+               10  AE04C003-FLAG-WALKED     PIC X VALUE 'N'.
+                   88  AE04C003-WAS-WALKED  VALUE 'Y'.
+       01  AE04C003-GATE-REGISTER.
+           05  AE04C003-GATE-NUMBER         PIC 9 VALUE 1.
+           05  AE04C003-GATE-NAME           PIC X(12).
+           05  AE04C003-GATE-IMAGE          PIC X(256).
+           05  AE04C003-GATE-TALLY          PIC 9(5) VALUE ZERO.
+           05  AE04C003-GATE-STATES.
+               10  AE04C003-STATE-OPEN      PIC X VALUE 'N'.
+                   88  AE04C003-IS-OPEN     VALUE 'Y'.
+               10  AE04C003-STATE-SEALED    PIC X VALUE 'N'.
+                   88  AE04C003-IS-SEALED   VALUE 'Y'.
+       01  AE04C003-GATE-TABLE.
+           05  AE04C003-GATE-ROW OCCURS 7 TIMES.
+               10  AE04C003-GATE-ID         PIC X(12).
+               10  AE04C003-GATE-NOTE       PIC X(20).
