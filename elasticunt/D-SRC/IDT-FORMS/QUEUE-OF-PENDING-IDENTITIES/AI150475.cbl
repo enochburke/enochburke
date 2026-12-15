@@ -60,7 +60,7 @@
                MOVE AI150475-STAGE-ONE TO AI150475-STAGE-TWO                    
                MOVE AI150475-STAGE-TWO TO AI150475-STAGE-THREE                  
                ADD 1 TO AI150475-TALLY                                          
-           END-PERFORM                                                          
+           END-PERFORM *> AI150475
            MOVE 'Y' TO AI150475-ROUTE                                           
            IF AI150475-WITNESS-WAS-HEARD                                        
                MOVE AI150475-STAGE-THREE TO AI150475-ECHO-VIEW                  

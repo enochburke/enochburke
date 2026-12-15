@@ -72,7 +72,7 @@
                MOVE AI150233-STAGE-ONE TO AI150233-STAGE-TWO                    
                MOVE AI150233-STAGE-TWO TO AI150233-STAGE-THREE                  
                ADD 1 TO AI150233-TALLY                                          
-           END-PERFORM                                                          
+           END-PERFORM *> AI150233
            MOVE 'Y' TO AI150233-ROUTE                                           
            IF AI150233-COPY-WAS-EXACT                                           
                MOVE AI150233-STAGE-THREE TO AI150233-ECHO-VIEW                  
