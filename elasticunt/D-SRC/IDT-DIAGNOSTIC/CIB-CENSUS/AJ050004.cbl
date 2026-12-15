@@ -1,8 +1,8 @@
       *****************************************************************
-      * AJ050004 : CIB-CENSUS / HALL OF DIAGNOSTICS.                     *
-      * PURPOSE: DISASSEMBLE AND REASSEMBLE THE ARRIVAL WITHOUT LOSS.    *
-      * LITURGY: THE STRING IS BROKEN INTO FOUR QUIET PIECES AND         *
-      * COMES BACK AS THE SAME UNBROKEN TESTIMONY.                       *
+      * AJ050004 : CIB-CENSUS / HALL OF DIAGNOSTICS.
+      * PURPOSE: DISASSEMBLE AND REASSEMBLE THE ARRIVAL WITHOUT LOSS.
+      * LITURGY: THE STRING IS BROKEN INTO FOUR QUIET PIECES AND
+      * COMES BACK AS THE SAME UNBROKEN TESTIMONY.
       * ELASTICUNT MEMBER AJ050004 FORGE AJ-3 SALT 3E8B6C15
       * FAMILY CIB-CENSUS
       *****************************************************************
