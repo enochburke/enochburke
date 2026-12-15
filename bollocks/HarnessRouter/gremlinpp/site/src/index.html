@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gremlin++ · An agent-native graph vector query language</title>
+  <meta name="description" content="Gremlin++ is an agent-native graph vector query language: Gremlin with a schema, full-text, semantic and vector search inside traversals, and files.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Gremlin++">
+  <meta property="og:title" content="Gremlin++ · An agent-native graph vector query language">
+  <meta property="og:url" content="https://gremlinpp.org/">
+  <link rel="canonical" href="https://gremlinpp.org/">
+  <meta property="og:description" content="Gremlin++ is an agent-native graph vector query language. It builds on Gremlin the way C++ built on C: every Gremlin traversal keeps its meaning, and the additions give agents a schema, search fused into traversals, and files.">
+  {{head-common}}
+  <script type="application/ld+json">{{json-ld}}</script>
+</head>
+<body>
+{{header}}
+  <main id="main">
+    <!-- Banner -->
+    <div class="container hero-inner">
+      <img class="banner tile" src="img/hero.webp" width="1536" height="590" alt="The Gremlin++ mascot, a small cyber-gremlin with big pointed ears and glowing plus-sign eyes, floats with a mug by a window over a city drawn as a glowing graph, while a second one naps on the sofa." fetchpriority="high">
+    </div>
+
+    <!-- Title and the language -->
+    <section class="sec-pad" aria-labelledby="page-title">
+      <div class="container">
+        <div class="intro">
+          <h1 id="page-title">Gremlin<span class="pp">++</span></h1>
+          <p class="intro-sub">Gremlin++ is an agent-native graph vector query language: one statement can walk the graph and run a vector search. It builds on Apache TinkerPop's <a href="https://tinkerpop.apache.org/gremlin.html">Gremlin</a> the way C++ built on C: every Gremlin traversal keeps its meaning, and the additions give agents a schema, search fused into traversals, and files.</p>
+          <p class="intro-actions"><a class="btn btn-primary" href="{{repo}}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>View on GitHub</a></p>
+        </div>
+
+        <div class="row feature-row" id="language">
+          <div class="col-lg-6 feature-media">
+            <img class="tile tile-square" src="img/mascot.webp" width="960" height="960" loading="lazy" alt="The Gremlin++ mascot, a small cyber-gremlin with plus-sign eyes, waves and holds a glowing stylus beside a small graph it has drawn.">
+          </div>
+          <div class="col-lg-6 feature-text">
+            <h2>Gremlin<span class="pp">++</span> Query Language</h2>
+            <p><a href="https://tinkerpop.apache.org/gremlin.html">Gremlin</a> asks questions of a graph by walking it. A traversal begins at a source, <code>g</code>, and sends a stream of traversers through a chain of steps. A traverser marks a place in the graph, such as a vertex, an edge or a value, and carries what it has gathered on the way. Each step does one of three jobs: a <em>map</em> step turns every traverser into something new, like the vertex across an edge or the value of a property; a <em>filter</em> step keeps some traversers and drops the rest; a <em>side-effect</em> step notes something about the stream and passes it on. A step can take a whole traversal as its argument, so steps nest as well as chain, and a hard question becomes a sequence of easy ones.</p>
+            <p>Gremlin++ keeps all of that, and adds three layers an agent needs:</p>
+            <ul class="layer-list">
+              <li><a href="#schema"><strong>Graph Schema.</strong></a> The graph declares its labels, properties, types, indexes and connections before data is written.</li>
+              <li><a href="#fusion"><strong>Graph Traversal Fusion.</strong></a> Full-text, semantic and vector search are steps, so structure and meaning meet in one traversal.</li>
+              <li><a href="#files"><strong>Files in the Graph.</strong></a> A file is a typed value of a vertex or an edge, reached by walking the graph.</li>
+            </ul>
+            <p>Two things sit on top for agents: <code>$name</code> parameters, typed and bound after parsing so a value can never become query text, and refusals that name one kind from a closed set, with a position and a hint an agent can act on.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Carousel: what Gremlin++ adds to Gremlin, one example at a time -->
+    <section class="sec-pad band-dark" aria-label="What Gremlin++ adds to Gremlin, one example at a time">
+      <div class="container">
+        <div class="carousel" id="tour" aria-roledescription="carousel" aria-label="Six examples of what Gremlin++ adds to Gremlin">
+          <div class="carousel-inner">
+            <div class="carousel-item is-active" id="slide-1" role="group" aria-roledescription="slide" aria-label="1 of 6">
+              <div class="row">
+                <div class="col-lg-6">
+                  <figure class="code-box"><span class="pp-badge">++</span><pre class="code" data-lang="gpp" data-check="schema"><code>schema.vertexLabel('person')
+  .property('name', string).required();
+
+schema.vertexLabel('document')
+  .property('title', string).required()
+  .property('content', string)
+    .index(fulltext)
+    .index(semantic, 768)
+  .property('embedding', vector(4))
+  .property('attachment', file);
+
+schema.edgeLabel('authored')
+  .connect('person', 'document');</code></pre></figure>
+                </div>
+                <div class="col-lg-6 slide-text">
+                  <h3 class="slide-title">Schema: declare the graph before you write to it.</h3>
+                  <ol class="slide-steps">
+                    <li>Gremlin has no schema. In Gremlin<span class="pp">++</span> it is part of the language: <code>vertexLabel()</code> declares a kind of vertex and its typed properties, and <code>required()</code> means every person has a name.</li>
+                    <li><code>index(fulltext)</code> and <code>index(semantic, 768)</code> make a document's content searchable by its words and by its meaning.</li>
+                    <li><code>vector(4)</code> and <code>file</code> are types, like <code>string</code>: a vector of four numbers, and a file. Real embeddings are longer; four keeps the examples short.</li>
+                    <li><code>edgeLabel()</code> with <code>connect()</code> says an <em>authored</em> edge joins a person to a document.</li>
+                    <li>Every statement is checked against the schema. A typo such as <code>values('titel')</code> is refused with <code>unknown_property</code> and the hint “Did you mean 'title'?”.</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+            <div class="carousel-item" id="slide-2" role="group" aria-roledescription="slide" aria-label="2 of 6">
+              <div class="row">
+                <div class="col-lg-6">
+                  <figure class="code-box"><span class="pp-badge">++</span><pre class="code" data-lang="gpp" data-check="ok"><code>g.V().hasLabel('document')
+  .textSearch('title',
+      'graph schema', 5)
+  .project('title', 'score')
+    .by('title')
+    .by(score())</code></pre></figure>
+                </div>
+                <div class="col-lg-6 slide-text">
+                  <h3 class="slide-title">Full-text search: which five titles best match “graph schema”?</h3>
+                  <ol class="slide-steps">
+                    <li>Start at every document: <code>hasLabel()</code> filters by label.</li>
+                    <li>The <code>++</code> step <code>textSearch()</code> keeps the documents whose title matches the words, five at most, best match first. A title with none of the words is dropped.</li>
+                    <li><code>project()</code> builds a map for each document, and each <code>by()</code> fills one key.</li>
+                    <li><code>score()</code> reads the relevance the search gave each one.</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+            <div class="carousel-item" id="slide-3" role="group" aria-roledescription="slide" aria-label="3 of 6">
+              <div class="row">
+                <div class="col-lg-6">
+                  <figure class="code-box"><span class="pp-badge">++</span><pre class="code" data-lang="gpp" data-check="ok"><code>g.V().has('person', 'name', 'Ana')
+  .out('authored')
+  .semanticSearch('content',
+      'agent memory', 3)
+  .values('title')</code></pre></figure>
+                </div>
+                <div class="col-lg-6 slide-text">
+                  <h3 class="slide-title">Semantic search: which three of Ana's documents are most about agent memory?</h3>
+                  <ol class="slide-steps">
+                    <li>Start at Ana and hop along <em>authored</em> edges to the documents she wrote.</li>
+                    <li>The <code>++</code> step <code>semanticSearch()</code> scores only those documents by how close their content is in meaning to “agent memory”, even when the words differ.</li>
+                    <li>It keeps the best three: the best of Ana's documents, not the best in the graph.</li>
+                    <li>Read the titles, most relevant first.</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+            <div class="carousel-item" id="slide-4" role="group" aria-roledescription="slide" aria-label="4 of 6">
+              <div class="row">
+                <div class="col-lg-6">
+                  <figure class="code-box"><span class="pp-badge">++</span><pre class="code" data-lang="gpp" data-check="ok"><code>g.V().hasLabel('document')
+  .vectorSearch('embedding',
+      [0.12, -0.48, 0.33, 0.91], 5)
+  .out('about')
+  .dedup()
+  .values('name')</code></pre></figure>
+                </div>
+                <div class="col-lg-6 slide-text">
+                  <h3 class="slide-title">Vector search: what are the five documents nearest this vector about?</h3>
+                  <ol class="slide-steps">
+                    <li>Start at every document.</li>
+                    <li>The <code>++</code> step <code>vectorSearch()</code> ranks the documents by how close their <code>embedding</code> is to the vector, and keeps the nearest five.</li>
+                    <li>The schema says <code>embedding</code> is <code>vector(4)</code>, so a vector of any other length is refused before anything runs.</li>
+                    <li>Hop along <em>about</em> edges to the topics. Each topic still carries the score of the document it came from.</li>
+                    <li><code>dedup()</code> lets each topic through once. Read the names.</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+            <div class="carousel-item" id="slide-5" role="group" aria-roledescription="slide" aria-label="5 of 6">
+              <div class="row">
+                <div class="col-lg-6">
+                  <figure class="code-box"><span class="pp-badge">++</span><pre class="code" data-lang="gpp" data-check="ok"><code>g.V().has('person', 'name', 'Ana')
+  .out('authored')
+  .has('attachment')
+  .project('title', 'file')
+    .by('title')
+    .by(file('attachment'))</code></pre></figure>
+                </div>
+                <div class="col-lg-6 slide-text">
+                  <h3 class="slide-title">Files: which files are attached to Ana's documents?</h3>
+                  <ol class="slide-steps">
+                    <li>Start at Ana and walk to the documents she wrote.</li>
+                    <li><code>has('attachment')</code> keeps the documents that have a file.</li>
+                    <li><code>project()</code> builds a map for each document: its title and its file.</li>
+                    <li>The <code>++</code> step <code>file()</code> maps a document to its file: at least its <code>name</code>, <code>mediaType</code> and <code>size</code>. A file is a typed value declared in the schema and reached by walking the graph, like any other property.</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+            <div class="carousel-item" id="slide-6" role="group" aria-roledescription="slide" aria-label="6 of 6">
+              <div class="row">
+                <div class="col-lg-6">
+                  <figure class="code-box"><span class="pp-badge">++</span><pre class="code" data-lang="gpp" data-check="ok"><code>g.V().has('person', 'email', $email)
+  .out('knows')
+  .out('authored')
+  .textSearch('content', $words)
+  .semanticSearch('content',
+      $question, 3)
+  .file('attachment')</code></pre></figure>
+                </div>
+                <div class="col-lg-6 slide-text">
+                  <h3 class="slide-title">All together: the three best answers among what a person's friends wrote, as files.</h3>
+                  <ol class="slide-steps">
+                    <li><code>$email</code>, <code>$words</code> and <code>$question</code> are parameters, bound after parsing, so a value can never become query text. The parser types each one from the schema, which turns the statement into an agent tool.</li>
+                    <li>Find the person, hop to the people they know, then to the documents those people wrote.</li>
+                    <li><code>textSearch()</code> keeps only the documents that contain the words.</li>
+                    <li><code>semanticSearch()</code> ranks just those by meaning and keeps the best three. A later search replaces the earlier score.</li>
+                    <li><code>file()</code> returns the files attached to them.</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="carousel-indicators" role="group" aria-label="Choose an example">
+            <button type="button" aria-controls="slide-1" aria-current="true"><span class="sr-only">Example </span>1</button>
+            <button type="button" aria-controls="slide-2"><span class="sr-only">Example </span>2</button>
+            <button type="button" aria-controls="slide-3"><span class="sr-only">Example </span>3</button>
+            <button type="button" aria-controls="slide-4"><span class="sr-only">Example </span>4</button>
+            <button type="button" aria-controls="slide-5"><span class="sr-only">Example </span>5</button>
+            <button type="button" aria-controls="slide-6"><span class="sr-only">Example </span>6</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Graph Schema: full-width image, then the text -->
+    <div class="sec-pad">
+      <div class="container">
+        <img class="tile wide" src="img/schema.webp" width="1536" height="640" loading="lazy" alt="The mascot drafts a schema blueprint of labelled boxes joined by connectors, the way a schema lays out labels and the edges between them.">
+      </div>
+    </div>
+    <section class="sec-pad pt-0" id="schema" aria-labelledby="schema-title">
+      <div class="container">
+        <h2 id="schema-title">Graph Schema</h2>
+        <p class="lead-p">Everything in Gremlin++ stands on the schema. A Gremlin++ graph is schemaful: before any data is written, schema statements declare every vertex label and edge label, the properties of each label and their types, which properties can be searched and how, and which labels each edge may join. Schema statements are written in Gremlin style, and each one compiles one to one to a canonical JSON form that tools and agents can exchange as data.</p>
+
+        <div class="row code-row">
+          <div class="col-lg-5">
+            <figure class="code-box"><figcaption>Schema statements</figcaption><pre class="code" data-lang="gpp" data-check="schema"><code>{{schema-ddl}}</code></pre></figure>
+          </div>
+          <div class="col-lg-7">
+            <figure class="code-box"><figcaption>Canonical JSON</figcaption><pre class="code" data-lang="json"><code>{{schema-json}}</code></pre></figure>
+          </div>
+        </div>
+
+        <div class="row facts">
+          <div class="col-lg-4 fact">
+            <h3>Types</h3>
+            <ul class="pill-row">{{types}}</ul>
+            <p>Every property has exactly one type. A value that does not fit it is refused with <code>type_mismatch</code>.</p>
+          </div>
+          <div class="col-lg-4 fact">
+            <h3>Indexes</h3>
+            <ul class="pill-row"><li><code class="pill">fulltext</code></li><li><code class="pill">semantic(dimensions[, model])</code></li></ul>
+            <p>An index says how a property can be searched: by its words or by its meaning. A search on a property without that index is refused with <code>not_indexed</code>.</p>
+          </div>
+          <div class="col-lg-4 fact">
+            <h3>Edge connections</h3>
+            <ul class="pill-row"><li><code class="pill">connect('person', 'document')</code></li></ul>
+            <p>Each edge label lists the vertex labels it may join. A hop or a new edge the schema does not allow is refused with <code>invalid_connection</code>.</p>
+          </div>
+        </div>
+
+        <p class="lead-p">Because the graph declares all of this up front, every statement can be checked against it before it runs, and a refusal can say exactly what is wrong. Ask the schema above for a document's email, <code>{{schema-probe}}</code>, and the answer is <code class="pill pill-refused">{{schema-kind}}</code> with the hint “{{schema-hint}}” Files are declared here too: a property of type <code>file</code> attaches a file to every element of that label.</p>
+      </div>
+    </section>
+
+    <!-- Graph Traversal Fusion -->
+    <section class="sec-pad pt-0" id="fusion" aria-labelledby="fusion-title">
+      <div class="container">
+        <div class="row feature-row">
+          <div class="col-lg-6 feature-media">
+            <img class="tile tile-square" src="img/fusion.webp" width="960" height="960" loading="lazy" alt="The mascot holds a round lens between a graph of linked nodes and a field of glowing points, joining the two into one path.">
+          </div>
+          <div class="col-lg-6 feature-text">
+            <h2 id="fusion-title">Graph Traversal Fusion</h2>
+            <p>In Gremlin++, search is not a separate query. Full-text search (<code>textSearch</code>), semantic search (<code>semanticSearch</code>) and vector search (<code>vectorSearch</code>) are steps, like <code>out()</code> or <code>has()</code>, and they can stand anywhere in a traversal, including inside a nested one.</p>
+            <p>A search step works on the traversers that reach it. It scores each one's element for relevance, keeps the top <code>k</code> in score order, and gives each kept traverser a score. One traversal can follow the structure of the graph and rank by meaning, in whatever order the question asks for.</p>
+          </div>
+        </div>
+
+        <div class="row alt-row">
+          <div class="col-lg-6 alt-text">
+            <h3>Search is a step</h3>
+            <p>Put a search after a hop and it ranks what the hop reached. Here the traversers are the documents written by the people Ana knows, and <code>semanticSearch</code> keeps the five whose content is closest in meaning to <code>$topic</code>. <code>k</code> counts among the traversers that reach the step: the five best of those documents, never the five best documents in the graph.</p>
+          </div>
+          <div class="col-lg-6 alt-code">
+            <figure class="code-box"><pre class="code" data-lang="gpp" data-check="ok"><code>g.V().has('person', 'name', 'Ana')
+  .out('knows')
+  .out('authored')
+  .semanticSearch('content', $topic, 5)
+  .values('title')</code></pre></figure>
+          </div>
+        </div>
+
+        <div class="row alt-row alt-row-reverse">
+          <div class="col-lg-6 alt-text">
+            <h3>Words, vectors and the score</h3>
+            <p><code>textSearch</code> is full-text search: it matches the words of a query against a property with a fulltext index, and its <code>k</code> is optional. <code>vectorSearch</code> compares a vector you pass with a <code>vector(n)</code> property, and the vector must hold <code>n</code> numbers. Every search step gives the traversers it keeps a score, and <code>score()</code> reads it: <code>order().by(score(), desc)</code> sorts by relevance, and <code>project()</code> can return the score next to the data.</p>
+          </div>
+          <div class="col-lg-6 alt-code">
+            <figure class="code-box"><pre class="code" data-lang="gpp" data-check="ok"><code>g.V().hasLabel('document')
+  .textSearch('content', 'graph', 20)
+  .order().by(score(), desc)
+  .limit(5)
+  .values('title')</code></pre></figure>
+            <figure class="code-box"><pre class="code" data-lang="gpp" data-check="ok"><code>g.V().hasLabel('document')
+  .vectorSearch('embedding', $v, 5)
+  .project('title', 'score')
+    .by('title')
+    .by(score())</code></pre></figure>
+          </div>
+        </div>
+
+        <div class="row alt-row">
+          <div class="col-lg-6 alt-text">
+            <h3>The score travels with the traverser</h3>
+            <p>A score belongs to the traverser, not to the element, and it stays with the traverser as it moves. Here the people whose bio is closest to “knowledge graphs” hop to the documents they authored, and those documents are ordered by their author's score. A later search step scores afresh, and a traverser that has passed no search has no score.</p>
+          </div>
+          <div class="col-lg-6 alt-code">
+            <figure class="code-box"><pre class="code" data-lang="gpp" data-check="ok"><code>g.V().semanticSearch('bio',
+      'knowledge graphs', 10)
+  .out('authored')
+  .order().by(score(), desc)
+  .values('title')</code></pre></figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Files in the Graph -->
+    <section class="sec-pad pt-0" id="files" aria-labelledby="files-title">
+      <div class="container">
+        <div class="row feature-row">
+          <div class="col-lg-6 feature-media">
+            <img class="tile tile-square" src="img/files.webp" width="960" height="960" loading="lazy" alt="The mascot holds a document beside a glowing tree of nodes whose branches carry an image, a recording, a slide and a spreadsheet.">
+          </div>
+          <div class="col-lg-6 feature-text">
+            <h2 id="files-title">Files in the Graph</h2>
+            <p>Agents work with documents, images, recordings and spreadsheets as much as with facts. In Gremlin++ a file is a typed value of a graph element, like a string or a number. It is declared in the schema with <code>.property('attachment', file)</code> and reached the way everything else is reached: by walking the graph.</p>
+            <p>Files are part of the graph model. Entities, their meaning and their files share one schema and one language, so nothing about a file has to be looked up somewhere else.</p>
+          </div>
+        </div>
+
+        <p class="row-note">The <code>file()</code> step maps a traverser to the file's metadata: a map with at least its <code>name</code>, its <code>mediaType</code> and its <code>size</code> in bytes. How a file's contents are written and read is up to each implementation; the language says where a file sits in the graph and what kind of value it is.</p>
+
+        <div class="row code-row">
+          <div class="col-lg-5">
+            <figure class="code-box"><figcaption>Declared in the schema</figcaption><pre class="code" data-lang="gpp" data-check="schema"><code>schema.vertexLabel('document')
+  .property('title', string).required()
+  .property('content', string)
+    .index(semantic, 768)
+  .property('attachment', file)</code></pre></figure>
+          </div>
+          <div class="col-lg-7">
+            <figure class="code-box"><figcaption>Reached by walking the graph</figcaption><pre class="code" data-lang="gpp" data-check="ok"><code>g.V().has('person', 'name', 'Ana')
+  .out('authored')
+  .file('attachment')</code></pre></figure>
+          </div>
+        </div>
+
+        <p class="row-note">Since files live in the same graph as everything else, one traversal can cross all three layers: rank people by what their bio means, hop to the documents they wrote, and return the files attached to them.</p>
+
+        <div class="row code-row">
+          <div class="col-12">
+            <figure class="code-box"><figcaption>Semantic search, a hop, then file(), in one traversal</figcaption><pre class="code" data-lang="gpp" data-check="ok"><code>g.V().hasLabel('person')
+  .semanticSearch('bio', $expertise, 3)
+  .out('authored')
+  .file('attachment')</code></pre></figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Agent Embedding -->
+    <section class="sec-pad pt-0" id="agents" aria-labelledby="agents-title">
+      <div class="container">
+        <div class="row feature-row">
+          <div class="col-lg-6 feature-media">
+            <img class="tile tile-square" src="img/agents.webp" width="960" height="960" loading="lazy" alt="The mascot hands a card of shapes to a white robot, who fits each shape into its matching slot.">
+          </div>
+          <div class="col-lg-6 feature-text">
+            <h2 id="agents-title">Agent Embedding</h2>
+            <p>Gremlin embeds in host languages: a traversal is written in the same language as the program around it. Gremlin++ embeds in agents.</p>
+            <p>A statement with <code>$name</code> parameters is a template. The validator lists each parameter with its JSON Schema, so the template becomes a typed tool an agent can call. When a call is wrong, the answer is a refusal an agent can read: one kind from a closed set, the line and column, and a hint that says what to change.</p>
+          </div>
+        </div>
+
+        <p class="row-note">A template on the library schema, and the tool input schema the reference parser derives from it. The JSON is the parser's own output, produced when this page was built.</p>
+
+        <div class="row code-row">
+          <div class="col-lg-5">
+            <figure class="code-box"><figcaption>Template</figcaption><pre class="code" data-lang="gpp" data-check="ok"><code>{{tool-template}}</code></pre></figure>
+          </div>
+          <div class="col-lg-7">
+            <figure class="code-box"><figcaption>Tool input schema</figcaption><pre class="code" data-lang="json"><code>{{tool-schema}}</code></pre></figure>
+          </div>
+        </div>
+
+        <p class="row-note">If the agent binds a value of the wrong type, the refusal tells it how to fix the call, before anything runs.</p>
+
+        <div class="row code-row">
+          <div class="col-lg-5">
+            <figure class="code-box"><figcaption>Bindings sent by the agent</figcaption><pre class="code" data-lang="json"><code>{{bad-bindings}}</code></pre></figure>
+          </div>
+          <div class="col-lg-7">
+            <figure class="code-box"><figcaption>Refusal</figcaption><pre class="code" data-lang="json"><code>{{bad-refusal}}</code></pre></figure>
+          </div>
+        </div>
+
+        <p class="row-note">The reference parsers do the same in TypeScript and in Python. They return the same parameters and the same refusals, and both pass the same conformance suite.</p>
+
+        <div class="row code-row">
+          <div class="col-lg-6">
+            <figure class="code-box"><figcaption>TypeScript · @gremlinpp/parser</figcaption><pre class="code" data-lang="ts"><code>import { compileSchema, validate }
+  from "@gremlinpp/parser";
+
+const { schema } = compileSchema(schemaText);
+const template =
+  "g.addV('document').property('title', $title)" +
+  ".property('pages', $pages)";
+
+// Each parameter, typed by the schema.
+const { parameters } = validate(template, { schema });
+
+// The agent's call, checked before anything runs.
+const result = validate(template, {
+  schema,
+  bindings: { title: "Field notes", pages: "twelve" },
+});
+if (!result.ok) {
+  for (const r of result.refusals) {
+    console.log(r.kind, r.hint);
+  }
+}
+// {{snippet-output}}</code></pre></figure>
+          </div>
+          <div class="col-lg-6">
+            <figure class="code-box"><figcaption>Python · gremlinpp</figcaption><pre class="code" data-lang="py"><code>from gremlinpp import compile_schema, validate
+
+schema, refusals = compile_schema(schema_text)
+template = (
+    "g.addV('document').property('title', $title)"
+    ".property('pages', $pages)"
+)
+
+# Each parameter, typed by the schema.
+params = validate(template, schema=schema).parameters
+
+# The agent's call, checked before anything runs.
+result = validate(
+    template,
+    schema=schema,
+    bindings={"title": "Field notes",
+              "pages": "twelve"},
+)
+if not result.ok:
+    for r in result.refusals:
+        print(r.kind, r.hint)
+# {{snippet-output}}</code></pre></figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Frequently Asked Questions -->
+    <section class="sec-pad pt-0" id="faq" aria-labelledby="faq-title">
+      <div class="container">
+        <h2 id="faq-title">Frequently Asked Questions</h2>
+        <div class="row facts faq">
+{{faq}}
+        </div>
+      </div>
+    </section>
+
+    <!-- Related Resources -->
+    <section class="sec-pad pt-0" id="resources" aria-labelledby="resources-title">
+      <div class="container">
+        <h2 id="resources-title">Related Resources</h2>
+        <div class="row cards">
+          <div class="col-md-6 col-lg-3">
+            <article class="rr-card">
+              <img src="img/card-spec.webp" width="900" height="600" loading="lazy" alt="The mascot reads an open book whose pages show graph diagrams.">
+              <div class="rr-body">
+                <h3><a class="stretched" href="{{repo}}/tree/main/spec">Specification</a></h3>
+                <p>The language in {{spec-parts}} parts, from statements to conformance.</p>
+              </div>
+            </article>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <article class="rr-card">
+              <img src="img/card-grammar.webp" width="900" height="600" loading="lazy" alt="The mascot builds a tree of blocks from the bottom up, like the rules of a grammar.">
+              <div class="rr-body">
+                <h3><a class="stretched" href="{{repo}}/blob/main/grammar/GremlinPP.g4">Grammar</a></h3>
+                <p>The ANTLR grammar: TinkerPop 3.8.3's, with every addition marked.</p>
+              </div>
+            </article>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <article class="rr-card">
+              <img src="img/card-conformance.webp" width="900" height="600" loading="lazy" alt="The mascot ticks off a checklist beside a column of small graphs, three passed and one flagged.">
+              <div class="rr-body">
+                <h3><a class="stretched" href="{{repo}}/tree/main/conformance">Conformance suite</a></h3>
+                <p>{{case-count}} cases in {{area-count}} areas that every implementation must pass.</p>
+              </div>
+            </article>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <article class="rr-card">
+              <img src="img/card-playground.webp" width="900" height="600" loading="lazy" alt="The mascot types at a terminal while a graph above the screen gets a check mark.">
+              <div class="rr-body">
+                <h3><a class="stretched" href="playground.html">Playground</a></h3>
+                <p>Check a statement against the library schema, right in your browser.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Join Us -->
+    <section class="join" aria-labelledby="join-title">
+      <div class="container">
+        <div class="join-box">
+          <h2 id="join-title">Join Us</h2>
+          <p class="join-lead">Gremlin++ is built in the open.</p>
+          <p>Propose a change to the language, add conformance cases, or bring Gremlin++ to your own graph.</p>
+          <ul class="join-links">
+            <li><a class="btn btn-primary" href="{{repo}}">GitHub repository</a></li>
+            <li><a class="btn btn-secondary" href="{{repo}}/issues">Open an issue</a></li>
+            <li><a class="btn btn-secondary" href="{{repo}}/blob/main/CONTRIBUTING.md">Contributing</a></li>
+          </ul>
+          <img class="join-art" src="img/join.webp" width="960" height="960" loading="lazy" alt="Many mascots gather around a tall glowing graph, adding nodes to it, while one waves hello.">
+        </div>
+      </div>
+    </section>
+  </main>
+{{footer}}
+</body>
+</html>
