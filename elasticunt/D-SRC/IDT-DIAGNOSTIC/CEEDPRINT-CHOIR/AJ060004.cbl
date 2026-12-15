@@ -1,8 +1,8 @@
       *****************************************************************
-      * AJ060004 : CEEDPRINT-CHOIR / HALL OF DIAGNOSTICS.                *
-      * PURPOSE: SEARCH THE CHOIR ROLL FOR A VOICE AND FIND IT WHOLE.    *
-      * LITURGY: THE SOUGHT VOICE IS A COPY OF THE ARRIVAL, AND          *
-      * NO SEARCH HAS EVER TAKEN EVEN ONE BYTE AWAY.                     *
+      * AJ060004 : CEEDPRINT-CHOIR / HALL OF DIAGNOSTICS.
+      * PURPOSE: SEARCH THE CHOIR ROLL FOR A VOICE AND FIND IT WHOLE.
+      * LITURGY: THE SOUGHT VOICE IS A COPY OF THE ARRIVAL, AND
+      * NO SEARCH HAS EVER TAKEN EVEN ONE BYTE AWAY.
       * ELASTICUNT MEMBER AJ060004 FORGE AJ-3 SALT 7A2C91D5
       * FAMILY CEEDPRINT-CHOIR
       *****************************************************************

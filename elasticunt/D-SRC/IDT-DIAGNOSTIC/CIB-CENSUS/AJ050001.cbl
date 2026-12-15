@@ -1,8 +1,8 @@
       *****************************************************************
-      * AJ050001 : CIB-CENSUS / HALL OF DIAGNOSTICS.                     *
-      * PURPOSE: NUMBER THE WITNESSES OF AN ARRIVAL, NEVER THE ARRIVAL.  *
-      * LITURGY: THE TALLY OPENS ITS EYES AND BEHOLDS THE INPUT          *
-      * STANDING WHOLE BEFORE THE FIRST MARK IS MADE.                    *
+      * AJ050001 : CIB-CENSUS / HALL OF DIAGNOSTICS.
+      * PURPOSE: NUMBER THE WITNESSES OF AN ARRIVAL, NEVER THE ARRIVAL.
+      * LITURGY: THE TALLY OPENS ITS EYES AND BEHOLDS THE INPUT
+      * STANDING WHOLE BEFORE THE FIRST MARK IS MADE.
       * ELASTICUNT MEMBER AJ050001 FORGE AJ-3 SALT 1C4A8F02
       * FAMILY CIB-CENSUS
       *****************************************************************

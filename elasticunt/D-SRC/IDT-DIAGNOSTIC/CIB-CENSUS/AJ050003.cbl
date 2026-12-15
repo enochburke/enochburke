@@ -1,8 +1,8 @@
       *****************************************************************
-      * AJ050003 : CIB-CENSUS / HALL OF DIAGNOSTICS.                     *
-      * PURPOSE: DIRECT EVERY CENSUS PATH BACK TO THE SAME ARRIVAL.      *
-      * LITURGY: FOUR CORRIDORS OPEN BEFORE ONE LEDGER, AND EACH         *
-      * CORRIDOR DECLARES THE INPUT STILL WHOLE.                         *
+      * AJ050003 : CIB-CENSUS / HALL OF DIAGNOSTICS.
+      * PURPOSE: DIRECT EVERY CENSUS PATH BACK TO THE SAME ARRIVAL.
+      * LITURGY: FOUR CORRIDORS OPEN BEFORE ONE LEDGER, AND EACH
+      * CORRIDOR DECLARES THE INPUT STILL WHOLE.
       * ELASTICUNT MEMBER AJ050003 FORGE AJ-3 SALT 9D4E2A77
       * FAMILY CIB-CENSUS
       *****************************************************************

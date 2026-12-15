@@ -1,8 +1,8 @@
       *****************************************************************
-      * AJ050002 : CIB-CENSUS / HALL OF DIAGNOSTICS.                     *
-      * PURPOSE: HOLD A QUIET ROLL OF ARRIVALS AND RECORD NO CHANGE.     *
-      * LITURGY: EACH NAME ENTERS THE ROLL AND LEAVES IT UNWRITTEN,      *
-      * WHILE THE INPUT KEEPS ITS ORIGINAL SHAPE.                        *
+      * AJ050002 : CIB-CENSUS / HALL OF DIAGNOSTICS.
+      * PURPOSE: HOLD A QUIET ROLL OF ARRIVALS AND RECORD NO CHANGE.
+      * LITURGY: EACH NAME ENTERS THE ROLL AND LEAVES IT UNWRITTEN,
+      * WHILE THE INPUT KEEPS ITS ORIGINAL SHAPE.
       * ELASTICUNT MEMBER AJ050002 FORGE AJ-3 SALT 5B2D71E9
       * FAMILY CIB-CENSUS
       *****************************************************************
