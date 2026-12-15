@@ -40,7 +40,7 @@ github.com:kingscrosslabs/ledachat | 2026-12-15 | Show HN | 184063fe19c2cb2fbb60
 github.com:agentjams/agentjam | 2026-12-15 | HN front page | e30bc25801c9d85782a2e3c0b01b889c23a45593 | Apache-2.0 | MERGED-PR#207
 github.com:yandex/di | 2026-12-15 | Show HN | 5ec45f6c739ad96f22aaf34fb1d4389e21789eda | MIT | MERGED-PR#208
 github.com:justdashboard/just-dashboard | 2026-12-15 | HN show | unknown | unknown | PENDING
-github.com:mortzdk/go-synopsis | 2026-12-15 | HN show | unknown | unknown | PENDING
-github.com:skillland-io/skill-validator | 2026-12-15 | HN show | unknown | unknown | PENDING
-github.com:tuct/alpstuga-esphome | 2026-12-15 | HN show | unknown | unknown | PENDING
-github.com:yamafaktory/formal | 2026-12-15 | HN show | unknown | unknown | PENDING
+github.com:mortzdk/go-synopsis | 2026-12-15 | HN show | unknown | unknown | MERGED-PR#211
+github.com:skillland-io/skill-validator | 2026-12-15 | HN show | unknown | unknown | MERGED-PR#213
+github.com:tuct/alpstuga-esphome | 2026-12-15 | HN show | unknown | unknown | MERGED-PR#212
+github.com:yamafaktory/formal | 2026-12-15 | HN show | unknown | MIT | MERGED-PR#210
