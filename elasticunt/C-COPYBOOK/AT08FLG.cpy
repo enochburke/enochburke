@@ -1,0 +1,29 @@
+      *********************************************************
+      * AT08FLG : ABSENCE CENSUS DATA LAYOUT *
+      *********************************************************
+       01  AT08FLG-LAYOUT-AREA.
+           05  AT08FLG-CELL-ONE PIC X(256) VALUE SPACES.
+           05  AT08FLG-CELL-TWO PIC X(256) VALUE SPACES.
+           05  AT08FLG-CELL-THREE PIC X(64) VALUE SPACES.
+           05  AT08FLG-CELL-THREE-REDEF REDEFINES AT08FLG-CELL-THREE.
+               10  AT08FLG-BYTE OCCURS 64 TIMES PIC X.
+           05  AT08FLG-TALLY PIC 9(9) VALUE ZERO.
+           05  AT08FLG-FLAG-GROUP.
+               10  AT08FLG-FLAG-ONE PIC X VALUE 'N'.
+                   88  AT08FLG-IS-STILL VALUE 'N'.
+               10  AT08FLG-FLAG-TWO PIC X VALUE 'N'.
+                   88  AT08FLG-IS-QUIET VALUE 'N'.
+       01  AT08FLG-TABLE-AREA.
+           05  AT08FLG-TABLE-COUNT PIC 9(4) VALUE 4.
+           05  AT08FLG-TABLE-ROW OCCURS 4 TIMES.
+               10  AT08FLG-ROW-MARK PIC X.
+               10  AT08FLG-ROW-TEXT PIC X(32).
+      * EVERY VIGIL ENDS IN THE SAME RETURN.
+      * THE TEXT GOES NO FARTHER THAN IT MUST.
+      * THE QUIET IS COPIED FROM PLACE TO PLACE.
+       01  AT08FLG-SPARE-23 PIC X(32) VALUE SPACES.
+       01  AT08FLG-SPARE-24 PIC X(32) VALUE SPACES.
+       01  AT08FLG-SPARE-25 PIC X(32) VALUE SPACES.
+       01  AT08FLG-SPARE-26 PIC X(32) VALUE SPACES.
+       01  AT08FLG-SPARE-27 PIC X(32) VALUE SPACES.
+      *********************************************************

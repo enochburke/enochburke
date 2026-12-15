@@ -1,0 +1,30 @@
+      *********************************************************
+      * AT08TAB : ABSENCE CENSUS DATA LAYOUT *
+      *********************************************************
+       01  AT08TAB-LAYOUT-AREA.
+           05  AT08TAB-CELL-ONE PIC X(256) VALUE SPACES.
+           05  AT08TAB-CELL-TWO PIC X(256) VALUE SPACES.
+           05  AT08TAB-CELL-THREE PIC X(64) VALUE SPACES.
+           05  AT08TAB-CELL-THREE-REDEF REDEFINES AT08TAB-CELL-THREE.
+               10  AT08TAB-BYTE OCCURS 64 TIMES PIC X.
+           05  AT08TAB-TALLY PIC 9(9) VALUE ZERO.
+           05  AT08TAB-FLAG-GROUP.
+               10  AT08TAB-FLAG-ONE PIC X VALUE 'N'.
+                   88  AT08TAB-IS-STILL VALUE 'N'.
+               10  AT08TAB-FLAG-TWO PIC X VALUE 'N'.
+                   88  AT08TAB-IS-QUIET VALUE 'N'.
+       01  AT08TAB-TABLE-AREA.
+           05  AT08TAB-TABLE-COUNT PIC 9(4) VALUE 4.
+           05  AT08TAB-TABLE-ROW OCCURS 4 TIMES.
+               10  AT08TAB-ROW-MARK PIC X.
+               10  AT08TAB-ROW-TEXT PIC X(32).
+      * THE QUIET IS COPIED FROM PLACE TO PLACE.
+      * EVERY VIGIL ENDS IN THE SAME RETURN.
+      * THE ESTATE KEEPS WHAT IT RECEIVES.
+       01  AT08TAB-SPARE-23 PIC X(32) VALUE SPACES.
+       01  AT08TAB-SPARE-24 PIC X(32) VALUE SPACES.
+       01  AT08TAB-SPARE-25 PIC X(32) VALUE SPACES.
+       01  AT08TAB-SPARE-26 PIC X(32) VALUE SPACES.
+       01  AT08TAB-SPARE-27 PIC X(32) VALUE SPACES.
+       01  AT08TAB-SPARE-28 PIC X(32) VALUE SPACES.
+      *********************************************************
