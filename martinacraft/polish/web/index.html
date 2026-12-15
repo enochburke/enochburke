@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MartinaCraft — Audio &amp; Game-Feel Bench</title>
+<style>
+  :root {
+    --bg: #12141a; --panel: #1a1e27; --ink: #e8e4da; --dim: #9aa0ae;
+    --accent: #e9b44c; --grass: #6abe4f; --line: #2a2f3c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  header { padding: 28px 32px 10px; }
+  h1 { margin: 0; font-size: 26px; letter-spacing: .3px; }
+  h1 .m { color: var(--accent); }
+  .sub { color: var(--dim); margin-top: 4px; font-size: 14px; }
+  main { padding: 12px 32px 48px; max-width: 1180px; margin: 0 auto; }
+  section {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 20px 22px; margin-top: 18px;
+  }
+  h2 { margin: 0 0 12px; font-size: 17px; color: var(--accent); font-weight: 600; }
+  .hint { color: var(--dim); font-size: 13px; margin: 6px 0 12px; }
+  .row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+  .seg button {
+    background: transparent; color: var(--dim); border: 0; padding: 7px 14px; cursor: pointer;
+    font: inherit; font-size: 13px;
+  }
+  .seg button.on { background: var(--accent); color: #1a1408; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .sound {
+    background: #232837; color: var(--ink); border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px 10px; cursor: pointer; text-align: center; font: inherit;
+  }
+  .sound:hover { border-color: var(--accent); }
+  .sound:active { transform: translateY(1px); }
+  .sound .ic { font-size: 22px; display: block; margin-bottom: 4px; }
+  .sound .nm { font-size: 13px; color: var(--dim); }
+  input[type=range] { accent-color: var(--accent); width: 220px; }
+  label.slide { font-size: 13px; color: var(--dim); display: inline-flex; gap: 8px; align-items: center; }
+  canvas#meter { background: #10131a; border: 1px solid var(--line); border-radius: 8px; }
+  #log {
+    font: 12px/1.55 ui-monospace, Menlo, monospace; color: var(--dim);
+    background: #10131a; border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 12px; height: 118px; overflow-y: auto; white-space: pre-wrap;
+  }
+  #log .ok { color: #7ec97e; }
+  .stage { position: relative; }
+  canvas#world { width: 100%; height: 470px; border-radius: 10px; border: 1px solid var(--line); display: block; background: #0b1026; }
+  .kbd { background:#232837; border:1px solid var(--line); border-radius:5px; padding:1px 7px; font-size:12px; color:var(--ink); }
+  footer { color: var(--dim); font-size: 12px; padding: 22px 32px; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="m">Martina</span>Craft — audio &amp; game-feel bench</h1>
+  <div class="sub">ENOC-45 · all audio original &amp; procedurally synthesized · the NPC "voice" is a stylized synth chirp, never a real person's voice</div>
+</header>
+<main>
+  <section>
+    <h2>1 · Sound board</h2>
+    <div class="row">
+      <span class="seg" id="modeSeg">
+        <button id="modeAssets" class="on">Baked WAV assets</button>
+        <button id="modeSynth">Live JS synth (fallback)</button>
+      </span>
+      <label class="slide">master <input type="range" id="masterVol" min="0" max="1" step="0.01" value="0.9"></label>
+      <label class="slide">time of day <input type="range" id="tod" min="0" max="1" step="0.01" value="0.85"></label>
+      <button class="sound" id="selfTest" style="padding:7px 14px">▶ Play everything</button>
+      <canvas id="meter" width="300" height="56"></canvas>
+    </div>
+    <div class="hint">Click any sound to play it. Ambient loops start once the page receives input and crossfade with the time-of-day slider. "Play everything" runs every sound in the current mode and logs the result.</div>
+    <div class="grid" id="soundGrid"></div>
+    <div id="log" style="margin-top:14px"></div>
+  </section>
+
+  <section class="stage">
+    <h2>2 · Game-feel sandbox</h2>
+    <div class="hint">
+      <span class="kbd">A</span>/<span class="kbd">D</span> walk · <span class="kbd">Space</span> jump · hold <span class="kbd">Shift</span> sprint (FOV kick) ·
+      left-click place · right-click break (Martina confetti) · <span class="kbd">1</span>–<span class="kbd">9</span> or wheel for hotbar (slot pop) ·
+      fall to feel the landing shake · click Martina for a voice blip
+    </div>
+    <canvas id="world"></canvas>
+  </section>
+</main>
+<footer>polish module test bench · sounds identical to the baked assets are regenerated live in synth mode · Java source of truth: io.martinacraft.polish.audio.SoundSynth</footer>
+<script src="synth.js"></script>
+<script src="fx.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>
