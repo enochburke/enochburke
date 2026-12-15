@@ -19,4 +19,4 @@ github.com:guihubie/chalkpair-liveview | 2026-12-15 | Show HN | unknown | unknow
 github.com:fiber-net-gateway/fiber-gateway-cpp | 2026-12-15 | Show HN | unknown | unknown | PENDING
 github.com:khalyomede/vex | 2026-12-15 | Show HN | ce8454423ac04376fb37b5fa6b5a80f2128f09bc | none | SKIPPED-unlicensed
 github.com:batterseapark-uk/nodmate | 2026-12-15 | Show HN | unknown | unknown | PENDING
-github.com:nefarius/powerconnectcli | 2026-12-15 | Show HN | unknown | unknown | PENDING
+github.com:nefarius/powerconnectcli | 2026-12-15 | Show HN | unknown | unknown | MERGED-PR#124
