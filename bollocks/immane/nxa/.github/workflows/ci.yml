@@ -1,0 +1,130 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fmt:
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+
+      - name: Format
+        run: cargo fmt --all -- --check
+
+  clippy:
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+  test:
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      # Prebuilt nextest: `cargo test` runs test binaries largely serially
+      # (minutes, dominated by process-spawning suites); nextest
+      # parallelizes binaries and tests across all cores (seconds).
+      - name: Install nextest
+        uses: taiki-e/install-action@v2
+        with:
+          tool: nextest@0.9.146
+
+      # Optional low-value targets are not even built by default locally.
+      # CI also exercises ignored redundancy checks so they cannot rot.
+      # Run the full suite once, rather than repeating the behavioral suite.
+      # Exclude only fixtures that need external artifacts: the cached Docker
+      # images, disposable workspace and exact MXC release ZIP. Windows port
+      # owns MXC release verification; synthetic MXC tests still run here.
+      - name: Tests (complete suite)
+        run: >-
+          cargo nextest run --workspace --all-features --locked --no-fail-fast --run-ignored all
+          -E 'not
+          ((package(=nxa-container) and
+          (test(=gateway::tests::offline_gateway_and_shared_namespace_have_no_external_routes)
+          or test(=workload::tests::container_mode_switch_recreates_environment_and_revokes_old_scopes)
+          or test(=allocation::tests::docker_managed_sessions_reuse_and_release)))
+          or (package(=nxa-server) and test(=server::tests::docker_project_session_round_trip))
+          or (package(=nxa-windows) and test(=mxc::component::tests::verifies_the_real_candidate_without_launching_it)))'
+
+      - name: Benchmark tooling tests (offline)
+        run: python3 -B -m unittest discover -s tools/benchmarks -p 'test_*.py'
+
+      - name: CLI and release packaging tests (offline)
+        run: python3 -B scripts/test-release.py
+
+      - name: Website translations (offline)
+        run: python3 -B scripts/check-website-i18n.py
+
+  doc:
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Docs
+        env:
+          RUSTDOCFLAGS: "-D warnings"
+        run: cargo doc --workspace --no-deps --locked
+
+  perf:
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      # Real-sleep harness methodology tests (~1-2 min): platform-independent
+      # and isolated here so they never gate the main test signal.
+      - name: Perf harness tests
+        run: python -m unittest discover -s tools/perf -p 'test_*.py' -v

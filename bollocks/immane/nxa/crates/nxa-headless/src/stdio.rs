@@ -1,0 +1,3248 @@
+//! Interactive `nxa-headless --stdio` mode.
+//!
+//! This module implements the revision-1 private pipe protocol described in
+//! `docs/contracts/06-stdio-protocol.md`. It is deliberately separate from
+//! the one-shot composition root: one-shot mode never loads this module's
+//! runtime, writes its banner, or changes its exit codes.
+//!
+//! stdin is read on a dedicated thread. stdout is owned by exactly one writer
+//! thread. stderr only receives redacted diagnostics. Requests are decoded
+//! from [`nxa_wire`] frames and dispatched to per-session runtimes built from
+//! the shared production bootstrap.
+//!
+//! Test-only hooks, all gated on `--scripted-provider`:
+//! - input containing `eof-block` selects a scripted `host_hold` tool that
+//!   blocks until runtime cancellation (bounded to ten seconds);
+//! - `NXA_STDIO_TEST_HOLD_REQUESTS=<marker path>` holds every dispatched
+//!   handler until that marker file exists (bounded to ten seconds).
+//!
+//! Neither hook changes a production configuration: without the flag the
+//! hooks are never registered or consulted.
+
+use std::collections::{HashMap, HashSet};
+use std::io::{self, Write};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU8, AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, OnceLock};
+use std::thread;
+use std::time::{Duration, Instant};
+
+use nxa_bootstrap::session::{
+    SessionBuildError, SessionBuildErrorKind, SessionToolsRequest, ToolsMode, select_provider,
+    session_tools,
+};
+use nxa_bootstrap::{
+    BootstrapError, LaunchRequest, LoadedConfiguration, open_directory_session_store,
+};
+use nxa_config::{
+    ConfigError, ExecutionMode, ProtocolKind, ProviderProfile, ProviderSettings, SettingsProfile,
+    ToolsSettings, UpdateError, UserConfig, parse_tool_network,
+};
+use nxa_core::provider::ModelContextItem;
+use nxa_core::{
+    AgentError, CancelCommand, Command, CommandReply, ContextManagementSettings, ContextWindow,
+    ContextWindowDiscovery, EffectState, ErrorCategory, Evidence, ExecutionStatus, FinishReason,
+    Limits, ListSessionsCommand, M0_REVISION, ModelInstructions, ModelRequest,
+    ProviderCapabilities, ProviderContext, ProviderEvent, ProviderPort, RequestId,
+    RestoreSessionCommand, RetryGuidance, RunEvent, RunId, SessionId, SubmitCommand, ToolCall,
+    ToolContext, ToolId, ToolOutcome, ToolPort, ToolRegistration, ToolSpec, TurnFinished, Usage,
+    UsageFinality,
+};
+use nxa_fakes::{FakeProvider, candidate, tool_turn};
+use nxa_openai::OpenAiProvider;
+use nxa_runtime::transport::{
+    EventStreams, ORDERED_EVENT_BUFFER_CAPACITY, OrderedEventConsumer, is_control_payload,
+};
+use nxa_runtime::{Policy, Runtime, RuntimeConfig, SessionStoreHandle};
+use nxa_wire::{
+    Frame, FrameError, Op, ProtocolRange, WIRE_REVISION, WireError, encode, read_frame, write_frame,
+};
+use serde_json::{Map, Value, json};
+use tokio::sync::{mpsc, oneshot};
+
+/// Static usage text for interactive-mode argument failures.
+pub const USAGE: &str = "usage: nxa-headless --stdio [--config FILE] [--base-config FILE] [--config-overlay FILE]... [--tools-root DIR] [--strict-tools] [--execution local|container] [--gateway-image REF] [--workload-image REF] [--network enabled|disabled] [--history DIR|--history-default] [--local-reasoning] [--diagnostics-log FILE|--diagnostics-default] [--scripted-provider]";
+
+/// Maximum live sessions advertised by `ready`.
+pub const MAX_SESSIONS: usize = 8;
+/// Maximum unanswered requests advertised by `ready`.
+pub const MAX_PENDING_REQUESTS: usize = 64;
+/// Default handshake deadline.
+pub const HELLO_TIMEOUT: Duration = Duration::from_secs(10);
+/// Default blocked-stdout-write deadline.
+pub const STALL_TIMEOUT: Duration = Duration::from_secs(30);
+/// Bounded post-EOF wait for terminal events.
+pub const SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// Test-only bound for the `NXA_STDIO_TEST_HOLD_REQUESTS` release wait.
+const TEST_HOLD_TIMEOUT: Duration = Duration::from_secs(10);
+/// Test-only bound for the `eof-block` scripted tool's cancellation wait.
+const TEST_TOOL_BLOCK_TIMEOUT: Duration = Duration::from_secs(10);
+
+const INBOUND_CAPACITY: usize = 16;
+const CONTROL_CAPACITY: usize = 64;
+const DATA_CAPACITY: usize = 64;
+/// Static diagnostic for a session created without a model. It matches the
+/// in-process TUI's non-demo message so both transports fail the same way.
+const NO_MODEL_MESSAGE: &str = "no model configured: add a model";
+
+/// Parsed `--stdio` options.
+#[derive(Debug, Default)]
+struct Options {
+    config: Option<String>,
+    base_config: Option<PathBuf>,
+    config_overlays: Vec<PathBuf>,
+    tools_root: Option<PathBuf>,
+    strict_tools: bool,
+    execution: Option<ExecutionMode>,
+    /// Effective image references after startup resolution; each is an
+    /// immutable local `sha256:` image ID.
+    gateway_image: Option<String>,
+    workload_image: Option<String>,
+    network_access: Option<bool>,
+    history: Option<PathBuf>,
+    history_default: bool,
+    local_reasoning: bool,
+    diagnostics_log: Option<PathBuf>,
+    diagnostics_default: bool,
+    scripted_provider: bool,
+}
+
+/// Runs interactive mode and returns the process exit code.
+#[must_use]
+pub fn run(args: &[String]) -> i32 {
+    let mut options = match parse_args(args) {
+        Ok(options) => options,
+        Err(()) => {
+            write_stderr_line(USAGE);
+            return 2;
+        }
+    };
+    if let Err(failure) = validate_container_startup(&mut options) {
+        let detail = match failure.detail {
+            Some(detail) => format!("{}: {detail}", failure.message),
+            None => failure.message.to_owned(),
+        };
+        write_stderr_line(&format!("nxa-headless: startup failed: {detail}"));
+        write_direct(&Frame::ProtocolError {
+            code: "startup-failed".to_owned(),
+            message: Some(failure.message.to_owned()),
+            supported: None,
+        });
+        return 1;
+    }
+    if options.history_default {
+        options.history = nxa_session::default_data_dir();
+    }
+    if options.diagnostics_default {
+        options.diagnostics_log = nxa_session::diagnostics::DiagnosticLog::default_file_path();
+    }
+    let hello_timeout = env_timeout("NXA_STDIO_HELLO_TIMEOUT_MS", HELLO_TIMEOUT);
+    let stall_timeout = env_timeout("NXA_STDIO_STALL_TIMEOUT_MS", STALL_TIMEOUT);
+
+    let loaded = match load_configuration(&options) {
+        Ok(loaded) => loaded,
+        Err(error) => {
+            write_stderr_line(&format!("nxa-headless: startup failed: {error:?}"));
+            write_direct(&Frame::ProtocolError {
+                code: "startup-failed".to_owned(),
+                message: Some("startup failed".to_owned()),
+                supported: None,
+            });
+            return 1;
+        }
+    };
+
+    let (diagnostics, diagnostics_failed) = match options.diagnostics_log.as_deref() {
+        None => (None, false),
+        Some(path) => match nxa_session::diagnostics::DiagnosticLog::open_file(path) {
+            Ok(log) => (Some(log), false),
+            Err(_) => {
+                write_stderr_line("nxa-headless: diagnostics log unavailable");
+                (None, true)
+            }
+        },
+    };
+
+    let history = match options.history.as_deref() {
+        None => None,
+        Some(directory) => match open_directory_session_store(directory) {
+            Ok(store) => Some(store),
+            Err(error) => {
+                write_stderr_line(&format!("nxa-headless: history store failed: {error:?}"));
+                write_direct(&Frame::ProtocolError {
+                    code: "startup-failed".to_owned(),
+                    message: Some("startup failed".to_owned()),
+                    supported: None,
+                });
+                return 1;
+            }
+        },
+    };
+
+    let runtime = match tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+    {
+        Ok(runtime) => runtime,
+        Err(error) => {
+            write_stderr_line(&format!("nxa-headless: runtime failed: {error}"));
+            write_direct(&Frame::ProtocolError {
+                code: "startup-failed".to_owned(),
+                message: Some("startup failed".to_owned()),
+                supported: None,
+            });
+            return 1;
+        }
+    };
+
+    let shared = Arc::new(Shared::new(
+        loaded,
+        &options,
+        history,
+        diagnostics,
+        diagnostics_failed,
+    ));
+    let (inbound_tx, mut inbound_rx) = mpsc::channel::<Inbound>(INBOUND_CAPACITY);
+    spawn_reader(inbound_tx);
+
+    match runtime.block_on(handshake(
+        &mut inbound_rx,
+        hello_timeout,
+        shared.history.is_some(),
+        shared.workspace_root.clone(),
+        shared.execution,
+    )) {
+        Handshake::Ready => {}
+        Handshake::Exit(code) => return code,
+    }
+
+    let (control_tx, control_rx) = mpsc::channel::<WriterMsg>(CONTROL_CAPACITY);
+    let (data_tx, data_rx) = mpsc::channel::<WriterMsg>(DATA_CAPACITY);
+    shared.capture_forwarder_channels(data_tx.clone());
+    let (status_tx, status_rx) = mpsc::unbounded_channel::<WriterStatus>();
+    let writing = Arc::new(Mutex::new(None::<Instant>));
+    let writer = spawn_writer(control_rx, data_rx, status_tx.clone(), Arc::clone(&writing));
+    let _watchdog = spawn_stall_watchdog(
+        Arc::clone(&shared),
+        Arc::clone(&writing),
+        stall_timeout,
+        runtime.handle().clone(),
+    );
+
+    let context = Context {
+        shared,
+        control: control_tx,
+        pending: Arc::new(PendingState::new()),
+    };
+    let code = runtime.block_on(supervise(context, &mut inbound_rx, status_rx));
+    drop(status_tx);
+    let _ = writer.join();
+    code
+}
+
+fn parse_args(args: &[String]) -> Result<Options, ()> {
+    let mut options = Options::default();
+    let mut index = 0;
+    while index < args.len() {
+        match args[index].as_str() {
+            "--config" => {
+                if options.config.is_some() {
+                    return Err(());
+                }
+                options.config = Some(next_value(args, &mut index)?);
+            }
+            "--base-config" => {
+                if options.base_config.is_some() {
+                    return Err(());
+                }
+                options.base_config = Some(PathBuf::from(next_value(args, &mut index)?));
+            }
+            "--config-overlay" => {
+                options
+                    .config_overlays
+                    .push(PathBuf::from(next_value(args, &mut index)?));
+            }
+            "--tools-root" => {
+                if options.tools_root.is_some() {
+                    return Err(());
+                }
+                options.tools_root = Some(PathBuf::from(next_value(args, &mut index)?));
+            }
+            "--strict-tools" => {
+                if options.strict_tools {
+                    return Err(());
+                }
+                options.strict_tools = true;
+                index += 1;
+            }
+            "--execution" => {
+                if options.execution.is_some() {
+                    return Err(());
+                }
+                options.execution = Some(match next_value(args, &mut index)?.as_str() {
+                    "local" => ExecutionMode::Local,
+                    "container" => ExecutionMode::Container,
+                    _ => return Err(()),
+                });
+            }
+            "--gateway-image" => {
+                if options.gateway_image.is_some() {
+                    return Err(());
+                }
+                options.gateway_image = Some(next_value(args, &mut index)?);
+            }
+            "--workload-image" => {
+                if options.workload_image.is_some() {
+                    return Err(());
+                }
+                options.workload_image = Some(next_value(args, &mut index)?);
+            }
+            "--network" => {
+                if options.network_access.is_some() {
+                    return Err(());
+                }
+                let value = next_value(args, &mut index)?;
+                options.network_access = Some(parse_tool_network(&value).ok_or(())?);
+            }
+            "--history" => {
+                if options.history.is_some() {
+                    return Err(());
+                }
+                options.history = Some(PathBuf::from(next_value(args, &mut index)?));
+            }
+            "--history-default" => {
+                if options.history_default {
+                    return Err(());
+                }
+                options.history_default = true;
+                index += 1;
+            }
+            "--local-reasoning" => {
+                if options.local_reasoning {
+                    return Err(());
+                }
+                options.local_reasoning = true;
+                index += 1;
+            }
+            "--diagnostics-log" => {
+                if options.diagnostics_log.is_some() {
+                    return Err(());
+                }
+                options.diagnostics_log = Some(PathBuf::from(next_value(args, &mut index)?));
+            }
+            "--diagnostics-default" => {
+                if options.diagnostics_default {
+                    return Err(());
+                }
+                options.diagnostics_default = true;
+                index += 1;
+            }
+            "--scripted-provider" => {
+                if options.scripted_provider {
+                    return Err(());
+                }
+                options.scripted_provider = true;
+                index += 1;
+            }
+            _ => return Err(()),
+        }
+    }
+    Ok(options)
+}
+
+/// Static startup diagnostics shared with the in-process TUI launch rules.
+const CONTAINER_WORKSPACE_REQUIRED: &str =
+    "container execution requires an available workspace directory";
+const CONTAINER_STRICT_REFUSED: &str =
+    "container execution cannot be combined with --strict-tools or --demo";
+const CONTAINER_IMAGES_REQUIRED: &str = "container execution requires gateway and workload images; configure them in user config or pass --gateway-image and --container-image";
+const CONTAINER_IMAGES_LOCAL_ONLY: &str = "container images require --execution container";
+#[cfg(all(unix, feature = "container"))]
+const CONTAINER_RESOLUTION_FAILED: &str = "container image resolution failed";
+
+const CONTAINER_FEATURE_DISABLED: &str = "container execution is not enabled in this build; rebuild nxa-headless with --features container";
+
+struct StartupFailure {
+    message: &'static str,
+    detail: Option<String>,
+}
+
+fn startup_failure(message: &'static str) -> StartupFailure {
+    StartupFailure {
+        message,
+        detail: None,
+    }
+}
+
+/// Validates the same container launch rules as the in-process TUI and
+/// resolves both local image references to immutable `sha256:` IDs. The
+/// resolved IDs are stored back in `options` for session assembly.
+fn validate_container_startup(options: &mut Options) -> Result<(), StartupFailure> {
+    if options.execution != Some(ExecutionMode::Container) {
+        if options.gateway_image.is_some() || options.workload_image.is_some() {
+            return Err(startup_failure(CONTAINER_IMAGES_LOCAL_ONLY));
+        }
+        return Ok(());
+    }
+    if options.tools_root.is_none() {
+        return Err(startup_failure(CONTAINER_WORKSPACE_REQUIRED));
+    }
+    if options.strict_tools {
+        return Err(startup_failure(CONTAINER_STRICT_REFUSED));
+    }
+    if options.gateway_image.is_none() || options.workload_image.is_none() {
+        return Err(startup_failure(CONTAINER_IMAGES_REQUIRED));
+    }
+    if !cfg!(all(unix, feature = "container")) {
+        return Err(startup_failure(CONTAINER_FEATURE_DISABLED));
+    }
+    #[cfg(all(unix, feature = "container"))]
+    {
+        let resolve = |image: &str, label: &str| -> Result<String, StartupFailure> {
+            let resolved = nxa_bootstrap::resolve_local_image(image).map_err(|error| StartupFailure {
+                message: CONTAINER_RESOLUTION_FAILED,
+                detail: Some(format!(
+                    "{label} image resolution failed: {error}; check Docker on PATH, the local default context, daemon availability, and the installed image reference (no image was pulled)"
+                )),
+            })?;
+            if !is_immutable_image_id(&resolved) {
+                return Err(StartupFailure {
+                    message: CONTAINER_RESOLUTION_FAILED,
+                    detail: Some(format!(
+                        "{label} image did not resolve to an immutable sha256 digest"
+                    )),
+                });
+            }
+            Ok(resolved)
+        };
+        let gateway = options
+            .gateway_image
+            .as_deref()
+            .expect("presence checked above");
+        let workload = options
+            .workload_image
+            .as_deref()
+            .expect("presence checked above");
+        options.gateway_image = Some(resolve(gateway, "gateway")?);
+        options.workload_image = Some(resolve(workload, "workload")?);
+    }
+    Ok(())
+}
+
+#[cfg(all(unix, feature = "container"))]
+fn is_immutable_image_id(image: &str) -> bool {
+    image
+        .strip_prefix("sha256:")
+        .is_some_and(|digest| digest.len() == 64 && digest.bytes().all(|b| b.is_ascii_hexdigit()))
+}
+
+fn next_value(args: &[String], index: &mut usize) -> Result<String, ()> {
+    let value = args.get(*index + 1).ok_or(())?.clone();
+    if value.is_empty() {
+        return Err(());
+    }
+    *index += 2;
+    Ok(value)
+}
+
+fn env_timeout(name: &str, fallback: Duration) -> Duration {
+    std::env::var(name)
+        .ok()
+        .and_then(|value| value.parse::<u64>().ok())
+        .map(Duration::from_millis)
+        .unwrap_or(fallback)
+}
+
+fn load_configuration(options: &Options) -> Result<LoadedConfiguration, BootstrapError> {
+    let request = LaunchRequest {
+        config: options.config.clone(),
+        base_config: options.base_config.clone(),
+        config_overlays: options.config_overlays.clone(),
+        network_access: options.network_access,
+        windows_beta: false,
+        port: None,
+        tools: None,
+        strict_tools: options.strict_tools,
+        tools_root: options.tools_root.as_ref().map(|p| p.display().to_string()),
+        execution: options.execution,
+        gateway_image: options.gateway_image.clone(),
+        workload_image: options.workload_image.clone(),
+        auth_token_env: None,
+        benchmark_pilot: false,
+        session_store: None,
+        settings_profile: Some(SettingsProfile::Tui),
+    };
+    let mut loaded = nxa_bootstrap::load_configuration(&request)?;
+    for notice in loaded.take_notices() {
+        write_stderr_line(&format!("nxa-headless: note: {notice}"));
+    }
+    Ok(loaded)
+}
+
+fn write_stderr_line(line: &str) {
+    let mut stderr = io::stderr().lock();
+    let _ = writeln!(stderr, "{line}");
+    let _ = stderr.flush();
+}
+
+fn write_direct(frame: &Frame) {
+    let mut stdout = io::stdout().lock();
+    let _ = write_frame(&mut stdout, &encode(frame));
+}
+
+enum Inbound {
+    Frame(Map<String, Value>),
+    Eof,
+    Broken(FrameError),
+}
+
+fn spawn_reader(sender: mpsc::Sender<Inbound>) {
+    let _ = thread::Builder::new()
+        .name("nxa-stdio-reader".to_owned())
+        .spawn(move || {
+            let stdin = io::stdin();
+            let mut reader = stdin.lock();
+            loop {
+                let inbound = match read_frame(&mut reader) {
+                    Ok(Some(frame)) => Inbound::Frame(frame),
+                    Ok(None) => Inbound::Eof,
+                    Err(error) => Inbound::Broken(error),
+                };
+                let terminal = !matches!(inbound, Inbound::Frame(_));
+                if sender.blocking_send(inbound).is_err() || terminal {
+                    break;
+                }
+            }
+        });
+}
+
+enum Handshake {
+    Ready,
+    Exit(i32),
+}
+
+async fn handshake(
+    inbound: &mut mpsc::Receiver<Inbound>,
+    timeout: Duration,
+    history: bool,
+    workspace_root: Option<String>,
+    execution: ExecutionMode,
+) -> Handshake {
+    let first = match tokio::time::timeout(timeout, inbound.recv()).await {
+        Ok(Some(inbound)) => inbound,
+        Ok(None) => return Handshake::Exit(3),
+        Err(_) => return Handshake::Exit(3),
+    };
+    let map = match first {
+        Inbound::Frame(map) => map,
+        Inbound::Eof => return Handshake::Exit(3),
+        Inbound::Broken(error) => {
+            write_direct(&frame_error(error));
+            return Handshake::Exit(3);
+        }
+    };
+    match nxa_wire::decode(map) {
+        Ok(Frame::Hello { min, max, .. }) if min <= WIRE_REVISION && WIRE_REVISION <= max => {
+            let mut capabilities = vec![
+                "sessions".to_owned(),
+                "submit".to_owned(),
+                "submit-model".to_owned(),
+                "helpers".to_owned(),
+                "skills".to_owned(),
+                "cancel".to_owned(),
+                "approvals".to_owned(),
+                "snapshot".to_owned(),
+                "config".to_owned(),
+                "skills-catalog".to_owned(),
+                "project-complete".to_owned(),
+                "diagnostics".to_owned(),
+            ];
+            if history {
+                capabilities.push("history".to_owned());
+            }
+            write_direct(&Frame::Ready {
+                protocol: WIRE_REVISION,
+                server: format!("nxa-headless/{}", env!("CARGO_PKG_VERSION")),
+                capabilities,
+                limits: nxa_wire::Limits {
+                    max_frame_bytes: nxa_wire::MAX_FRAME_BYTES as u64,
+                    max_pending_requests: MAX_PENDING_REQUESTS as u64,
+                    max_sessions: MAX_SESSIONS as u64,
+                },
+                workspace: Some(nxa_wire::WorkspaceInfo {
+                    root: workspace_root,
+                    execution: Some(
+                        match execution {
+                            ExecutionMode::Local => "local",
+                            ExecutionMode::Container => "container",
+                        }
+                        .to_owned(),
+                    ),
+                }),
+            });
+            Handshake::Ready
+        }
+        Ok(Frame::Hello { .. }) | Err(nxa_wire::DecodeError::InvalidVersion) => {
+            write_direct(&Frame::ProtocolError {
+                code: "unsupported-version".to_owned(),
+                message: None,
+                supported: Some(ProtocolRange {
+                    min: WIRE_REVISION,
+                    max: WIRE_REVISION,
+                }),
+            });
+            Handshake::Exit(3)
+        }
+        _ => {
+            write_direct(&Frame::ProtocolError {
+                code: "invalid-frame".to_owned(),
+                message: None,
+                supported: None,
+            });
+            Handshake::Exit(3)
+        }
+    }
+}
+
+fn frame_error(error: FrameError) -> Frame {
+    let code = match error {
+        FrameError::TooLarge => "frame-too-large",
+        _ => "invalid-frame",
+    };
+    Frame::ProtocolError {
+        code: code.to_owned(),
+        message: None,
+        supported: None,
+    }
+}
+
+struct Shared {
+    config: Mutex<ConfigState>,
+    config_path: Option<PathBuf>,
+    provider_settings: ProviderSettings,
+    limits: Limits,
+    tools_settings: ToolsSettings,
+    /// Additional configured model IDs allowed for background Helpers.
+    exploration_models: Vec<String>,
+    tools_root: Option<PathBuf>,
+    /// Canonical tools root advertised by `ready`, or `None`.
+    workspace_root: Option<String>,
+    strict_tools: bool,
+    execution: ExecutionMode,
+    /// Resolved immutable gateway image when execution is container.
+    gateway_image: Option<String>,
+    /// Resolved immutable workload image when execution is container.
+    workload_image: Option<String>,
+    scripted_provider: bool,
+    /// Trusted local presentation: publish reasoning deltas on session streams.
+    local_reasoning: bool,
+    /// Shared runtime metadata sink, or `None` when not requested.
+    diagnostics: Option<nxa_session::diagnostics::DiagnosticLog>,
+    /// True when the requested sink could not be opened; reported by status.
+    diagnostics_failed: bool,
+    history: Option<SessionStoreHandle>,
+    /// Directory opened by `--history`; also locates the legacy file.
+    history_directory: Option<PathBuf>,
+    /// Test-only release marker, active only with `--scripted-provider`.
+    test_hold_requests: Option<PathBuf>,
+    sessions: Mutex<HashMap<SessionId, Arc<SessionEntry>>>,
+    pending_creates: Mutex<usize>,
+    next_request: AtomicU64,
+    active: Arc<ActiveState>,
+    forwarder_data: OnceLock<mpsc::Sender<WriterMsg>>,
+}
+
+/// The loaded document and the revision the child reports for it. One lock
+/// guards both so a configuration write and a submit's model resolution never
+/// observe a torn document.
+struct ConfigState {
+    config: UserConfig,
+    revision: u64,
+}
+
+struct SessionEntry {
+    runtime: Runtime,
+    last_run: Mutex<Option<RunId>>,
+    model: Option<String>,
+    /// Per-run live provider for a session created with a model. `None` for
+    /// scripted or no-model sessions, which keep their existing provider.
+    live_provider: Option<Arc<LiveRunProvider>>,
+    /// Serializes model preparation and submission so one accepted run owns
+    /// exactly one prepared binding.
+    submit_lock: tokio::sync::Mutex<()>,
+}
+
+impl Shared {
+    fn new(
+        loaded: LoadedConfiguration,
+        options: &Options,
+        history: Option<SessionStoreHandle>,
+        diagnostics: Option<nxa_session::diagnostics::DiagnosticLog>,
+        diagnostics_failed: bool,
+    ) -> Self {
+        Self {
+            config: Mutex::new(ConfigState {
+                config: loaded.config().clone(),
+                revision: 0,
+            }),
+            config_path: loaded.config_path().map(Path::to_owned),
+            provider_settings: loaded.settings().provider().clone(),
+            limits: loaded.settings().limits(),
+            tools_settings: loaded.settings().tools().clone(),
+            exploration_models: loaded.settings().server().exploration_models.clone(),
+            tools_root: options.tools_root.clone(),
+            workspace_root: canonical_tools_root(options.tools_root.as_deref()),
+            strict_tools: options.strict_tools,
+            execution: options.execution.unwrap_or(ExecutionMode::Local),
+            gateway_image: options.gateway_image.clone(),
+            workload_image: options.workload_image.clone(),
+            scripted_provider: options.scripted_provider,
+            local_reasoning: options.local_reasoning,
+            diagnostics,
+            diagnostics_failed,
+            history,
+            history_directory: options.history.clone(),
+            test_hold_requests: test_hold_requests_path(options.scripted_provider),
+            sessions: Mutex::new(HashMap::new()),
+            pending_creates: Mutex::new(0),
+            next_request: AtomicU64::new(1),
+            active: Arc::new(ActiveState::new()),
+            forwarder_data: OnceLock::new(),
+        }
+    }
+}
+
+/// Canonical presentation of the `--tools-root` the child jails tools to.
+fn canonical_tools_root(root: Option<&Path>) -> Option<String> {
+    let root = root?;
+    std::fs::canonicalize(root)
+        .ok()?
+        .to_str()
+        .map(str::to_owned)
+}
+
+/// Test-only: resolves the hold hook's release marker, only with
+/// `--scripted-provider`.
+fn test_hold_requests_path(scripted_provider: bool) -> Option<PathBuf> {
+    if !scripted_provider {
+        return None;
+    }
+    std::env::var_os("NXA_STDIO_TEST_HOLD_REQUESTS").map(PathBuf::from)
+}
+
+#[derive(Default)]
+struct ActiveInner {
+    active: HashSet<(SessionId, RunId)>,
+    finished: HashSet<RunId>,
+}
+
+struct ActiveState {
+    inner: Mutex<ActiveInner>,
+    notify: tokio::sync::Notify,
+}
+
+impl ActiveState {
+    fn new() -> Self {
+        Self {
+            inner: Mutex::new(ActiveInner::default()),
+            notify: tokio::sync::Notify::new(),
+        }
+    }
+
+    fn register(&self, session: SessionId, run: RunId) {
+        let mut inner = self.inner.lock().expect("active state lockable");
+        if inner.finished.remove(&run) {
+            return;
+        }
+        inner.active.insert((session, run));
+        drop(inner);
+        self.notify.notify_waiters();
+    }
+
+    fn finish(&self, session: &SessionId, run: &RunId) {
+        let mut inner = self.inner.lock().expect("active state lockable");
+        inner.active.remove(&(session.clone(), run.clone()));
+        inner.finished.insert(run.clone());
+        drop(inner);
+        self.notify.notify_waiters();
+    }
+
+    fn snapshot(&self) -> Vec<(SessionId, RunId)> {
+        self.inner
+            .lock()
+            .expect("active state lockable")
+            .active
+            .iter()
+            .cloned()
+            .collect()
+    }
+
+    fn session_for_run(&self, run: &RunId) -> Option<SessionId> {
+        self.inner
+            .lock()
+            .expect("active state lockable")
+            .active
+            .iter()
+            .find_map(|(session, active)| (active == run).then(|| session.clone()))
+    }
+}
+
+struct PendingState {
+    ids: Mutex<HashSet<String>>,
+    notify: tokio::sync::Notify,
+}
+
+impl PendingState {
+    fn new() -> Self {
+        Self {
+            ids: Mutex::new(HashSet::new()),
+            notify: tokio::sync::Notify::new(),
+        }
+    }
+
+    fn insert(&self, id: &str) -> bool {
+        let mut ids = self.ids.lock().expect("pending requests lockable");
+        if ids.contains(id) {
+            return false;
+        }
+        if ids.len() >= MAX_PENDING_REQUESTS {
+            return false;
+        }
+        ids.insert(id.to_owned());
+        true
+    }
+
+    fn contains(&self, id: &str) -> bool {
+        self.ids
+            .lock()
+            .expect("pending requests lockable")
+            .contains(id)
+    }
+
+    fn len(&self) -> usize {
+        self.ids.lock().expect("pending requests lockable").len()
+    }
+
+    fn remove(&self, id: &str) {
+        self.ids
+            .lock()
+            .expect("pending requests lockable")
+            .remove(id);
+        self.notify.notify_waiters();
+    }
+
+    fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+}
+
+struct Context {
+    shared: Arc<Shared>,
+    control: mpsc::Sender<WriterMsg>,
+    pending: Arc<PendingState>,
+}
+
+enum WriterMsg {
+    Frame(Value),
+    Barrier(oneshot::Sender<()>),
+    Stop,
+}
+
+enum WriterStatus {
+    WriteError(io::Error),
+    Stopped,
+}
+
+fn spawn_writer(
+    mut control: mpsc::Receiver<WriterMsg>,
+    mut data: mpsc::Receiver<WriterMsg>,
+    status: mpsc::UnboundedSender<WriterStatus>,
+    writing: Arc<Mutex<Option<Instant>>>,
+) -> thread::JoinHandle<()> {
+    thread::Builder::new()
+        .name("nxa-stdio-writer".to_owned())
+        .spawn(move || {
+            let runtime = tokio::runtime::Builder::new_current_thread()
+                .enable_time()
+                .build();
+            let result = match runtime {
+                Ok(runtime) => runtime.block_on(async move {
+                    let stdout = io::stdout();
+                    let mut out = stdout.lock();
+                    write_stdout(&mut control, &mut data, &writing, &mut out).await
+                }),
+                Err(error) => Err(io::Error::other(error)),
+            };
+            let _ = status.send(match result {
+                Ok(()) => WriterStatus::Stopped,
+                Err(error) => WriterStatus::WriteError(error),
+            });
+        })
+        .expect("writer thread starts")
+}
+
+async fn write_stdout<W: Write>(
+    control: &mut mpsc::Receiver<WriterMsg>,
+    data: &mut mpsc::Receiver<WriterMsg>,
+    writing: &Mutex<Option<Instant>>,
+    out: &mut W,
+) -> io::Result<()> {
+    let mut control_open = true;
+    let mut data_open = true;
+    loop {
+        if !control_open && !data_open {
+            return Ok(());
+        }
+        let next = tokio::select! {
+            biased;
+            msg = control.recv(), if control_open => (true, msg),
+            msg = data.recv(), if data_open => (false, msg),
+        };
+        let message = match next {
+            (true, None) => {
+                control_open = false;
+                continue;
+            }
+            (false, None) => {
+                data_open = false;
+                continue;
+            }
+            (_, Some(message)) => message,
+        };
+        match message {
+            WriterMsg::Frame(value) => write_one(writing, out, &value)?,
+            WriterMsg::Barrier(ack) => {
+                let _ = ack.send(());
+            }
+            WriterMsg::Stop => {
+                // `shutdown` sends Stop only after it observes no active runs
+                // and no pending requests, so every terminal event and reply
+                // is already queued. The biased select above gives control
+                // priority; drain data here instead of returning with a
+                // terminal event stranded behind the control Stop.
+                while let Ok(message) = data.try_recv() {
+                    match message {
+                        WriterMsg::Frame(value) => write_one(writing, out, &value)?,
+                        WriterMsg::Barrier(ack) => {
+                            let _ = ack.send(());
+                        }
+                        WriterMsg::Stop => {}
+                    }
+                }
+                return Ok(());
+            }
+        }
+    }
+}
+
+fn write_one<W: Write>(
+    writing: &Mutex<Option<Instant>>,
+    out: &mut W,
+    value: &Value,
+) -> io::Result<()> {
+    *writing.lock().expect("stall state lockable") = Some(Instant::now());
+    let written = write_frame(out, value);
+    *writing.lock().expect("stall state lockable") = None;
+    written.map_err(io::Error::other)
+}
+
+fn spawn_stall_watchdog(
+    shared: Arc<Shared>,
+    writing: Arc<Mutex<Option<Instant>>>,
+    timeout: Duration,
+    handle: tokio::runtime::Handle,
+) -> thread::JoinHandle<()> {
+    thread::Builder::new()
+        .name("nxa-stdio-watchdog".to_owned())
+        .spawn(move || {
+            let poll = (timeout / 10).max(Duration::from_millis(10));
+            loop {
+                thread::sleep(poll);
+                let stalled = writing
+                    .lock()
+                    .expect("stall state lockable")
+                    .is_some_and(|started| started.elapsed() > timeout);
+                if !stalled {
+                    continue;
+                }
+                for (session, run) in shared.active.snapshot() {
+                    if let Some(entry) = shared
+                        .sessions
+                        .lock()
+                        .expect("sessions lockable")
+                        .get(&session)
+                    {
+                        let runtime = entry.runtime.clone();
+                        let request = RequestId::new(format!(
+                            "req-stall-{}",
+                            shared.next_request.fetch_add(1, Ordering::SeqCst)
+                        ))
+                        .expect("counter request id is valid");
+                        handle.spawn(async move {
+                            let _ = runtime.cancel(CancelCommand { request, run }).await;
+                        });
+                    }
+                }
+                thread::sleep(Duration::from_millis(100));
+                std::process::exit(1);
+            }
+        })
+        .expect("watchdog thread starts")
+}
+
+async fn supervise(
+    context: Context,
+    inbound: &mut mpsc::Receiver<Inbound>,
+    mut status: mpsc::UnboundedReceiver<WriterStatus>,
+) -> i32 {
+    loop {
+        tokio::select! {
+            message = inbound.recv() => {
+                match message {
+                    Some(Inbound::Frame(map)) => {
+                        if process_frame(&context, map).await {
+                            let code = shutdown(&context, SHUTDOWN_TIMEOUT, true).await;
+                            return code;
+                        }
+                    }
+                    Some(Inbound::Broken(error)) => {
+                        send_control(&context, encode(&frame_error(error))).await;
+                        let _ = shutdown(&context, SHUTDOWN_TIMEOUT, true).await;
+                        return 3;
+                    }
+                    Some(Inbound::Eof) | None => {
+                        let _ = shutdown(&context, SHUTDOWN_TIMEOUT, true).await;
+                        return 0;
+                    }
+                }
+            }
+            message = status.recv() => {
+                match message {
+                    Some(WriterStatus::WriteError(error)) => {
+                        write_stderr_line(&format!("nxa-headless: stdout write failed: {error}"));
+                        let _ = shutdown(&context, SHUTDOWN_TIMEOUT, false).await;
+                        return 1;
+                    }
+                    Some(WriterStatus::Stopped) | None => {
+                        return 1;
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Returns true when dispatch must stop after a protocol violation.
+async fn process_frame(context: &Context, map: Map<String, Value>) -> bool {
+    match nxa_wire::decode(map) {
+        Ok(Frame::Request { id, op }) => {
+            dispatch_request(context, id, Some(op)).await;
+            false
+        }
+        Err(nxa_wire::DecodeError::UnknownOp { id }) => {
+            dispatch_request(context, id, None).await;
+            false
+        }
+        Err(_) => {
+            send_control(
+                context,
+                encode(&Frame::ProtocolError {
+                    code: "invalid-frame".to_owned(),
+                    message: None,
+                    supported: None,
+                }),
+            )
+            .await;
+            true
+        }
+        Ok(_) => {
+            send_control(
+                context,
+                encode(&Frame::ProtocolError {
+                    code: "invalid-frame".to_owned(),
+                    message: None,
+                    supported: None,
+                }),
+            )
+            .await;
+            true
+        }
+    }
+}
+
+async fn dispatch_request(context: &Context, id: String, op: Option<Op>) {
+    if context.pending.contains(&id) {
+        send_control(
+            context,
+            reply(
+                &id,
+                CommandReply::Rejected,
+                Some(static_error(
+                    ErrorCategory::InvalidInput,
+                    "duplicate-request",
+                    "request id is already in flight",
+                    RetryGuidance::DoNotRetry,
+                )),
+                None,
+            ),
+        )
+        .await;
+        return;
+    }
+    if context.pending.len() >= MAX_PENDING_REQUESTS {
+        send_control(
+            context,
+            reply(
+                &id,
+                CommandReply::Busy,
+                Some(static_error(
+                    ErrorCategory::ResourceLimit,
+                    "too-many-requests",
+                    "too many unanswered requests",
+                    RetryGuidance::RetryAfterBackoff,
+                )),
+                None,
+            ),
+        )
+        .await;
+        return;
+    }
+    if !context.pending.insert(&id) {
+        return;
+    }
+    let context_control = context.control.clone();
+    let shared = Arc::clone(&context.shared);
+    let pending = Arc::clone(&context.pending);
+    let request_id = id.clone();
+    tokio::spawn(async move {
+        // Test-only hook: with `--scripted-provider`, hold the handler until
+        // the marker named by `NXA_STDIO_TEST_HOLD_REQUESTS` exists so a test
+        // can fill the pending-request bound deterministically.
+        if let Some(marker) = shared.test_hold_requests.clone() {
+            wait_for_test_release(&marker).await;
+        }
+        let frame = match op {
+            Some(op) => process_op(&shared, &request_id, op).await,
+            None => reply(
+                &request_id,
+                CommandReply::Rejected,
+                Some(static_error(
+                    ErrorCategory::UnsupportedCapability,
+                    "unsupported",
+                    "request operation is not supported",
+                    RetryGuidance::DoNotRetry,
+                )),
+                None,
+            ),
+        };
+        let _ = context_control.send(WriterMsg::Frame(frame)).await;
+        pending.remove(&request_id);
+    });
+}
+
+/// Test-only bounded release wait for `NXA_STDIO_TEST_HOLD_REQUESTS`.
+async fn wait_for_test_release(marker: &Path) {
+    let deadline = Instant::now() + TEST_HOLD_TIMEOUT;
+    while !marker.exists() && Instant::now() < deadline {
+        tokio::time::sleep(Duration::from_millis(5)).await;
+    }
+}
+
+async fn process_op(shared: &Arc<Shared>, id: &str, op: Op) -> Value {
+    match op {
+        Op::SessionCreate {
+            model,
+            project_root,
+            helpers,
+        } => create_session(shared, id, model, project_root, helpers).await,
+        Op::SessionClose { session } => close_session(shared, id, &session).await,
+        Op::Submit {
+            command,
+            skill,
+            model,
+        } => submit(shared, id, command, skill, model).await,
+        Op::Cancel(command) => {
+            let Some((session, entry)) = session_for_run(shared, &command.run) else {
+                return stale_reply(id, "run is unknown");
+            };
+            let _ = session;
+            let response = entry.runtime.cancel(command).await;
+            response_reply(id, response, None)
+        }
+        Op::Approve(command) => approval(shared, id, command, ApprovalKind::Approve).await,
+        Op::ApproveSessionDirectory(command) => {
+            approval(shared, id, command, ApprovalKind::ApproveDirectory).await
+        }
+        Op::Deny(command) => {
+            let Some((_, entry)) = session_for_run(shared, &command.run) else {
+                return stale_reply(id, "run is unknown");
+            };
+            let response = entry.runtime.deny(command).await;
+            response_reply(id, response, None)
+        }
+        Op::Snapshot(command) => {
+            let Some((_, entry)) = session_for_run(shared, &command.run) else {
+                return stale_reply(id, "run is unknown");
+            };
+            let (response, snapshot) = entry.runtime.get_snapshot(command).await;
+            let result = snapshot.as_ref().map(nxa_wire::encode_snapshot);
+            response_reply(id, response, result)
+        }
+        Op::HistoryList { command, cursor } => history_list(shared, id, command, cursor).await,
+        Op::HistoryRestore { target } => history_restore(shared, id, &target).await,
+        Op::HistoryStatus => history_status(shared, id),
+        Op::HistoryImport => history_import(shared, id).await,
+        Op::HistoryDelete { target } => history_delete(shared, id, &target).await,
+        Op::ConfigGet => config_get(shared, id),
+        Op::ConfigRecordUse { model } => config_record_use(shared, id, &model),
+        Op::ConfigSetShowReasoning { show } => config_set_show_reasoning(shared, id, show),
+        Op::SkillsList => skills_list(shared, id),
+        Op::SkillsPreview { skill } => skills_preview(shared, id, &skill),
+        Op::DiagnosticsStatus => diagnostics_status(shared, id),
+        Op::ProjectComplete { prefix, limit } => project_complete(shared, id, &prefix, limit),
+    }
+}
+
+/// Lists the child's bounded local Skill catalog. This is the same catalog
+/// the in-process TUI builds from its configuration path; it never starts a
+/// run or touches the runtime.
+#[cfg(unix)]
+fn skills_list(shared: &Arc<Shared>, id: &str) -> Value {
+    use nxa_tools::skills::SkillCatalog;
+
+    let catalog = SkillCatalog::for_user_config(shared.config_path.as_deref());
+    let list = match catalog.entries() {
+        Ok(entries) => nxa_wire::SkillList {
+            entries: entries
+                .into_iter()
+                .map(|entry| nxa_wire::SkillListEntry {
+                    id: entry.id,
+                    description: entry.description,
+                })
+                .collect(),
+        },
+        Err(_) => return skills_unavailable(id),
+    };
+    reply(
+        id,
+        CommandReply::Accepted,
+        None,
+        Some(nxa_wire::encode_skill_list(&list)),
+    )
+}
+
+#[cfg(not(unix))]
+fn skills_list(_shared: &Arc<Shared>, id: &str) -> Value {
+    skills_unavailable(id)
+}
+
+/// Previews one Skill from the child's enabled sources with the same body
+/// bound and error split as the in-process TUI.
+#[cfg(unix)]
+fn skills_preview(shared: &Arc<Shared>, id: &str, skill: &str) -> Value {
+    use nxa_tools::skills::{SkillCatalog, SkillPreviewError};
+
+    let catalog = SkillCatalog::for_user_config(shared.config_path.as_deref());
+    match catalog.preview(skill) {
+        Ok(preview) => {
+            let preview = nxa_wire::SkillPreview {
+                title: preview.title,
+                text: preview.text,
+                truncated: preview.truncated,
+            };
+            reply(
+                id,
+                CommandReply::Accepted,
+                None,
+                Some(nxa_wire::encode_skill_preview(&preview)),
+            )
+        }
+        Err(SkillPreviewError::InvalidId) => reply(
+            id,
+            CommandReply::Rejected,
+            Some(static_error(
+                ErrorCategory::InvalidInput,
+                "invalid-skill",
+                "skill identity is invalid",
+                RetryGuidance::DoNotRetry,
+            )),
+            None,
+        ),
+        Err(SkillPreviewError::Unavailable) => reply(
+            id,
+            CommandReply::StaleOrUnknownTarget,
+            Some(static_error(
+                ErrorCategory::InvalidInput,
+                "unknown-skill",
+                "skill is unavailable",
+                RetryGuidance::DoNotRetry,
+            )),
+            None,
+        ),
+    }
+}
+
+#[cfg(not(unix))]
+fn skills_preview(_shared: &Arc<Shared>, id: &str, _skill: &str) -> Value {
+    reply(
+        id,
+        CommandReply::StaleOrUnknownTarget,
+        Some(static_error(
+            ErrorCategory::InvalidInput,
+            "unknown-skill",
+            "skill is unavailable",
+            RetryGuidance::DoNotRetry,
+        )),
+        None,
+    )
+}
+
+fn skills_unavailable(id: &str) -> Value {
+    reply(
+        id,
+        CommandReply::Rejected,
+        Some(static_error(
+            ErrorCategory::StorageFailure,
+            "skills-unavailable",
+            "skills could not be read",
+            RetryGuidance::DoNotRetry,
+        )),
+        None,
+    )
+}
+
+/// Reports the child's shared runtime diagnostics sink state. A sink that
+/// could not be opened at startup stays failed for the whole process.
+fn diagnostics_status(shared: &Arc<Shared>, id: &str) -> Value {
+    let write_failed = shared.diagnostics_failed
+        || shared
+            .diagnostics
+            .as_ref()
+            .is_some_and(nxa_session::diagnostics::DiagnosticLog::write_failed);
+    reply(
+        id,
+        CommandReply::Accepted,
+        None,
+        Some(json!({ "write_failed": write_failed })),
+    )
+}
+
+/// Completes an `@path` prefix beneath the child's canonical workspace root.
+fn project_complete(shared: &Arc<Shared>, id: &str, prefix: &str, limit: usize) -> Value {
+    let completion = match shared.workspace_root.as_deref() {
+        Some(root) => {
+            nxa_tools::project_complete::complete_project_paths(Path::new(root), prefix, limit)
+        }
+        None => nxa_tools::project_complete::ProjectCompletion::default(),
+    };
+    let completion = nxa_wire::ProjectCompletion {
+        paths: completion.paths,
+        truncated: completion.truncated,
+    };
+    reply(
+        id,
+        CommandReply::Accepted,
+        None,
+        Some(nxa_wire::encode_project_completion(&completion)),
+    )
+}
+
+async fn create_session(
+    shared: &Arc<Shared>,
+    id: &str,
+    model: Option<String>,
+    project_root: Option<String>,
+    helpers: bool,
+) -> Value {
+    // Saved sessions outlive this child. A process-local counter can alias a
+    // saved identity and prevent it from being restored after restart.
+    let mut bytes = [0u8; 16];
+    if getrandom::fill(&mut bytes).is_err() {
+        return create_failure(
+            id,
+            CreateFailure::internal("session identity could not be generated"),
+        );
+    }
+    let session = SessionId::new(format!("sess-stdio-{:032x}", u128::from_be_bytes(bytes)))
+        .expect("random session id is valid");
+    {
+        let mut pending = shared.pending_creates.lock().expect("sessions lockable");
+        let sessions = shared.sessions.lock().expect("sessions lockable");
+        if sessions.len() + *pending >= MAX_SESSIONS {
+            return reply(
+                id,
+                CommandReply::Rejected,
+                Some(static_error(
+                    ErrorCategory::ResourceLimit,
+                    "session-limit",
+                    "session capacity is full",
+                    RetryGuidance::RetryAfterBackoff,
+                )),
+                None,
+            );
+        }
+        *pending += 1;
+    }
+    let assembled = match assemble_session(shared, model.is_some(), project_root, helpers).await {
+        Ok(assembled) => assembled,
+        Err(error) => {
+            *shared.pending_creates.lock().expect("sessions lockable") -= 1;
+            return create_failure(id, error);
+        }
+    };
+    let entry = Arc::new(SessionEntry {
+        runtime: assembled.runtime,
+        last_run: Mutex::new(None),
+        model: model.clone(),
+        live_provider: assembled.live.clone(),
+        submit_lock: tokio::sync::Mutex::new(()),
+    });
+    {
+        // Keep the reservation lock order (`pending_creates` then `sessions`)
+        // consistent with the admission block above.
+        let mut pending = shared.pending_creates.lock().expect("sessions lockable");
+        let mut sessions = shared.sessions.lock().expect("sessions lockable");
+        *pending -= 1;
+        sessions.insert(session.clone(), Arc::clone(&entry));
+    }
+    spawn_forwarder(
+        session.clone(),
+        assembled.streams,
+        Arc::clone(&shared.active),
+        shared.data_clone_for_forwarder(),
+        assembled.live,
+    );
+    reply(
+        id,
+        CommandReply::Accepted,
+        None,
+        Some(json!({
+            "session": session.as_str(),
+            "model": model,
+            "writable": assembled.writable,
+            "helpers": assembled.helpers,
+        })),
+    )
+}
+
+/// Runtime and forwarding state for one admitted session. The caller owns
+/// registration so a failed restore never leaves a live session behind.
+struct AssembledSession {
+    runtime: Runtime,
+    streams: EventStreams,
+    live: Option<Arc<LiveRunProvider>>,
+    writable: bool,
+    helpers: bool,
+}
+
+async fn assemble_session(
+    shared: &Arc<Shared>,
+    live_provider: bool,
+    project_root: Option<String>,
+    helpers: bool,
+) -> Result<AssembledSession, CreateFailure> {
+    let plan = CreatePlan {
+        tools_settings: shared.tools_settings.clone(),
+        exploration_models: shared.exploration_models.clone(),
+        tools_root: shared.tools_root.clone(),
+        strict_tools: shared.strict_tools,
+        execution: shared.execution,
+        gateway_image: shared.gateway_image.clone(),
+        workload_image: shared.workload_image.clone(),
+        scripted_provider: shared.scripted_provider,
+        live_provider,
+        project_root,
+        helpers,
+    };
+    let built = tokio::task::spawn_blocking(move || plan.build()).await;
+    let built = match built {
+        Ok(Ok(built)) => built,
+        Ok(Err(error)) => return Err(error),
+        Err(_) => return Err(CreateFailure::internal("session assembly failed")),
+    };
+    let BuiltSession {
+        provider,
+        live,
+        policy,
+        mut tools,
+        writable,
+        delegation_root,
+        helpers,
+    } = built;
+    let mut config = RuntimeConfig {
+        limits: shared.limits,
+        policy,
+        has_approval_handler: true,
+    };
+    let mut instructions = ModelInstructions::default();
+    let controls = if helpers {
+        let root = delegation_root
+            .as_deref()
+            .ok_or_else(|| CreateFailure::internal("helper project root is unavailable"))?;
+        let reads = nxa_tools::project_read_tools(root, &shared.tools_settings)
+            .map_err(|_| CreateFailure::internal("helper tool wiring is invalid"))?;
+        let handle = tokio::runtime::Handle::try_current()
+            .map_err(|_| CreateFailure::internal("helper runtime is unavailable"))?;
+        let live = live
+            .as_ref()
+            .ok_or_else(|| CreateFailure::internal("helper model binding is unavailable"))?;
+        let live_handle: Arc<LiveRunProvider> = Arc::clone(live);
+        let models: Arc<dyn nxa_bootstrap::delegation::ChildModels> = live_handle;
+        let controls = nxa_bootstrap::delegation::Controls::new(handle, models, reads);
+        tools.extend(controls.registrations());
+        config.policy = config.policy.with_exploration();
+        instructions = ModelInstructions::new("", nxa_bootstrap::delegation::DELEGATION_NOTE)
+            .map_err(|_| CreateFailure::internal("helper instructions are invalid"))?;
+        Some(controls)
+    } else {
+        None
+    };
+    let runtime = match &shared.history {
+        Some(store) => Runtime::try_new_with_session_store_handle(
+            config,
+            provider,
+            tools,
+            instructions,
+            store.clone(),
+        ),
+        None if controls.is_some() => {
+            Runtime::try_new_with_instructions(config, provider, tools, instructions)
+        }
+        None => Runtime::try_new(config, provider, tools),
+    };
+    let (runtime, streams) =
+        runtime.map_err(|_| CreateFailure::internal("runtime registration failed"))?;
+    if let Some(controls) = controls {
+        controls.bind(&runtime);
+    }
+    if shared.local_reasoning {
+        runtime.enable_local_reasoning();
+    }
+    let runtime = match &shared.diagnostics {
+        Some(log) => runtime.with_diagnostic_writer(log.clone()),
+        None => runtime,
+    };
+    Ok(AssembledSession {
+        runtime,
+        streams,
+        live,
+        writable,
+        helpers,
+    })
+}
+
+// The forwarder channel is captured when the writer starts; these helpers
+// keep `create_session` free of transport plumbing details.
+impl Shared {
+    fn data_clone_for_forwarder(&self) -> mpsc::Sender<WriterMsg> {
+        self.forwarder_data
+            .get()
+            .expect("forwarder data channel is installed")
+            .clone()
+    }
+}
+
+struct CreatePlan {
+    tools_settings: ToolsSettings,
+    exploration_models: Vec<String>,
+    tools_root: Option<PathBuf>,
+    strict_tools: bool,
+    execution: ExecutionMode,
+    /// Only read when the `container` feature is enabled.
+    #[allow(dead_code)]
+    gateway_image: Option<String>,
+    /// Only read when the `container` feature is enabled.
+    #[allow(dead_code)]
+    workload_image: Option<String>,
+    scripted_provider: bool,
+    /// A live provider can be wired without a default model for a restored session.
+    live_provider: bool,
+    project_root: Option<String>,
+    helpers: bool,
+}
+
+struct BuiltSession {
+    provider: Arc<dyn ProviderPort + Send + Sync>,
+    live: Option<Arc<LiveRunProvider>>,
+    policy: Policy,
+    tools: Vec<ToolRegistration>,
+    writable: bool,
+    /// Canonical project root available to read-only Helpers, when any.
+    delegation_root: Option<PathBuf>,
+    helpers: bool,
+}
+
+/// Typed session-assembly failure for this transport.
+struct CreateFailure {
+    category: ErrorCategory,
+    message: &'static str,
+}
+
+impl CreateFailure {
+    fn invalid(message: &'static str) -> Self {
+        Self {
+            category: ErrorCategory::InvalidInput,
+            message,
+        }
+    }
+
+    fn internal(message: &'static str) -> Self {
+        Self {
+            category: ErrorCategory::Internal,
+            message,
+        }
+    }
+
+    #[cfg(not(feature = "container"))]
+    fn unavailable(message: &'static str) -> Self {
+        Self {
+            category: ErrorCategory::Unavailable,
+            message,
+        }
+    }
+}
+
+impl From<SessionBuildError> for CreateFailure {
+    fn from(error: SessionBuildError) -> Self {
+        if let Some(detail) = error.detail() {
+            write_stderr_line(&format!(
+                "nxa-headless: container environment preparation failed: {detail}"
+            ));
+        }
+        Self {
+            category: match error.kind() {
+                SessionBuildErrorKind::InvalidRequest | SessionBuildErrorKind::Conflict => {
+                    ErrorCategory::InvalidInput
+                }
+                SessionBuildErrorKind::Unavailable => ErrorCategory::Unavailable,
+                SessionBuildErrorKind::CredentialUnavailable => ErrorCategory::Authentication,
+                SessionBuildErrorKind::UnsupportedCapability => {
+                    ErrorCategory::UnsupportedCapability
+                }
+                SessionBuildErrorKind::Internal => ErrorCategory::Internal,
+            },
+            message: error.message(),
+        }
+    }
+}
+
+/// Frozen parent model binding for one accepted run.
+#[derive(Clone)]
+struct ParentSelection {
+    config: UserConfig,
+    config_path: Option<PathBuf>,
+    provider_settings: ProviderSettings,
+    active_model: String,
+}
+
+/// A model resolved and admitted for one run. Discovery still runs only when
+/// the runtime asks for it, and only on a cache miss for its provider/model/
+/// endpoint.
+struct PreparedRun {
+    adapter: Arc<OpenAiProvider>,
+    settings: ContextManagementSettings,
+    discovery: Option<DiscoveryPlan>,
+    protocol: ProtocolKind,
+    parent: ParentSelection,
+}
+
+struct DiscoveryPlan {
+    cache_key: String,
+    profile: ProviderProfile,
+    model_name: String,
+    provider_settings: ProviderSettings,
+}
+
+fn submit_model_error(error: SessionBuildError) -> WireError {
+    let (category, retry) = match error.kind() {
+        SessionBuildErrorKind::CredentialUnavailable => {
+            (ErrorCategory::Authentication, RetryGuidance::SafeToRetry)
+        }
+        _ => (ErrorCategory::InvalidInput, RetryGuidance::DoNotRetry),
+    };
+    static_error(category, "model-unavailable", error.message(), retry)
+}
+
+/// Resolves the requested model before acceptance. No run is started and no
+/// binding is left behind when this fails.
+fn prepare_live_run(
+    config: &UserConfig,
+    config_path: Option<&Path>,
+    provider_settings: &ProviderSettings,
+    limits: &Limits,
+    model: &str,
+) -> Result<PreparedRun, WireError> {
+    let entry = config.model(model).cloned().ok_or_else(|| {
+        static_error(
+            ErrorCategory::InvalidInput,
+            "model-unavailable",
+            "selected model is unknown",
+            RetryGuidance::DoNotRetry,
+        )
+    })?;
+    let provider = entry.provider.clone();
+    let selected = select_provider(
+        config,
+        &provider,
+        Some(model),
+        provider_settings,
+        limits,
+        |config, credential| crate::resolve_credential(config, config_path, credential),
+    )
+    .map_err(submit_model_error)?;
+    let (adapter, binding) = selected.into_parts();
+    let settings = adapter.context_management();
+    let protocol = binding
+        .as_ref()
+        .map_or(ProtocolKind::ChatCompletions, |(profile, _)| {
+            profile.protocol
+        });
+    let discovery = if adapter.supports_context_discovery() {
+        binding.map(|(profile, entry)| {
+            let cache_key = format!("{:?}", (&entry.provider, &entry.id, &profile.endpoint));
+            DiscoveryPlan {
+                cache_key,
+                profile,
+                model_name: entry.name.clone(),
+                provider_settings: provider_settings.clone(),
+            }
+        })
+    } else {
+        None
+    };
+    Ok(PreparedRun {
+        adapter: Arc::new(adapter),
+        settings,
+        discovery,
+        protocol,
+        parent: ParentSelection {
+            config: config.clone(),
+            config_path: config_path.map(Path::to_owned),
+            provider_settings: provider_settings.clone(),
+            active_model: model.to_owned(),
+        },
+    })
+}
+
+/// One session's per-run live provider. A prepared binding belongs to exactly
+/// one accepted run; a rejected or busy submit leaves it absent.
+struct LiveRunProvider {
+    capabilities: ProviderCapabilities,
+    state: Mutex<LiveRunState>,
+    discovered_context: Arc<Mutex<HashMap<String, ContextWindow>>>,
+    protocol: AtomicU8,
+    /// Shared `server.exploration_models` allowlist for this child.
+    allowed_models: Vec<String>,
+}
+
+#[derive(Default)]
+struct LiveRunState {
+    pending: Option<PreparedRun>,
+    pending_run: Option<RunId>,
+    active: HashMap<RunId, Arc<OpenAiProvider>>,
+    /// Parent model binding for each accepted run, retained for Helpers.
+    parents: HashMap<RunId, ParentSelection>,
+}
+
+impl LiveRunProvider {
+    fn new(allowed_models: Vec<String>) -> Self {
+        Self {
+            capabilities: ProviderCapabilities {
+                text: true,
+                streaming: true,
+                tool_calls: true,
+                structured_output: false,
+                usage_reporting: true,
+                max_context_items: None,
+                max_output_bytes: None,
+            },
+            state: Mutex::new(LiveRunState::default()),
+            discovered_context: Arc::new(Mutex::new(HashMap::new())),
+            protocol: AtomicU8::new(0),
+            allowed_models,
+        }
+    }
+
+    /// Stores a resolved binding unless a previous accepted run still owns an
+    /// unconsumed one. Returns whether this submit owns the stored binding.
+    fn prepare(&self, prepared: PreparedRun) -> bool {
+        let protocol = prepared.protocol;
+        let mut state = self.state.lock().expect("live provider lockable");
+        if state.pending.is_some() {
+            return false;
+        }
+        state.pending = Some(prepared);
+        state.pending_run = None;
+        self.protocol
+            .store(protocol_code(protocol), Ordering::SeqCst);
+        true
+    }
+
+    fn accept(&self, run: &RunId) {
+        let mut state = self.state.lock().expect("live provider lockable");
+        let parent = state.pending.as_ref().map(|pending| pending.parent.clone());
+        if let Some(parent) = parent {
+            state.pending_run = Some(run.clone());
+            state.parents.insert(run.clone(), parent);
+        }
+    }
+
+    fn discard(&self) {
+        let mut state = self.state.lock().expect("live provider lockable");
+        if state.pending_run.is_none() {
+            state.pending = None;
+        }
+    }
+
+    fn release(&self, run: &RunId) {
+        let mut state = self.state.lock().expect("live provider lockable");
+        state.active.remove(run);
+        state.parents.remove(run);
+        if state.pending_run.as_ref() == Some(run) {
+            state.pending = None;
+            state.pending_run = None;
+        }
+    }
+
+    fn adapter_for_run(&self, run: &RunId) -> Option<Arc<OpenAiProvider>> {
+        let mut state = self.state.lock().expect("live provider lockable");
+        if let Some(adapter) = state.active.get(run) {
+            return Some(Arc::clone(adapter));
+        }
+        let prepared = state.pending.take()?;
+        state.pending_run = None;
+        state.parents.insert(run.clone(), prepared.parent.clone());
+        state
+            .active
+            .insert(run.clone(), Arc::clone(&prepared.adapter));
+        Some(prepared.adapter)
+    }
+
+    fn run_turn(
+        &self,
+        request: &ModelRequest,
+        context: &ProviderContext,
+        sink: Option<&(dyn Fn(ProviderEvent) + Send + Sync)>,
+    ) -> Vec<ProviderEvent> {
+        let Some(adapter) = self.adapter_for_run(request.run()) else {
+            return vec![ProviderEvent::Failed(
+                AgentError::new(
+                    ErrorCategory::InvalidInput,
+                    NO_MODEL_MESSAGE,
+                    RetryGuidance::DoNotRetry,
+                )
+                .expect("static no-model message builds"),
+            )];
+        };
+        match sink {
+            Some(sink) => adapter.stream_with_sink(request, context, sink),
+            None => adapter.stream(request, context),
+        }
+    }
+}
+
+impl nxa_bootstrap::delegation::ChildModels for LiveRunProvider {
+    fn child_provider(
+        &self,
+        parent: &RunId,
+        requested: Option<&str>,
+        thinking: &str,
+    ) -> Result<Arc<dyn ProviderPort + Send + Sync>, &'static str> {
+        let selection = self
+            .state
+            .lock()
+            .expect("live provider lockable")
+            .parents
+            .get(parent)
+            .cloned()
+            .ok_or("delegation parent model is unavailable")?;
+        nxa_bootstrap::delegation::resolve_child_provider(
+            &selection.config,
+            selection.config_path.as_deref(),
+            &selection.provider_settings,
+            Some(&selection.active_model),
+            &self.allowed_models,
+            requested,
+            thinking,
+        )
+    }
+}
+
+fn protocol_code(protocol: ProtocolKind) -> u8 {
+    match protocol {
+        ProtocolKind::ChatCompletions => 0,
+        ProtocolKind::OpenAiResponses => 1,
+        ProtocolKind::AnthropicMessages => 2,
+    }
+}
+
+fn protocol_identity(code: u8) -> &'static str {
+    match code {
+        1 => "openai-responses-v1",
+        2 => "anthropic-messages-v1",
+        _ => "openai-chat-completions-v1",
+    }
+}
+
+impl ProviderPort for LiveRunProvider {
+    fn capabilities(&self) -> ProviderCapabilities {
+        self.capabilities.clone()
+    }
+
+    fn adapter_identity(&self) -> &str {
+        protocol_identity(self.protocol.load(Ordering::SeqCst))
+    }
+
+    fn context_management(&self) -> ContextManagementSettings {
+        self.context_management_for_run().0
+    }
+
+    fn context_management_for_run(
+        &self,
+    ) -> (ContextManagementSettings, Option<ContextWindowDiscovery>) {
+        let pending = {
+            let state = self.state.lock().expect("live provider lockable");
+            state.pending.as_ref().map(|prepared| {
+                (
+                    prepared.settings,
+                    prepared.discovery.as_ref().map(|plan| {
+                        (
+                            plan.cache_key.clone(),
+                            plan.profile.clone(),
+                            plan.model_name.clone(),
+                            plan.provider_settings.clone(),
+                        )
+                    }),
+                )
+            })
+        };
+        let Some((mut settings, plan)) = pending else {
+            return (ContextManagementSettings::default(), None);
+        };
+        if settings.window.is_some() {
+            return (settings, None);
+        }
+        let Some((cache_key, profile, model_name, provider_settings)) = plan else {
+            return (settings, None);
+        };
+        if let Some(window) = self
+            .discovered_context
+            .lock()
+            .expect("discovered context lockable")
+            .get(&cache_key)
+            .copied()
+        {
+            settings.window = Some(window);
+            return (settings, None);
+        }
+        let Ok(adapter) = OpenAiProvider::from_profile(&profile, &model_name)
+            .and_then(|adapter| adapter.with_operational_settings(&provider_settings))
+        else {
+            return (settings, None);
+        };
+        let adapter = adapter.with_context_management(settings);
+        if !adapter.supports_context_discovery() {
+            return (settings, None);
+        }
+        let cache = Arc::clone(&self.discovered_context);
+        let discover = Box::new(move || {
+            let window = adapter
+                .discover_context_management()
+                .context_management()
+                .window;
+            if let Some(window) = window {
+                cache
+                    .lock()
+                    .expect("discovered context lockable")
+                    .insert(cache_key, window);
+            }
+            window
+        });
+        (settings, Some(discover))
+    }
+
+    fn stream(&self, request: &ModelRequest, context: &ProviderContext) -> Vec<ProviderEvent> {
+        self.run_turn(request, context, None)
+    }
+
+    fn supports_incremental_streaming(&self) -> bool {
+        true
+    }
+
+    fn stream_with_sink(
+        &self,
+        request: &ModelRequest,
+        context: &ProviderContext,
+        sink: &(dyn Fn(ProviderEvent) + Send + Sync),
+    ) -> Vec<ProviderEvent> {
+        self.run_turn(request, context, Some(sink))
+    }
+}
+
+impl CreatePlan {
+    fn build(self) -> Result<BuiltSession, CreateFailure> {
+        let (provider, live): (
+            Arc<dyn ProviderPort + Send + Sync>,
+            Option<Arc<LiveRunProvider>>,
+        ) = if self.live_provider {
+            // The model is resolved before each accepted submit so a picker
+            // change applies to later runs. Assembly only wires the provider.
+            let live = Arc::new(LiveRunProvider::new(self.exploration_models.clone()));
+            (live.clone(), Some(live))
+        } else if self.scripted_provider {
+            (Arc::new(PerRunProvider::new()), None)
+        } else {
+            (Arc::new(NoModelProvider::new()), None)
+        };
+        let mode = match self.execution {
+            ExecutionMode::Container => {
+                #[cfg(feature = "container")]
+                {
+                    let root = self
+                        .tools_root
+                        .clone()
+                        .ok_or_else(|| CreateFailure::invalid(CONTAINER_WORKSPACE_REQUIRED))?;
+                    let gateway_image = self
+                        .gateway_image
+                        .clone()
+                        .ok_or_else(|| CreateFailure::invalid(CONTAINER_IMAGES_REQUIRED))?;
+                    let workload_image = self
+                        .workload_image
+                        .clone()
+                        .ok_or_else(|| CreateFailure::invalid(CONTAINER_IMAGES_REQUIRED))?;
+                    ToolsMode::Container {
+                        root,
+                        gateway_image,
+                        workload_image,
+                    }
+                }
+                #[cfg(not(feature = "container"))]
+                {
+                    return Err(CreateFailure::unavailable(CONTAINER_FEATURE_DISABLED));
+                }
+            }
+            ExecutionMode::Local => match self.tools_root.as_deref() {
+                Some(root) if self.strict_tools => ToolsMode::RealFiles {
+                    root: root.to_owned(),
+                },
+                Some(root) => ToolsMode::Development {
+                    root: root.to_owned(),
+                },
+                None if self.scripted_provider || !self.live_provider => ToolsMode::Fakes,
+                None => {
+                    return Err(CreateFailure::invalid(
+                        "session tools require --tools-root unless --scripted-provider is set",
+                    ));
+                }
+            },
+        };
+        let writable = !matches!(mode, ToolsMode::Fakes);
+        let delegation_root =
+            if let ToolsMode::Development { root } | ToolsMode::RealFiles { root } = &mode {
+                Some(
+                    self.project_root
+                        .as_deref()
+                        .map(PathBuf::from)
+                        .unwrap_or_else(|| root.clone()),
+                )
+            } else {
+                // Fakes and container modes do not offer Helpers.
+                None
+            };
+        let helpers = self.helpers
+            && !self.scripted_provider
+            && self.live_provider
+            && delegation_root.is_some();
+        let (policy, mut tools) = session_tools(SessionToolsRequest {
+            mode: &mode,
+            project_root: self.project_root.as_deref().map(Path::new),
+            settings: &self.tools_settings,
+            #[cfg(unix)]
+            mutation_ownership: None,
+            #[cfg(all(
+                target_os = "windows",
+                target_arch = "x86_64",
+                target_env = "msvc",
+                feature = "windows-beta"
+            ))]
+            windows_beta: None,
+            desktop_launcher: false,
+        })?;
+        // Test-only hook, active only with `--scripted-provider` in fake mode:
+        // the `eof-block` script calls this tool so a test can observe EOF
+        // while a tool is still executing. Production configurations never
+        // register it.
+        if self.scripted_provider && !self.live_provider && matches!(mode, ToolsMode::Fakes) {
+            tools.push(ToolRegistration::new(Arc::new(BlockingTestTool::new())));
+        }
+        Ok(BuiltSession {
+            provider,
+            live,
+            policy,
+            tools,
+            writable,
+            delegation_root,
+            helpers,
+        })
+    }
+}
+
+fn create_failure(id: &str, error: CreateFailure) -> Value {
+    reply(
+        id,
+        CommandReply::Rejected,
+        Some(static_error(
+            error.category,
+            "session-create-failed",
+            error.message,
+            RetryGuidance::DoNotRetry,
+        )),
+        None,
+    )
+}
+
+async fn forward_event(
+    data: &mpsc::Sender<WriterMsg>,
+    active: &ActiveState,
+    live: Option<&LiveRunProvider>,
+    session: &SessionId,
+    event: RunEvent,
+) -> bool {
+    let terminal = event.is_terminal();
+    let run = event.run().clone();
+    let frame = encode(&Frame::Event(event));
+    if data.send(WriterMsg::Frame(frame)).await.is_err() {
+        return false;
+    }
+    if terminal {
+        active.finish(session, &run);
+        if let Some(live) = live {
+            live.release(&run);
+        }
+    }
+    true
+}
+
+fn spawn_forwarder(
+    session: SessionId,
+    mut streams: EventStreams,
+    active: Arc<ActiveState>,
+    data: mpsc::Sender<WriterMsg>,
+    live: Option<Arc<LiveRunProvider>>,
+) {
+    tokio::spawn(async move {
+        let live = live.as_deref();
+        let mut control_open = true;
+        let mut data_open = true;
+        let mut consumer = OrderedEventConsumer::new(ORDERED_EVENT_BUFFER_CAPACITY);
+        // At most one refused event is retained; the runtime's bounded
+        // channels provide the remaining backpressure.
+        let mut retry: Option<(bool, RunEvent)> = None;
+        loop {
+            while let Some(event) = consumer.peek_ready() {
+                let event = event.clone();
+                consumer.pop_ready();
+                if !forward_event(&data, &active, live, &session, event).await {
+                    return;
+                }
+            }
+            if let Some((from_control, event)) = retry.take() {
+                match consumer.enqueue(event) {
+                    Ok(()) => continue,
+                    Err(event) => retry = Some((from_control, *event)),
+                }
+            }
+            if !control_open && !data_open {
+                // The runtime is gone. Flush sorted retained events once so a
+                // closing producer cannot strand a terminal behind a gap.
+                for event in consumer.flush() {
+                    if !forward_event(&data, &active, live, &session, event).await {
+                        return;
+                    }
+                }
+                if let Some((_, event)) = retry.take()
+                    && consumer.enqueue(event).is_ok()
+                {
+                    for event in consumer.flush() {
+                        if !forward_event(&data, &active, live, &session, event).await {
+                            return;
+                        }
+                    }
+                }
+                return;
+            }
+            // Both runtime channels are FIFO. Only when read-ahead is full
+            // can the missing predecessor be known to be on the other side.
+            let pressured =
+                retry.is_some() || consumer.pending_len() >= ORDERED_EVENT_BUFFER_CAPACITY;
+            let missing_control = if pressured {
+                let lowest_is_control = match (&retry, consumer.first_pending()) {
+                    (Some((from_control, retry_event)), Some(pending)) => {
+                        if retry_event.seq() < pending.seq() {
+                            *from_control
+                        } else {
+                            is_control_payload(pending.payload())
+                        }
+                    }
+                    (Some((from_control, _)), None) => *from_control,
+                    (None, Some(pending)) => is_control_payload(pending.payload()),
+                    (None, None) => false,
+                };
+                Some(!lowest_is_control)
+            } else {
+                None
+            };
+            let next = tokio::select! {
+                biased;
+                event = streams.control.recv(), if control_open && missing_control != Some(false) => (true, event),
+                event = streams.data.recv(), if data_open && missing_control != Some(true) => (false, event),
+                else => {
+                    // The only permitted side is closed. Release retained
+                    // events and re-evaluate without the reservation.
+                    if let Some((_, event)) = retry.take() {
+                        let _ = consumer.enqueue(event);
+                    }
+                    for event in consumer.flush() {
+                        if !forward_event(&data, &active, live, &session, event).await {
+                            return;
+                        }
+                    }
+                    continue;
+                }
+            };
+            let (from_control, event) = match next {
+                (true, None) => {
+                    control_open = false;
+                    continue;
+                }
+                (false, None) => {
+                    data_open = false;
+                    continue;
+                }
+                (from_control, Some(event)) => (from_control, event),
+            };
+            if consumer.active_run() != Some(event.run()) {
+                // A run cannot overlap its predecessor, so flush any retained
+                // predecessor events before adopting the next run.
+                for event in consumer.flush() {
+                    if !forward_event(&data, &active, live, &session, event).await {
+                        return;
+                    }
+                }
+                consumer.adopt(event.run());
+            }
+            if let Err(event) = consumer.enqueue(event) {
+                retry = Some((from_control, *event));
+            }
+        }
+    });
+}
+
+async fn close_session(shared: &Arc<Shared>, id: &str, session: &SessionId) -> Value {
+    if shared
+        .active
+        .snapshot()
+        .iter()
+        .any(|(active, _)| active == session)
+    {
+        return reply(
+            id,
+            CommandReply::Rejected,
+            Some(static_error(
+                ErrorCategory::InvalidInput,
+                "run-active",
+                "session has an active run",
+                RetryGuidance::DoNotRetry,
+            )),
+            None,
+        );
+    }
+    let removed = shared
+        .sessions
+        .lock()
+        .expect("sessions lockable")
+        .remove(session);
+    if removed.is_none() {
+        return stale_reply(id, "session is unknown");
+    }
+    reply(id, CommandReply::Accepted, None, None)
+}
+
+async fn submit(
+    shared: &Arc<Shared>,
+    id: &str,
+    command: SubmitCommand,
+    skill: Option<String>,
+    model: Option<String>,
+) -> Value {
+    let Some(entry) = shared
+        .sessions
+        .lock()
+        .expect("sessions lockable")
+        .get(&command.session)
+        .cloned()
+    else {
+        return stale_reply(id, "session is unknown");
+    };
+    let _submitting = entry.submit_lock.lock().await;
+    let run_model = model.or_else(|| entry.model.clone());
+    let live_binding = match (entry.live_provider.as_ref(), run_model.as_deref()) {
+        (Some(live), Some(requested)) => Some((live, requested)),
+        // A scripted session without a live binding keeps its existing
+        // provider even when the client sends an explicit model field.
+        (None, _) if shared.scripted_provider => None,
+        _ => {
+            return reply(
+                id,
+                CommandReply::Rejected,
+                Some(static_error(
+                    ErrorCategory::InvalidInput,
+                    "no-model",
+                    NO_MODEL_MESSAGE,
+                    RetryGuidance::DoNotRetry,
+                )),
+                None,
+            );
+        }
+    };
+    let skill_body = match skill.as_deref() {
+        None => None,
+        Some(skill) => match load_skill(shared, skill) {
+            Ok(body) => Some((skill.to_owned(), body)),
+            Err(message) => {
+                return reply(
+                    id,
+                    CommandReply::Rejected,
+                    Some(static_error(
+                        ErrorCategory::InvalidInput,
+                        "skill-unavailable",
+                        message,
+                        RetryGuidance::DoNotRetry,
+                    )),
+                    None,
+                );
+            }
+        },
+    };
+    let mut prepared_owned = false;
+    if let Some((live, requested)) = live_binding {
+        let prepared = {
+            let state = shared.config.lock().expect("configuration lockable");
+            prepare_live_run(
+                &state.config,
+                shared.config_path.as_deref(),
+                &shared.provider_settings,
+                &shared.limits,
+                requested,
+            )
+        };
+        match prepared {
+            Ok(prepared) => prepared_owned = live.prepare(prepared),
+            Err(error) => {
+                return reply(id, CommandReply::Rejected, Some(error), None);
+            }
+        }
+    }
+    let session = command.session.clone();
+    let response = match skill_body.as_ref() {
+        Some((skill_id, body)) => {
+            entry
+                .runtime
+                .submit_with_skill(command, skill_id, body)
+                .await
+        }
+        None => entry.runtime.submit(command).await,
+    };
+    let mut result = None;
+    if response.reply() == CommandReply::Accepted
+        && let Some(run) = response.run()
+    {
+        if prepared_owned {
+            live_accept(&entry, run);
+        }
+        *entry.last_run.lock().expect("last run lockable") = Some(run.clone());
+        shared.active.register(session, run.clone());
+        result = Some(json!({ "run": run.as_str(), "model": run_model }));
+    } else if prepared_owned {
+        live_discard(&entry);
+    }
+    response_reply(id, response, result)
+}
+
+fn live_accept(entry: &SessionEntry, run: &RunId) {
+    if let Some(live) = &entry.live_provider {
+        live.accept(run);
+    }
+}
+
+fn live_discard(entry: &SessionEntry) {
+    if let Some(live) = &entry.live_provider {
+        live.discard();
+    }
+}
+
+#[cfg(unix)]
+fn load_skill(shared: &Shared, skill: &str) -> Result<String, &'static str> {
+    use nxa_tools::skills::{SkillCatalog, SkillId};
+    let id = SkillId::parse(skill).map_err(|_| "selected skill identity is invalid")?;
+    SkillCatalog::for_user_config(shared.config_path.as_deref())
+        .load(&id)
+        .map_err(|_| "selected skill is unavailable")
+}
+
+#[cfg(not(unix))]
+fn load_skill(_shared: &Shared, _skill: &str) -> Result<String, &'static str> {
+    Err("selected skill is unavailable on this platform")
+}
+
+enum ApprovalKind {
+    Approve,
+    ApproveDirectory,
+}
+
+async fn approval(
+    shared: &Arc<Shared>,
+    id: &str,
+    command: nxa_core::ApproveCommand,
+    kind: ApprovalKind,
+) -> Value {
+    let Some((_, entry)) = session_for_run(shared, &command.run) else {
+        return stale_reply(id, "run is unknown");
+    };
+    let response = match kind {
+        ApprovalKind::Approve => entry.runtime.approve(command).await,
+        ApprovalKind::ApproveDirectory => entry.runtime.approve_session_directory(command).await,
+    };
+    response_reply(id, response, None)
+}
+
+fn session_for_run(shared: &Arc<Shared>, run: &RunId) -> Option<(SessionId, Arc<SessionEntry>)> {
+    let sessions = shared.sessions.lock().expect("sessions lockable");
+    if let Some(session) = shared.active.session_for_run(run)
+        && let Some(entry) = sessions.get(&session)
+    {
+        return Some((session, Arc::clone(entry)));
+    }
+    sessions
+        .iter()
+        .find(|(_, entry)| entry.last_run.lock().expect("last run lockable").as_ref() == Some(run))
+        .map(|(session, entry)| (session.clone(), Arc::clone(entry)))
+}
+
+async fn history_list(
+    shared: &Arc<Shared>,
+    id: &str,
+    command: ListSessionsCommand,
+    cursor: Option<String>,
+) -> Value {
+    let Some(store) = shared.history.clone() else {
+        return history_unavailable(id);
+    };
+    let request = command.request.clone();
+    let limit = command.limit;
+    let response = {
+        let sessions = shared.sessions.lock().expect("sessions lockable");
+        sessions.values().next().map(|entry| entry.runtime.clone())
+    };
+    let response = match response {
+        Some(runtime) => {
+            let (response, _) = runtime.handle(Command::ListSessions(command)).await;
+            Some(response)
+        }
+        None => {
+            let listed = tokio::task::spawn_blocking(move || store.list_sessions(limit)).await;
+            match listed {
+                Ok(Ok(sessions)) => Some(
+                    nxa_core::CommandResponse::new(request, CommandReply::Accepted, None)
+                        .with_sessions(sessions),
+                ),
+                _ => None,
+            }
+        }
+    };
+    match response {
+        Some(response) => {
+            let mut result = nxa_wire::encode_command_response(&response);
+            if let Some(cursor) = cursor {
+                result["cursor"] = json!(cursor);
+            }
+            response_reply(id, response, Some(result))
+        }
+        None => history_failure(id),
+    }
+}
+
+async fn history_restore(shared: &Arc<Shared>, id: &str, target: &SessionId) -> Value {
+    let Some(store) = shared.history.clone() else {
+        return history_unavailable(id);
+    };
+    if shared
+        .sessions
+        .lock()
+        .expect("sessions lockable")
+        .contains_key(target)
+    {
+        return already_open_reply(id);
+    }
+    {
+        let mut pending = shared.pending_creates.lock().expect("sessions lockable");
+        let sessions = shared.sessions.lock().expect("sessions lockable");
+        if sessions.len() + *pending >= MAX_SESSIONS {
+            return reply(
+                id,
+                CommandReply::Rejected,
+                Some(static_error(
+                    ErrorCategory::ResourceLimit,
+                    "session-limit",
+                    "session capacity is full",
+                    RetryGuidance::RetryAfterBackoff,
+                )),
+                None,
+            );
+        }
+        *pending += 1;
+    }
+    let exists = {
+        let target = target.clone();
+        tokio::task::spawn_blocking(move || store.load_session(&target)).await
+    };
+    if !matches!(exists, Ok(Ok(_))) {
+        *shared.pending_creates.lock().expect("sessions lockable") -= 1;
+        return stale_reply(id, "saved session is unknown");
+    }
+    // A restore has no default model. Wire the workspace's live provider so
+    // a later explicit submit can choose one without resolving it on restore.
+    let live_provider = !shared.scripted_provider && shared.tools_root.is_some();
+    let assembled = match assemble_session(shared, live_provider, None, false).await {
+        Ok(assembled) => assembled,
+        Err(error) => {
+            *shared.pending_creates.lock().expect("sessions lockable") -= 1;
+            return create_failure(id, error);
+        }
+    };
+    let request = RequestId::new(format!(
+        "req-restore-{}",
+        shared.next_request.fetch_add(1, Ordering::SeqCst)
+    ))
+    .expect("counter request id is valid");
+    let (response, _) = assembled
+        .runtime
+        .handle(Command::RestoreSession(RestoreSessionCommand {
+            request,
+            session: target.clone(),
+        }))
+        .await;
+    if response.reply() != CommandReply::Accepted {
+        *shared.pending_creates.lock().expect("sessions lockable") -= 1;
+        return history_failure(id);
+    }
+    let entry = Arc::new(SessionEntry {
+        runtime: assembled.runtime,
+        last_run: Mutex::new(None),
+        model: None,
+        live_provider: assembled.live.clone(),
+        submit_lock: tokio::sync::Mutex::new(()),
+    });
+    let inserted = {
+        let mut pending = shared.pending_creates.lock().expect("sessions lockable");
+        let mut sessions = shared.sessions.lock().expect("sessions lockable");
+        *pending -= 1;
+        if sessions.contains_key(target) {
+            false
+        } else {
+            sessions.insert(target.clone(), Arc::clone(&entry));
+            true
+        }
+    };
+    if !inserted {
+        return already_open_reply(id);
+    }
+    spawn_forwarder(
+        target.clone(),
+        assembled.streams,
+        Arc::clone(&shared.active),
+        shared.data_clone_for_forwarder(),
+        assembled.live,
+    );
+    let restored = nxa_wire::encode_command_response(&response);
+    reply(
+        id,
+        CommandReply::Accepted,
+        None,
+        Some(json!({
+            "session": target.as_str(),
+            "restored": restored,
+        })),
+    )
+}
+
+fn history_status(shared: &Arc<Shared>, id: &str) -> Value {
+    let Some(directory) = &shared.history_directory else {
+        return history_unavailable(id);
+    };
+    let legacy_present = directory.join("session-store.json").is_file();
+    reply(
+        id,
+        CommandReply::Accepted,
+        None,
+        Some(json!({ "legacy_present": legacy_present })),
+    )
+}
+
+fn already_open_reply(id: &str) -> Value {
+    reply(
+        id,
+        CommandReply::Rejected,
+        Some(static_error(
+            ErrorCategory::InvalidInput,
+            "already-open",
+            "session is already open",
+            RetryGuidance::DoNotRetry,
+        )),
+        None,
+    )
+}
+
+async fn history_import(shared: &Arc<Shared>, id: &str) -> Value {
+    let Some(store) = shared.history.clone() else {
+        return history_unavailable(id);
+    };
+    match tokio::task::spawn_blocking(move || store.import_legacy_sessions()).await {
+        Ok(Ok(imported)) => reply(
+            id,
+            CommandReply::Accepted,
+            None,
+            Some(json!({ "imported": imported })),
+        ),
+        _ => history_failure(id),
+    }
+}
+
+async fn history_delete(shared: &Arc<Shared>, id: &str, target: &SessionId) -> Value {
+    let Some(store) = shared.history.clone() else {
+        return history_unavailable(id);
+    };
+    let target = target.clone();
+    match tokio::task::spawn_blocking(move || store.delete_session(&target)).await {
+        Ok(Ok(())) => reply(id, CommandReply::Accepted, None, None),
+        _ => history_failure(id),
+    }
+}
+
+fn history_unavailable(id: &str) -> Value {
+    reply(
+        id,
+        CommandReply::Rejected,
+        Some(static_error(
+            ErrorCategory::UnsupportedCapability,
+            "history-unavailable",
+            "history is not enabled",
+            RetryGuidance::DoNotRetry,
+        )),
+        None,
+    )
+}
+
+fn history_failure(id: &str) -> Value {
+    reply(
+        id,
+        CommandReply::Rejected,
+        Some(static_error(
+            ErrorCategory::StorageFailure,
+            "history-unavailable",
+            "history operation failed",
+            RetryGuidance::DoNotRetry,
+        )),
+        None,
+    )
+}
+
+/// Failure classes for a configuration mutation. `UnknownModel` leaves the
+/// document unchanged; `SaveFailed` keeps the validated in-memory change.
+enum ConfigApplyError {
+    UnknownModel,
+    SaveFailed,
+}
+
+/// The safe view a terminal client receives. Only presentation identities and
+/// preferences are copied: never a credential value, reference, or endpoint.
+fn config_snapshot(state: &ConfigState) -> nxa_wire::ConfigSnapshot {
+    nxa_wire::ConfigSnapshot {
+        models: state
+            .config
+            .models()
+            .iter()
+            .map(|entry| nxa_wire::ConfigModel {
+                id: entry.id.clone(),
+                provider: entry.provider.clone(),
+                name: entry.name.clone(),
+                context_window_tokens: entry.context_window_tokens,
+                max_output_tokens: entry.max_output_tokens,
+                task_reasoning_effort: entry.task_reasoning_effort.map(|e| e.as_str().to_owned()),
+            })
+            .collect(),
+        providers: state
+            .config
+            .providers()
+            .iter()
+            .map(|profile| nxa_wire::ConfigProvider {
+                id: profile.id.clone(),
+                display_name: profile.display_name.clone(),
+                enabled: profile.enabled,
+            })
+            .collect(),
+        favourites: state.config.favourites().to_vec(),
+        recent: state.config.recent().to_vec(),
+        modes: state
+            .config
+            .modes()
+            .iter()
+            .map(|mode| nxa_wire::ConfigMode {
+                id: mode.id.clone(),
+                label: mode.label.clone(),
+                read_only: mode.read_only,
+            })
+            .collect(),
+        default_mode: state.config.default_mode().map(str::to_owned),
+        show_reasoning: state.config.show_reasoning(),
+        revision: state.revision,
+    }
+}
+
+fn config_reply(
+    id: &str,
+    state: &ConfigState,
+    outcome: CommandReply,
+    error: Option<WireError>,
+) -> Value {
+    reply(
+        id,
+        outcome,
+        error,
+        Some(nxa_wire::encode_config_snapshot(&config_snapshot(state))),
+    )
+}
+
+fn config_get(shared: &Arc<Shared>, id: &str) -> Value {
+    let state = shared.config.lock().expect("configuration lockable");
+    config_reply(id, &state, CommandReply::Accepted, None)
+}
+
+fn config_record_use(shared: &Arc<Shared>, id: &str, model: &str) -> Value {
+    let mut state = shared.config.lock().expect("configuration lockable");
+    let outcome = change_config(&mut state, shared.config_path.as_deref(), |config| {
+        config.record_use(model)
+    });
+    config_change_reply(id, &state, outcome)
+}
+
+fn config_set_show_reasoning(shared: &Arc<Shared>, id: &str, show: bool) -> Value {
+    let mut state = shared.config.lock().expect("configuration lockable");
+    let outcome = change_config(&mut state, shared.config_path.as_deref(), |config| {
+        config.set_show_reasoning(show);
+        Ok(())
+    });
+    config_change_reply(id, &state, outcome)
+}
+
+fn config_change_reply(
+    id: &str,
+    state: &ConfigState,
+    outcome: Result<(), ConfigApplyError>,
+) -> Value {
+    match outcome {
+        Ok(()) => config_reply(id, state, CommandReply::Accepted, None),
+        Err(ConfigApplyError::UnknownModel) => config_reply(
+            id,
+            state,
+            CommandReply::Rejected,
+            Some(static_error(
+                ErrorCategory::InvalidInput,
+                "unknown-model",
+                "selected model is unknown",
+                RetryGuidance::DoNotRetry,
+            )),
+        ),
+        Err(ConfigApplyError::SaveFailed) => config_reply(
+            id,
+            state,
+            CommandReply::Rejected,
+            Some(static_error(
+                ErrorCategory::StorageFailure,
+                "config-save-failed",
+                "configuration could not be saved",
+                RetryGuidance::DoNotRetry,
+            )),
+        ),
+    }
+}
+
+/// Applies one validated change under the document lock. With a path, the D4
+/// update re-reads the latest file, applies the change, and saves atomically
+/// so a concurrent external edit survives. A save-stage failure keeps the
+/// edited in-memory document, matching the in-process TUI. A lock failure also
+/// keeps the validated change in memory, because the document is still
+/// readable but cannot be written.
+fn change_config(
+    state: &mut ConfigState,
+    path: Option<&Path>,
+    edit: impl Fn(&mut UserConfig) -> Result<(), ConfigError>,
+) -> Result<(), ConfigApplyError> {
+    let before = state.config.clone();
+    let result = match path {
+        None => edit(&mut state.config).map_err(|_| ConfigApplyError::UnknownModel),
+        Some(path) => {
+            // Validate against a copy first: a lock failure never reaches the
+            // edit closure, yet the caller still observes the accepted change.
+            let mut validated = state.config.clone();
+            if edit(&mut validated).is_err() {
+                return Err(ConfigApplyError::UnknownModel);
+            }
+            match nxa_config::update(path, &mut state.config, edit) {
+                Ok(()) => Ok(()),
+                Err(UpdateError::Edit(_)) => Err(ConfigApplyError::UnknownModel),
+                Err(UpdateError::Save(_) | UpdateError::Load(_)) => {
+                    Err(ConfigApplyError::SaveFailed)
+                }
+                Err(UpdateError::Lock(_)) => {
+                    state.config = validated;
+                    Err(ConfigApplyError::SaveFailed)
+                }
+            }
+        }
+    };
+    if state.config != before {
+        state.revision += 1;
+    }
+    result
+}
+
+fn stale_reply(id: &str, message: &'static str) -> Value {
+    reply(
+        id,
+        CommandReply::StaleOrUnknownTarget,
+        Some(static_error(
+            ErrorCategory::InvalidInput,
+            "unknown-target",
+            message,
+            RetryGuidance::DoNotRetry,
+        )),
+        None,
+    )
+}
+
+fn response_reply(id: &str, response: nxa_core::CommandResponse, result: Option<Value>) -> Value {
+    let result = if response.reply() == CommandReply::Accepted {
+        result
+    } else {
+        None
+    };
+    reply(
+        id,
+        response.reply(),
+        response.error().map(WireError::from_agent_error),
+        result,
+    )
+}
+
+fn reply(id: &str, reply: CommandReply, error: Option<WireError>, result: Option<Value>) -> Value {
+    encode(&Frame::Reply {
+        id: id.to_owned(),
+        reply,
+        error,
+        result,
+    })
+}
+
+fn static_error(
+    category: ErrorCategory,
+    code: &'static str,
+    message: &'static str,
+    retry: RetryGuidance,
+) -> WireError {
+    WireError {
+        category,
+        code: code.to_owned(),
+        message: Some(message.to_owned()),
+        retry,
+    }
+}
+
+async fn send_control(context: &Context, value: Value) {
+    let _ = context.control.send(WriterMsg::Frame(value)).await;
+}
+
+impl Shared {
+    fn capture_forwarder_channels(&self, data: mpsc::Sender<WriterMsg>) {
+        let _ = self.forwarder_data.set(data);
+    }
+
+    fn cancel_one(&self, session: &SessionId, run: &RunId) {
+        if let Some(entry) = self
+            .sessions
+            .lock()
+            .expect("sessions lockable")
+            .get(session)
+            .cloned()
+        {
+            let request = RequestId::new(format!(
+                "req-shutdown-{}",
+                self.next_request.fetch_add(1, Ordering::SeqCst)
+            ))
+            .expect("counter request id is valid");
+            let runtime = entry.runtime.clone();
+            let run = run.clone();
+            tokio::spawn(async move {
+                let _ = runtime.cancel(CancelCommand { request, run }).await;
+            });
+        }
+    }
+}
+
+async fn shutdown(context: &Context, budget: Duration, wait_for_delivery: bool) -> i32 {
+    if wait_for_delivery {
+        let deadline = Instant::now() + budget;
+        loop {
+            let active_notify = context.shared.active.notify.notified();
+            let pending_notify = context.pending.notify.notified();
+            let active = context.shared.active.snapshot();
+            if active.is_empty() && context.pending.is_empty() {
+                break;
+            }
+            for (session, run) in &active {
+                context.shared.cancel_one(session, run);
+            }
+            let Some(remaining) = deadline.checked_duration_since(Instant::now()) else {
+                break;
+            };
+            tokio::select! {
+                () = active_notify => {}
+                () = pending_notify => {}
+                () = tokio::time::sleep(remaining) => break,
+            }
+        }
+    } else {
+        for (session, run) in context.shared.active.snapshot() {
+            context.shared.cancel_one(&session, &run);
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+
+    let (ack_tx, ack_rx) = oneshot::channel();
+    if context
+        .control
+        .send(WriterMsg::Barrier(ack_tx))
+        .await
+        .is_ok()
+    {
+        let _ = tokio::time::timeout(Duration::from_secs(1), ack_rx).await;
+    }
+    let _ = context.control.send(WriterMsg::Stop).await;
+    0
+}
+
+/// Provider for a session without live or scripted wiring. It never runs:
+/// `submit` rejects before admission, but non-run commands still work.
+struct NoModelProvider {
+    capabilities: ProviderCapabilities,
+}
+
+impl NoModelProvider {
+    fn new() -> Self {
+        Self {
+            capabilities: ProviderCapabilities {
+                text: true,
+                streaming: true,
+                tool_calls: true,
+                structured_output: false,
+                usage_reporting: true,
+                max_context_items: None,
+                max_output_bytes: None,
+            },
+        }
+    }
+}
+
+impl ProviderPort for NoModelProvider {
+    fn capabilities(&self) -> ProviderCapabilities {
+        self.capabilities.clone()
+    }
+
+    fn adapter_identity(&self) -> &str {
+        "no-model"
+    }
+
+    fn stream(
+        &self,
+        _request: &nxa_core::ModelRequest,
+        _context: &ProviderContext,
+    ) -> Vec<ProviderEvent> {
+        vec![ProviderEvent::Failed(
+            AgentError::new(
+                ErrorCategory::InvalidInput,
+                NO_MODEL_MESSAGE,
+                RetryGuidance::DoNotRetry,
+            )
+            .expect("static no-model message builds"),
+        )]
+    }
+}
+
+struct PerRunProvider {
+    capabilities: ProviderCapabilities,
+    adapter_label: String,
+    scope_label: String,
+    current: Mutex<PerRunState>,
+}
+
+struct PerRunState {
+    run: Option<RunId>,
+    provider: FakeProvider,
+}
+
+impl PerRunProvider {
+    fn new() -> Self {
+        // Match the Server's scripted provider for ordinary input. The
+        // approval keyword and `flood` scripts below remain transport-local
+        // fixtures behind their keywords.
+        let probe = FakeProvider::demo_two_turn();
+        Self {
+            capabilities: probe.capabilities(),
+            adapter_label: probe.adapter_identity().to_owned(),
+            scope_label: probe.continuation_scope("stdio-test"),
+            current: Mutex::new(PerRunState {
+                run: None,
+                provider: FakeProvider::demo_two_turn(),
+            }),
+        }
+    }
+}
+
+impl ProviderPort for PerRunProvider {
+    fn capabilities(&self) -> ProviderCapabilities {
+        self.capabilities.clone()
+    }
+
+    fn adapter_identity(&self) -> &str {
+        &self.adapter_label
+    }
+
+    fn continuation_scope(&self, _profile: &str) -> String {
+        self.scope_label.clone()
+    }
+
+    fn stream(
+        &self,
+        request: &nxa_core::ModelRequest,
+        context: &ProviderContext,
+    ) -> Vec<ProviderEvent> {
+        let mut current = self.current.lock().expect("scripted provider lockable");
+        if current.run.as_ref() != Some(request.run()) {
+            current.run = Some(request.run().clone());
+            current.provider = provider_for(request);
+        }
+        current.provider.stream(request, context)
+    }
+}
+
+fn provider_for(request: &nxa_core::ModelRequest) -> FakeProvider {
+    let input = request
+        .conversation()
+        .iter()
+        .filter_map(|item| match item {
+            ModelContextItem::UserText(text) => Some(text.as_str()),
+            _ => None,
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    // Test-only script, selected before the broader approval keywords because
+    // `eof-block` also contains `eof`.
+    if input.contains("eof-block") {
+        return FakeProvider::new(blocking_script());
+    }
+    if input.contains("flood") {
+        return FakeProvider::new(flood_script());
+    }
+    if input.contains("reasoning") {
+        return FakeProvider::new(reasoning_script());
+    }
+    if input.contains("container-exec") {
+        return FakeProvider::new(container_exec_script());
+    }
+    let needs_approval = ["approval", "deny", "approve", "cancel", "eof", "tool"]
+        .iter()
+        .any(|word| input.contains(word));
+    if needs_approval {
+        FakeProvider::new(approval_script())
+    } else {
+        FakeProvider::demo_two_turn()
+    }
+}
+
+/// Test-only script: one container `host_exec` call used by the opt-in Docker
+/// session test.
+fn container_exec_script() -> Vec<Vec<ProviderEvent>> {
+    vec![
+        tool_turn(vec![candidate(
+            "item-container-exec",
+            "prov-ref-container-exec",
+            "host_exec",
+            r#"{"shell_command":"printf nxa-container-ok"}"#,
+        )]),
+        stop_only(),
+    ]
+}
+
+fn approval_script() -> Vec<Vec<ProviderEvent>> {
+    vec![
+        tool_turn(vec![
+            candidate("item-1", "prov-ref-1", "host_read", r#"{"path":"src"}"#),
+            candidate("item-2", "prov-ref-2", "host_write", r#"{"path":"dst"}"#),
+        ]),
+        stop_only(),
+    ]
+}
+
+/// Test-only script: one call to the cancellation-blocking `host_hold` tool.
+fn blocking_script() -> Vec<Vec<ProviderEvent>> {
+    vec![
+        tool_turn(vec![candidate(
+            "item-hold",
+            "prov-ref-hold",
+            "host_hold",
+            "{}",
+        )]),
+        stop_only(),
+    ]
+}
+
+fn stop_only() -> Vec<ProviderEvent> {
+    vec![ProviderEvent::TurnFinished(TurnFinished::new(
+        FinishReason::Stop,
+        Usage::new(None, None, UsageFinality::Final),
+        None,
+    ))]
+}
+
+/// Test-only script: one sensitive reasoning fragment then a stop turn. The
+/// runtime publishes it only when the child enabled local reasoning.
+fn reasoning_script() -> Vec<Vec<ProviderEvent>> {
+    vec![vec![
+        ProviderEvent::ReasoningDelta {
+            text: "considering the request".to_owned(),
+        },
+        ProviderEvent::TurnFinished(TurnFinished::new(
+            FinishReason::Stop,
+            Usage::new(None, None, UsageFinality::Final),
+            None,
+        )),
+    ]]
+}
+
+fn flood_script() -> Vec<Vec<ProviderEvent>> {
+    // Stay below the effective 256 KiB model-output budget while producing
+    // enough bytes to saturate a pipe whose reader has stopped.
+    let mut turn = Vec::new();
+    for index in 0..240usize {
+        turn.push(ProviderEvent::TextDelta {
+            item_key: format!("item-flood-{}", index % 8),
+            text: "x".repeat(1024),
+        });
+    }
+    turn.extend(stop_only());
+    vec![turn]
+}
+
+/// Test-only tool registered only for `--scripted-provider` fake sessions.
+///
+/// It blocks until the runtime's live cancellation token is observed or the
+/// per-tool deadline elapses, whichever comes first, with a static ten-second
+/// upper bound of its own. This lets the EOF test close stdin while a tool is
+/// still executing and observe the runtime's cancellation reconciliation.
+struct BlockingTestTool {
+    spec: ToolSpec,
+}
+
+impl BlockingTestTool {
+    fn new() -> Self {
+        Self {
+            spec: ToolSpec::new(
+                ToolId::new("host_hold", M0_REVISION).expect("test tool id is valid"),
+                "test-only blocking tool",
+                r#"{"type":"object"}"#,
+            )
+            .expect("test tool spec is valid"),
+        }
+    }
+}
+
+impl ToolPort for BlockingTestTool {
+    fn describe(&self) -> ToolSpec {
+        self.spec.clone()
+    }
+
+    fn execute(&self, _call: &ToolCall, context: &ToolContext) -> ToolOutcome {
+        let hard_deadline = Instant::now() + TEST_TOOL_BLOCK_TIMEOUT;
+        let deadline = context
+            .deadline()
+            .map_or(hard_deadline, |runtime| runtime.min(hard_deadline));
+        while !context.is_cancelled() && Instant::now() < deadline {
+            thread::sleep(Duration::from_millis(5));
+        }
+        let (status, message) = if context.is_cancelled() {
+            (ExecutionStatus::Cancelled, "test tool cancelled")
+        } else {
+            (ExecutionStatus::Failed, "test tool was not cancelled")
+        };
+        ToolOutcome::new(
+            status,
+            EffectState::Unknown,
+            Evidence::Uncertain,
+            message,
+            false,
+        )
+        .expect("static test tool outcome is valid")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The control channel is drained with priority. A `Stop` queued behind a
+    /// terminal event must not cause the writer to exit before writing the
+    /// already-queued data frame.
+    #[test]
+    fn queued_data_is_written_before_a_control_stop() {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .expect("test runtime builds");
+        runtime.block_on(async {
+            let (control_tx, mut control) = mpsc::channel::<WriterMsg>(4);
+            let (data_tx, mut data) = mpsc::channel::<WriterMsg>(4);
+            let terminal = json!({"kind": "event", "seq": 7, "payload": {"type": "run-finished"}});
+            data_tx
+                .send(WriterMsg::Frame(terminal))
+                .await
+                .expect("data queue accepts the terminal");
+            // Both channels are ready when the writer first polls; the biased
+            // select prefers control, so `Stop` must still flush `data`.
+            control_tx
+                .send(WriterMsg::Stop)
+                .await
+                .expect("control queue accepts stop");
+            let writing = Mutex::new(None);
+            let mut output = Vec::new();
+            write_stdout(&mut control, &mut data, &writing, &mut output)
+                .await
+                .expect("writer succeeds");
+            let text = String::from_utf8(output).expect("frames are UTF-8");
+            assert!(
+                text.contains("\"seq\":7") && text.contains("run-finished"),
+                "queued terminal must be written before the writer stops: {text:?}"
+            );
+        });
+    }
+}

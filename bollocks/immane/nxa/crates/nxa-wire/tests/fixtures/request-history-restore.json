@@ -1,0 +1,7 @@
+{
+  "id": "id-history-restore",
+  "kind": "request",
+  "op": "history.restore",
+  "target": "sess-1",
+  "v": 1
+}

@@ -1,0 +1,171 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Unpublished tag to release (leave blank for build-only artifacts from the selected ref)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  unix:
+    name: ${{ matrix.name }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            name: macos-arm64
+          - os: ubuntu-24.04
+            name: linux-x86_64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Build native CLI archive
+        if: runner.os == 'Linux'
+        run: python3 scripts/package-release.py --output-dir dist
+      - name: Verify the installed stdio TUI
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          scratch=$(mktemp -d)
+          trap 'rm -rf "$scratch"' EXIT
+          archives=(dist/*.tar.gz)
+          test "${#archives[@]}" -eq 1
+          tar -xzf "${archives[0]}" -C "$scratch"
+          python3 "$scratch"/nxa-*/install.py "$scratch/install with spaces/bin"
+          nxa="$scratch/install with spaces/bin/nxa"
+          python3 -B scripts/check-release-cli.py "$nxa"
+          python3 -B crates/nxa-tui/tests/input_pressure.py "$nxa" --multicall
+          python3 -B crates/nxa-tui/tests/stage3_parity.py "$nxa" --multicall
+      - name: Build and verify integrated macOS DMG
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          version=$(awk -F '"' '/^version = / { print $2; exit }' crates/nxa-cli/Cargo.toml)
+          target=$(rustc -vV | sed -n 's/^host: //p')
+          if ! xz --arm64 --lzma2 </dev/null >/dev/null 2>&1; then
+            brew install xz
+            export PATH="$(brew --prefix xz)/bin:$PATH"
+          fi
+          scripts/package-macos-dmg.sh "$PWD/dist-macos"
+          sh scripts/check-macos-dmg.sh "$PWD/dist-macos/nxa-macos-arm64.dmg"
+          mkdir dist
+          mv "$PWD/dist-macos/nxa-macos-arm64.dmg" "dist/nxa-${version}-${target}.dmg"
+          (
+            cd dist
+            shasum -a 256 "nxa-${version}-${target}.dmg" \
+              > "nxa-${version}-${target}.dmg.sha256"
+          )
+      - name: List artifacts
+        run: ls -lh dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  windows:
+    name: windows-x64
+    timeout-minutes: 40
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Build portable Windows package
+        shell: pwsh
+        run: python -B packaging/windows/build.py --fetch-build-sdk --output-dir dist
+      - name: Verify the extracted Windows CLI
+        shell: pwsh
+        run: |
+          $archive = @(Get-ChildItem dist -Filter '*.zip')
+          if ($archive.Count -ne 1) { throw "Expected one Windows ZIP" }
+          $scratch = Join-Path $env:RUNNER_TEMP 'nxa install with spaces'
+          Expand-Archive -LiteralPath $archive[0].FullName -DestinationPath $scratch
+          $cli = Join-Path $scratch "$($archive[0].BaseName)/nxa-cli.exe"
+          python -B scripts/check-release-cli.py $cli
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: List artifacts
+        shell: pwsh
+        run: Get-ChildItem dist | Format-Table Name, Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish pre-release
+    needs: [unix, windows]
+    if: github.event_name == 'push' || inputs.tag != ''
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Verify and publish the three platform packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(find dist -maxdepth 1 -type f | wc -l)" -eq 6
+          assets=()
+          for suffix in aarch64-apple-darwin.dmg x86_64-unknown-linux-gnu.tar.gz x86_64-pc-windows-msvc.zip; do
+            path="dist/nxa-${TAG#v}-${suffix}"
+            test -s "$path"
+            test -s "$path.sha256"
+            assets+=("$path")
+          done
+          (cd dist && sha256sum --check --strict ./*.sha256)
+          notes=$(mktemp)
+          trap 'rm -f "$notes"' EXIT
+          cat "docs/releases/$TAG.md" > "$notes"
+          (
+            printf '\n## SHA-256\n\n```text\n'
+            cd dist
+            cat ./*.sha256
+            printf '```\n'
+          ) >> "$notes"
+          gh release create "$TAG" "${assets[@]}" --verify-tag --prerelease \
+            --title "nxa $TAG" --notes-file "$notes"
+          gh release view "$TAG" --json isPrerelease,assets \
+            --jq '{isPrerelease, assets: [.assets[] | {name, size}]}'

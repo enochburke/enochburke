@@ -1,0 +1,62 @@
+[package]
+name = "nxa-headless"
+version = "0.4.2-beta.3"
+edition = "2024"
+autobins = false
+
+[[bin]]
+name = "nxa-headless"
+path = "src/main.rs"
+
+[features]
+default = []
+# Container-backed sessions over `--stdio`. Forwards to the shared bootstrap,
+# which enables the same nxa-container worker/keeper features and tool wiring
+# the in-process TUI uses.
+container = ["nxa-bootstrap/container"]
+# Mirrors the shared bootstrap's native Windows selection so the session tool
+# request keeps the same shape when feature unification enables it.
+windows-beta = [
+    "nxa-bootstrap/windows-beta",
+    "nxa-tools/windows-exec-beta",
+    # Keep the dev-only parity server's own gate aligned when this package's
+    # all-features build unifies `nxa-bootstrap/windows-beta`.
+    "nxa-server/windows-beta",
+]
+
+[dependencies]
+# Host-issued session IDs must not be reused after a child restarts.
+getrandom = "0.4"
+# Domain types, ids, outcomes (path dep, no new capability).
+nxa-core = { path = "../nxa-core" }
+# Single-run execution loop + policy boundary (path dep, no new capability).
+nxa-runtime = { path = "../nxa-runtime" }
+# Deterministic scripted provider/tools; the only model/tool wiring in M0.
+nxa-fakes = { path = "../nxa-fakes" }
+# Typed user configuration, used ONLY to resolve custom `--mode` ids to
+# their tool policy. Built-in `plan`/`build` never touch the filesystem.
+nxa-config = { path = "../nxa-config" }
+# Revision-1 stdio wire codec (`--stdio` only). One-shot mode does not use it.
+nxa-wire = { path = "../nxa-wire" }
+# Production configuration/session/provider startup shared with other
+# transports (`--stdio` only). One-shot mode does not use it.
+nxa-bootstrap = { path = "../nxa-bootstrap" }
+# Per-run adapter construction for stdio sessions (`--stdio` only).
+nxa-openai = { path = "../nxa-openai" }
+# Skill body loading for an explicitly selected `submit.skill`.
+nxa-tools = { path = "../nxa-tools" }
+# Private bounded runtime diagnostics shared with the in-process TUI.
+nxa-session = { path = "../nxa-session" }
+serde_json = "1"
+# `rt-multi-thread` drives the `--stdio` supervisor; one-shot mode keeps using
+# a current-thread runtime. `sync` owns the bounded frame channels, `macros`
+# supplies `select!`, and `time` bounds handshake/shutdown waits.
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "time", "sync", "macros"] }
+
+[dev-dependencies]
+# The real-child client tests enable the optional client feature in the test
+# graph without linking the client into the production `--stdio` child.
+nxa-wire = { path = "../nxa-wire", features = ["client"] }
+# The cross-transport parity test drives the in-process loopback HTTP server
+# beside a real `--stdio` child.
+nxa-server = { path = "../nxa-server" }
