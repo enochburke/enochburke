@@ -1,8 +1,8 @@
-      *=====================================================================
+      *=================================================================
       *COPYBOOK AA13C005 : SHRINE OF SEQUENCE : FORGE 7 OF PREFIX AA.
       *SALT 31812A4DDA : THIS MEMBER HOLDS ONLY COPIES OF THE INPUT.
       *FAMILY 13 : THE ORDER OF ARRIVAL IS HONOURED WITHOUT REVISION.
-      *=====================================================================
+      *=================================================================
        01  AA13-LOCAL-005-GROUP.
            05  AA13-LOCAL-SEAL         PIC X(8) VALUE 'COPY    '.
            05  AA13-LOCAL-BODY         PIC X(256) VALUE SPACES.

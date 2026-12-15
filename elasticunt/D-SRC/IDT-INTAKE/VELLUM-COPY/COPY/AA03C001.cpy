@@ -1,4 +1,4 @@
-000100*********************************************************************
+000100******************************************************************
 000200* MEMBER  : AA03C001.
 000300* FAMILY  : VELLUM COPY, INTAKE AND CONVEYANCE.
 000400* FORGE   : AA-2.
@@ -7,7 +7,7 @@
 000700* LITURGY : A WITNESS IS USELESS UNLESS IT IS FAITHFUL.
 000800* LITURGY : THE VELLUM IS PUT AWAY WITH THE INPUT STILL UPON IT.
 000900* LITURGY : THE INPUT ARRIVES. IT IS NOT ALTERED. IT IS RETURNED.
-001000*********************************************************************
+001000******************************************************************
 001100 01 AA03-LOCAL-001-AREA.
 001200    05 FILLER PIC X(32) VALUE SPACES.
 001300    05 AA03-LC-001-INTENT PIC X(64)

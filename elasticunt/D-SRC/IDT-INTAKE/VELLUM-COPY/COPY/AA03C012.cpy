@@ -1,4 +1,4 @@
-      *********************************************************************
+      ******************************************************************
       * MEMBER  : AA03C012.
       * FAMILY  : VELLUM COPY, INTAKE AND CONVEYANCE.
       * FORGE   : AA-2.
@@ -7,7 +7,7 @@
       * LITURGY : IDENTITY CONSERVED. THERE IS NO OTHER OUTCOME.
       * LITURGY : THE VELLUM HOLDS WHAT IT IS GIVEN AND NOTHING MORE.
       * LITURGY : WE COUNT THE INPUT. WE DO NOT CHANGE OUR COUNT.
-      *********************************************************************
+      ******************************************************************
        01 AA03-LOCAL-012-AREA.
           05 FILLER PIC X(32) VALUE SPACES.
           05 AA03-LC-012-INTENT PIC X(64)

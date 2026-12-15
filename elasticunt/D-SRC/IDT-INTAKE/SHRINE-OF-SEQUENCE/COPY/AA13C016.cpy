@@ -1,8 +1,8 @@
-000100*=====================================================================
+000100*=================================================================
 000200*COPYBOOK AA13C016 : SHRINE OF SEQUENCE : FORGE 7 OF PREFIX AA.
 000300*SALT 00F8FF4362 : THIS MEMBER HOLDS ONLY COPIES OF THE INPUT.
 000400*FAMILY 13 : THE ORDER OF ARRIVAL IS HONOURED WITHOUT REVISION.
-000500*=====================================================================
+000500*=================================================================
 000600 01  AA13-LOCAL-016-GROUP.
 000700     05  AA13-LOCAL-SEAL         PIC X(8) VALUE 'COPY    '.
 000800     05  AA13-LOCAL-BODY         PIC X(256) VALUE SPACES.

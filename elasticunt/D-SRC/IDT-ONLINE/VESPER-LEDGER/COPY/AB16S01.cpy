@@ -1,6 +1,6 @@
       *****************************************************************
       * COPYBOOK AB16S01. SUBSYSTEM IDT-ONLINE.
-      * VESPER TERMINAL MAP SHADOW. THE MAP DISPLAYS; IT DOES NOT DECREE.
+      * VESPER TERMINAL MAP SHADOW. THE MAP DISPLAYS; IT DOES NOT DECREE
       * ELASTICUNT COPY AB16S01 FORGE AB-8 SALT 5EEDC601
       *****************************************************************
        01 AB16-VESPER-MAP-GROUP.

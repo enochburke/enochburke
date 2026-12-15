@@ -1,4 +1,4 @@
-000100*********************************************************************
+000100******************************************************************
 000200* MEMBER  : AA04C007.
 000300* FAMILY  : PARITY ORACLE, INTAKE AND CONVEYANCE.
 000400* FORGE   : AA-2.
@@ -7,7 +7,7 @@
 000700* LITURGY : THE SEARCH FINDS NOTHING THAT WAS NOT ALREADY THERE.
 000800* LITURGY : THE FINAL TRUTH IS ECHO-RETURN-KEEP = ECHO-INPUT-KEEP.
 000900* LITURGY : THE RUBRIC IS ORNAMENT. THE ARRIVAL IS SCRIPTURE.
-001000*********************************************************************
+001000******************************************************************
 001100 01 AA04-LOCAL-007-AREA.
 001200    05 FILLER PIC X(32) VALUE SPACES.
 001300    05 AA04-LC-007-INTENT PIC X(64)

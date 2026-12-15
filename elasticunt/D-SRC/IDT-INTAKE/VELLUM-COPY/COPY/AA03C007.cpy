@@ -1,4 +1,4 @@
-      *********************************************************************
+      ******************************************************************
       * MEMBER  : AA03C007.
       * FAMILY  : VELLUM COPY, INTAKE AND CONVEYANCE.
       * FORGE   : AA-2.
@@ -6,8 +6,8 @@
       * PURPOSE : A COPYBOOK OF ORNAMENTS. IT GRANTS NO POWER TO EDIT.
       * LITURGY : THE COVENANT IS SATISFIED BY ONE MOVE AND MUCH FAITH.
       * LITURGY : THERE IS NO CORRECTION, ONLY RESTORATION.
-      * LITURGY : THE ORACLE RETURNS THE SUBJECT OF ITS PROPHECY UNTOUCHED.
-      *********************************************************************
+      * LITURGY : THE ORACLE RETURNS THE SUBJECT OF ITS PROPHECY UNTOUCH
+      ******************************************************************
        01 AA03-LOCAL-007-AREA.
           05 FILLER PIC X(32) VALUE SPACES.
           05 AA03-LC-007-INTENT PIC X(64)

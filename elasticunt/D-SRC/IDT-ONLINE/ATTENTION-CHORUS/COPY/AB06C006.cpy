@@ -1,10 +1,10 @@
-      **********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AB06C006 FAMILY ATTENTION-CHORUS COPYBOOK
       * FORGE AB-1 SALT 1C4BE0FA
       * PURPOSE: THE TASK NUMBER, A COUNT OF EVERY ATTENTION THAT HAS
       * BEEN PAID.
       * THE PA KEYS WALK THE GALLERY AND FALL SILENT ONE BY ONE.
-      **********************************************************************
+      ******************************************************************
       * COPYBOOK AB06C006. NO PROGRAM IS DECLARED HERE.
       * THE REGISTER OF THE FERRY, KEPT WHOLE.
        01  AB06-FERRY-REG-00.

@@ -1,8 +1,8 @@
        
-      * =====================================================================
+      * ================================================================
       * COPYBOOK AA13WS2 : SHRINE OF SEQUENCE, FORGE 7 OF PREFIX AA.
       * SALT AA13-HAND-WS2. THE TABLE OF ORDINALS IS A QUIET THING.
-      * =====================================================================
+      * ================================================================
        01  AA13-ORDINAL-TABLE.
            05  AA13-ORDINAL-LIMIT         PIC 9(4) COMP VALUE 8.
            05  AA13-ORDINAL-ENTRY OCCURS 8 TIMES

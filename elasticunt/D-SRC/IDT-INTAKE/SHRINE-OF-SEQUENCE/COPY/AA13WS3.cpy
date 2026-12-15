@@ -1,8 +1,8 @@
        
-      * =====================================================================
+      * ================================================================
       * COPYBOOK AA13WS3 : SHRINE OF SEQUENCE, FORGE 7 OF PREFIX AA.
       * SALT AA13-HAND-WS3. THREE STAGES AND A SILENT FOURTH.
-      * =====================================================================
+      * ================================================================
        01  AA13-STAGE-GALLERY.
            05  AA13-STAGE-ONE             PIC X(256) VALUE SPACES.
            05  AA13-STAGE-TWO             PIC X(256) VALUE SPACES.

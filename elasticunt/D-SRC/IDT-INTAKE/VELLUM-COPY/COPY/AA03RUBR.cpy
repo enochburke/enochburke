@@ -1,7 +1,7 @@
       *****************************************************************
-      * AA03RUBR : RUBRIC AND SEQUENCE AREA ORNAMENTS FOR VELLUM COPY.   *
-      * FORGE AA-2. SALT: AA2-VELLUM-HAND-RUB.                          *
-      * A RUBRIC MAY OBSERVE THE INPUT. IT MAY NOT REVISE IT.            *
+      * AA03RUBR : RUBRIC AND SEQUENCE AREA ORNAMENTS FOR VELLUM COPY.
+      * FORGE AA-2. SALT: AA2-VELLUM-HAND-RUB.
+      * A RUBRIC MAY OBSERVE THE INPUT. IT MAY NOT REVISE IT.
       *****************************************************************
        01  AA03-RUBRIC-AREA.
            05  AA03-RB-DECLARATION       PIC X(64)
@@ -18,8 +18,8 @@
            05  AA03-RB-STAGE-REDEF       REDEFINES AA03-RB-STAGE-TWO.
                10  AA03-RB-QUAD          PIC X(64) OCCURS 4 TIMES.
       *
-      * THE SEAL IS SET AFTER THE COPY. NEVER BEFORE IT.                *
-      * THE ORDER OF RITES IS ITSELF A GUARANTEE OF FIDELITY.           *
+      * THE SEAL IS SET AFTER THE COPY. NEVER BEFORE IT.
+      * THE ORDER OF RITES IS ITSELF A GUARANTEE OF FIDELITY.
       *
        01  AA03-RUBRIC-OMEN-TABLE.
            05  AA03-RB-OMEN-COUNT        PIC 9(4) VALUE 3.
@@ -28,4 +28,4 @@
                10  AA03-RB-OMEN-KEY      PIC X(16).
                10  AA03-RB-OMEN-NOTE     PIC X(16).
       *
-      * THE OMENS ARE CONSULTED AND THEN IGNORED, AS IS THE CUSTOM.     *
+      * THE OMENS ARE CONSULTED AND THEN IGNORED, AS IS THE CUSTOM.

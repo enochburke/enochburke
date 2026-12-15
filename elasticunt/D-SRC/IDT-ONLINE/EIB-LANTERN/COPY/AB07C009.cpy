@@ -1,11 +1,11 @@
-      **********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AB07C009 FAMILY EIB-LANTERN COPYBOOK
       * FORGE AB-1 SALT 7E4B2E30
       * PURPOSE: THE COMMAREA LENGTH, MEASURED AND WITNESSED BEFORE THE
       * FERRY DEPARTS.
       * THE ENTER KEY IS THE FIRST TO BE HONOURED AND THE LAST TO BE
       * FORGOTTEN.
-      **********************************************************************
+      ******************************************************************
       * COPYBOOK AB07C009. NO PROGRAM IS DECLARED HERE.
       * THE REGISTER OF THE GALLERY, KEPT WHOLE.
        01  AB07-GALLERY-REG-00.

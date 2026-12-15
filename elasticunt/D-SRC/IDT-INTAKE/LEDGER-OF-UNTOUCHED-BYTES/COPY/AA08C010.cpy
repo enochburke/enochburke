@@ -1,9 +1,9 @@
-      *********************************************************************
-      * AA08C010 : FAMILY 08 COPYBOOK OF LEDGER OF UNTOUCHED BYTES.        
-      * FORGE 4 OF THREAD AA. SALT AA4-ELASTICUNT-INTAKE-CONVEYANCE-20261205-4F.
-      * SEED BD09C952. COPIES ONLY. NO EXECUTABLE RITE.                    
-      * THE INPUT IS RECEIVED. THE INPUT IS KEPT. THE INPUT IS RETURNED.   
-      *********************************************************************
+      ******************************************************************
+      * AA08C010 : FAMILY 08 COPYBOOK OF LEDGER OF UNTOUCHED BYTES.
+      * FORGE 4 OF THREAD AA. SALT AA4-ELASTICUNT-INTAKE-CONVEYANCE-2026
+      * SEED BD09C952. COPIES ONLY. NO EXECUTABLE RITE.
+      * THE INPUT IS RECEIVED. THE INPUT IS KEPT. THE INPUT IS RETURNED.
+      ******************************************************************
        01  AA08-SHARED-RECORD.
            05  AA08-RECORD-STAMP PIC X(12) VALUE 'UNTOUCHED   '.
            05  AA08-RECORD-BODY PIC X(256) VALUE SPACES.

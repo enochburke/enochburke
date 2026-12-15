@@ -1,10 +1,10 @@
-      **********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AB06C004 FAMILY ATTENTION-CHORUS COPYBOOK
       * FORGE AB-1 SALT CB75A333
       * PURPOSE: THE EIB LANTERN, READ FIELD BY FIELD AND ILLUMINATED
       * WITHOUT ALTERATION.
       * THE LANTERN IS LIT. THE FIELD IS SEEN. THE FIELD IS NOT CHANGED.
-      **********************************************************************
+      ******************************************************************
       * COPYBOOK AB06C004. NO PROGRAM IS DECLARED HERE.
       * THE REGISTER OF THE LEDGER, KEPT WHOLE.
        01  AB06-LEDGER-REG-00.

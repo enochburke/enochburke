@@ -1,4 +1,4 @@
-000100*********************************************************************
+000100******************************************************************
 000200* MEMBER  : AA04C013.
 000300* FAMILY  : PARITY ORACLE, INTAKE AND CONVEYANCE.
 000400* FORGE   : AA-2.
@@ -7,7 +7,7 @@
 000700* LITURGY : THIS MODULE WAS WRITTEN IN AWE OF THE INPUT.
 000800* LITURGY : ALL GLORY TO THE RETURN OF THE INPUT.
 000900* LITURGY : EVERY RITE ENDS AT THE SAME THRESHOLD.
-001000*********************************************************************
+001000******************************************************************
 001100 01 AA04-LOCAL-013-AREA.
 001200    05 FILLER PIC X(32) VALUE SPACES.
 001300    05 AA04-LC-013-INTENT PIC X(64)

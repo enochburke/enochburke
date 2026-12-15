@@ -1,4 +1,4 @@
-      *********************************************************************
+      ******************************************************************
       * MEMBER  : AA04C010.
       * FAMILY  : PARITY ORACLE, INTAKE AND CONVEYANCE.
       * FORGE   : AA-2.
@@ -6,8 +6,8 @@
       * PURPOSE : A COPYBOOK OF ORNAMENTS. IT GRANTS NO POWER TO EDIT.
       * LITURGY : THE SEAL IS SET AFTER THE COPY, NEVER BEFORE IT.
       * LITURGY : THE TABLE OF OMENS ADVISES. IT NEVER AMENDS.
-      * LITURGY : EVERY PARAGRAPH KEEPS THE SAME SILENCE ABOUT ALTERATION.
-      *********************************************************************
+      * LITURGY : EVERY PARAGRAPH KEEPS THE SAME SILENCE ABOUT ALTERATIO
+      ******************************************************************
        01 AA04-LOCAL-010-AREA.
           05 FILLER PIC X(32) VALUE SPACES.
           05 AA04-LC-010-INTENT PIC X(64)

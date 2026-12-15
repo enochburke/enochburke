@@ -1,8 +1,8 @@
        
-      * =====================================================================
+      * ================================================================
       * COPYBOOK AA14WS2 : CHORAL INSPECTION, FORGE 7 OF PREFIX AA.
-      * SALT AA14-HAND-WS2. THE CLERKS ARE NUMBERED BUT NEVER NEWSWORTHY.
-      * =====================================================================
+      * SALT AA14-HAND-WS2. THE CLERKS ARE NUMBERED BUT NEVER NEWSWORTHY
+      * ================================================================
        01  AA14-CLERK-TABLE.
            05  AA14-CLERK-LIMIT           PIC 9(4) COMP VALUE 8.
            05  AA14-CLERK-ROW OCCURS 8 TIMES

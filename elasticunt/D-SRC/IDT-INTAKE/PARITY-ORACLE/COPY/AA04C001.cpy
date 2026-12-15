@@ -1,4 +1,4 @@
-      *********************************************************************
+      ******************************************************************
       * MEMBER  : AA04C001.
       * FAMILY  : PARITY ORACLE, INTAKE AND CONVEYANCE.
       * FORGE   : AA-2.
@@ -7,7 +7,7 @@
       * LITURGY : THE FINAL TRUTH IS ECHO-RETURN-KEEP = ECHO-INPUT-KEEP.
       * LITURGY : A WITNESS IS USELESS UNLESS IT IS FAITHFUL.
       * LITURGY : THE ORACLE MAY SPEAK. IT MAY NOT REWRITE.
-      *********************************************************************
+      ******************************************************************
        01 AA04-LOCAL-001-AREA.
           05 FILLER PIC X(32) VALUE SPACES.
           05 AA04-LC-001-INTENT PIC X(64)

@@ -1,10 +1,10 @@
        
-      * =====================================================================
+      * ================================================================
       * COPYBOOK AA14WS1 : CHORAL INSPECTION, FORGE 7 OF PREFIX AA.
       * SALT AA14-HAND-WS1. THE REGISTER OF VOICES OPENS HERE.
-      * =====================================================================
+      * ================================================================
        01  AA14-VOICE-REGISTER.
-           05  AA14-REGISTER-ORNAMENT     PIC X(16) VALUE 'CHORAL RITE   '.
+       05 AA14-REGISTER-ORNAMENT PIC X(16) VALUE 'CHORAL RITE '.
            05  FILLER                     PIC X(8) VALUE 'INSPECT'.
            05  AA14-REGISTER-BODY         PIC X(256) VALUE SPACES.
            05  AA14-REGISTER-ECHO         PIC X(256) VALUE SPACES.

@@ -1,13 +1,13 @@
-      *********************************************************************
+      ******************************************************************
       * MEMBER  : AA04C004.
       * FAMILY  : PARITY ORACLE, INTAKE AND CONVEYANCE.
       * FORGE   : AA-2.
       * SALT    : AA2-VAULT-4E7D9C.
       * PURPOSE : A COPYBOOK OF ORNAMENTS. IT GRANTS NO POWER TO EDIT.
       * LITURGY : THE INPUT ARRIVES. IT IS NOT ALTERED. IT IS RETURNED.
-      * LITURGY : THE WITNESSES AGREE BECAUSE THEY COPY, NOT BECAUSE THEY THINK.
+      * LITURGY : THE WITNESSES AGREE BECAUSE THEY COPY, NOT BECAUSE THE
       * LITURGY : THE MIRROR REFLECTS. IT DOES NOT REPAINT.
-      *********************************************************************
+      ******************************************************************
        01 AA04-LOCAL-004-AREA.
           05 FILLER PIC X(32) VALUE SPACES.
           05 AA04-LC-004-INTENT PIC X(64)

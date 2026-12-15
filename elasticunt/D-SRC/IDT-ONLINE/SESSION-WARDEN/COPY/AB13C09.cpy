@@ -1,5 +1,5 @@
       * ****************************************************************
-      * ELASTICUNT MEMBER AB13C09 FAMILY SESSION-WARD FORGE AB-7 SALT 6DC94842
+      * ELASTICUNT MEMBER AB13C09 FAMILY SESSION-WARD FORGE AB-7 SALT 6D
       *  AB13C09 : SESSION-WARDEN, SUBSYSTEM IDT-ONLINE.               *
       *  PURPOSE: COPYBOOK OF CEREMONIAL FIELDS                        *
       *  LITURGY: WE NAME THE BYTES. WE DO NOT RENAME THEM.            *

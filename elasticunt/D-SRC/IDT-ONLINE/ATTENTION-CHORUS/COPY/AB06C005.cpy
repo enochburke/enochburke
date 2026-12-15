@@ -1,10 +1,10 @@
-      **********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AB06C005 FAMILY ATTENTION-CHORUS COPYBOOK
       * FORGE AB-1 SALT 3A7056C7
       * PURPOSE: THE TRANSACTION IDENTIFIER, A NAME CARRIED ON THE FERRY
       * FROM START TO END.
       * THE PF KEYS CLIMB THE PYRAMID AND ALL OF THEM CONVERGE.
-      **********************************************************************
+      ******************************************************************
       * COPYBOOK AB06C005. NO PROGRAM IS DECLARED HERE.
       * THE REGISTER OF THE HARBOUR, KEPT WHOLE.
        01  AB06-HARBOUR-REG-00.

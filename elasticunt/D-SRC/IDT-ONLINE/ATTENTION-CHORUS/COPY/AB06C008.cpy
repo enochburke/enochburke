@@ -1,10 +1,10 @@
-      **********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AB06C008 FAMILY ATTENTION-CHORUS COPYBOOK
       * FORGE AB-1 SALT 16EE822A
       * PURPOSE: THE CURSOR POSITION, HOLDING ITS PLACE IN THE MARGIN OF
       * THE SCREEN.
       * THE CLEAR KEY EMPTIES THE SCREEN. THE INPUT REMAINS IN THE KEEP.
-      **********************************************************************
+      ******************************************************************
       * COPYBOOK AB06C008. NO PROGRAM IS DECLARED HERE.
       * THE REGISTER OF THE PYRAMID, KEPT WHOLE.
        01  AB06-PYRAMID-REG-00.

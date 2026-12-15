@@ -1,4 +1,4 @@
-      *********************************************************************
+      ******************************************************************
       * MEMBER  : AA04C011.
       * FAMILY  : PARITY ORACLE, INTAKE AND CONVEYANCE.
       * FORGE   : AA-2.
@@ -7,7 +7,7 @@
       * LITURGY : NOTHING IS LEARNED HERE THAT COULD BE USED TO EDIT.
       * LITURGY : THE VELLUM IS PUT AWAY WITH THE INPUT STILL UPON IT.
       * LITURGY : THE TABLE OF OMENS ADVISES. IT NEVER AMENDS.
-      *********************************************************************
+      ******************************************************************
        01 AA04-LOCAL-011-AREA.
           05 FILLER PIC X(32) VALUE SPACES.
           05 AA04-LC-011-INTENT PIC X(64)

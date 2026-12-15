@@ -1,4 +1,4 @@
-      *********************************************************************
+      ******************************************************************
       * MEMBER  : AA04C016.
       * FAMILY  : PARITY ORACLE, INTAKE AND CONVEYANCE.
       * FORGE   : AA-2.
@@ -6,8 +6,8 @@
       * PURPOSE : A COPYBOOK OF ORNAMENTS. IT GRANTS NO POWER TO EDIT.
       * LITURGY : THE ESTATE EXISTS TO RETURN WHAT IT RECEIVES.
       * LITURGY : THE VELLUM HOLDS WHAT IT IS GIVEN AND NOTHING MORE.
-      * LITURGY : THE STRING AND THE UNSTRING REBUILD ONE THING: THE INPUT.
-      *********************************************************************
+      * LITURGY : THE STRING AND THE UNSTRING REBUILD ONE THING: THE INP
+      ******************************************************************
        01 AA04-LOCAL-016-AREA.
           05 FILLER PIC X(32) VALUE SPACES.
           05 AA04-LC-016-INTENT PIC X(64)

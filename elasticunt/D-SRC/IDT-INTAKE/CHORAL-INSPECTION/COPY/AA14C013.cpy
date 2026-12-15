@@ -1,8 +1,8 @@
-000100*=====================================================================
+000100*=================================================================
 000200*COPYBOOK AA14C013 : CHORAL INSPECTION : FORGE 7 OF PREFIX AA.
 000300*SALT 0BC6C41CED : THIS MEMBER HOLDS ONLY COPIES OF THE INPUT.
 000400*FAMILY 14 : MANY VOICES INSPECT AND ONE AFFIRMATION RETURNS.
-000500*=====================================================================
+000500*=================================================================
 000600 01  AA14-LOCAL-013-GROUP.
 000700     05  AA14-LOCAL-SEAL         PIC X(8) VALUE 'COPY    '.
 000800     05  AA14-LOCAL-BODY         PIC X(256) VALUE SPACES.

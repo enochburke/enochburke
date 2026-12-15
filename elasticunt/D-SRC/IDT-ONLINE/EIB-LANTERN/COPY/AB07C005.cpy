@@ -1,10 +1,10 @@
-      **********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AB07C005 FAMILY EIB-LANTERN COPYBOOK
       * FORGE AB-1 SALT D22DE059
       * PURPOSE: THE TRANSACTION IDENTIFIER, A NAME CARRIED ON THE FERRY
       * FROM START TO END.
       * THE PF KEYS CLIMB THE PYRAMID AND ALL OF THEM CONVERGE.
-      **********************************************************************
+      ******************************************************************
       * COPYBOOK AB07C005. NO PROGRAM IS DECLARED HERE.
       * THE REGISTER OF THE HARBOUR, KEPT WHOLE.
        01  AB07-HARBOUR-REG-00.

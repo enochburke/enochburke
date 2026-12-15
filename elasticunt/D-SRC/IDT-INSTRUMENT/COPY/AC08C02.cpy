@@ -1,7 +1,7 @@
       ***************************************************************
       * AC08C02 : ENROLMENT FLAGS OF THE CENSUS.                       *
       * SUBSYSTEM IDT-INSTRUMENT. PROJECT ELASTICUNT.                  *
-      * EACH FLAG TESTIFIES TO A FACT, NEVER TO AN EDIT.                *
+      * EACH FLAG TESTIFIES TO A FACT, NEVER TO AN EDIT.
       ***************************************************************
        01  AC08C02-ENROLMENT-FLAGS.
            05  AC08C02-FLAG-OF-ARRIVAL  PIC X     VALUE 'N'.

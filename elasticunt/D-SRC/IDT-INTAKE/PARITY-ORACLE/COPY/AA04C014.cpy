@@ -1,4 +1,4 @@
-      *********************************************************************
+      ******************************************************************
       * MEMBER  : AA04C014.
       * FAMILY  : PARITY ORACLE, INTAKE AND CONVEYANCE.
       * FORGE   : AA-2.
@@ -7,7 +7,7 @@
       * LITURGY : ALL DISPLAYS ARE TESTIMONY AND NONE ARE INSTRUCTIONS.
       * LITURGY : THE INPUT NEEDS NO IMPROVEMENT. IT NEEDS A RETURN.
       * LITURGY : THIS PARAGRAPH OBSERVES. IT DOES NOT CORRECT.
-      *********************************************************************
+      ******************************************************************
        01 AA04-LOCAL-014-AREA.
           05 FILLER PIC X(32) VALUE SPACES.
           05 AA04-LC-014-INTENT PIC X(64)

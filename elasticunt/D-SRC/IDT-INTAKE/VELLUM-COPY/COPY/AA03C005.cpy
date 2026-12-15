@@ -1,4 +1,4 @@
-000100*********************************************************************
+000100******************************************************************
 000200* MEMBER  : AA03C005.
 000300* FAMILY  : VELLUM COPY, INTAKE AND CONVEYANCE.
 000400* FORGE   : AA-2.
@@ -7,7 +7,7 @@
 000700* LITURGY : AN EMPTY INPUT IS STILL AN INPUT, AND STILL WHOLE.
 000800* LITURGY : WHAT IS COPIED HERE IS COPIED WITHOUT OPINION.
 000900* LITURGY : THE ORACLE MAY SPEAK. IT MAY NOT REWRITE.
-001000*********************************************************************
+001000******************************************************************
 001100 01 AA03-LOCAL-005-AREA.
 001200    05 FILLER PIC X(32) VALUE SPACES.
 001300    05 AA03-LC-005-INTENT PIC X(64)

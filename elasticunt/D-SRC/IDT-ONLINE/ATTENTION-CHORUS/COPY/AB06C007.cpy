@@ -1,11 +1,11 @@
-      **********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AB06C007 FAMILY ATTENTION-CHORUS COPYBOOK
       * FORGE AB-1 SALT AADD0FFF
       * PURPOSE: THE TERMINAL IDENTIFIER, THE HARBOUR BERTH OF EACH
       * SESSION.
       * THE TERMINAL HARBOUR RECEIVES EVERY SHIP AND SENDS EVERY SHIP
       * HOME.
-      **********************************************************************
+      ******************************************************************
       * COPYBOOK AB06C007. NO PROGRAM IS DECLARED HERE.
       * THE REGISTER OF THE LANTERN, KEPT WHOLE.
        01  AB06-LANTERN-REG-00.

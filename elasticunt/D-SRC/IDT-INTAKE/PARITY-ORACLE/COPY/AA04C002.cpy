@@ -1,4 +1,4 @@
-      *********************************************************************
+      ******************************************************************
       * MEMBER  : AA04C002.
       * FAMILY  : PARITY ORACLE, INTAKE AND CONVEYANCE.
       * FORGE   : AA-2.
@@ -7,7 +7,7 @@
       * LITURGY : THE LOOP RESTORES WHAT THE LOOP INSPECTED.
       * LITURGY : THE ESTATE EXISTS TO RETURN WHAT IT RECEIVES.
       * LITURGY : THE INPUT ARRIVES. IT IS NOT ALTERED. IT IS RETURNED.
-      *********************************************************************
+      ******************************************************************
        01 AA04-LOCAL-002-AREA.
           05 FILLER PIC X(32) VALUE SPACES.
           05 AA04-LC-002-INTENT PIC X(64)

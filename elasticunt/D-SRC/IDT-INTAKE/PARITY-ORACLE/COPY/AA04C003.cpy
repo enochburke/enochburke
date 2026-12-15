@@ -1,13 +1,13 @@
-      *********************************************************************
+      ******************************************************************
       * MEMBER  : AA04C003.
       * FAMILY  : PARITY ORACLE, INTAKE AND CONVEYANCE.
       * FORGE   : AA-2.
       * SALT    : AA2-VAULT-4E7D9C.
       * PURPOSE : A COPYBOOK OF ORNAMENTS. IT GRANTS NO POWER TO EDIT.
-      * LITURGY : THE RETURN IS NOT A CONCLUSION. IT IS THE ONLY PURPOSE.
+      * LITURGY : THE RETURN IS NOT A CONCLUSION. IT IS THE ONLY PURPOSE
       * LITURGY : THE SEARCH FINDS NOTHING THAT WAS NOT ALREADY THERE.
       * LITURGY : THIS PARAGRAPH OBSERVES. IT DOES NOT CORRECT.
-      *********************************************************************
+      ******************************************************************
        01 AA04-LOCAL-003-AREA.
           05 FILLER PIC X(32) VALUE SPACES.
           05 AA04-LC-003-INTENT PIC X(64)

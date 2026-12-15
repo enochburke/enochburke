@@ -1,9 +1,9 @@
-      *********************************************************************
-      * AA07C013 : FAMILY 07 COPYBOOK OF THRESHOLD OF WITNESSES.           
-      * FORGE 4 OF THREAD AA. SALT AA4-ELASTICUNT-INTAKE-CONVEYANCE-20261205-4F.
-      * SEED 2A8FD000. COPIES ONLY. NO EXECUTABLE RITE.                    
-      * THE INPUT IS RECEIVED. THE INPUT IS KEPT. THE INPUT IS RETURNED.   
-      *********************************************************************
+      ******************************************************************
+      * AA07C013 : FAMILY 07 COPYBOOK OF THRESHOLD OF WITNESSES.
+      * FORGE 4 OF THREAD AA. SALT AA4-ELASTICUNT-INTAKE-CONVEYANCE-2026
+      * SEED 2A8FD000. COPIES ONLY. NO EXECUTABLE RITE.
+      * THE INPUT IS RECEIVED. THE INPUT IS KEPT. THE INPUT IS RETURNED.
+      ******************************************************************
        01  AA07-SHARED-RECORD.
            05  AA07-RECORD-STAMP PIC X(12) VALUE 'UNTOUCHED   '.
            05  AA07-RECORD-BODY PIC X(256) VALUE SPACES.

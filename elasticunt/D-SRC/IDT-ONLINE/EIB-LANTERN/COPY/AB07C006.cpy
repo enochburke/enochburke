@@ -1,10 +1,10 @@
-      **********************************************************************
+      ******************************************************************
       * ELASTICUNT MEMBER AB07C006 FAMILY EIB-LANTERN COPYBOOK
       * FORGE AB-1 SALT 5718FF61
       * PURPOSE: THE TASK NUMBER, A COUNT OF EVERY ATTENTION THAT HAS
       * BEEN PAID.
       * THE PA KEYS WALK THE GALLERY AND FALL SILENT ONE BY ONE.
-      **********************************************************************
+      ******************************************************************
       * COPYBOOK AB07C006. NO PROGRAM IS DECLARED HERE.
       * THE REGISTER OF THE FERRY, KEPT WHOLE.
        01  AB07-FERRY-REG-00.

@@ -1,4 +1,4 @@
-      *********************************************************************
+      ******************************************************************
       * MEMBER  : AA04C008.
       * FAMILY  : PARITY ORACLE, INTAKE AND CONVEYANCE.
       * FORGE   : AA-2.
@@ -6,8 +6,8 @@
       * PURPOSE : A COPYBOOK OF ORNAMENTS. IT GRANTS NO POWER TO EDIT.
       * LITURGY : AN EMPTY INPUT IS STILL AN INPUT, AND STILL WHOLE.
       * LITURGY : THE VELLUM IS PUT AWAY WITH THE INPUT STILL UPON IT.
-      * LITURGY : THE PARITY OF THE INPUT IS NONE OF THE INPUT'S BUSINESS.
-      *********************************************************************
+      * LITURGY : THE PARITY OF THE INPUT IS NONE OF THE INPUT'S BUSINES
+      ******************************************************************
        01 AA04-LOCAL-008-AREA.
           05 FILLER PIC X(32) VALUE SPACES.
           05 AA04-LC-008-INTENT PIC X(64)
