@@ -510,11 +510,11 @@ function drawDeath() {
 }
 
 // ---- Minimap ------------------------------------------------------------------
-// Landmark: Wilson's Hospital School, front (south) face centre — coordinates
-// from the block-pack handoff (PR #187). Template origin (0,-56), footprint
-// 48x40; the mock's fake world is much smaller, so the pin clamps to the edge.
-const LANDMARK = { enabled: true, x: 24, z: -36 };
-const urlLandmark = new URLSearchParams(location.search).has("landmark");
+// Landmark pins: Wilson's Hospital School (front/south face centre) and the
+// gate-lodge cottage (footprint centre) — coordinates from the block-pack
+// handoff (PR #187). The mock's fake world is much smaller, so pins clamp to
+// the edges.
+const LANDMARKS = [ { x: 24, z: -36 }, { x: 74.5, z: 22.5 } ];
 
 function drawMinimap(large) {
   const size = large ? 128 : 64;
@@ -530,11 +530,10 @@ function drawMinimap(large) {
     else if (isWallAt(mx, mz)) rect(x + mx * px, y + mz * pz, px, pz, 0xFF8A5230 + variantOf(c) * 0x040404);
     else rect(x + mx * px, y + mz * pz, px, pz, 0xFF4C6B3C);
   }
-  const enabled = LANDMARK.enabled || urlLandmark;
-  const lx = LANDMARK.x || 3, lz = LANDMARK.z || 3;
-  if (enabled) {
-    const mxp = Math.max(x + 2, Math.min(x + size - 2, x + lx * px + px / 2));
-    const myp = Math.max(y + 2, Math.min(y + size - 2, y + lz * pz + pz / 2));
+  const enabled = true;
+  if (enabled) for (const L of LANDMARKS) {
+    const mxp = Math.max(x + 2, Math.min(x + size - 2, x + L.x * px + px / 2));
+    const myp = Math.max(y + 2, Math.min(y + size - 2, y + L.z * pz + pz / 2));
     sprite(T.pin, mxp - 4, myp - 4, 8, 8);
   }
   const cx = x + player.x / MAPW * size, cy = y + player.z / MAPH * size;

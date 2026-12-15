@@ -1,10 +1,12 @@
 package dev.martinacraft.content.ui;
 
+import java.util.List;
+
 /**
  * Terrain imagery + landmark data the engine supplies for the minimap. The
  * engine renders the surrounding terrain into a texture (north-up, centered
- * on the player); the UI blits it and draws markers. See docs/CONTRACT.md,
- * section Minimap.
+ * on the player); the UI blits it and draws the landmark pins. See
+ * docs/CONTRACT.md, section Minimap.
  */
 public interface MinimapSource {
     /** Engine-rendered top-down terrain texture, north-up, centered on the player. */
@@ -19,12 +21,9 @@ public interface MinimapSource {
 
     int tileSizePx();
 
-    /** The Wilson's Hospital School marker; disabled until the block-pack handoff lands. */
-    boolean landmarkEnabled();
+    /** Landmark pins: Wilson's Hospital School and the gate-lodge cottage. */
+    List<Marker> markers();
 
-    double landmarkWorldX();
-
-    double landmarkWorldZ();
-
-    String landmarkIconTexture();
+    /** A minimap pin; icon only, never text. */
+    record Marker(double x, double z, String iconTexture) {}
 }

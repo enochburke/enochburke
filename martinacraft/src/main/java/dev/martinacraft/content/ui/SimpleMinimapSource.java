@@ -1,10 +1,11 @@
 package dev.martinacraft.content.ui;
 
 import dev.martinacraft.content.Landmarks;
+import java.util.List;
 
 /**
  * Mutable default MinimapSource; the engine can drive it directly or wrap its
- * own terrain renderer. Landmark defaults come from the stub in
+ * own terrain renderer. Landmark markers default to both structures from
  * {@link Landmarks}.
  */
 public final class SimpleMinimapSource implements MinimapSource {
@@ -13,10 +14,13 @@ public final class SimpleMinimapSource implements MinimapSource {
     private double centerWorldZ;
     private float blocksPerPixel = 1.0f;
     private int tileSizePx = 128;
-    private boolean landmarkEnabled = Landmarks.WILSONS_HOSPITAL_SCHOOL.enabled();
-    private double landmarkWorldX = Landmarks.WILSONS_HOSPITAL_SCHOOL.x();
-    private double landmarkWorldZ = Landmarks.WILSONS_HOSPITAL_SCHOOL.z();
-    private String landmarkIconTexture = Landmarks.WILSONS_HOSPITAL_SCHOOL.iconTexture();
+    private List<Marker> markers = toMarkers(Landmarks.all());
+
+    private static List<Marker> toMarkers(List<Landmarks.Landmark> landmarks) {
+        return landmarks.stream()
+                .map(l -> new Marker(l.x(), l.z(), l.iconTexture()))
+                .toList();
+    }
 
     @Override
     public String tileTextureId() {
@@ -61,29 +65,11 @@ public final class SimpleMinimapSource implements MinimapSource {
     }
 
     @Override
-    public boolean landmarkEnabled() {
-        return landmarkEnabled;
+    public List<Marker> markers() {
+        return List.copyOf(markers);
     }
 
-    public void setLandmark(Landmarks.Landmark landmark) {
-        this.landmarkEnabled = landmark.enabled();
-        this.landmarkWorldX = landmark.x();
-        this.landmarkWorldZ = landmark.z();
-        this.landmarkIconTexture = landmark.iconTexture();
-    }
-
-    @Override
-    public double landmarkWorldX() {
-        return landmarkWorldX;
-    }
-
-    @Override
-    public double landmarkWorldZ() {
-        return landmarkWorldZ;
-    }
-
-    @Override
-    public String landmarkIconTexture() {
-        return landmarkIconTexture;
+    public void setMarkers(List<Marker> markers) {
+        this.markers = List.copyOf(markers);
     }
 }
