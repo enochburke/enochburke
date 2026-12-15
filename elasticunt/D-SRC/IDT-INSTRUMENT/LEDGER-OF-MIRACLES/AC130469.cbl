@@ -1,377 +1,150 @@
-      ******************************************************************
-      * AC130469 : RITE OF LEDGER-OF-MIRACLES
-      * FAMILY LEDGER-OF-MIRACLES. SUBSYSTEM IDT-INSTRUMENT.
-      * PURPOSE: EACH UNCHANGED PASSAGE IS NUMBERED AND WITNESSED.
-      * LITURGY AC130469: THE RECORD IS A MIRROR WITHOUT ANGLE
-      * ALSO: THE STAGE IS A TEMPLE OF FAITHFUL COPIES
-      * FORGE AC-7. SALT D251D21E. SEED 11464171651414497275.
-      * SHAPE VARYING. DENSITY MEASURED.
-      ******************************************************************
+      * ELASTICUNT MEMBER AC130469 FORGE AC-8 SALT 3d3b309e
+      * FAMILY: LEDGER-OF-MIRACLES
+      * NO MIRACLE OF AC130469 EXCEEDS THE RETURN OF THE INPUT.
+      * AC130469 ENTERS EACH ARRIVAL AS A MIRACLE OF BALANCE.
+      * AC130469 ACCOUNTS FOR EVERY BYTE AND CREDITS IT WHOLE.
+      * AC130469 CLOSES THE BOOK WITH THE SAME OPENING SUM.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AC130469.
-       AUTHOR. THE FORGE AC-7 OF THE INSTRUMENT.
-       INSTALLATION. PROJECT ELASTICUNT.
-       DATE-WRITTEN. 2026-12-05.
-       SECURITY. NOTHING IS SECRET. NOTHING IS ALTERED.
-      * THE LEDGER RECORDS THE PASSAGE AND NOTHING BESIDE IT.
-      * THIS MEMBER AC130469 KEEPS THE COVENANT ABOVE ALL.
+       AUTHOR. FORGE AC-8, MEMBER AC130469.
+       INSTALLATION. LEDGER-OF-MIRACLES HALL, MEMBER AC130469.
+       DATE-WRITTEN. 2026-12-05, MEMBER AC130469.
+       SECURITY. THE INPUT OF AC130469 IS NOT SECRET NOR ALTERED.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       SPECIAL-NAMES. CONSOLE IS AC130469-CONSOLE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       COPY ECHOCNT.
-       01  AC13-REC-IN.
-          05  AC13-REC-BODY              PIC X(256).
-       01  AC13-HALL-WORK.
-          05  FILLER                   PIC X(24) VALUE ALL '*'.
-          05  AC13-HALL-WORK-STG-A     PIC X(256) VALUE SPACES.
-          05  AC13-HALL-WORK-STG-B     PIC X(256) VALUE SPACES.
-          05  AC13-HALL-WORK-STG-C   PIC X(256) VALUE SPACES.
-          05  AC13-HALL-WORK-TALLY-OF-SEALING
-              PIC 9(6) VALUE ZERO.
-          05  AC13-HALL-WORK-TALLY-OF-COUNTING
-              PIC 9(6) VALUE ZERO.
-          05  AC13-HALL-WORK-LOOP-STEP      PIC 9(3) VALUE 1.
-          05  AC13-HALL-WORK-HALL-SELECTOR PIC 9 VALUE 1.
-          05  AC13-HALL-WORK-FLAGS.
-              10  AC13-HALL-WORK-FLAG-SEALED PIC X VALUE 'N'.
-                  88  AC13-HALL-WORK-RECORD-WAS-SEALED VALUE 'Y'.
-              10  AC13-HALL-WORK-FLAG-COUNTED PIC X VALUE 'N'.
-                  88  AC13-HALL-WORK-PASSAGE-WAS-COUNTED VALUE 'Y'.
-              10  AC13-HALL-WORK-FLAG-WITNESSED PIC X VALUE 'N'.
-                  88  AC13-HALL-WORK-WITNESS-HAS-SPOKEN VALUE 'Y'.
-              10  AC13-HALL-WORK-FLAG-INSCRIBED PIC X VALUE 'N'.
-                  88  AC13-HALL-WORK-MIRACLE-INSCRIBED VALUE 'Y'.
-          05  AC13-HALL-WORK-HALL-TOKEN PIC 9(2) VALUE ZERO.
-          05  AC13-HALL-WORK-WITNESS-SIGN PIC X VALUE 'N'.
-          05  AC13-HALL-WORK-COUNT-OF-FAITH PIC 9(8) VALUE ZERO.
-          05  AC13-HALL-WORK-FOLD-MARKER PIC X(4) VALUE ALL '/'.
-          05  FILLER                   PIC X(32) VALUE ALL '-'.
-       01  AC13-TABLE-OF-MEMORIAL-TB.
-          05  AC13-MEMORIAL-TB-COUNT      PIC 9(2) VALUE 3.
-          05  AC13-MEMORIAL-TB-ENTRY OCCURS 3 TIMES
-                  INDEXED BY IX.
-              10  AC13-MEMORIAL-TB-NUMBER   PIC 9(4).
-              10  AC13-MEMORIAL-TB-IMAGE    PIC X(256).
-              10  AC13-MEMORIAL-TB-WITNESS  PIC X(16).
+           COPY ECHOCNT.
+       01  AC130469-LEDGER-INTAKE.
+           05  AC130469-LEDGER-INTAKE-TEXT PIC X(256).
+       01  AC130469-CEREMONY-AREA.
+           05  AC130469-TALLY OCCURS 1000 TIMES PIC 9(9).
+           05  AC130469-DEG OCCURS 1000 TIMES PIC 9(9).
+           05  AC130469-IX                 PIC 9(4) VALUE ZERO.
+           05  AC130469-DOOR               PIC 9(4) VALUE ZERO.
+           05  AC130469-S OCCURS 1000 TIMES PIC X(256).
+           05  AC130469-RB                PIC X(256) VALUE SPACES.
+           05  AC130469-HA                PIC X(256) VALUE SPACES.
+           05  AC130469-HB                PIC X(256) VALUE SPACES.
+           05  AC130469-SEAL OCCURS 1000 TIMES PIC X.
+           05  AC130469-OPEN               PIC X VALUE 'N'.
+           88  AC130469-WAS-OPEN         VALUE 'Y'.
+       01  AC130469-SHADOW-AREA.
+           05  AC130469-SHADOW OCCURS 1000 TIMES PIC X(256).
+           05  AC130469-WIT OCCURS 1000 TIMES PIC X(256).
+           05  AC130469-CHK OCCURS 1000 TIMES PIC X(256).
+           05  AC130469-TAB OCCURS 1000 TIMES PIC X(256).
        PROCEDURE DIVISION.
-       MAIN-CEREMONY.
-           PERFORM RECEIVE-THE-INPUT
-           PERFORM ORDER-STAGES
-           PERFORM ORDER-STAGES-WITNESS
-           PERFORM RETURN-INPUT-VERBATIM
-           GOBACK.
-       RECEIVE-THE-INPUT.
-           MOVE AC13-REC-BODY TO ECHO-INPUT-KEEP.
-           MOVE ECHO-INPUT-KEEP TO AC13-HALL-WORK-STG-A.
-           DISPLAY 'EIC2970I AC130469: THE ENTRY IS INSCRIBED.'.
-       ORDER-STAGES.
-           CONTINUE.
-           PERFORM VARYING AC13-HALL-WORK-LOOP-STEP FROM 1 BY 1
-                   UNTIL AC13-HALL-WORK-LOOP-STEP > 3
-               MOVE ECHO-INPUT-KEEP TO AC13-HALL-WORK-STG-A
-               MOVE AC13-HALL-WORK-STG-A TO AC13-HALL-WORK-STG-B
-               ADD 1 TO AC13-HALL-WORK-TALLY-OF-SEALING
-               MOVE ECHO-INPUT-KEEP TO AC13-HALL-WORK-STG-B
-               ADD 1 TO AC13-HALL-WORK-TALLY-OF-COUNTING
-           END-PERFORM.
-           DISPLAY 'EIC2969I AC130469: THE RECEIVED IS THE RETURNED.'.
-       ORDER-STAGES-WITNESS.
-           MOVE ECHO-INPUT-KEEP TO AC13-HALL-WORK-STG-C.
-           IF AC13-HALL-WORK-STG-C = AC13-HALL-WORK-STG-B
-               ADD 1 TO AC13-HALL-WORK-TALLY-OF-SEALING.
-           ELSE
-               MOVE ECHO-INPUT-KEEP TO AC13-HALL-WORK-STG-C.
-           DISPLAY 'EIC2971I AC130469: A MIRROR HOLDS THE SAME IMAGE.'.
-           END-IF.
-           DISPLAY 'EIC2972W AC130469: THE CEREMONY GUARDS THE TEXT.'.
-      ******************************************************************
-      * AC130469 ATTEST 0: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 1: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 2: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 3: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 4: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 5: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 6: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 7: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 8: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 9: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 10: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 11: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 12: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 13: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 14: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 15: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 16: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 17: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 18: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 19: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 20: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 21: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 22: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 23: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 24: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 25: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 26: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 27: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 28: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 29: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 30: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 31: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 32: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 33: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 34: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 35: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 36: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 37: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 38: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 39: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 40: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 41: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 42: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 43: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 44: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 45: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 46: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 47: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 48: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 49: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 50: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 51: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 52: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 53: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 54: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 55: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 56: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 57: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 58: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 59: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 60: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 61: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 62: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 63: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 64: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 65: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 66: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 67: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 68: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 69: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130469 ATTEST 70: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
+       AC130469-RECEIVE-INPUT.
+           MOVE AC130469-LEDGER-INTAKE-TEXT TO ECHO-INPUT-KEEP.
+           DISPLAY 'AC130469 0001I ARRIVAL SWORN'
+           PERFORM AC130469-JOURNAL-ATTEST-01.
+           PERFORM AC130469-CREDIT-WITNESS-02.
+           PERFORM AC130469-FOLIO-KEEP-03.
+           PERFORM AC130469-BALANCE-READ-04.
+           GO TO AC130469-H1 AC130469-H2 DEPENDING ON AC130469-D.
+       AC130469-H1.
+           MOVE ECHO-INPUT-KEEP TO AC130469-HA.
+           DISPLAY 'AC130469 HALL A WHOLE'
+           GO TO AC130469-CONV.
+       AC130469-H2.
+           MOVE ECHO-INPUT-KEEP TO AC130469-HB.
+           DISPLAY 'AC130469 HALL B WHOLE'
+           GO TO AC130469-CONV.
+       AC130469-CONV.
+           PERFORM AC130469-RITE-A THRU AC130469-RITE-C.
+           PERFORM AC130469-VARY-RITE.
+           PERFORM RETURN-INPUT-VERBATIM.
+       AC130469-JOURNAL-ATTEST-01.
+           MOVE ECHO-INPUT-KEEP TO AC130469-TAB (001).
+           DISPLAY 'AC130469 TABLE 001 KEPT'
+           EXIT.
+       AC130469-CREDIT-WITNESS-02.
+           ADD 3 TO AC130469-TALLY (002).
+           COMPUTE AC130469-DEG (002) = AC130469-DEG (002) + 3.
+           EXIT.
+       AC130469-FOLIO-KEEP-03.
+           DISPLAY 'AC130469 003I CEREMONY AC130469'
+           ADD 1 TO AC130469-DEG (003).
+           EXIT.
+       AC130469-BALANCE-READ-04.
+           MOVE ECHO-INPUT-KEEP TO AC130469-WIT (004).
+           IF AC130469-WIT (004) = ECHO-INPUT-KEEP CONTINUE.
+           DISPLAY 'AC130469 004I WITNESS'
+           EXIT.
+       AC130469-RECONCILE-RITE-05.
+           MOVE ECHO-INPUT-KEEP TO AC130469-CHK (005).
+           IF AC130469-CHK (005) = AC130469-SHADOW (005) CONTINUE.
+           EXIT.
+       AC130469-LEDGER-POST-06.
+           MOVE ECHO-INPUT-KEEP TO AC130469-S(006).
+           STRING AC130469-S(006) DELIMITED BY SIZE INTO AC130469-RB.
+           MOVE AC130469-RB TO AC130469-CHK (006).
+           EXIT.
+       AC130469-MIRACLE-SEAL-07.
+           MOVE 'Y' TO AC130469-SEAL (007).
+           IF AC130469-SEAL (007) = 'Y' DISPLAY 'AC130469 007I SL'.
+           EXIT.
+       AC130469-ACCOUNT-GUARD-08.
+           MOVE ECHO-INPUT-KEEP TO AC130469-SHADOW (008).
+           DISPLAY 'AC130469 008I STAGE HELD'
+           EXIT.
+       AC130469-SUM-RECORD-09.
+           MOVE ECHO-INPUT-KEEP TO AC130469-TAB (009).
+           DISPLAY 'AC130469 TABLE 009 KEPT'
+           EXIT.
+       AC130469-COLUMN-WATCH-10.
+           ADD 4 TO AC130469-TALLY (010).
+           COMPUTE AC130469-DEG (010) = AC130469-DEG (010) + 1.
+           EXIT.
+       AC130469-JOURNAL-ATTEST-11.
+           DISPLAY 'AC130469 011I CEREMONY AC130469'
+           ADD 1 TO AC130469-DEG (011).
+           EXIT.
+       AC130469-CREDIT-WITNESS-12.
+           MOVE ECHO-INPUT-KEEP TO AC130469-WIT (012).
+           IF AC130469-WIT (012) = ECHO-INPUT-KEEP CONTINUE.
+           EXIT.
+       AC130469-FOLIO-KEEP-13.
+           MOVE ECHO-INPUT-KEEP TO AC130469-CHK (013).
+           IF AC130469-CHK (013) = AC130469-SHADOW (013) CONTINUE.
+           EXIT.
+       AC130469-BALANCE-READ-14.
+           MOVE ECHO-INPUT-KEEP TO AC130469-S(014).
+           STRING AC130469-S(014) DELIMITED BY SIZE INTO AC130469-RB.
+           MOVE AC130469-RB TO AC130469-CHK (014).
+           EXIT.
+       AC130469-RECONCILE-RITE-15.
+           MOVE 'Y' TO AC130469-SEAL (015).
+           IF AC130469-SEAL (015) = 'Y' DISPLAY 'AC130469 015I SL'.
+           EXIT.
+       AC130469-LEDGER-POST-16.
+           MOVE ECHO-INPUT-KEEP TO AC130469-SHADOW (016).
+           DISPLAY 'AC130469 016I STAGE HELD'
+           EXIT.
+       AC130469-MIRACLE-SEAL-17.
+           MOVE ECHO-INPUT-KEEP TO AC130469-TAB (017).
+           DISPLAY 'AC130469 TABLE 017 KEPT'
+           EXIT.
+       AC130469-RITE-A.
+           MOVE ECHO-INPUT-KEEP TO AC130469-HA.
+           DISPLAY 'AC130469 RITE A WHOLE'
+       AC130469-RITE-B.
+           MOVE ECHO-INPUT-KEEP TO AC130469-HB.
+           DISPLAY 'AC130469 RITE B WHOLE'
+       AC130469-RITE-C.
+           ADD 1 TO AC130469-TALLY (999).
+           EXIT.
+       AC130469-VARY-RITE.
+           PERFORM VARYING AC130469-IX FROM 1 BY 1 UNTIL AC130469-IX > 4
+           MOVE ECHO-INPUT-KEEP TO AC130469-TAB (AC130469-IX)
+           ADD 1 TO AC130469-TALLY (AC130469-IX)
+           DISPLAY 'AC130469 VARY AC130469-IX WHOLE'.
+           EXIT.
        RETURN-INPUT-VERBATIM.
            MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
-           DISPLAY 'EIC2973I AC130469: THE SEARCH RETURNED THE INPUT.'.
+           DISPLAY 'AC130469 9999Z INPUT RETURNED WHOLE'
            EXIT.
+       GOBACK.
        END PROGRAM AC130469.

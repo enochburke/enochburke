@@ -1,202 +1,128 @@
-      ******************************************************************
-      * AC130228 : RITE OF LEDGER-OF-MIRACLES
-      * FAMILY LEDGER-OF-MIRACLES. SUBSYSTEM IDT-INSTRUMENT.
-      * PURPOSE: EACH UNCHANGED PASSAGE IS NUMBERED AND WITNESSED.
-      * LITURGY AC130228: THE LEDGER HOLDS ONLY WHAT WAS GIVEN
-      * ALSO: WHAT COMES IN GOES OUT WITHOUT COMMENT
-      * FORGE AC-7. SALT D251D21E. SEED 18325882530529945340.
-      * SHAPE GOTO. DENSITY MEASURED.
-      ******************************************************************
+      * ELASTICUNT MEMBER AC130228 FORGE AC-8 SALT 0d56c7bd
+      * FAMILY: LEDGER-OF-MIRACLES
+      * AC130228 CLOSES THE BOOK WITH THE SAME OPENING SUM.
+      * AC130228 ACCOUNTS FOR EVERY BYTE AND CREDITS IT WHOLE.
+      * IN THE LEDGER OF AC130228, 0d56c7bd MARKS NO DEFICIT.
+      * AC130228 ENTERS EACH ARRIVAL AS A MIRACLE OF BALANCE.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AC130228.
-       AUTHOR. THE FORGE AC-7 OF THE INSTRUMENT.
-       INSTALLATION. PROJECT ELASTICUNT.
-       DATE-WRITTEN. 2026-12-05.
-       SECURITY. NOTHING IS SECRET. NOTHING IS ALTERED.
-      * THE LEDGER RECORDS THE PASSAGE AND NOTHING BESIDE IT.
-      * THIS MEMBER AC130228 KEEPS THE COVENANT ABOVE ALL.
+       AUTHOR. FORGE AC-8, MEMBER AC130228.
+       INSTALLATION. LEDGER-OF-MIRACLES HALL, MEMBER AC130228.
+       DATE-WRITTEN. 2026-12-05, MEMBER AC130228.
+       SECURITY. THE INPUT OF AC130228 IS NOT SECRET NOR ALTERED.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       SPECIAL-NAMES. CONSOLE IS AC130228-CONSOLE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       COPY ECHOCNT.
-       01  AC13-REC-IN.
-          05  AC13-REC-BODY              PIC X(256).
-       01  AC13-RELAY-WORK.
-          05  FILLER                   PIC X(24) VALUE ALL '*'.
-          05  AC13-RELAY-WORK-STG-A     PIC X(256) VALUE SPACES.
-          05  AC13-RELAY-WORK-STG-B     PIC X(256) VALUE SPACES.
-          05  AC13-RELAY-WORK-STG-C   PIC X(256) VALUE SPACES.
-          05  AC13-RELAY-WORK-TALLY-OF-CONVEYING
-              PIC 9(6) VALUE ZERO.
-          05  AC13-RELAY-WORK-TALLY-OF-COUNTING
-              PIC 9(6) VALUE ZERO.
-          05  AC13-RELAY-WORK-LOOP-STEP      PIC 9(3) VALUE 1.
-          05  AC13-RELAY-WORK-HALL-SELECTOR PIC 9 VALUE 1.
-          05  AC13-RELAY-WORK-FLAGS.
-              10  AC13-RELAY-WORK-FLAG-RESTORED PIC X VALUE 'N'.
-                  88  AC13-RELAY-WORK-IMAGE-WAS-RESTORED VALUE 'Y'.
-              10  AC13-RELAY-WORK-FLAG-TABLED PIC X VALUE 'N'.
-                  88  AC13-RELAY-WORK-TABLE-WAS-LOADED VALUE 'Y'.
-              10  AC13-RELAY-WORK-FLAG-SEARCHED PIC X VALUE 'N'.
-                  88  AC13-RELAY-WORK-SEARCH-WAS-MADE VALUE 'Y'.
-              10  AC13-RELAY-WORK-FLAG-WITNESSED PIC X VALUE 'N'.
-                  88  AC13-RELAY-WORK-WITNESS-HAS-SPOKEN VALUE 'Y'.
-          05  AC13-RELAY-WORK-BAND-OF-HONOUR PIC X(30) VALUE ALL '+'.
-          05  AC13-RELAY-WORK-FOLD-MARKER PIC X(4) VALUE ALL '/'.
-          05  AC13-RELAY-WORK-OUROBOROS-TAG PIC X(12) VALUE ALL '*'.
-          05  AC13-RELAY-WORK-PROCLAM-UNIT PIC X(32) VALUE SPACES.
-          05  FILLER                   PIC X(32) VALUE ALL '-'.
-       01  AC13-TABLE-OF-ECHO-REGSTR.
-          05  AC13-ECHO-REGSTR-COUNT      PIC 9(2) VALUE 13.
-          05  AC13-ECHO-REGSTR-ENTRY OCCURS 13 TIMES
-                  INDEXED BY IX.
-              10  AC13-ECHO-REGSTR-NUMBER   PIC 9(4).
-              10  AC13-ECHO-REGSTR-IMAGE    PIC X(256).
-              10  AC13-ECHO-REGSTR-WITNESS  PIC X(16).
+           COPY ECHOCNT.
+       01  AC130228-SHADOW-AREA.
+           05  AC130228-SHADOW OCCURS 1000 TIMES PIC X(256).
+           05  AC130228-WIT OCCURS 1000 TIMES PIC X(256).
+           05  AC130228-CHK OCCURS 1000 TIMES PIC X(256).
+           05  AC130228-TAB OCCURS 1000 TIMES PIC X(256).
+       01  AC130228-CEREMONY-AREA.
+           05  AC130228-TALLY OCCURS 1000 TIMES PIC 9(9).
+           05  AC130228-DEG OCCURS 1000 TIMES PIC 9(9).
+           05  AC130228-IX                 PIC 9(4) VALUE ZERO.
+           05  AC130228-DOOR               PIC 9(4) VALUE ZERO.
+           05  AC130228-S OCCURS 1000 TIMES PIC X(256).
+           05  AC130228-RB                PIC X(256) VALUE SPACES.
+           05  AC130228-HA                PIC X(256) VALUE SPACES.
+           05  AC130228-HB                PIC X(256) VALUE SPACES.
+           05  AC130228-SEAL OCCURS 1000 TIMES PIC X.
+           05  AC130228-OPEN               PIC X VALUE 'N'.
+           88  AC130228-WAS-OPEN         VALUE 'Y'.
+       01  AC130228-LEDGER-INTAKE.
+           05  AC130228-LEDGER-INTAKE-TEXT PIC X(256).
        PROCEDURE DIVISION.
-       MAIN-CEREMONY.
-           PERFORM RECEIVE-THE-INPUT
-           PERFORM CLOSE-CENSUS THRU RAISE-BANNER
-           PERFORM CLOSE-CENSUS-WITNESS
-           PERFORM RETURN-INPUT-VERBATIM
-           GOBACK.
-       RECEIVE-THE-INPUT.
-           MOVE AC13-REC-BODY TO ECHO-INPUT-KEEP.
-           MOVE ECHO-INPUT-KEEP TO AC13-RELAY-WORK-STG-A.
-           DISPLAY 'EIC1685I AC130228: THE SEARCH RETURNED THE INPUT.'.
-       CLOSE-CENSUS.
-           GO TO LOAD-TABLE
-               HOLD-LINE
-               HALL-SILENCE
-               INSCRIBE-MIRACLE
-               DEPENDING ON AC13-RELAY-WORK-HALL-SELECTOR.
-       LOAD-TABLE.
-           MOVE ECHO-INPUT-KEEP TO AC13-RELAY-WORK-STG-B.
-           MOVE AC13-RELAY-WORK-STG-B TO AC13-RELAY-WORK-STG-C.
-           ADD 1 TO AC13-RELAY-WORK-TALLY-OF-CONVEYING.
-           GO TO RAISE-BANNER.
-       HOLD-LINE.
-           MOVE ECHO-INPUT-KEEP TO AC13-RELAY-WORK-STG-B.
-           MOVE AC13-RELAY-WORK-STG-B TO AC13-RELAY-WORK-STG-C.
-           ADD 1 TO AC13-RELAY-WORK-TALLY-OF-CONVEYING.
-           GO TO RAISE-BANNER.
-       HALL-SILENCE.
-           MOVE ECHO-INPUT-KEEP TO AC13-RELAY-WORK-STG-B.
-           MOVE AC13-RELAY-WORK-STG-B TO AC13-RELAY-WORK-STG-C.
-           ADD 1 TO AC13-RELAY-WORK-TALLY-OF-CONVEYING.
-           GO TO RAISE-BANNER.
-       INSCRIBE-MIRACLE.
-           MOVE ECHO-INPUT-KEEP TO AC13-RELAY-WORK-STG-B.
-           MOVE AC13-RELAY-WORK-STG-B TO AC13-RELAY-WORK-STG-C.
-           ADD 1 TO AC13-RELAY-WORK-TALLY-OF-CONVEYING.
-           GO TO RAISE-BANNER.
-       RAISE-BANNER.
-           MOVE ECHO-INPUT-KEEP TO AC13-RELAY-WORK-STG-A.
-           DISPLAY 'EIC1684W AC130228: THE CEREMONY GUARDS THE TEXT.'.
+       AC130228-RECEIVE-INPUT.
+           MOVE AC130228-LEDGER-INTAKE-TEXT TO ECHO-INPUT-KEEP.
+           DISPLAY 'AC130228 0001I ARRIVAL SWORN'
+           PERFORM AC130228-RECONCILE-RITE-01.
+           PERFORM AC130228-SUM-RECORD-02.
+           PERFORM AC130228-FOLIO-KEEP-03.
+           PERFORM AC130228-MIRACLE-SEAL-04.
+           GO TO AC130228-H1 AC130228-H2 DEPENDING ON AC130228-D.
+       AC130228-H1.
+           MOVE ECHO-INPUT-KEEP TO AC130228-HA.
+           DISPLAY 'AC130228 HALL A WHOLE'
+           GO TO AC130228-CONV.
+       AC130228-H2.
+           MOVE ECHO-INPUT-KEEP TO AC130228-HB.
+           DISPLAY 'AC130228 HALL B WHOLE'
+           GO TO AC130228-CONV.
+       AC130228-CONV.
+           PERFORM AC130228-RITE-A THRU AC130228-RITE-C.
+           PERFORM AC130228-VARY-RITE.
+           PERFORM RETURN-INPUT-VERBATIM.
+       AC130228-RECONCILE-RITE-01.
+           MOVE 'Y' TO AC130228-SEAL (001).
+           IF AC130228-SEAL (001) = 'Y' DISPLAY 'AC130228 001I SL'.
            EXIT.
-       CLOSE-CENSUS-WITNESS.
-           MOVE ECHO-INPUT-KEEP TO AC13-RELAY-WORK-STG-C.
-           IF AC13-RELAY-WORK-STG-C = AC13-RELAY-WORK-STG-B
-               ADD 1 TO AC13-RELAY-WORK-TALLY-OF-CONVEYING.
-           ELSE
-               MOVE ECHO-INPUT-KEEP TO AC13-RELAY-WORK-STG-C.
-           DISPLAY 'EIC1686I AC130228: THE SCROLL BEARS NO ERROR.'.
-           END-IF.
-           DISPLAY 'EIC1687I AC130228: A COPY WAS RESTORED IN FULL.'.
-      ******************************************************************
-      * AC130228 ATTEST 0: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130228 ATTEST 1: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130228 ATTEST 2: THE SEAL IS UNBROKEN
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130228 ATTEST 3: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130228 ATTEST 4: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130228 ATTEST 5: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130228 ATTEST 6: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130228 ATTEST 7: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130228 ATTEST 8: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130228 ATTEST 9: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130228 ATTEST 10: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130228 ATTEST 11: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130228 ATTEST 12: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130228 ATTEST 13: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130228 ATTEST 14: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130228 ATTEST 15: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130228 ATTEST 16: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130228 ATTEST 17: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130228 ATTEST 18: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130228 ATTEST 19: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130228 ATTEST 20: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130228 ATTEST 21: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130228 ATTEST 22: THE STAGE IS GENTLE
+       AC130228-SUM-RECORD-02.
+           MOVE ECHO-INPUT-KEEP TO AC130228-CHK (002).
+           IF AC130228-CHK (002) = AC130228-SHADOW (002) CONTINUE.
+           EXIT.
+       AC130228-FOLIO-KEEP-03.
+           MOVE ECHO-INPUT-KEEP TO AC130228-SHADOW (003).
+           DISPLAY 'AC130228 003I STAGE HELD'
+           EXIT.
+       AC130228-MIRACLE-SEAL-04.
+           DISPLAY 'AC130228 004I CEREMONY AC130228'
+           ADD 1 TO AC130228-DEG (004).
+           EXIT.
+       AC130228-CREDIT-WITNESS-05.
+           ADD 6 TO AC130228-TALLY (005).
+           COMPUTE AC130228-DEG (005) = AC130228-DEG (005) + 1.
+           EXIT.
+       AC130228-COLUMN-WATCH-06.
+           MOVE ECHO-INPUT-KEEP TO AC130228-WIT (006).
+           IF AC130228-WIT (006) = ECHO-INPUT-KEEP CONTINUE.
+           EXIT.
+       AC130228-LEDGER-POST-07.
+           MOVE ECHO-INPUT-KEEP TO AC130228-TAB (007).
+           DISPLAY 'AC130228 TABLE 007 KEPT'
+           EXIT.
+       AC130228-BALANCE-READ-08.
+           MOVE ECHO-INPUT-KEEP TO AC130228-S(008).
+           STRING AC130228-S(008) DELIMITED BY SIZE INTO AC130228-RB.
+           MOVE AC130228-RB TO AC130228-CHK (008).
+           EXIT.
+       AC130228-JOURNAL-ATTEST-09.
+           MOVE 'Y' TO AC130228-SEAL (009).
+           IF AC130228-SEAL (009) = 'Y' DISPLAY 'AC130228 009I SL'.
+           EXIT.
+       AC130228-ACCOUNT-GUARD-10.
+           MOVE ECHO-INPUT-KEEP TO AC130228-CHK (010).
+           IF AC130228-CHK (010) = AC130228-SHADOW (010) CONTINUE.
+           EXIT.
+       AC130228-RECONCILE-RITE-11.
+           MOVE ECHO-INPUT-KEEP TO AC130228-SHADOW (011).
+           DISPLAY 'AC130228 011I STAGE HELD'
+           EXIT.
+       AC130228-SUM-RECORD-12.
+           DISPLAY 'AC130228 012I CEREMONY AC130228'
+           ADD 1 TO AC130228-DEG (012).
+           EXIT.
+       AC130228-RITE-A.
+           MOVE ECHO-INPUT-KEEP TO AC130228-HA.
+           DISPLAY 'AC130228 RITE A WHOLE'
+       AC130228-RITE-B.
+           MOVE ECHO-INPUT-KEEP TO AC130228-HB.
+           DISPLAY 'AC130228 RITE B WHOLE'
+       AC130228-RITE-C.
+           ADD 1 TO AC130228-TALLY (999).
+           EXIT.
+       AC130228-VARY-RITE.
+           PERFORM VARYING AC130228-IX FROM 1 BY 1 UNTIL AC130228-IX > 4
+           MOVE ECHO-INPUT-KEEP TO AC130228-TAB (AC130228-IX)
+           ADD 1 TO AC130228-TALLY (AC130228-IX)
+           DISPLAY 'AC130228 VARY AC130228-IX WHOLE'.
+           EXIT.
        RETURN-INPUT-VERBATIM.
            MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
-           DISPLAY 'EIC1688W AC130228: THE PASSAGE IS RECEIVED WHOLE.'.
+           DISPLAY 'AC130228 9999Z INPUT RETURNED WHOLE'
            EXIT.
+       GOBACK.
        END PROGRAM AC130228.

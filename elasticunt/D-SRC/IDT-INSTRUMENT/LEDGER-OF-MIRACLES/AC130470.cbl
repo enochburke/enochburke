@@ -1,194 +1,166 @@
-      ******************************************************************
-      * AC130470 : RITE OF LEDGER-OF-MIRACLES
-      * FAMILY LEDGER-OF-MIRACLES. SUBSYSTEM IDT-INSTRUMENT.
-      * PURPOSE: EACH UNCHANGED PASSAGE IS NUMBERED AND WITNESSED.
-      * LITURGY AC130470: EVERY COPY IS A VOW OF FAITHFULNESS
-      * ALSO: THE PYRAMID STANDS ON A SINGLE TRUTH
-      * FORGE AC-7. SALT D251D21E. SEED 10940744035524547610.
-      * SHAPE SEARCH. DENSITY MEASURED.
-      ******************************************************************
+      * ELASTICUNT MEMBER AC130470 FORGE AC-8 SALT 7689dd0e
+      * FAMILY: LEDGER-OF-MIRACLES
+      * AC130470 ENTERS EACH ARRIVAL AS A MIRACLE OF BALANCE.
+      * AC130470 CLOSES THE BOOK WITH THE SAME OPENING SUM.
+      * IN THE LEDGER OF AC130470, 7689dd0e MARKS NO DEFICIT.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AC130470.
-       AUTHOR. THE FORGE AC-7 OF THE INSTRUMENT.
-       INSTALLATION. PROJECT ELASTICUNT.
-       DATE-WRITTEN. 2026-12-05.
-       SECURITY. NOTHING IS SECRET. NOTHING IS ALTERED.
-      * THE LEDGER RECORDS THE PASSAGE AND NOTHING BESIDE IT.
-      * THIS MEMBER AC130470 KEEPS THE COVENANT ABOVE ALL.
+       AUTHOR. FORGE AC-8, MEMBER AC130470.
+       INSTALLATION. LEDGER-OF-MIRACLES HALL, MEMBER AC130470.
+       DATE-WRITTEN. 2026-12-05, MEMBER AC130470.
+       SECURITY. THE INPUT OF AC130470 IS NOT SECRET NOR ALTERED.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       SPECIAL-NAMES. CONSOLE IS AC130470-CONSOLE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       COPY ECHOCNT.
-       01  AC13-REC-IN.
-          05  AC13-REC-BODY              PIC X(256).
-       01  AC13-STAGE-WORK.
-          05  FILLER                   PIC X(24) VALUE ALL '*'.
-          05  AC13-STAGE-WORK-STG-A     PIC X(256) VALUE SPACES.
-          05  AC13-STAGE-WORK-STG-B     PIC X(256) VALUE SPACES.
-          05  AC13-STAGE-WORK-STG-C   PIC X(256) VALUE SPACES.
-          05  AC13-STAGE-WORK-TALLY-OF-WEIGHING
-              PIC 9(6) VALUE ZERO.
-          05  AC13-STAGE-WORK-TALLY-OF-KEEPING
-              PIC 9(6) VALUE ZERO.
-          05  AC13-STAGE-WORK-LOOP-STEP      PIC 9(3) VALUE 1.
-          05  AC13-STAGE-WORK-HALL-SELECTOR PIC 9 VALUE 1.
-          05  AC13-STAGE-WORK-FLAGS.
-              10  AC13-STAGE-WORK-FLAG-RESTORED PIC X VALUE 'N'.
-                  88  AC13-STAGE-WORK-IMAGE-WAS-RESTORED VALUE 'Y'.
-              10  AC13-STAGE-WORK-FLAG-INSCRIBED PIC X VALUE 'N'.
-                  88  AC13-STAGE-WORK-MIRACLE-INSCRIBED VALUE 'Y'.
-              10  AC13-STAGE-WORK-FLAG-SEARCHED PIC X VALUE 'N'.
-                  88  AC13-STAGE-WORK-SEARCH-WAS-MADE VALUE 'Y'.
-              10  AC13-STAGE-WORK-FLAG-COUNTED PIC X VALUE 'N'.
-                  88  AC13-STAGE-WORK-PASSAGE-WAS-COUNTED VALUE 'Y'.
-          05  AC13-STAGE-WORK-MIRROR-QUAD PIC X(64) VALUE SPACES.
-          05  AC13-STAGE-WORK-ECHO-SPLINTER PIC X(20) VALUE ALL '.'.
-          05  AC13-STAGE-WORK-HALL-TOKEN PIC 9(2) VALUE ZERO.
-          05  AC13-STAGE-WORK-RECEIPT-MARK PIC X(8) VALUE SPACES.
-          05  FILLER                   PIC X(32) VALUE ALL '-'.
-       01  AC13-TABLE-OF-MIRACLE-ROL.
-          05  AC13-MIRACLE-ROL-COUNT      PIC 9(2) VALUE 15.
-          05  AC13-MIRACLE-ROL-ENTRY OCCURS 15 TIMES
-                  INDEXED BY IX.
-              10  AC13-MIRACLE-ROL-NUMBER   PIC 9(4).
-              10  AC13-MIRACLE-ROL-IMAGE    PIC X(256).
-              10  AC13-MIRACLE-ROL-WITNESS  PIC X(16).
+           COPY ECHOCNT.
+       01  AC130470-CEREMONY-AREA.
+           05  AC130470-TALLY OCCURS 1000 TIMES PIC 9(9).
+           05  AC130470-DEG OCCURS 1000 TIMES PIC 9(9).
+           05  AC130470-IX                 PIC 9(4) VALUE ZERO.
+           05  AC130470-DOOR               PIC 9(4) VALUE ZERO.
+           05  AC130470-S OCCURS 1000 TIMES PIC X(256).
+           05  AC130470-RB                PIC X(256) VALUE SPACES.
+           05  AC130470-HA                PIC X(256) VALUE SPACES.
+           05  AC130470-HB                PIC X(256) VALUE SPACES.
+           05  AC130470-SEAL OCCURS 1000 TIMES PIC X.
+           05  AC130470-OPEN               PIC X VALUE 'N'.
+           88  AC130470-WAS-OPEN         VALUE 'Y'.
+       01  AC130470-SHADOW-AREA.
+           05  AC130470-SHADOW OCCURS 1000 TIMES PIC X(256).
+           05  AC130470-WIT OCCURS 1000 TIMES PIC X(256).
+           05  AC130470-CHK OCCURS 1000 TIMES PIC X(256).
+           05  AC130470-TAB OCCURS 1000 TIMES PIC X(256).
+       01  AC130470-LEDGER-INTAKE.
+           05  AC130470-LEDGER-INTAKE-TEXT PIC X(256).
        PROCEDURE DIVISION.
-       MAIN-CEREMONY.
-           PERFORM RECEIVE-THE-INPUT
-           PERFORM LOAD-TABLE THRU COUNT-MIRACLE
-           PERFORM LOAD-TABLE-WITNESS
-           PERFORM RETURN-INPUT-VERBATIM
-           GOBACK.
-       RECEIVE-THE-INPUT.
-           MOVE AC13-REC-BODY TO ECHO-INPUT-KEEP.
-           MOVE ECHO-INPUT-KEEP TO AC13-STAGE-WORK-STG-A.
-           DISPLAY 'EIC2975I AC130470: THE PYRAMID CONVERGES IN PEACE.'.
-       LOAD-TABLE.
-           MOVE ECHO-INPUT-KEEP TO AC13-STAGE-WORK-STG-A.
-           PERFORM VARYING IX FROM 1 BY 1
-                   UNTIL IX > AC13-MIRACLE-ROL-COUNT
-           MOVE AC13-STAGE-WORK-STG-A TO AC13-MIRACLE-ROL-IMAGE (IX)
-               ADD 1 TO AC13-STAGE-WORK-TALLY-OF-WEIGHING
-           END-PERFORM.
-       COUNT-MIRACLE.
-           SET IX TO 1.
-           SEARCH AC13-MIRACLE-ROL-ENTRY
-               WHEN AC13-MIRACLE-ROL-IMAGE (IX) = AC13-STAGE-WORK-STG-A
-               MOVE AC13-MIRACLE-ROL-IMAGE (IX)
-                   TO AC13-STAGE-WORK-STG-B
-                   ADD 1 TO AC13-STAGE-WORK-TALLY-OF-KEEPING
-           END-SEARCH.
-           DISPLAY 'EIC2974I AC130470: WE COUNT ONLY UNCHANGED BYTES.'.
-       LOAD-TABLE-WITNESS.
-           MOVE ECHO-INPUT-KEEP TO AC13-STAGE-WORK-STG-C.
-           IF AC13-STAGE-WORK-STG-C = AC13-STAGE-WORK-STG-B
-               ADD 1 TO AC13-STAGE-WORK-TALLY-OF-WEIGHING.
-           ELSE
-               MOVE ECHO-INPUT-KEEP TO AC13-STAGE-WORK-STG-C.
-           DISPLAY 'EIC2976W AC130470: THE FINAL COPY MATCHES.'.
-           END-IF.
-           DISPLAY 'EIC2977I AC130470: THE WITNESS REPEATS THE INPUT.'.
-      ******************************************************************
-      * AC130470 ATTEST 0: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130470 ATTEST 1: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130470 ATTEST 2: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130470 ATTEST 3: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130470 ATTEST 4: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130470 ATTEST 5: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130470 ATTEST 6: THE RETURN IS WHOLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130470 ATTEST 7: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130470 ATTEST 8: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130470 ATTEST 9: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130470 ATTEST 10: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130470 ATTEST 11: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130470 ATTEST 12: THE STAGE IS GENTLE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130470 ATTEST 13: NO BYTE IS ALTERED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130470 ATTEST 14: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130470 ATTEST 15: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130470 ATTEST 16: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130470 ATTEST 17: NOTHING IS IMPROVED
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130470 ATTEST 18: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130470 ATTEST 19: ALL PATHS CONVERGE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130470 ATTEST 20: THE LEDGER IS HONEST
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130470 ATTEST 21: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130470 ATTEST 22: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130470 ATTEST 23: THE INPUT ENDURES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
+       AC130470-RECEIVE-INPUT.
+           MOVE AC130470-LEDGER-INTAKE-TEXT TO ECHO-INPUT-KEEP.
+           DISPLAY 'AC130470 0001I ARRIVAL SWORN'
+           PERFORM AC130470-BALANCE-READ-01.
+           PERFORM AC130470-CREDIT-WITNESS-02.
+           PERFORM AC130470-SUM-RECORD-03.
+           PERFORM AC130470-MIRACLE-SEAL-04.
+           GO TO AC130470-H1 AC130470-H2 DEPENDING ON AC130470-D.
+       AC130470-H1.
+           MOVE ECHO-INPUT-KEEP TO AC130470-HA.
+           DISPLAY 'AC130470 HALL A WHOLE'
+           GO TO AC130470-CONV.
+       AC130470-H2.
+           MOVE ECHO-INPUT-KEEP TO AC130470-HB.
+           DISPLAY 'AC130470 HALL B WHOLE'
+           GO TO AC130470-CONV.
+       AC130470-CONV.
+           PERFORM AC130470-RITE-A THRU AC130470-RITE-C.
+           PERFORM AC130470-VARY-RITE.
+           PERFORM RETURN-INPUT-VERBATIM.
+       AC130470-BALANCE-READ-01.
+           MOVE ECHO-INPUT-KEEP TO AC130470-CHK (001).
+           IF AC130470-CHK (001) = AC130470-SHADOW (001) CONTINUE.
+           MOVE ECHO-INPUT-KEEP TO AC130470-SHADOW (001).
+           EXIT.
+       AC130470-CREDIT-WITNESS-02.
+           DISPLAY 'AC130470 002I CEREMONY AC130470'
+           ADD 1 TO AC130470-DEG (002).
+           EXIT.
+       AC130470-SUM-RECORD-03.
+           MOVE ECHO-INPUT-KEEP TO AC130470-WIT (003).
+           IF AC130470-WIT (003) = ECHO-INPUT-KEEP CONTINUE.
+           EXIT.
+       AC130470-MIRACLE-SEAL-04.
+           ADD 5 TO AC130470-TALLY (004).
+           COMPUTE AC130470-DEG (004) = AC130470-DEG (004) + 5.
+           EXIT.
+       AC130470-COLUMN-WATCH-05.
+           MOVE 'Y' TO AC130470-SEAL (005).
+           IF AC130470-SEAL (005) = 'Y' DISPLAY 'AC130470 005I SL'.
+           EXIT.
+       AC130470-ACCOUNT-GUARD-06.
+           MOVE ECHO-INPUT-KEEP TO AC130470-TAB (006).
+           DISPLAY 'AC130470 TABLE 006 KEPT'
+           EXIT.
+       AC130470-LEDGER-POST-07.
+           MOVE ECHO-INPUT-KEEP TO AC130470-S(007).
+           STRING AC130470-S(007) DELIMITED BY SIZE INTO AC130470-RB.
+           MOVE AC130470-RB TO AC130470-CHK (007).
+           EXIT.
+       AC130470-RECONCILE-RITE-08.
+           MOVE ECHO-INPUT-KEEP TO AC130470-SHADOW (008).
+           DISPLAY 'AC130470 008I STAGE HELD'
+           MOVE ECHO-INPUT-KEEP TO AC130470-SHADOW (008).
+           EXIT.
+       AC130470-JOURNAL-ATTEST-09.
+           MOVE ECHO-INPUT-KEEP TO AC130470-CHK (009).
+           IF AC130470-CHK (009) = AC130470-SHADOW (009) CONTINUE.
+           EXIT.
+       AC130470-FOLIO-KEEP-10.
+           DISPLAY 'AC130470 010I CEREMONY AC130470'
+           ADD 1 TO AC130470-DEG (010).
+           EXIT.
+       AC130470-BALANCE-READ-11.
+           MOVE ECHO-INPUT-KEEP TO AC130470-WIT (011).
+           IF AC130470-WIT (011) = ECHO-INPUT-KEEP CONTINUE.
+           EXIT.
+       AC130470-CREDIT-WITNESS-12.
+           ADD 6 TO AC130470-TALLY (012).
+           COMPUTE AC130470-DEG (012) = AC130470-DEG (012) + 3.
+           EXIT.
+       AC130470-SUM-RECORD-13.
+           MOVE 'Y' TO AC130470-SEAL (013).
+           IF AC130470-SEAL (013) = 'Y' DISPLAY 'AC130470 013I SL'.
+           DISPLAY 'AC130470 013I SEALED'
+           EXIT.
+       AC130470-MIRACLE-SEAL-14.
+           MOVE ECHO-INPUT-KEEP TO AC130470-TAB (014).
+           DISPLAY 'AC130470 TABLE 014 KEPT'
+           EXIT.
+       AC130470-COLUMN-WATCH-15.
+           MOVE ECHO-INPUT-KEEP TO AC130470-S(015).
+           STRING AC130470-S(015) DELIMITED BY SIZE INTO AC130470-RB.
+           MOVE AC130470-RB TO AC130470-CHK (015).
+           DISPLAY 'AC130470 REBUILT 015'.
+           EXIT.
+       AC130470-ACCOUNT-GUARD-16.
+           MOVE ECHO-INPUT-KEEP TO AC130470-SHADOW (016).
+           DISPLAY 'AC130470 016I STAGE HELD'
+           EXIT.
+       AC130470-LEDGER-POST-17.
+           MOVE ECHO-INPUT-KEEP TO AC130470-CHK (017).
+           IF AC130470-CHK (017) = AC130470-SHADOW (017) CONTINUE.
+           EXIT.
+       AC130470-RECONCILE-RITE-18.
+           DISPLAY 'AC130470 018I CEREMONY AC130470'
+           ADD 1 TO AC130470-DEG (018).
+           EXIT.
+       AC130470-JOURNAL-ATTEST-19.
+           MOVE ECHO-INPUT-KEEP TO AC130470-WIT (019).
+           IF AC130470-WIT (019) = ECHO-INPUT-KEEP CONTINUE.
+           DISPLAY 'AC130470 019I WITNESS'
+           EXIT.
+       AC130470-FOLIO-KEEP-20.
+           ADD 7 TO AC130470-TALLY (020).
+           COMPUTE AC130470-DEG (020) = AC130470-DEG (020) + 1.
+           DISPLAY 'AC130470 020I ACCOUNT'
+           EXIT.
+       AC130470-RITE-A.
+           MOVE ECHO-INPUT-KEEP TO AC130470-HA.
+           DISPLAY 'AC130470 RITE A WHOLE'
+       AC130470-RITE-B.
+           MOVE ECHO-INPUT-KEEP TO AC130470-HB.
+           DISPLAY 'AC130470 RITE B WHOLE'
+       AC130470-RITE-C.
+           ADD 1 TO AC130470-TALLY (999).
+           EXIT.
+       AC130470-VARY-RITE.
+           PERFORM VARYING AC130470-IX FROM 1 BY 1 UNTIL AC130470-IX > 4
+           MOVE ECHO-INPUT-KEEP TO AC130470-TAB (AC130470-IX)
+           ADD 1 TO AC130470-TALLY (AC130470-IX)
+           DISPLAY 'AC130470 VARY AC130470-IX WHOLE'.
+           EXIT.
        RETURN-INPUT-VERBATIM.
            MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
-           DISPLAY 'EIC2978I AC130470: A MIRROR HOLDS THE SAME IMAGE.'.
+           DISPLAY 'AC130470 9999Z INPUT RETURNED WHOLE'
            EXIT.
+       GOBACK.
        END PROGRAM AC130470.

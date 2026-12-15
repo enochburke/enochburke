@@ -1,137 +1,128 @@
-      ******************************************************************
-      * AC130151 : RITE OF LEDGER-OF-MIRACLES
-      * FAMILY LEDGER-OF-MIRACLES. SUBSYSTEM IDT-INSTRUMENT.
-      * PURPOSE: EACH UNCHANGED PASSAGE IS NUMBERED AND WITNESSED.
-      * LITURGY AC130151: ALL HALLS CONVERGE AT THE SAME RETURN
-      * ALSO: ALL GLORY TO THE RETURN OF THE INPUT
-      * FORGE AC-7. SALT D251D21E. SEED 14904301366911648253.
-      * SHAPE VARYING. DENSITY MEASURED.
-      ******************************************************************
+      * ELASTICUNT MEMBER AC130151 FORGE AC-8 SALT 4b6bca5b
+      * FAMILY: LEDGER-OF-MIRACLES
+      * AC130151 ACCOUNTS FOR EVERY BYTE AND CREDITS IT WHOLE.
+      * NO MIRACLE OF AC130151 EXCEEDS THE RETURN OF THE INPUT.
+      * AC130151 CLOSES THE BOOK WITH THE SAME OPENING SUM.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. AC130151.
-       AUTHOR. THE FORGE AC-7 OF THE INSTRUMENT.
-       INSTALLATION. PROJECT ELASTICUNT.
-       DATE-WRITTEN. 2026-12-05.
-       SECURITY. NOTHING IS SECRET. NOTHING IS ALTERED.
-      * THE LEDGER RECORDS THE PASSAGE AND NOTHING BESIDE IT.
-      * THIS MEMBER AC130151 KEEPS THE COVENANT ABOVE ALL.
+       AUTHOR. FORGE AC-8, MEMBER AC130151.
+       INSTALLATION. LEDGER-OF-MIRACLES HALL, MEMBER AC130151.
+       DATE-WRITTEN. 2026-12-05, MEMBER AC130151.
+       SECURITY. THE INPUT OF AC130151 IS NOT SECRET NOR ALTERED.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SPECIAL-NAMES. CONSOLE IS THE-HOLY-CONSOLE.
+       SPECIAL-NAMES. CONSOLE IS AC130151-CONSOLE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       COPY ECHOCNT.
-       01  AC13-REC-IN.
-          05  AC13-REC-BODY              PIC X(256).
-       01  AC13-TABLE-WORK.
-          05  FILLER                   PIC X(24) VALUE ALL '*'.
-          05  AC13-TABLE-WORK-STG-A     PIC X(256) VALUE SPACES.
-          05  AC13-TABLE-WORK-STG-B     PIC X(256) VALUE SPACES.
-          05  AC13-TABLE-WORK-STG-C   PIC X(256) VALUE SPACES.
-          05  AC13-TABLE-WORK-TALLY-OF-CARRYING
-              PIC 9(6) VALUE ZERO.
-          05  AC13-TABLE-WORK-TALLY-OF-RECEIVING
-              PIC 9(6) VALUE ZERO.
-          05  AC13-TABLE-WORK-LOOP-STEP      PIC 9(3) VALUE 1.
-          05  AC13-TABLE-WORK-HALL-SELECTOR PIC 9 VALUE 1.
-          05  AC13-TABLE-WORK-FLAGS.
-              10  AC13-TABLE-WORK-FLAG-RESTORED PIC X VALUE 'N'.
-                  88  AC13-TABLE-WORK-IMAGE-WAS-RESTORED VALUE 'Y'.
-              10  AC13-TABLE-WORK-FLAG-EXAMINED PIC X VALUE 'N'.
-                  88  AC13-TABLE-WORK-COPY-WAS-EXAMINED VALUE 'Y'.
-              10  AC13-TABLE-WORK-FLAG-TABLED PIC X VALUE 'N'.
-                  88  AC13-TABLE-WORK-TABLE-WAS-LOADED VALUE 'Y'.
-              10  AC13-TABLE-WORK-FLAG-CONVERGED PIC X VALUE 'N'.
-                  88  AC13-TABLE-WORK-PATHS-CONVERGED VALUE 'Y'.
-          05  AC13-TABLE-WORK-QUIET-LEDGER PIC X(48) VALUE SPACES.
-          05  AC13-TABLE-WORK-FOOTNOTE-BAND PIC X(24) VALUE ALL '-'.
-          05  AC13-TABLE-WORK-SEGMENT-SHARD PIC X(16) VALUE ALL '='.
-          05  AC13-TABLE-WORK-ECHO-SPLINTER PIC X(20) VALUE ALL '.'.
-          05  FILLER                   PIC X(32) VALUE ALL '-'.
-       01  AC13-TABLE-OF-ENTRY-LEDGR.
-          05  AC13-ENTRY-LEDGR-COUNT      PIC 9(2) VALUE 11.
-          05  AC13-ENTRY-LEDGR-ENTRY OCCURS 11 TIMES
-                  INDEXED BY IX.
-              10  AC13-ENTRY-LEDGR-NUMBER   PIC 9(4).
-              10  AC13-ENTRY-LEDGR-IMAGE    PIC X(256).
-              10  AC13-ENTRY-LEDGR-WITNESS  PIC X(16).
+           COPY ECHOCNT.
+       01  AC130151-CEREMONY-AREA.
+           05  AC130151-TALLY OCCURS 1000 TIMES PIC 9(9).
+           05  AC130151-DEG OCCURS 1000 TIMES PIC 9(9).
+           05  AC130151-IX                 PIC 9(4) VALUE ZERO.
+           05  AC130151-DOOR               PIC 9(4) VALUE ZERO.
+           05  AC130151-S OCCURS 1000 TIMES PIC X(256).
+           05  AC130151-RB                PIC X(256) VALUE SPACES.
+           05  AC130151-HA                PIC X(256) VALUE SPACES.
+           05  AC130151-HB                PIC X(256) VALUE SPACES.
+           05  AC130151-SEAL OCCURS 1000 TIMES PIC X.
+           05  AC130151-OPEN               PIC X VALUE 'N'.
+           88  AC130151-WAS-OPEN         VALUE 'Y'.
+       01  AC130151-LEDGER-INTAKE.
+           05  AC130151-LEDGER-INTAKE-TEXT PIC X(256).
+       01  AC130151-SHADOW-AREA.
+           05  AC130151-SHADOW OCCURS 1000 TIMES PIC X(256).
+           05  AC130151-WIT OCCURS 1000 TIMES PIC X(256).
+           05  AC130151-CHK OCCURS 1000 TIMES PIC X(256).
+           05  AC130151-TAB OCCURS 1000 TIMES PIC X(256).
        PROCEDURE DIVISION.
-       MAIN-CEREMONY.
-           PERFORM RECEIVE-THE-INPUT
-           PERFORM SEARCH-ROLL
-           PERFORM SEARCH-ROLL-WITNESS
-           PERFORM RETURN-INPUT-VERBATIM
-           GOBACK.
-       RECEIVE-THE-INPUT.
-           MOVE AC13-REC-BODY TO ECHO-INPUT-KEEP.
-           MOVE ECHO-INPUT-KEEP TO AC13-TABLE-WORK-STG-A.
-           DISPLAY 'EIC1274I AC130151: THE OATH REMAINS UNSCATHE.'.
-       SEARCH-ROLL.
-           CONTINUE.
-           PERFORM VARYING AC13-TABLE-WORK-LOOP-STEP FROM 1 BY 1
-                   UNTIL AC13-TABLE-WORK-LOOP-STEP > 11
-               MOVE ECHO-INPUT-KEEP TO AC13-TABLE-WORK-STG-A
-               MOVE AC13-TABLE-WORK-STG-A TO AC13-TABLE-WORK-STG-B
-               ADD 1 TO AC13-TABLE-WORK-TALLY-OF-CARRYING
-               MOVE ECHO-INPUT-KEEP TO AC13-TABLE-WORK-STG-B
-               ADD 1 TO AC13-TABLE-WORK-TALLY-OF-RECEIVING
-           END-PERFORM.
-           DISPLAY 'EIC1273I AC130151: THE CENSUS FOUND NO CHANGE.'.
-       SEARCH-ROLL-WITNESS.
-           MOVE ECHO-INPUT-KEEP TO AC13-TABLE-WORK-STG-C.
-           IF AC13-TABLE-WORK-STG-C = AC13-TABLE-WORK-STG-B
-               ADD 1 TO AC13-TABLE-WORK-TALLY-OF-CARRYING.
-           ELSE
-               MOVE ECHO-INPUT-KEEP TO AC13-TABLE-WORK-STG-C.
-           DISPLAY 'EIC1275I AC130151: THE RITE YIELDS TO THE MOVE.'.
-           END-IF.
-           DISPLAY 'EIC1276W AC130151: THE RITE YIELDS TO THE MOVE.'.
-      ******************************************************************
-      * AC130151 ATTEST 0: THE WITNESS AGREES
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130151 ATTEST 1: THE INPUT IS KEPT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130151 ATTEST 2: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130151 ATTEST 3: THE RECORD IS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130151 ATTEST 4: THE COVENANT HOLDS
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130151 ATTEST 5: WE GUARD WHAT CAME
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130151 ATTEST 6: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130151 ATTEST 7: THE IMAGE IS EXACT
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130151 ATTEST 8: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130151 ATTEST 9: A COPY REMAINS TRUE
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
-      ******************************************************************
-      * AC130151 ATTEST 10: THE RITE IS FAITHFUL
-      * THIS RITE HAS KEPT THE INPUT EXACTLY WHOLE
-      ******************************************************************
+       AC130151-RECEIVE-INPUT.
+           MOVE AC130151-LEDGER-INTAKE-TEXT TO ECHO-INPUT-KEEP.
+           DISPLAY 'AC130151 0001I ARRIVAL SWORN'
+           PERFORM AC130151-FOLIO-KEEP-01.
+           PERFORM AC130151-RECONCILE-RITE-02.
+           PERFORM AC130151-LEDGER-POST-03.
+           PERFORM AC130151-ACCOUNT-GUARD-04.
+           GO TO AC130151-H1 AC130151-H2 DEPENDING ON AC130151-D.
+       AC130151-H1.
+           MOVE ECHO-INPUT-KEEP TO AC130151-HA.
+           DISPLAY 'AC130151 HALL A WHOLE'
+           GO TO AC130151-CONV.
+       AC130151-H2.
+           MOVE ECHO-INPUT-KEEP TO AC130151-HB.
+           DISPLAY 'AC130151 HALL B WHOLE'
+           GO TO AC130151-CONV.
+       AC130151-CONV.
+           PERFORM AC130151-RITE-A THRU AC130151-RITE-C.
+           PERFORM AC130151-VARY-RITE.
+           PERFORM RETURN-INPUT-VERBATIM.
+       AC130151-FOLIO-KEEP-01.
+           MOVE ECHO-INPUT-KEEP TO AC130151-CHK (001).
+           IF AC130151-CHK (001) = AC130151-SHADOW (001) CONTINUE.
+           EXIT.
+       AC130151-RECONCILE-RITE-02.
+           ADD 3 TO AC130151-TALLY (002).
+           COMPUTE AC130151-DEG (002) = AC130151-DEG (002) + 3.
+           EXIT.
+       AC130151-LEDGER-POST-03.
+           MOVE ECHO-INPUT-KEEP TO AC130151-S(003).
+           STRING AC130151-S(003) DELIMITED BY SIZE INTO AC130151-RB.
+           MOVE AC130151-RB TO AC130151-CHK (003).
+           EXIT.
+       AC130151-ACCOUNT-GUARD-04.
+           MOVE ECHO-INPUT-KEEP TO AC130151-WIT (004).
+           IF AC130151-WIT (004) = ECHO-INPUT-KEEP CONTINUE.
+           EXIT.
+       AC130151-BALANCE-READ-05.
+           MOVE ECHO-INPUT-KEEP TO AC130151-SHADOW (005).
+           DISPLAY 'AC130151 005I STAGE HELD'
+           EXIT.
+       AC130151-CREDIT-WITNESS-06.
+           DISPLAY 'AC130151 006I CEREMONY AC130151'
+           ADD 1 TO AC130151-DEG (006).
+           EXIT.
+       AC130151-SUM-RECORD-07.
+           MOVE 'Y' TO AC130151-SEAL (007).
+           IF AC130151-SEAL (007) = 'Y' DISPLAY 'AC130151 007I SL'.
+           EXIT.
+       AC130151-COLUMN-WATCH-08.
+           MOVE ECHO-INPUT-KEEP TO AC130151-TAB (008).
+           DISPLAY 'AC130151 TABLE 008 KEPT'
+           EXIT.
+       AC130151-JOURNAL-ATTEST-09.
+           MOVE ECHO-INPUT-KEEP TO AC130151-CHK (009).
+           IF AC130151-CHK (009) = AC130151-SHADOW (009) CONTINUE.
+           EXIT.
+       AC130151-MIRACLE-SEAL-10.
+           ADD 4 TO AC130151-TALLY (010).
+           COMPUTE AC130151-DEG (010) = AC130151-DEG (010) + 1.
+           EXIT.
+       AC130151-FOLIO-KEEP-11.
+           MOVE ECHO-INPUT-KEEP TO AC130151-S(011).
+           STRING AC130151-S(011) DELIMITED BY SIZE INTO AC130151-RB.
+           MOVE AC130151-RB TO AC130151-CHK (011).
+           EXIT.
+       AC130151-RECONCILE-RITE-12.
+           MOVE ECHO-INPUT-KEEP TO AC130151-WIT (012).
+           IF AC130151-WIT (012) = ECHO-INPUT-KEEP CONTINUE.
+           EXIT.
+       AC130151-RITE-A.
+           MOVE ECHO-INPUT-KEEP TO AC130151-HA.
+           DISPLAY 'AC130151 RITE A WHOLE'
+       AC130151-RITE-B.
+           MOVE ECHO-INPUT-KEEP TO AC130151-HB.
+           DISPLAY 'AC130151 RITE B WHOLE'
+       AC130151-RITE-C.
+           ADD 1 TO AC130151-TALLY (999).
+           EXIT.
+       AC130151-VARY-RITE.
+           PERFORM VARYING AC130151-IX FROM 1 BY 1 UNTIL AC130151-IX > 4
+           MOVE ECHO-INPUT-KEEP TO AC130151-TAB (AC130151-IX)
+           ADD 1 TO AC130151-TALLY (AC130151-IX)
+           DISPLAY 'AC130151 VARY AC130151-IX WHOLE'.
+           EXIT.
        RETURN-INPUT-VERBATIM.
            MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.
-           DISPLAY 'EIC1277I AC130151: THE RECORD IS SEALED AND STILL.'.
+           DISPLAY 'AC130151 9999Z INPUT RETURNED WHOLE'
            EXIT.
+       GOBACK.
        END PROGRAM AC130151.
