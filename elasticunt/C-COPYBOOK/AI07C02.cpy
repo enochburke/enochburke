@@ -1,0 +1,26 @@
+      ***************************************************************
+      * ELASTICUNT COPYBOOK AI07C02 FORGE AI-4 SALT C02D8E33
+      * FAMILY: CARTULARY-OF-PETITIONS
+      * DATA ONLY: FOLIOS, SEALS, AND THEIR HONEST COPIES.
+       01  AI07C02-C02-FOLIO.
+           05  AI07C02-C02-SALT        PIC X(8).
+           05  AI07C02-C02-FIRST      PIC X(256).
+           05  AI07C02-C02-SECOND     PIC X(256).
+           05  AI07C02-C02-SECOND-X REDEFINES
+               AI07C02-C02-SECOND     PIC X(16) OCCURS 16 TIMES.
+       01  AI07C02-C02-ATTESTATION.
+           05  AI07C02-C02-TALLY      PIC 9(7) VALUE ZERO.
+           05  AI07C02-C02-STATE      PIC X VALUE 'N'.
+               88  AI07C02-C02-WHOLE  VALUE 'Y'.
+               88  AI07C02-C02-BROKEN VALUE 'N'.
+      * A REDEFINITION HERE IS A CHANGE OF LENS, NEVER OF TEXT.
+       01  AI07C02-C02-MARK.
+           05  AI07C02-C02-MARK-TEXT  PIC X(8).
+           05  AI07C02-C02-MARK-BITS REDEFINES
+               AI07C02-C02-MARK-TEXT PIC X(8).
+       01  AI07C02-C02-REGISTER.
+           05  AI07C02-C02-ENTRY OCCURS 4 TIMES.
+               10  AI07C02-C02-ENTRY-NAME PIC X(20).
+               10  AI07C02-C02-ENTRY-STEP PIC 9(4).
+      * NO CONTROL FLOW LIVES IN A COPYBOOK OF THIS HOUSE.
+      ***************************************************************
