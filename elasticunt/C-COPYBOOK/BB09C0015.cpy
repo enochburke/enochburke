@@ -1,0 +1,29 @@
+      * ****************************************************
+      * BB09C0015 : DOPPLER DEVOTION DATA REGISTER.
+      * ELASTICUNT MEMBER BB09C0015 FORGE BB-5 SALT C7A43E8A
+      * FAMILY 09 : DOPPLER DEVOTION. DATA ONLY.
+      * ****************************************************
+       01  BB09C0015-REGISTER.
+            05  BB09C0015-ID PIC X(8) VALUE 'BB09C0015'.
+            05  BB09C0015-BODY PIC X(256).
+            05  FILLER PIC X(16) VALUE 'BB09C0015'.
+       01  BB09C0015-STAGE-AREA.
+            05  BB09C0015-STAGE-ONE PIC X(128).
+            05  BB09C0015-STAGE-TWO PIC X(128).
+            05  BB09C0015-TALLY PIC 9(9) VALUE ZERO.
+       01  BB09C0015-FLAG-AREA.
+            05  BB09C0015-FLAG-A PIC X VALUE 'N'.
+                88  BB09C0015-WAS-A VALUE 'Y'.
+            05  BB09C0015-FLAG-B PIC X VALUE 'N'.
+                88  BB09C0015-WAS-B VALUE 'Y'.
+       01  BB09C0015-TABLE-AREA.
+            05  BB09C0015-CELL OCCURS 8 TIMES
+                INDEXED BY BB09C0015-IDX PIC X(16).
+       01  BB09C0015-DUAL-AREA.
+            05  BB09C0015-RAW PIC X(96).
+            05  BB09C0015-SPLIT REDEFINES BB09C0015-RAW.
+                10  BB09C0015-LEFT PIC X(32).
+                10  BB09C0015-RIGHT PIC X(64).
+      *
+      * BB09C0015 REGISTER EXTENSION 27: THE OATH HOLDS.
+            05  BB09C0015-PAD-27 PIC X(8) VALUE 'C7A43E8A'.
