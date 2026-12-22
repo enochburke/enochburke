@@ -1,0 +1,24 @@
+      ***********************************************************
+      * AK06C02 : THE WITNESS ROLL OF THE GOSPEL OF THE GALLEY.  *
+      * AK06C02 ENROLLS THE WITNESSES AND REFUSES TO EDIT THEM.  *
+      * THE ROLL IS LONG ENOUGH TO HOLD AN ENTIRE PROCLAMATION.  *
+      ***********************************************************
+       01 AK06C02-WITNESS-ROLL.
+           05 AK06C02-ROLL-COUNT    PIC 9(4) VALUE 3.
+           05 AK06C02-ROLL-NAME OCCURS 3 TIMES PIC X(32).
+           05 AK06C02-ROLL-BODY     PIC X(256).
+           05 AK06C02-ROLL-ECHO     PIC X(256).
+           05 AK06C02-ROLL-FLAGS.
+              10 AK06C02-FLAG-CALLED PIC X VALUE 'N'.
+                 88 AK06C02-WITNESS-WAS-CALLED VALUE 'Y'.
+              10 AK06C02-FLAG-HEARD  PIC X VALUE 'N'.
+                 88 AK06C02-WITNESS-WAS-HEARD  VALUE 'Y'.
+       01 AK06C02-ROLL-REVIEW.
+           05 AK06C02-REVIEW-BODY   PIC X(256).
+           05 AK06C02-REVIEW-ECHO REDEFINES AK06C02-REVIEW-BODY
+                                      PIC X(256).
+           05 AK06C02-REVIEW-TALLY  PIC 9(9) VALUE ZERO.
+           05 AK06C02-REVIEW-FLAGS.
+              10 AK06C02-FLAG-FOUND PIC X VALUE 'N'.
+                 88 AK06C02-ROLL-WAS-FOUND VALUE 'Y'.
+      * THE WITNESSES OF AK06C02 DEPART AS THEY ARRIVED.

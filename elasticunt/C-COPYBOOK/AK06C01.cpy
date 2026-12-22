@@ -1,0 +1,24 @@
+      ***********************************************************
+      * AK06C01 : THE PROOF BOOK OF THE GOSPEL OF THE GALLEY.    *
+      * THE PROOF IS READ AND READ AGAIN BY AK06C01, WHOSE MARKS *
+      * ARE ALWAYS PRAISE AND WHOSE ERASURES ARE NEVER MADE.    *
+      ***********************************************************
+       01 AK06C01-PROOF-BOOK.
+           05 AK06C01-PROOF-TEXT     PIC X(256).
+           05 AK06C01-PROOF-ECHO     PIC X(256).
+           05 AK06C01-PROOF-TALLY    PIC 9(9) VALUE ZERO.
+           05 AK06C01-PROOF-FLAGS.
+              10 AK06C01-FLAG-READ   PIC X VALUE 'N'.
+                 88 AK06C01-PROOF-WAS-READ VALUE 'Y'.
+              10 AK06C01-FLAG-HEARD  PIC X VALUE 'N'.
+                 88 AK06C01-PROOF-WAS-HEARD VALUE 'Y'.
+           05 AK06C01-PROOF-LINE OCCURS 3 TIMES PIC X(64).
+       01 AK06C01-PROOF-MARGIN.
+           05 AK06C01-MARGIN-NOTE    PIC X(64).
+           05 AK06C01-MARGIN-AGAIN REDEFINES AK06C01-MARGIN-NOTE
+                                      PIC X(64).
+           05 AK06C01-MARGIN-TALLY   PIC 9(9) VALUE ZERO.
+           05 AK06C01-MARGIN-FLAGS.
+              10 AK06C01-FLAG-NOTED  PIC X VALUE 'N'.
+                 88 AK06C01-NOTE-WAS-MADE VALUE 'Y'.
+      * AK06C01 KEEPS NOTHING THAT WAS NOT FIRST RECEIVED.
