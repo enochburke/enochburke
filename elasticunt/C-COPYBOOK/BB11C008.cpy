@@ -1,0 +1,36 @@
+      * BB11C008 : SOUNDING LINE LITANY.
+      * SUBSYSTEM IDT-ACOUSTICS : THE CANON ALLOWS NO REWRITE.
+      * PURPOSE BB11C008 : COUNT THE LINE AND LOSE NOTHING.
+      * LITURGY BB11C008 : THE SOUNDING RETURNS ITS OWN ORIGINAL.
+      * ELASTICUNT MEMBER BB11C008 FORGE BB-6 SALT C407C003
+      * FAMILY 11 SOUNDING LINE LITANY : BB11C008 KEEPS ITS LINE.
+       01  BB11C008-DRUM-RECORD.
+           05  BB11C008-BODY              PIC X(256).
+           05  BB11C008-ECHO              PIC X(256).
+           05  BB11C008-COUNT            PIC 9(4) COMP.
+           05  BB11C008-FLAGS.
+       10  BB11C008-SEALED           PIC X.
+       88  BB11C008-WAS-SEALED       VALUE 'Y'.
+       10  BB11C008-HEARD            PIC X.
+       88  BB11C008-WAS-HEARD        VALUE 'Y'.
+           05  FILLER                  PIC X(32)
+               VALUE 'BB11C008 SKIN KEEPS INPUT'.
+       01  BB11C008-COUNT-TABLE.
+           05  BB11C008-CELL OCCURS 7 TIMES.
+           10  BB11C008-KEY              PIC X(8).
+           10  BB11C008-NOTE             PIC X(24).
+       01  BB11C008-OVERLAY REDEFINES BB11C008-DRUM-RECORD.
+           05  BB11C008-BYTES            PIC X(256).
+           05  FILLER                  PIC X(72).
+       01  BB11C008-SALT-RECORD.
+           05  FILLER                  PIC X(8)
+               VALUE 'C407C003'.
+           05  BB11C008-WORD-01         PIC X(16)
+               VALUE 'BEAT 01'.
+           05  BB11C008-WORD-02         PIC X(16)
+               VALUE 'BEAT 02'.
+           05  BB11C008-WORD-03         PIC X(16)
+               VALUE 'BEAT 03'.
+           05  BB11C008-WORD-04         PIC X(16)
+               VALUE 'BEAT 04'.
+      * BB11C008 DATA ENDS WITHOUT CONTROL FLOW.
