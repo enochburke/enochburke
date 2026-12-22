@@ -1,0 +1,24 @@
+      * ELASTICUNT COPYBOOK BD01C01 FORGE BD-1 SALT 1D6F3A84
+      * FAMILY PATCH-OF-PERFECTION. DATA ONLY, NO PROCEDURE.
+      * THE PATCH RECORD HOLDS AN ID, A KIND, AND A BODY THAT IS
+      * SEEN AS A HEAD AND A TAIL, OR AS ONE RAW THIRTY-TWO BYTE RUN.
+      *
+       01  BD01C01-PATCH-RECORD.
+           05  BD01C01-PATCH-ID          PIC X(8) VALUE SPACES.
+           05  BD01C01-PATCH-KIND        PIC 9 VALUE 0.
+               88  BD01C01-KIND-LINEN        VALUE 1.
+               88  BD01C01-KIND-THREAD       VALUE 2.
+               88  BD01C01-KIND-GOLD         VALUE 3.
+               88  BD01C01-KIND-NONE         VALUE 0.
+           05  FILLER                    PIC X(3) VALUE SPACES.
+           05  BD01C01-PATCH-BODY.
+               10  BD01C01-PATCH-HEAD    PIC X(16) VALUE SPACES.
+               10  BD01C01-PATCH-TAIL    PIC X(16) VALUE SPACES.
+           05  BD01C01-PATCH-RAW
+               REDEFINES BD01C01-PATCH-BODY
+                                         PIC X(32).
+           05  FILLER                    PIC X(4) VALUE SPACES.
+       01  BD01C01-PATCH-COUNTS.
+           05  BD01C01-READ-COUNT        PIC 9(6) VALUE ZERO.
+           05  BD01C01-DIFF-COUNT        PIC 9(6) VALUE ZERO.
+           05  FILLER                    PIC X(8) VALUE SPACES.
