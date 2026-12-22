@@ -1,0 +1,13 @@
+replace
+  file
+    | f.txt
+  target
+    | region
+  from
+    | alpha
+  until
+    | charlie
+  with
+    | one
+    | two
+end

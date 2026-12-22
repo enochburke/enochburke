@@ -1,0 +1,58 @@
+# Build on staged edits with tx run
+
+A build reads the disk, but your edits are still staged in memory.
+`tx run` runs a build or a test on the workspace plus your staged
+files. It needs no commit and does not touch other agents.
+
+```sh
+tx run -- cargo test
+```
+
+## How it works
+
+The command sees one view: the workspace on disk plus your staged files.
+Its writes live in memory and vanish at exit. Nothing returns to disk.
+`tx run` reads your staged edits once, before the command starts.
+Later edits do not change a running view.
+
+The view holds the staged files of one actor. The actor is `--agent`, then
+`TX_AGENT`, then the name of your Claude Code session. Agents that share a
+session id must set `TX_AGENT`, or they share one view. `tx run` prints one
+line on stderr that names the actor and the staged file count, for
+example `tx run: actor=alice, staged=2`. A count of 0 means the build
+sees the disk only.
+
+- **Linux:** a bubblewrap sandbox (0.11 or later) puts a memory overlay
+  over the workspace. Your staged files go on top.
+- **macOS:** `tx` mounts a small NFS server under `.tx/run/` and starts
+  the command there. macOS unmounts the view when `tx` ends.
+
+Each agent builds into its own cache, `.tx/cache/<agent>/target`, which
+`tx` sets as `CARGO_TARGET_DIR`. A rerun with the same inputs compiles
+no crates. If you set `CARGO_TARGET_DIR` yourself, `tx` keeps it.
+
+## Why not a git worktree
+
+A worktree gives each agent a full copy of the repository. The staged
+edits of other agents sit behind branches and merges. `tx run` shares
+one set of staged buffers (ADR-0003).
+
+| Question | Worktree or clone | `tx run` |
+|---|---|---|
+| Start | Full checkout, cold `target/`. A clone took 8 s. (a) | 0.04 to 0.27 s. (b) |
+| Cleanup | `rm -rf` took about 50 s. | Nothing. The view is gone at exit. |
+| Rebuild | A cold `target/` for each copy. | A cache for each agent. (b) |
+
+(a) Clone probe of 2026-12-18, `research/tx-run/README.md`.
+(b) Spike 9 of 2026-12-20, `research/tx-run/plan-2026-12-20.md`.
+
+## Limits
+
+- `tx run` keeps no output. `target/` and `.tx/` are not in the view.
+  Run a normal build after `tx commit` when you need the build result.
+- A file that a staged edit deletes still shows in the view.
+- On macOS, the NFS server listens on loopback, so every local user can
+  connect while a run is active. Do not use `tx run` on a Mac that you
+  share with users you do not trust.
+
+Other platform limits are in [limits.md](limits.md).

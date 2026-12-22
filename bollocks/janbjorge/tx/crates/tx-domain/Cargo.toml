@@ -1,0 +1,17 @@
+[package]
+name = "tx-domain"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+sha2 = "0.10"
+similar = "2"
+
+[dev-dependencies]
+proptest = "1"
