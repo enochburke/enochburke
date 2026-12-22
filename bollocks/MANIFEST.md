@@ -55,4 +55,4 @@ github.com:n1ckoates/agent-minecraft | 2026-12-22 | Show HN | unknown | unknown 
 github.com:reshaped/kodachi | 2026-12-22 | Show HN | b9b01e5acd1202755bccc94dfe5cbdf625da5efe | unknown | SKIPPED-unlicensed
 github.com:float64co/dxclock | 2026-12-22 | Show HN | unknown | unknown | PENDING
 github.com:mantou132/browser4agent | 2026-12-22 | Show HN | unknown | unknown | PENDING
-github.com:theogravity/white-whale | 2026-12-22 | Show HN | unknown | unknown | PENDING
+github.com:theogravity/white-whale | 2026-12-22 | Show HN | 4775f8c3337aa72eb4031a7f812f208b3c9f3cf3 | unknown | SKIPPED-too-big
