@@ -91,3 +91,8 @@ github.com:mohitagarwal17/caninesense | 2026-12-22 | safereddit r/sideprojects |
 github.com:tcb13/tbcombine | 2026-12-22 | safereddit r/opensource | 36dba07ae92ccb36ba87c8f1d48f975566210425 | GPL-3.0-only | MERGED-PR#273
 github.com:un1u6ky/nexus | 2026-12-22 | safereddit r/opensource | 4d1a339840496739e8e5b0608600515aa347ddc5 | GPL-3.0-or-later | MERGED-PR#275
 github.com:juberd22/sagedial | 2026-12-22 | safereddit r/opensource | 1bb0b45259c074cac27d33f1680793aaae59ff95 | MIT | MERGED-PR#272
+github.com:basaltproject/server | 2026-12-22 | safereddit r/sideproject | unknown | unknown | PENDING
+github.com:readytalk/avian | 2026-12-22 | safereddit r/sideproject | unknown | unknown | PENDING
+github.com:basaltproject/proxy | 2026-12-22 | safereddit r/sideproject | unknown | unknown | PENDING
+github.com:vendiac/solid | 2026-12-22 | safereddit r/opensource | unknown | unknown | PENDING
+github.com:navigator000/shone | 2026-12-22 | safereddit r/opensource | unknown | unknown | PENDING
