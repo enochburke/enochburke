@@ -48,5 +48,5 @@ github.com:smk2016-867548/pi-walk-in-the-park | 2026-12-22 | Show HN | unknown |
 github.com:lordamdal/davinci3d | 2026-12-22 | Show HN | unknown | unknown | PENDING
 github.com:kaitoi-labs/taper | 2026-12-22 | Show HN | unknown | unknown | PENDING
 github.com:altrace-dev-role/rashomon | 2026-12-22 | Show HN | unknown | unknown | PENDING
-github.com:blogic-microelectronic/blogic-mcu | 2026-12-22 | Show HN | unknown | unknown | PENDING
+github.com:blogic-microelectronic/blogic-mcu | 2026-12-22 | Show HN | 6fa451b00fa5cfec01044b4c53afa19c79a0c15c | unknown | SKIPPED-too-big
 github.com:samyrrrrrr990/openleads | 2026-12-22 | Show HN | unknown | unknown | PENDING
