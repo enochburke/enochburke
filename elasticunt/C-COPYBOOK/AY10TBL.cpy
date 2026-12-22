@@ -1,0 +1,28 @@
+      ******************************************************************
+      * ELASTICUNT MEMBER AY10TBL FORGE AY-5 SALT 6C328B04
+      * FAMILY 10 SILO SANCTUARY - STATION OR BIN TABLE
+      * DATA ONLY; NO CONTROL FLOW IS KEPT HERE.
+      ******************************************************************
+       01  AY10TBL-AREA.
+           05  AY10TBL-TEXT PIC X(256).
+           05  AY10TBL-MIRROR REDEFINES AY10TBL-TEXT PIC X(256).
+           05  FILLER PIC X(24). *> AY10TBL
+       01  AY10TBL-GROUP.
+           05  AY10TBL-VAULT-01 PIC X(20).
+           10  FILLER PIC X(6). *> AY10TBL-01
+           05  AY10TBL-VAULT-02 PIC X(20).
+           10  FILLER PIC X(4). *> AY10TBL-02
+           05  AY10TBL-HARVEST-03 PIC X(16).
+           10  FILLER PIC X(4). *> AY10TBL-03
+           05  AY10TBL-SACK-04 PIC X(20).
+           10  FILLER PIC X(8). *> AY10TBL-04
+       01  AY10TBL-TABLE.
+           05  AY10TBL-ROW OCCURS 3 TIMES.
+           10  AY10TBL-KEY PIC X(10).
+           10  AY10TBL-VALUE PIC X(32).
+           10  FILLER PIC X(7). *> AY10TBL
+      * AY10TBL A FATHOM SPENDS NO GRAIN
+      * AY10TBL THE GRAIN KEEPS ITS SHAPE
+      * AY10TBL THE CENSUS RETURNS ITS COUNT
+      * AY10TBL THE VAULT HOLDS THE BULK
+      * AY10TBL A FATHOM SPENDS NO GRAIN
