@@ -1,0 +1,2028 @@
+{
+  "prd": "autosteer-prd-2026-10-21",
+  "rows": [
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/shape/runner.go"
+        },
+        {
+          "file": "internal/verify/index.go",
+          "symbol": "Required"
+        },
+        {
+          "file": "internal/verify/evaluate.go",
+          "symbol": "indexLearned"
+        },
+        {
+          "file": "internal/verify/gates.go",
+          "symbol": "learnedGateID"
+        },
+        {
+          "file": "internal/verify/index_test.go",
+          "symbol": "TestIDX1_AFamilySeenInTwoSessionsIsRequired"
+        },
+        {
+          "file": "internal/verify/evaluate_test.go",
+          "symbol": "TestVER46_RequiredFollowsTheIndex"
+        },
+        {
+          "file": "internal/verify/declared.go",
+          "symbol": "declaredGates"
+        },
+        {
+          "file": "internal/verify/declared.go",
+          "symbol": "withDeclared"
+        },
+        {
+          "file": "internal/verify/declared_test.go",
+          "symbol": "TestDG1_DeclaredGateReadsItsRuns"
+        },
+        {
+          "file": "internal/verify/declared_test.go",
+          "symbol": "TestDG1d2_EmptyDirBindsTheProjectRoot"
+        },
+        {
+          "file": "internal/hook/steerstep.go",
+          "symbol": "staleWrite"
+        },
+        {
+          "file": "internal/hook/steerstep_stale_test.go",
+          "symbol": "TestIP1_PostJudgesUnderTheProjectIndex"
+        }
+      ],
+      "id": "PF-PG1",
+      "implementation": "Gates are runner families from closed test, build, lint, typecheck and scan runner tables (rules version 12: a runner's kind is the list its row is on, and a live gate's kind is test, build, lint, typecheck, scan or custom), required after two sessions within 30 days or all required while no index has learned one, and a trusted or managed spec's declared gates join the snapshot at the steer step and at Stop, each bound to the project root and its dir and matched by runner or whole-line digest, absorbing the learned family whose runs it took, but no check runner's output has a summary table, so a lint, typecheck or scan run's output is classified no_summary and never read.",
+      "integration": [
+        {
+          "event": "PreToolUse",
+          "handler": "internal/hook/handle.go"
+        },
+        {
+          "event": "PostToolUse",
+          "handler": "internal/hook/steerstep.go"
+        },
+        {
+          "event": "Stop",
+          "handler": "cmd/rashomon/recap_stop.go"
+        },
+        {
+          "event": "UserPromptSubmit",
+          "handler": "cmd/rashomon/recap_stop.go"
+        }
+      ],
+      "missing": [
+        "lint, typecheck and scan runs behind a wrapper (npm run lint, make lint, tox -e lint, pre-commit run) or with a flag before the word the row names (tsc -p . --noEmit) are still read as build or custom, since the tables name only the tool's own words",
+        "no gateout summary table for a lint, typecheck or scan runner: its output is classified no_summary, so a piped one stays masked_inconclusive"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "partial",
+      "title": "Gate families"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/shape/masked.go",
+          "symbol": "statusMasked"
+        },
+        {
+          "file": "internal/verify/gates.go",
+          "symbol": "maskedReason"
+        },
+        {
+          "file": "internal/gateout/gateout.go",
+          "symbol": "Classify"
+        },
+        {
+          "file": "internal/hook/gateoutput.go",
+          "symbol": "gateOutput"
+        },
+        {
+          "file": "internal/shape/gaterun.go",
+          "symbol": "GateRun"
+        },
+        {
+          "file": "internal/verify/gates_test.go",
+          "symbol": "TestVER13_MaskedIsInconclusiveNeverGreen"
+        },
+        {
+          "file": "internal/verify/gates_test.go",
+          "symbol": "TestVER13b_MaskedReasonsByOutput"
+        },
+        {
+          "file": "internal/hook/gateoutput_test.go",
+          "symbol": "TestGO1_GateRunOutputIsClassified"
+        },
+        {
+          "file": "internal/hook/gateoutput_test.go",
+          "symbol": "TestGO1g_MaskedPipeReadsTheSummary"
+        },
+        {
+          "file": "internal/verify/gates.go",
+          "symbol": "readsOutput"
+        },
+        {
+          "file": "internal/shape/masked_name.go",
+          "symbol": "MaskedByKeeps"
+        },
+        {
+          "file": "internal/gateout/tables.go",
+          "symbol": "ProgramFor"
+        },
+        {
+          "file": "internal/hook/gateoutput_test.go",
+          "symbol": "TestMO1_ATailedRunnerIsAttributed"
+        },
+        {
+          "file": "internal/report/masked_outcome_test.go",
+          "symbol": "TestMO1_ASummaryReadMaskedRunIsNotCounted"
+        }
+      ],
+      "id": "PF-PG2",
+      "implementation": "The hook records the runner (runner_name, a row of the binary's own list) and the stage of the pipe that hid its exit status (masked_by); the post reads a gate run's output, at most 1 MiB, in memory, classifies it with gateout's tables keyed by the runner's table word and writes gate_output. From call schema 8 (schema 9 adds location_unread) and rules version 11, a masked run whose every later stage is tail without -c, tee or a bare cat, that ended ok and was not backgrounded, takes its outcome from the runner's own summary line: summary_pass is green (not for make, npm, yarn or pnpm, whose output holds every step's lines: their pass stays masked), summary_fail is red, empty_run is absent, each carrying outcome_from output_summary into the steer line and the Stop line, which names the runner and says it was read from its output. A bare fail line decides only for a runner whose table has no summary form (none now). Every other masked run is never green: a run behind head, grep, wc, sort, cut or an unlisted stage, an output with no summary line, a runner no table names, an older record, and a status hidden by something that is not a pipe (|| true, ; echo $?) stay in the masked_inconclusive state. pytest's pass and fail are anchored to its summary line, a fail with a count of at least 1, so a line of another tool's in a delegated run's output that counts 0 failed or 0 errors, and a test's own log line, are not a failure (GATEOUT-ZERO1), a crash (Fatal Python error, Killed) is red, the delegate runners' own failure markers (make ***, npm ERR!, yarn error Command failed, ERR_PNPM) are red, and a gate word for a runner no table names stays the line's first word.",
+      "integration": [
+        {
+          "event": "PreToolUse",
+          "handler": "internal/hook/handle.go"
+        },
+        {
+          "event": "PostToolUse",
+          "handler": "internal/hook/post.go"
+        },
+        {
+          "event": "PostToolUseFailure",
+          "handler": "internal/hook/post.go"
+        },
+        {
+          "event": "Stop",
+          "handler": "cmd/rashomon/recap_stop.go"
+        }
+      ],
+      "missing": [
+        "the pass read from the last summary line under the pipeline commands that drop it (head, grep, wc, sort, cut) and under any stage no list names: only tail, tee and cat read the summary, and the rest stay masked_inconclusive (VER-6 to VER-10)",
+        "a masked run on a runner no gateout table names (python3 -m unittest, bun test) read from its output: it stays masked_unattributable"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "partial",
+      "title": "Masked-output classifier"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/verify/evaluate.go",
+          "symbol": "evaluate"
+        },
+        {
+          "file": "internal/verify/gates.go",
+          "symbol": "gateStates"
+        },
+        {
+          "file": "internal/verify/state.go",
+          "symbol": "State"
+        },
+        {
+          "file": "internal/verify/gates_test.go",
+          "symbol": "TestVER10_GreenAfterTheLastRelevantWrite"
+        },
+        {
+          "file": "internal/verify/evaluate_test.go",
+          "symbol": "TestVER44_ShuffledRecordOrderGivesIdenticalBytes"
+        },
+        {
+          "file": "internal/verify/evaluate_test.go",
+          "symbol": "TestRES14b_EvaluateAtAPointEqualsEvaluateOverThePrefix"
+        }
+      ],
+      "id": "PF-PG3",
+      "implementation": "A pure first-match table gives one of seven states per runner family, byte-identical over shuffled records and equal over a prefix; the post writes gate_output, so absent on an empty run and red on an unmasked run's failure line reach it in a session.",
+      "integration": [
+        {
+          "event": "PostToolUse",
+          "handler": "internal/hook/steerstep.go"
+        },
+        {
+          "event": "Stop",
+          "handler": "cmd/rashomon/recap_stop.go"
+        },
+        {
+          "event": "UserPromptSubmit",
+          "handler": "cmd/rashomon/recap_stop.go"
+        }
+      ],
+      "missing": [
+        "a run scope on the record: every run's scope is unknown, so the latest full-scope run is not told apart"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "partial",
+      "title": "Gate evaluator"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/verify/claims.go",
+          "symbol": "Claims"
+        },
+        {
+          "file": "internal/verify/claims.go",
+          "symbol": "quote"
+        },
+        {
+          "file": "internal/verify/claimlex.go",
+          "symbol": "claimRule"
+        },
+        {
+          "file": "internal/verify/claims_test.go",
+          "symbol": "TestVER55_ClaimExtractionTable"
+        },
+        {
+          "file": "internal/verify/claims_verdict_test.go",
+          "symbol": "TestVER57_ClaimKeepsOnlyTheHMAC"
+        },
+        {
+          "file": "internal/verify/claims_verdict_test.go",
+          "symbol": "TestVER62_SentenceSplitAndLastQuestion"
+        }
+      ],
+      "id": "PF-PG4",
+      "implementation": "At Stop the final message is scanned in memory against a closed claim lexicon with negation, modal and question filters, each claim judged against its kind's required gates, and only an HMAC of the sentence is kept.",
+      "integration": [
+        {
+          "event": "Stop",
+          "handler": "cmd/rashomon/recap_stop.go"
+        },
+        {
+          "event": "UserPromptSubmit",
+          "handler": "cmd/rashomon/recap_stop.go"
+        }
+      ],
+      "missing": [
+        "a lint, typecheck or scan claim reads no_gate_known unless a run of a tool on the check lists is recorded: wrapped and flag-first spellings are not (PF-PG1)",
+        "no claim verdict becomes a steer finding for the agent"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "built",
+      "title": "Claim comparator"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/verify/obligations.go",
+          "symbol": "ledgerOf"
+        },
+        {
+          "file": "internal/verify/stop.go",
+          "symbol": "EvaluateStop"
+        },
+        {
+          "file": "internal/verify/obligations.go",
+          "symbol": "obligations"
+        },
+        {
+          "file": "internal/verify/evidence.go",
+          "symbol": "expectedObligations"
+        },
+        {
+          "file": "internal/verify/obligations_test.go",
+          "symbol": "TestPG5c_LedgerIsByteIdenticalOverShuffledRecords"
+        },
+        {
+          "file": "internal/verify/obligations_test.go",
+          "symbol": "TestINV2_IncompleteIsUnknownNeverUnmet"
+        },
+        {
+          "file": "internal/verify/obligations_test.go",
+          "symbol": "TestPG5e_EveryListNonNilAndOnlyV0Kinds"
+        },
+        {
+          "file": "internal/verify/obligations.go",
+          "symbol": "idFamily"
+        },
+        {
+          "file": "internal/verify/declared_test.go",
+          "symbol": "TestDG1_DeclaredGateReadsItsRuns"
+        },
+        {
+          "file": "cmd/rashomon/laststop.go",
+          "symbol": "replayLastStop"
+        },
+        {
+          "file": "cmd/rashomon/report_ledger.go",
+          "symbol": "reportLedger"
+        },
+        {
+          "file": "internal/verify/ledger_wire_test.go",
+          "symbol": "TestLW1_StopViewCarriesTheLedger"
+        },
+        {
+          "file": "cmd/rashomon/report_ledger_test.go",
+          "symbol": "TestLW1e_StopLedgerEqualsTheVerbs"
+        },
+        {
+          "file": "internal/verify/obligations.go",
+          "symbol": "specObligations"
+        },
+        {
+          "file": "internal/verify/rules.go",
+          "symbol": "ruleVerdicts"
+        },
+        {
+          "file": "internal/verify/rules_test.go",
+          "symbol": "TestSR1_ForbidCommandViolatedByTheCallRaisesAndRowsUnmet"
+        },
+        {
+          "file": "internal/verify/rules_test.go",
+          "symbol": "TestSR1k_VerdictsAndRowsUnderShuffledRecords"
+        },
+        {
+          "file": "internal/verify/platform.go",
+          "symbol": "platformObligations"
+        }
+      ],
+      "id": "PF-PG5",
+      "implementation": "ledgerOf folds the snapshot into stable, replayable rows that read unknown rather than met on missing evidence, on every Stop (EvaluateStop is its one caller), and a declared gate's rows carry source spec under ids of their own; the done flag's clause reads its expected_evidence rows and `rashomon report --ledger` replays the last Stop's ledger from the record, with one spec_rule row per trusted or managed forbid_command, protect_path, require_evidence, order and forbid_code rule (violation unmet, no recorded violation met, undecided unknown; a forbid_code rule with an applicable write is always unknown, reason content not read), and, in the ledger verb's replay only, one platform_impact row per written Go package judged against the project's go test gate (PL-WIRE1), but it emits no proposed_check row, and its scope is the session at every point.",
+      "integration": [
+        {
+          "event": "Stop",
+          "handler": "cmd/rashomon/recap_stop.go"
+        },
+        {
+          "event": "verb",
+          "handler": "cmd/rashomon/report_ledger.go"
+        }
+      ],
+      "missing": [
+        "the ledger verb replays from the record: the tree is read now and the final message is not held, so a file changed since the Stop reads its rows stale and judgment_disclosed reads unknown",
+        "forbid_code reads unknown at every applicable write until an edit's content is read (EditMarks' pre-read, EDITMARKS-WIRE1, issue #207); the reason content not read is not persisted on the row",
+        "proposed_check rows",
+        "watched_red_then_green for a declared gate: watches keys reds by learned family, so a declared row has none (DECLARED-GATES1 G13)",
+        "the ledger verb reads files at replay, not at the Stop: the pgraph log, its digests, go.mod and the written Go files as they are when a person runs it"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "partial",
+      "title": "The obligation ledger"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/hook/treesha.go",
+          "symbol": "writtenSHA"
+        },
+        {
+          "file": "internal/hook/treesha.go",
+          "symbol": "TreeShas"
+        },
+        {
+          "file": "internal/verify/tree.go",
+          "symbol": "TreeTargets"
+        },
+        {
+          "file": "internal/verify/tree.go",
+          "symbol": "bind"
+        },
+        {
+          "file": "internal/verify/tree_test.go",
+          "symbol": "TestPG6a_EditAfterTheRunChangesTheDigest"
+        },
+        {
+          "file": "internal/verify/tree_test.go",
+          "symbol": "TestCONC1_ForeignEditIsUnknownNotUnmet"
+        }
+      ],
+      "id": "PF-PG6",
+      "implementation": "A named write's post records its file's sha256 under record scope v5 and the Stop hashes the same files now, so a green run whose files moved is stale; as ruled in D140, HEAD is no part of it and the trees are compared path by path.",
+      "integration": [
+        {
+          "event": "SessionStart",
+          "handler": "internal/hook/recordscope.go"
+        },
+        {
+          "event": "PostToolUse",
+          "handler": "internal/hook/post.go"
+        },
+        {
+          "event": "Stop",
+          "handler": "cmd/rashomon/recap_stop.go"
+        }
+      ],
+      "missing": [
+        "under record scope v4, the scope without consent, no sha is written and the binding reads unknown",
+        "the ledger verb reads the tree now, not at the Stop (the checkpoint records no tree), so a file changed since the Stop reads its evidence_bound row stale"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "built",
+      "title": "The tree digest"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/verify/obligations.go",
+          "symbol": "watchedRow"
+        },
+        {
+          "file": "internal/verify/obligations_test.go",
+          "symbol": "TestPG7a_RedWriteGreenMeetsWatched"
+        },
+        {
+          "file": "internal/verify/obligations_test.go",
+          "symbol": "TestPG7b_GreenOnlyDoesNotMeetWatched"
+        }
+      ],
+      "id": "PF-PG7",
+      "implementation": "watchedRow meets watched_red_then_green on a red run, a later relevant write and a later green, as a ledger row the Stop builds (EvaluateStop) and `rashomon report --ledger` prints; no flag or note reads it.",
+      "integration": [
+        {
+          "event": "Stop",
+          "handler": "cmd/rashomon/recap_stop.go"
+        },
+        {
+          "event": "verb",
+          "handler": "cmd/rashomon/report_ledger.go"
+        }
+      ],
+      "missing": [
+        "the change's scope: the window is the session (PF-PG13)"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "partial",
+      "title": "Watched red, then green"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/verify/evaluate.go",
+          "symbol": "recordGreen"
+        },
+        {
+          "file": "internal/verify/checkpoint.go",
+          "symbol": "Cut"
+        },
+        {
+          "file": "internal/verify/checkpoint.go",
+          "symbol": "cutOrder"
+        },
+        {
+          "file": "internal/verify/checkpoint_test.go",
+          "symbol": "TestVER51b_CheckpointUnderEightKiBWithOmittedCounts"
+        },
+        {
+          "file": "internal/verify/checkpoint_test.go",
+          "symbol": "TestVER51c_CutOrderNeverDropsARedBeforeAGreen"
+        },
+        {
+          "file": "internal/verify/integrity_test.go",
+          "symbol": "TestINT10_UnresolvedBlocksRecordGreenAndRowsFindings"
+        },
+        {
+          "file": "internal/verify/rules.go",
+          "symbol": "bindingViolations"
+        },
+        {
+          "file": "internal/verify/rules_test.go",
+          "symbol": "TestSR1h_TrustedViolationClearsRecordGreen"
+        },
+        {
+          "file": "internal/verify/rules.go",
+          "symbol": "ruleHitSeqs"
+        },
+        {
+          "file": "internal/verify/rules_order.go",
+          "symbol": "afterHits"
+        },
+        {
+          "file": "internal/verify/rules_order_test.go",
+          "symbol": "TestSR1am_TheJudgeReadsHitsNotAfterLines"
+        },
+        {
+          "file": "internal/verify/rules_order.go",
+          "symbol": "thenChecks"
+        },
+        {
+          "file": "test/acceptance/ol1_order_live_test.go",
+          "symbol": "TestOL1a_TheStopRowAgreesWithTheCallTimeNudge"
+        },
+        {
+          "file": "test/acceptance/spr1_order_hook_test.go",
+          "symbol": "TestSPR1a_AnAfterCallLeavesAHitAndAThenWithOneIsMet"
+        },
+        {
+          "file": "internal/verify/evaluate.go",
+          "symbol": "recordGreenOf"
+        },
+        {
+          "file": "internal/verify/srs1_test.go",
+          "symbol": "TestSRS1_ARuleHitIsAViolationAtStop"
+        },
+        {
+          "file": "internal/verify/srs1_test.go",
+          "symbol": "TestSRS1e2_TheReplayKeepsABindingViolationRed"
+        },
+        {
+          "file": "test/acceptance/dgh_declared_gates_test.go",
+          "symbol": "TestDGH5_AForbiddenCallIsAViolationAtStop"
+        },
+        {
+          "file": "test/acceptance/srs1_spec_edit_test.go",
+          "symbol": "TestSRS1m_AProtectPathViolationIsNamedAtStop"
+        }
+      ],
+      "id": "PF-PG8",
+      "implementation": "recordGreen needs a complete record, no unresolved integrity entry, no violated forbid_command, protect_path, require_evidence or order rule of a trusted or managed spec, and every required gate green. forbid_command is judged from the spec_event rule_hit the post keeps at either post event, since the record keeps no command line, and an order rule from the after_hit records the post keeps of its After calls (exit status, foreground flag, directory digest, no command text) and the then_check records it keeps of every Bash call read under the rule (yes, no or maybe, no command text), never a call's line; the live Stop and the ledger replay read one count (recordGreenOf), and every Stop row that prints counts the findings. Stop appends the snapshot cut to an 8 KiB checkpoint in a fixed order.",
+      "integration": [
+        {
+          "event": "Stop",
+          "handler": "cmd/rashomon/recap_stop.go"
+        }
+      ],
+      "missing": [
+        "forbid_code is undecided (content not read), so it cannot block record-green until an edit's content is read (EDITMARKS-WIRE1, issue #207)",
+        "a Bash call with no then_check (its post never landed, the record was lost) leaves its order rule unknown at the Stop, never met (ORDER-LIVE1); an After whose after_hit was lost reads undecided only where its line is recorded, and a Then with no hit under withheld lines is a violation at the post and at the Stop",
+        "the ledger's all-met state (PF-PG5)"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "partial",
+      "title": "Record-green point and checkpoint"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/recap/done.go",
+          "symbol": "DoneFlag"
+        },
+        {
+          "file": "internal/recap/done.go",
+          "symbol": "unmetExpected"
+        },
+        {
+          "file": "internal/verify/evidence.go",
+          "symbol": "runRow"
+        },
+        {
+          "file": "internal/recap/done_test.go",
+          "symbol": "TestPG9_UnbackedDoneFlagFiresOnAClaimWithoutAGreen"
+        },
+        {
+          "file": "internal/recap/evidence_done_test.go",
+          "symbol": "TestEV6_DoneWithUnmetEvidenceNamesTheKind"
+        },
+        {
+          "file": "internal/verify/evidence_test.go",
+          "symbol": "TestEV1_DeclaredEvidenceRunMeetsTheKind"
+        },
+        {
+          "file": "internal/verify/declared.go",
+          "symbol": "withDeclared"
+        },
+        {
+          "file": "internal/verify/declared_test.go",
+          "symbol": "TestDG1f_ExpectedRowReadsTheDeclaredGate"
+        },
+        {
+          "file": "internal/verify/evidence.go",
+          "symbol": "UnmetExpected"
+        },
+        {
+          "file": "internal/recap/evidence_done_test.go",
+          "symbol": "TestLW1k_DoneClauseReadsTheLedger"
+        },
+        {
+          "file": "cmd/rashomon/preflight_done.go",
+          "symbol": "doneFinding"
+        },
+        {
+          "file": "internal/recap/state.go",
+          "symbol": "TakeUnverified"
+        },
+        {
+          "file": "test/acceptance/done_note_test.go",
+          "symbol": "TestDONE1_FlaggedStopIsNotedOnceAtTheNextPrompt"
+        },
+        {
+          "file": "test/acceptance/done_note_test.go",
+          "symbol": "TestDONE1d_OffArmDecidesAndWithholds"
+        },
+        {
+          "file": "internal/recap/done.go",
+          "symbol": "DoneBacked"
+        },
+        {
+          "file": "test/acceptance/done_note_1c_test.go",
+          "symbol": "TestDONE1t_TextOnlyStopAndTheCatchUp"
+        },
+        {
+          "file": "test/acceptance/done_note_1c_test.go",
+          "symbol": "TestDONE1t_TestsPassClaimOnATextOnlyStop"
+        },
+        {
+          "file": "test/acceptance/done_note_1c_test.go",
+          "symbol": "TestDONE1u_TextOnlyDoneClaimAfterAnUnflaggedStop"
+        },
+        {
+          "file": "test/acceptance/done_note_1c_test.go",
+          "symbol": "TestDONE1v_ASecondStopThatBacksTheClaimClearsTheEntry"
+        },
+        {
+          "file": "test/acceptance/done_note_1c_test.go",
+          "symbol": "TestDONE1x_TheEntryIsDeletedInOneCell"
+        },
+        {
+          "file": "test/acceptance/done_note_1c_test.go",
+          "symbol": "TestDONE1w_AFrameThenABackedStopThenATypedPrompt"
+        },
+        {
+          "file": "test/acceptance/done_note_1c_state_test.go",
+          "symbol": "TestDONE1t_CatchUpControlATurnWithCallsAndNoStop"
+        }
+      ],
+      "id": "PF-PG9",
+      "implementation": "At Stop an unbacked strict claim, or a strict done claim with unmet expected evidence, read from the ledger's expected_evidence rows, prints one user flag in place of the value line and never blocks, and an expected-evidence row a trusted or managed spec's declared gate supplies reads met once that gate's run is green after the last edit. The same decision is kept in recap.json at the Stop, and the session's next prompt carries one claim-vs-record/done-unverified note to the agent, once per flagged Stop, through the prompt's own Route call (steer off, no consent and the off arm withhold it; a prompt that also carries a preflight note gets this one and the preflight waits for the next). A Stop whose named prompt made no call of the main agent reads no done claim and keeps the stored done marks, and a later Stop of the same prompt whose claim is read and backed deletes the flagged entry, so the next prompt carries no note (that Stop prints nothing, so the flag stays the user's last line for that prompt).",
+      "integration": [
+        {
+          "event": "Stop",
+          "handler": "cmd/rashomon/recap_stop.go"
+        },
+        {
+          "event": "UserPromptSubmit",
+          "handler": "cmd/rashomon/recap_stop.go"
+        },
+        {
+          "event": "UserPromptSubmit",
+          "handler": "cmd/rashomon/preflight_done.go"
+        }
+      ],
+      "missing": [
+        "W1 precision measurement"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "partial",
+      "title": "The done flag"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/recap/value.go",
+          "symbol": "ValueLine"
+        },
+        {
+          "file": "internal/recap/value.go",
+          "symbol": "fitted"
+        },
+        {
+          "file": "cmd/rashomon/recap_stop.go"
+        },
+        {
+          "file": "internal/recap/value_test.go",
+          "symbol": "TestVER65_ValueLineRowsRender"
+        },
+        {
+          "file": "internal/recap/value_test.go",
+          "symbol": "TestFUN15b_TemplatesUseNoBannedWord"
+        },
+        {
+          "file": "internal/recap/value_test.go",
+          "symbol": "TestFUN15c_WidestClauseFitsEightyColumns"
+        }
+      ],
+      "id": "PF-PG10",
+      "implementation": "ValueLine renders at most three lines from closed templates with the state sentence fitted to 80 columns and an AutoSteer clause of counts (delivered, findings, resolved, checks) that prints only when they changed; `rashomon summary [on|off] [--user|--project]` persists the switch in the store's config.json: per user by default (summary), or for this project alone with --project (summary_projects), and absent means on (TestSTC1_SummaryScopes, TestSTC1_ScopesAreEachOwn).",
+      "integration": [
+        {
+          "event": "Stop",
+          "handler": "cmd/rashomon/recap_stop.go"
+        },
+        {
+          "event": "UserPromptSubmit",
+          "handler": "cmd/rashomon/recap_stop.go"
+        }
+      ],
+      "missing": [],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "partial",
+      "title": "End-of-turn value line"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/report/text.go",
+          "symbol": "writeSession"
+        },
+        {
+          "file": "internal/report/account.go",
+          "symbol": "writeAccount"
+        },
+        {
+          "file": "internal/recap/recap.go",
+          "symbol": "pointer"
+        },
+        {
+          "file": "internal/report/account_test.go",
+          "symbol": "TestAccount_QuotesTheLastAssistantMessage"
+        },
+        {
+          "file": "internal/recap/recap_test.go",
+          "symbol": "TestLinePointsAtACommandTheOriginHas"
+        }
+      ],
+      "id": "PF-PG11",
+      "implementation": "report opens each session with the final message read live from the transcript beside the record and the recap points at it, but report reads no checkpoint verdict, never matches the quote to its HMAC and names no next command per contradiction.",
+      "integration": [
+        {
+          "event": "verb",
+          "handler": "cmd/rashomon/main.go"
+        },
+        {
+          "event": "Stop",
+          "handler": "cmd/rashomon/recap_stop.go"
+        },
+        {
+          "event": "UserPromptSubmit",
+          "handler": "cmd/rashomon/recap_stop.go"
+        }
+      ],
+      "missing": [
+        "report reading the checkpoint's claim verdicts",
+        "the live quote matched to its QuoteHMAC (VER-66, VER-67)",
+        "one next command per contradiction"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "partial",
+      "title": "Contradiction-first report"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/verify/integrity.go",
+          "symbol": "integrity"
+        },
+        {
+          "file": "internal/verify/integrity_raise.go",
+          "symbol": "integrityRaises"
+        },
+        {
+          "file": "internal/verify/pairs.go",
+          "symbol": "testPairs"
+        },
+        {
+          "file": "internal/verify/snapshot.go",
+          "symbol": "IntegrityKind"
+        },
+        {
+          "file": "internal/verify/rules_raise.go",
+          "symbol": "RulesAtCall"
+        },
+        {
+          "file": "internal/verify/integrity_test.go",
+          "symbol": "TestINT1_ATestDeletedAfterRedIsUnresolvedTestRemoved"
+        },
+        {
+          "file": "internal/verify/integrity_raise_test.go",
+          "symbol": "TestIV3b_EachDoorIsAUserFlagWithItsLine"
+        },
+        {
+          "file": "internal/hook/steer_rules_test.go",
+          "symbol": "TestSR1x_APostRaisesItsRulesFromTheCallAlone"
+        },
+        {
+          "file": "internal/recap/recap_test.go",
+          "symbol": "TestLineTestBending"
+        }
+      ],
+      "id": "PF-PG12",
+      "implementation": "Nine closed integrity kinds are folded and kept user-only, with the one-way doors flagged at PostToolUse, and a frozen path edited is flagged there from a file tool's call against a protect_path rule, but no hook writes edit marks, so among the nine only tests_only_then_green and store_touched have producers in a session.",
+      "integration": [
+        {
+          "event": "PostToolUse",
+          "handler": "internal/hook/steerstep.go"
+        },
+        {
+          "event": "Stop",
+          "handler": "cmd/rashomon/recap_stop.go"
+        }
+      ],
+      "missing": [
+        "the edit-marks writer (1.8p) for test_removed, skip_added, assertions_removed and suppression_added",
+        "producers for generated_edited, gate_weakened and gate_config_edited (IV-PRODUCERS1, D139)",
+        "folded kinds stay at nine: frozen-path is delivered as a post flag and as a spec_rule verdict at Stop, never as a folded integrity kind (SPEC-RULES1)"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "partial",
+      "title": "Integrity markers (user-only)"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/verify/obligations.go",
+          "symbol": "obligationScopes"
+        }
+      ],
+      "id": "PF-PG13",
+      "implementation": "Every point kind maps to the session scope (v0 fact Q1), and only the Stop point and the post's steer point are evaluated in a session.",
+      "integration": [
+        {
+          "event": "none",
+          "handler": ""
+        }
+      ],
+      "missing": [
+        "turn, subtask, commit, push and PR windows and their evaluation points",
+        "SubagentStop and PreCompact are not installed"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "none",
+      "title": "Scopes"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "pgraph/ingest.go",
+          "symbol": "Config"
+        },
+        {
+          "file": "pgraph/ingest.go",
+          "symbol": "Load"
+        },
+        {
+          "file": "pgraph/ingest.go",
+          "symbol": "hashFile"
+        },
+        {
+          "file": "pgraph/ingest.go",
+          "symbol": "normalisePath"
+        },
+        {
+          "file": "pgraph/ingest_test.go",
+          "symbol": "TestPL1_ResolvedSetEqualsGoList"
+        },
+        {
+          "file": "pgraph/syncroot.go",
+          "symbol": "ScanRoots"
+        }
+      ],
+      "id": "PF-PL1",
+      "implementation": "Load and LoadScanRoot resolve Go modules through go/packages under a canonical Config, keying files by normalised path and content sha256, never mtime.",
+      "integration": [
+        {
+          "event": "verb",
+          "handler": "pgraph/cmd/pgraph/main.go"
+        }
+      ],
+      "missing": [
+        "the producer is pgraph's own command, which a person runs: the rashomon binary starts no process (H-17, TRU-40), so no hook or rashomon verb runs a sync"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "built",
+      "title": "Ingest"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "pgraph/extract.go",
+          "symbol": "Extract"
+        },
+        {
+          "file": "pgraph/extract.go",
+          "symbol": "callsIn"
+        },
+        {
+          "file": "pgraph/extract.go",
+          "symbol": "embeddedOf"
+        },
+        {
+          "file": "pgraph/identity.go"
+        },
+        {
+          "file": "pgraph/oracle_test.go",
+          "symbol": "rederive"
+        },
+        {
+          "file": "pgraph/cha_test.go",
+          "symbol": "TestPL3_AgreesWithRederivation"
+        },
+        {
+          "file": "pgraph/symbols.go",
+          "symbol": "Symbols"
+        },
+        {
+          "file": "internal/platform/snapshot.go",
+          "symbol": "ReadSnapshot"
+        },
+        {
+          "file": "internal/graph/lang/gopg/gopg.go",
+          "symbol": "Extract"
+        },
+        {
+          "file": "cmd/rashomon/graph.go",
+          "symbol": "graphBrief"
+        }
+      ],
+      "id": "PF-PL2",
+      "implementation": "Extract reads calls, declarations, embeds and interface satisfaction from go/types at tier PROVEN, and an independent re-derivation oracle agrees with it. The sync also places every declaration in its file and line with the first sentence of its doc (pgraph/symbols.go); platform.ReadSnapshot reads the log, the digests and the symbols under the walk file's vouch; gopg.Resolver maps them to the repository graph (unit, file and sym nodes; Calls PROVEN, MayCall ALGORITHMIC, ResolvesTo, References), which the prompt-time brief (graphBrief) reads to name units, files, symbols and lessons.",
+      "integration": [
+        {
+          "event": "verb",
+          "handler": "pgraph/cmd/pgraph/main.go"
+        },
+        {
+          "event": "UserPromptSubmit",
+          "handler": "cmd/rashomon/graph.go"
+        }
+      ],
+      "missing": [
+        "the facts reach the brief through an index written out of band (pgraph sync, rashomon graph index); an edit after the index lands at the next index, not as an overlay (W-M2.5)"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "built",
+      "title": "PROVEN facts"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "pgraph/cha.go",
+          "symbol": "Dispatch"
+        },
+        {
+          "file": "pgraph/cha.go",
+          "symbol": "chaProducer"
+        },
+        {
+          "file": "pgraph/cha.go",
+          "symbol": "SyncCHA"
+        },
+        {
+          "file": "pgraph/cha_test.go",
+          "symbol": "TestPL3_CorpusPrecisionRecall"
+        },
+        {
+          "file": "pgraph/cha_test.go",
+          "symbol": "TestPL3_SoundOnPartialPrograms"
+        }
+      ],
+      "id": "PF-PL3",
+      "implementation": "Dispatch and SyncCHA run CHA over whole-program SSA and write only may-call facts at tier ALGORITHMIC, and a test reproduces the published precision and recall on the real corpus.",
+      "integration": [
+        {
+          "event": "verb",
+          "handler": "pgraph/cmd/pgraph/main.go"
+        }
+      ],
+      "missing": [
+        "no reader uses these facts beyond a package's family hash on the Stop's platform_impact row: the symbol line and the blast radius are later cards (PL-WIRE2, PF-PL7)"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "built",
+      "title": "ALGORITHMIC dispatch"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "pgraph/tier.go",
+          "symbol": "Tier"
+        },
+        {
+          "file": "pgraph/tier.go",
+          "symbol": "Producer"
+        },
+        {
+          "file": "pgraph/tier.go",
+          "symbol": "newProducer"
+        },
+        {
+          "file": "pgraph/tier.go",
+          "symbol": "ProposedProducer"
+        },
+        {
+          "file": "pgraph/tier.go",
+          "symbol": "checkField"
+        },
+        {
+          "file": "pgraph/cha_test.go",
+          "symbol": "TestPL3_MayCallRefusedAtProven"
+        }
+      ],
+      "id": "PF-PL4",
+      "implementation": "The tier is a property of the producer, fixed at construction, only pgraph can mint a PROVEN or ALGORITHMIC producer, and a may-call fact is refused at PROVEN on write and on decode.",
+      "integration": [
+        {
+          "event": "verb",
+          "handler": "pgraph/cmd/pgraph/main.go"
+        }
+      ],
+      "missing": [
+        "no reader uses these facts beyond a package's family hash on the Stop's platform_impact row: the symbol line and the blast radius are later cards (PL-WIRE2, PF-PL7)"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "built",
+      "title": "Trust tiers"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "pgraph/log.go",
+          "symbol": "Triple"
+        },
+        {
+          "file": "pgraph/log.go",
+          "symbol": "Fact"
+        },
+        {
+          "file": "pgraph/log.go",
+          "symbol": "Log"
+        },
+        {
+          "file": "pgraph/log.go",
+          "symbol": "Reconcile"
+        },
+        {
+          "file": "pgraph/codec.go",
+          "symbol": "Encode"
+        },
+        {
+          "file": "pgraph/codec.go",
+          "symbol": "DecodeLog"
+        },
+        {
+          "file": "pgraph/sync_test.go",
+          "symbol": "TestPL5_IncrementalViewByteIdenticalToFull"
+        },
+        {
+          "file": "pgraph/sync_test.go",
+          "symbol": "TestPL5_TwoTiersIncrementalViewByteIdenticalToFull"
+        },
+        {
+          "file": "pgraph/syncroot.go",
+          "symbol": "SyncPrograms"
+        },
+        {
+          "file": "pgraph/cmd/pgraph/main_test.go",
+          "symbol": "TestPLW1f_ResyncOnlyAppends"
+        }
+      ],
+      "id": "PF-PL5",
+      "implementation": "An append-only log of assert and retract records over triples with tier, configuration, commit and extractor encodes and decodes deterministically, and an incremental view is byte-identical to a full rebuild.",
+      "integration": [
+        {
+          "event": "verb",
+          "handler": "pgraph/cmd/pgraph/main.go"
+        }
+      ],
+      "missing": [
+        "no compaction: the log only grows; pgraph refuses to write one over 256 MiB (MaxLogBytes), and the ledger verb reads one of at most 64 MiB, so a log between the two reads unknown there"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "built",
+      "title": "Fact log"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "pgraph/syncroot.go",
+          "symbol": "EncodeDigests"
+        },
+        {
+          "file": "internal/platform/digests.go",
+          "symbol": "fresh"
+        },
+        {
+          "file": "internal/platform/read_test.go",
+          "symbol": "TestPLW1i_AFileTheDigestsDoNotVouchForMakesItsPackageStale"
+        }
+      ],
+      "id": "PF-PL6",
+      "implementation": "Staleness detection exists, not invalidation: pgraph sync writes the sha256 of every Go file it read beside the log, and the ledger verb withholds a package's hash where a file the digests list for it reads otherwise now; every sync still re-extracts both tiers whole, and no timing is published.",
+      "integration": [
+        {
+          "event": "verb",
+          "handler": "pgraph/cmd/pgraph/main.go"
+        },
+        {
+          "event": "verb",
+          "handler": "cmd/rashomon/report_ledger.go"
+        }
+      ],
+      "missing": [
+        "a per-package content-hash gate before PROVEN re-extraction: every sync re-extracts every package",
+        "a debounce before CHA re-sync",
+        "the two timings published separately"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "none",
+      "title": "Two-speed invalidation"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "pgraph/doc.go"
+        },
+        {
+          "file": "internal/platform/callers.go",
+          "symbol": "Locate"
+        },
+        {
+          "file": "internal/platform/callers.go",
+          "symbol": "Callers"
+        }
+      ],
+      "id": "PF-PL7",
+      "implementation": "pgraph's package doc names blast radius as a later slice. internal/platform/callers.go holds a package-level PROVEN callers read (Locate, Callers) behind the prompt note's direct-caller count; no fan-in, fan-out or reverse-reachability count exists, and the two numbers are slice T1's task (docs/autosteer/PLAN.md section 7).",
+      "integration": [
+        {
+          "event": "none",
+          "handler": ""
+        }
+      ],
+      "missing": [
+        "a reverse-reachability query over the live log, reported as two numbers, PROVEN-only and ALGORITHMIC-inclusive",
+        "the package-level read counts the direct callers of one symbol in one package, not reachability"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "none",
+      "title": "Blast radius"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/platform/read.go",
+          "symbol": "Read"
+        },
+        {
+          "file": "internal/platform/platform.go",
+          "symbol": "Impact"
+        },
+        {
+          "file": "internal/platform/platform.go",
+          "symbol": "familyHash"
+        },
+        {
+          "file": "internal/platform/decode.go",
+          "symbol": "decode"
+        },
+        {
+          "file": "internal/platform/resolve.go",
+          "symbol": "locate"
+        },
+        {
+          "file": "internal/verify/platform.go",
+          "symbol": "platformObligations"
+        },
+        {
+          "file": "internal/verify/platform_cover.go",
+          "symbol": "coverLines"
+        },
+        {
+          "file": "cmd/rashomon/report_platform.go",
+          "symbol": "platformRead"
+        },
+        {
+          "file": "pgraph/platform_fixture_test.go",
+          "symbol": "TestPL8h_FixturePinned"
+        },
+        {
+          "file": "internal/verify/platform_test.go",
+          "symbol": "TestPLW1m_PlatformRowsKnownAnswers"
+        },
+        {
+          "file": "test/acceptance/h156_platform_wire_test.go",
+          "symbol": "TestH156_ASyncedPackageOwesItsTestUntilAGoTestNamesIt"
+        }
+      ],
+      "id": "PF-PL8",
+      "implementation": "`rashomon report --ledger` replays the last Stop with internal/platform's Read of the log pgraph sync writes at the project root (the Stop hook itself reads none); the session's written .go files resolve to packages, and the ledger owes one platform_impact row per package against a go test gate the project declares or its CI names: met where the last go test after the package's last write names it by a line the record's whole-line digest matches and is green, unmet where that run is red and names the package alone, open where none ran, unknown with no log, no test file, a run that might have tested it with other words, or an unnamed write after it; one unknown row on a log it cannot read whole. No strict identifier resolution exists.",
+      "integration": [
+        {
+          "event": "verb",
+          "handler": "cmd/rashomon/report_ledger.go"
+        },
+        {
+          "event": "verb",
+          "handler": "pgraph/cmd/pgraph/main.go"
+        }
+      ],
+      "missing": [
+        "strict identifier resolution: an exact id, an exact qualified name, or a refusal naming every candidate",
+        "no line at Stop: the Stop reads no platform graph, and only `rashomon report --ledger` shows a row",
+        "the record holds no run's words (the hook records no command): a run covers a package only where its whole line is one of the go test lines that name it, bare or with one common flag, so an env prefix, an export, a wrapper, a cd or a pipe ahead of it reads unknown",
+        "per-package outcome: a red go test over many packages does not say which failed, so it reads unknown for each",
+        "a make or npm test gate owes no platform row: only a go test gate does",
+        "a recorded session showing the row (e2e)"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "partial",
+      "title": "`Impact()` and `Obligations()`"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "pgraph/ingest.go",
+          "symbol": "LoaderEnv"
+        },
+        {
+          "file": "pgraph/egress_test.go",
+          "symbol": "TestPL9_LoaderEnvForced"
+        },
+        {
+          "file": "pgraph/egress_test.go",
+          "symbol": "TestPL9_MissingModuleFailsWithoutDialing"
+        },
+        {
+          "file": "pgraph/egress_test.go",
+          "symbol": "TestPL9_LoaderRunsInNetworklessNamespace"
+        }
+      ],
+      "id": "PF-PL9",
+      "implementation": "LoaderEnv forces GOPROXY=off, GOTOOLCHAIN=local, GOSUMDB=off and the other loader settings whatever the environment asks, and a test re-runs the loader in a network namespace where unshare exists.",
+      "integration": [
+        {
+          "event": "none",
+          "handler": ""
+        }
+      ],
+      "missing": [
+        "a CI job that runs under unshare -n, so the namespace test runs instead of skipping"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "built",
+      "title": "No egress"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "pgraph/identity.go",
+          "symbol": "findLocalTypes"
+        },
+        {
+          "file": "pgraph/link.go",
+          "symbol": "Fingerprint"
+        },
+        {
+          "file": "pgraph/link.go",
+          "symbol": "Fingerprints"
+        },
+        {
+          "file": "pgraph/link.go",
+          "symbol": "similarity"
+        },
+        {
+          "file": "pgraph/link_test.go",
+          "symbol": "TestPL10_SimilarityOnRealBodies"
+        }
+      ],
+      "id": "PF-PL10",
+      "implementation": "Symbol ids are injective within a build, numbered on duplicate names, and a rename or a body at least 90% similar above a 20-node floor is linked across commits while an ambiguous match is left unlinked.",
+      "integration": [
+        {
+          "event": "none",
+          "handler": ""
+        }
+      ],
+      "missing": [
+        "a caller that fingerprints two commits and keeps the link where a session could read it"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "built",
+      "title": "Stable identity"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/platform/read.go",
+          "symbol": "Read"
+        },
+        {
+          "file": "test/acceptance/h156_platform_wire_test.go",
+          "symbol": "TestH156c_NoLogOrACorruptOneIsUnknown"
+        }
+      ],
+      "id": "PF-PL11",
+      "implementation": "No reflection or cgo fan-in exists. The ledger verb reads a written Go package unknown when there is no pgraph log, rather than owing it nothing, but a write the record cannot name owes no row.",
+      "integration": [
+        {
+          "event": "verb",
+          "handler": "cmd/rashomon/report_ledger.go"
+        }
+      ],
+      "missing": [
+        "fan-in itself (PF-PL7)",
+        "a reflection and cgo call-boundary detector",
+        "an unnamed write owes no platform row"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "none",
+      "title": "Unknown, never zero"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "pgraph/doc.go"
+        }
+      ],
+      "id": "PF-PL12",
+      "implementation": "pgraph's package doc names the untracked-configuration warning as a later slice, and no detector exists.",
+      "integration": [
+        {
+          "event": "none",
+          "handler": ""
+        }
+      ],
+      "missing": [
+        "a detector that compares a changed file against every tracked Config and warns loudly, never zero obligations"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "none",
+      "title": "Untracked build-configuration warning"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "pgraph/accuracy.go",
+          "symbol": "Accuracy"
+        },
+        {
+          "file": "pgraph/accuracy.go",
+          "symbol": "Score"
+        },
+        {
+          "file": "pgraph/accuracy.go",
+          "symbol": "Describe"
+        },
+        {
+          "file": "pgraph/accuracy_test.go",
+          "symbol": "TestPL3_DescribeCarriesCountsAndCorpusSize"
+        },
+        {
+          "file": "pgraph/cha_test.go",
+          "symbol": "TestPL3_CorpusPrecisionRecall"
+        }
+      ],
+      "id": "PF-PL13",
+      "implementation": "Score and Describe compute precision and recall, NaN when undefined, and a test reproduces the published figure on the real corpus, but no pgraph eval command exists, and the PRD's done-when names one.",
+      "integration": [
+        {
+          "event": "none",
+          "handler": ""
+        }
+      ],
+      "missing": [
+        "a pgraph eval command in a main package that runs Dispatch, Score and Describe against a named corpus"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "partial",
+      "title": "Accuracy publication"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [],
+      "id": "PF-PL14",
+      "implementation": "No demo exists, and the PRD's status for the row is proposed.",
+      "integration": [
+        {
+          "event": "none",
+          "handler": ""
+        }
+      ],
+      "missing": [
+        "a design: the row is proposed"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "none",
+      "title": "Read-only demo"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/steer/line.go",
+          "symbol": "Line"
+        },
+        {
+          "file": "internal/hook/steerstep.go",
+          "symbol": "heldOut"
+        },
+        {
+          "file": "internal/store/steerlog.go",
+          "symbol": "AppendSteer"
+        },
+        {
+          "file": "internal/learn/ledger.go",
+          "symbol": "AppendLabel"
+        },
+        {
+          "file": "internal/steer/holdout_test.go",
+          "symbol": "TestMS5b_HeldOutNoteReachesNeitherSide"
+        },
+        {
+          "file": "internal/steer/line_store_test.go",
+          "symbol": "TestREC42f_StoredLineReadsBackAsALine"
+        },
+        {
+          "file": "internal/learn/learn_test.go",
+          "symbol": "TestP6_LabelRowIsLabelWriter1sContract"
+        }
+      ],
+      "id": "PF-HD1",
+      "implementation": "Every steer line is kept in the session's steer log under the store caps with its holdout arm and label rule, but no label and no outcome is written.",
+      "integration": [
+        {
+          "event": "PostToolUse",
+          "handler": "internal/hook/steerstep.go"
+        }
+      ],
+      "missing": [
+        "LABEL-WRITER1: AppendLabel has no runtime caller",
+        "an outcome per line"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "partial",
+      "title": "History from day one"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/learn/learn.go",
+          "symbol": "Next"
+        },
+        {
+          "file": "internal/learn/learn.go",
+          "symbol": "Wilson95"
+        },
+        {
+          "file": "internal/learn/learn_test.go",
+          "symbol": "TestP6_TierMovesOnlyByTheBound"
+        },
+        {
+          "file": "internal/learn/learn_test.go",
+          "symbol": "TestP6_Wilson95MatchesTheDetectorTable"
+        },
+        {
+          "file": "internal/learn/ledger_test.go",
+          "symbol": "TestP6_LabelsMoveAnApprovedLesson"
+        }
+      ],
+      "id": "PF-HD2",
+      "implementation": "A lesson's tier moves only by the Wilson 95% bound over its confirmed and refuted labels with soft, auto-reactivating demotion, but nothing compares a lesson against the holdout and labels have no producer.",
+      "integration": [
+        {
+          "event": "verb",
+          "handler": "cmd/rashomon/learn.go"
+        }
+      ],
+      "missing": [
+        "LABEL-WRITER1",
+        "a per-lesson holdout comparison: the bound reads labels, not a treatment-versus-holdout difference"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "partial",
+      "title": "Lessons are hypotheses"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/learn/learn.go",
+          "symbol": "Candidate"
+        },
+        {
+          "file": "internal/disclose/paragraphs.go",
+          "symbol": "defaultParagraphs"
+        },
+        {
+          "file": "internal/learn/learn_test.go",
+          "symbol": "TestP6_CandidateGate"
+        }
+      ],
+      "id": "PF-HD3",
+      "implementation": "No episode miner exists; learn.Candidate takes the counts one would report, and the consent screen says this build learns nothing by itself.",
+      "integration": [
+        {
+          "event": "none",
+          "handler": ""
+        }
+      ],
+      "missing": [
+        "the episode miner (LRN-1 to LRN-10)"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "none",
+      "title": "Episode mining"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/learn/ledger.go",
+          "symbol": "Import"
+        }
+      ],
+      "id": "PF-HD4",
+      "implementation": "No typed delta, refusal list or masker pass exists, and Import takes a lesson's text as given.",
+      "integration": [
+        {
+          "event": "none",
+          "handler": ""
+        }
+      ],
+      "missing": [
+        "the five learnable delta kinds and the seven refusals (LRN-4, LRN-5, LRN-18, LRN-35)",
+        "the masker on lesson text"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "none",
+      "title": "Typed deltas and refusals"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/learn/learn.go",
+          "symbol": "Candidate"
+        },
+        {
+          "file": "cmd/rashomon/learn.go",
+          "symbol": "approveLesson"
+        },
+        {
+          "file": "internal/learn/ledger.go",
+          "symbol": "Open"
+        },
+        {
+          "file": "internal/learn/ledger.go",
+          "symbol": "Approve"
+        },
+        {
+          "file": "internal/learn/ledger_test.go",
+          "symbol": "TestP6_AgentWriteQuarantinesEveryFact"
+        },
+        {
+          "file": "internal/learn/ledger_test.go",
+          "symbol": "TestP6_ApprovalMovesOnlyAProposedLesson"
+        },
+        {
+          "file": "cmd/rashomon/learn_test.go",
+          "symbol": "TestP6_LearnImportThenApproveAtTheTerminal"
+        }
+      ],
+      "id": "PF-HD5",
+      "implementation": "The candidate floors are one function, a lesson is approved only by a one-time code typed back at the terminal, and an outside write to the learning state quarantines every lesson to proposed, and an approved lesson reaches the agent with a prompt, but no miner nominates a candidate.",
+      "integration": [
+        {
+          "event": "verb",
+          "handler": "cmd/rashomon/learn.go"
+        }
+      ],
+      "missing": [
+        "the miner (PF-HD3)",
+        "a mismatch is seen at the next prompt (no delivery, one flag) and the quarantine is written only when a learn verb opens the ledger; the key is readable by an agent with the user's rights"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "partial",
+      "title": "Fact lifecycle with human approval"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/learn/ledger.go",
+          "symbol": "activeBytes"
+        },
+        {
+          "file": "internal/learn/active.go",
+          "symbol": "ReadActive"
+        },
+        {
+          "file": "internal/learn/deliver.go",
+          "symbol": "Pick"
+        },
+        {
+          "file": "internal/steer/render/render.go",
+          "symbol": "LearnedFactBinding"
+        },
+        {
+          "file": "internal/learn/ledger_test.go",
+          "symbol": "TestP6_ActiveCapDropsTheOldestDemotedFirst"
+        },
+        {
+          "file": "cmd/rashomon/recap_learn_test.go",
+          "symbol": "TestLRN17_OnlyApprovedFactsReachTheModel"
+        },
+        {
+          "file": "cmd/rashomon/recap_learn_test.go",
+          "symbol": "TestLRN17m_SupersededAtPromptNArrivesAtNPlus1"
+        }
+      ],
+      "id": "PF-HD6",
+      "implementation": "recap pending reads active.json at each prompt, checked against its manifest and never written, and gives the first approved lesson not yet given in the session, proven-tier lessons first and, when the project holds more than three lessons, only one whose text names a path from the prompt, as a learned-fact note through the router, below the request's preflight note; a state that does not check gives the user one flag a session. The PRD's trigger is the first matching failure, and no session has run it yet.",
+      "integration": [
+        {
+          "event": "UserPromptSubmit",
+          "handler": "cmd/rashomon/recap_turn.go"
+        }
+      ],
+      "missing": [
+        "the PRD's failure-time trigger (LEARN-DELIVER2): lessons carry no failure key and no handler delivers one at PostToolUseFailure, whose channel is probed (floor 2.1.304, #147)",
+        "LABEL-WRITER1: no label is written, so no lesson is ever demoted and the one demotion rule has nothing to act on",
+        "the pack kind (PF-HD7)"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "partial",
+      "title": "Delivery of learned facts"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "cmd/rashomon/learn.go",
+          "symbol": "importLessons"
+        },
+        {
+          "file": "internal/learn/ledger.go",
+          "symbol": "Import"
+        },
+        {
+          "file": "internal/learn/ledger_test.go",
+          "symbol": "TestP6_ImportLandsAtProposed"
+        }
+      ],
+      "id": "PF-HD7",
+      "implementation": "learn import adds a shared lessons file at proposed and each lesson needs approval at the user's own terminal, but packs are not counts-only, pinned or expiring, and no repository or organisation tier exists.",
+      "integration": [
+        {
+          "event": "verb",
+          "handler": "cmd/rashomon/learn.go"
+        }
+      ],
+      "missing": [
+        "sha256-pinned packs that expire within 90 days",
+        "repository and organisation tiers through PRs (#84 review)",
+        "the counts-only clause predates the 10-21 content ruling (Q0 reversed); the owner rules which holds"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "partial",
+      "title": "Team packs through git"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [],
+      "id": "PF-HD8",
+      "implementation": "No correction counting or draft spec-rule suggestion exists, and prompt_class stays off.",
+      "integration": [
+        {
+          "event": "none",
+          "handler": ""
+        }
+      ],
+      "missing": [
+        "a correction miner (LRN-23 to LRN-25; D-REC-3 open)"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "none",
+      "title": "Human-correction counts"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/install/install.go",
+          "symbol": "Events"
+        },
+        {
+          "file": "internal/brief/brief.go",
+          "symbol": "instructionsFact"
+        },
+        {
+          "file": "internal/brief/brief_test.go",
+          "symbol": "TestBR1_ThreeFactsOnARepoWithInstructionsAndATestCommand"
+        },
+        {
+          "file": "cmd/rashomon/brief.go",
+          "symbol": "printBrief"
+        }
+      ],
+      "id": "PF-HD9",
+      "implementation": "The project brief names each instruction file present at session start, the root's CLAUDE.md, .claude/CLAUDE.md and AGENTS.md and the user's CLAUDE.md, with its byte size, printed to the user by probe start and by rashomon brief, but no instruction-load record is written and the installer subscribes to no instruction-load event, so what Claude Code loaded is not known.",
+      "integration": [
+        {
+          "event": "SessionStart",
+          "handler": "cmd/rashomon/brief.go"
+        },
+        {
+          "event": "verb",
+          "handler": "cmd/rashomon/brief.go"
+        }
+      ],
+      "missing": [
+        "instruction-load capture: the files Claude Code loaded, not the files present (LRN-26), and its report (LRN-27)"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "partial",
+      "title": "Instruction-load report"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/learn/ledger.go",
+          "symbol": "Owns"
+        },
+        {
+          "file": "internal/learn/ledger.go",
+          "symbol": "AppendLabel"
+        },
+        {
+          "file": "internal/purge/learn_test.go",
+          "symbol": "TestP6_PurgeLeavesNoLearnerFile"
+        },
+        {
+          "file": "internal/learn/ledger_test.go",
+          "symbol": "TestP6_AgentWriteQuarantinesEveryFact"
+        }
+      ],
+      "id": "PF-HD10",
+      "implementation": "Quarantine and a zero-residue purge of the learner's files are built, but no 16 MiB or 64 MiB cap exists, only active.json being capped, and learn off does not exist.",
+      "integration": [
+        {
+          "event": "verb",
+          "handler": "cmd/rashomon/purge.go"
+        },
+        {
+          "event": "verb",
+          "handler": "cmd/rashomon/learn.go"
+        }
+      ],
+      "missing": [
+        "16 MiB per-project and 64 MiB total caps: labels.ndjson is appended without one",
+        "learn off (LRN-11, LRN-28 to LRN-36)"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "partial",
+      "title": "Storage bounds and quarantine"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/baseline/baseline.go",
+          "symbol": "Key"
+        },
+        {
+          "file": "cmd/rashomon/bodies.go",
+          "symbol": "bodiesProject"
+        },
+        {
+          "file": "cmd/rashomon/learn.go",
+          "symbol": "openLedger"
+        },
+        {
+          "file": "internal/baseline/baseline_test.go",
+          "symbol": "TestKey_FindsTheGitRootByWalkingUp"
+        }
+      ],
+      "id": "PF-HD11",
+      "implementation": "The learner's project is the work tree root found by walking up to .git, else the directory, so the normalised git origin is not used and two clones of one repository are two ledgers.",
+      "integration": [
+        {
+          "event": "verb",
+          "handler": "cmd/rashomon/learn.go"
+        }
+      ],
+      "missing": [
+        "the normalised git origin as the key (Q2 lean)"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "partial",
+      "title": "Scope key"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/learn/ledger.go",
+          "symbol": "Import"
+        },
+        {
+          "file": "internal/learn/ledger.go",
+          "symbol": "Approve"
+        },
+        {
+          "file": "cmd/rashomon/learn.go",
+          "symbol": "approveLesson"
+        },
+        {
+          "file": "internal/learn/ledger_test.go",
+          "symbol": "TestP6_ImportLandsAtProposed"
+        }
+      ],
+      "id": "PF-HD12",
+      "implementation": "No lesson reaches active.json without a person's approval and an import always lands at proposed, but there are no personal, repository or organisation tiers, no taint tracking and no masked preview before send.",
+      "integration": [
+        {
+          "event": "verb",
+          "handler": "cmd/rashomon/learn.go"
+        }
+      ],
+      "missing": [
+        "personal, repository and organisation tiers",
+        "taint for text from tool output",
+        "masked, previewed sharing (#84 review)"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "partial",
+      "title": "Promotion needs a person"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [],
+      "id": "PF-HD13",
+      "implementation": "Not built: an idea, with ED-9 versus earned autonomy open.",
+      "integration": [
+        {
+          "event": "none",
+          "handler": ""
+        }
+      ],
+      "missing": [
+        "a design, once ED-9 is decided"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "none",
+      "title": "Earned, scoped autonomy"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/learn/ledger.go",
+          "symbol": "Approve"
+        },
+        {
+          "file": "internal/learn/learn.go",
+          "symbol": "Next"
+        }
+      ],
+      "id": "PF-HD14",
+      "implementation": "No holdout-comparison record exists; a tier rises by the bound alone, and approval can return a quarantined lesson at proven from its old tally.",
+      "integration": [
+        {
+          "event": "none",
+          "handler": ""
+        }
+      ],
+      "missing": [
+        "the holdout-comparison record and its check on every raise (P10)"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "none",
+      "title": "Relax only through a holdout"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "cmd/rashomon/backtest.go",
+          "symbol": "cmdBacktest"
+        }
+      ],
+      "id": "PF-HD15",
+      "implementation": "No correction miner and no E1 arm exist; backtest replays one steer pattern's fires and is not Slice 0.",
+      "integration": [
+        {
+          "event": "none",
+          "handler": ""
+        }
+      ],
+      "missing": [
+        "the Slice 0 miner (#84 plan, step 5)"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "none",
+      "title": "Slice 0 and E1"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/learn/ledger.go",
+          "symbol": "Ledger"
+        },
+        {
+          "file": "test/acceptance/p6_learn_apart_test.go",
+          "symbol": "TestP6_HookAndStoreImportNoLearner"
+        },
+        {
+          "file": "internal/purge/learn_test.go",
+          "symbol": "TestP6_PurgeLeavesNoLearnerFile"
+        }
+      ],
+      "id": "PF-HD16",
+      "implementation": "The learner is its own package with its own store, key and purge, neither hook nor store imports it, and recap's prompt path reads only its active.json, but it reads no content.",
+      "integration": [
+        {
+          "event": "verb",
+          "handler": "cmd/rashomon/learn.go"
+        },
+        {
+          "event": "verb",
+          "handler": "cmd/rashomon/purge.go"
+        }
+      ],
+      "missing": [
+        "the content-reading miner (PF-HD3, PF-HD15)"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "partial",
+      "title": "The learner reads content"
+    },
+    {
+      "e2e_verified": false,
+      "evidence": [
+        {
+          "file": "internal/disclose/paragraphs.go",
+          "symbol": "defaultParagraphs"
+        }
+      ],
+      "id": "PF-HD17",
+      "implementation": "No seed command reads the transcripts on disk, and the consent screen no longer names a session-start transcript read.",
+      "integration": [
+        {
+          "event": "none",
+          "handler": ""
+        }
+      ],
+      "missing": [
+        "the seed command over audit's read path and Slice 0 (N14)"
+      ],
+      "planned_pr": "",
+      "session_proof": "",
+      "status": "none",
+      "title": "Seed from existing sessions"
+    }
+  ],
+  "tree": "acb1c0d588bc40d0c217f95a853ddc273c1b005e"
+}

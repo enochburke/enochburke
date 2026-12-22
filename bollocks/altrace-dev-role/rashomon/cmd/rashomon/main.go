@@ -1,0 +1,1373 @@
+// Command rashomon records what a Claude Code session asked to run.
+//
+// This program never exits with status 2. Exit code 2 from a PreToolUse hook
+// blocks the tool call, and Claude Code documents that a JSON permissionDecision
+// of allow cannot override it. A recorder that blocks the thing it is recording
+// has stopped being a recorder, so 2 is not a status this binary is allowed to
+// produce -- not for a usage error, not for a missing store, not for a panic.
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"runtime/debug"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/altrace-dev-role/rashomon/internal/digest"
+	"github.com/altrace-dev-role/rashomon/internal/fault"
+	"github.com/altrace-dev-role/rashomon/internal/hook"
+	"github.com/altrace-dev-role/rashomon/internal/host"
+	"github.com/altrace-dev-role/rashomon/internal/install"
+	"github.com/altrace-dev-role/rashomon/internal/safe"
+	"github.com/altrace-dev-role/rashomon/internal/selfguard"
+	"github.com/altrace-dev-role/rashomon/internal/settings"
+	"github.com/altrace-dev-role/rashomon/internal/spend"
+	"github.com/altrace-dev-role/rashomon/internal/store"
+)
+
+// version is set at build time (-X main.version, as GoReleaser and
+// scripts/build-plugin.sh do). It stays the ldflags target; every reader uses
+// buildVersion (version.go), so a go install of a tag names its module
+// version instead of dev.
+var version = "dev"
+
+// The only two statuses this program produces. Notably absent: 2.
+const (
+	exitOK   = 0
+	exitFail = 1
+)
+
+// hookGCPercent and hookMemoryLimitBytes are the runtime bound every hook
+// entry process runs under: GOGC 100 and a 32 MiB soft memory limit (archive
+// 85.3.12's RUNTIME block). Both are set unconditionally, never read from
+// GOGC or GOMEMLIMIT: either variable only sets the runtime's state before
+// main runs, and an explicit call after that always wins, which is the only
+// way "env ignored" can be true -- an operator exporting GOMEMLIMIT=1GiB
+// into Claude Code's own environment must not loosen what a hook process is
+// held to.
+const (
+	hookGCPercent        = 100
+	hookMemoryLimitBytes = 32 << 20
+)
+
+// hookRuntimeSubcommands are the four hook-entry processes the pin applies
+// to (hook, post, probe for SessionStart/SessionEnd, recap for Stop and
+// UserPromptSubmit). A command a person types -- disclose, status, report --
+// is not one of them and keeps whatever GC and memory settings its own
+// environment gave it.
+var hookRuntimeSubcommands = map[string]bool{
+	"hook": true, "post": true, "probe": true, "recap": true,
+}
+
+// applyHookRuntimeLimits pins GOGC and the soft memory limit for a hook
+// entry process. Idempotent: called again with the same two constants, it
+// changes nothing and its return values are the values already in force,
+// which is what lets a test read the pin back without a restore step.
+func applyHookRuntimeLimits() {
+	debug.SetGCPercent(hookGCPercent)
+	debug.SetMemoryLimit(hookMemoryLimitBytes)
+}
+
+func main() {
+	hook.Writer = buildVersion()
+	wireConsentViews()
+	// os.Exit skips deferred functions, so every path that needs one has to
+	// have returned before this line is reached.
+	os.Exit(run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
+}
+
+func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	// What is typed before any command is reached, `rashomon` alone and
+	// `rashomon VERB --help`, is answered here and never handed on: a command
+	// that does not receive the flag cannot act on it (see noArgs for the three
+	// that once did). See firstScreens.
+	if code, done := firstScreens(args, stdout, stderr); done {
+		return code
+	}
+	rest := args[1:]
+
+	if hookRuntimeSubcommands[args[0]] {
+		applyHookRuntimeLimits()
+	}
+
+	switch args[0] {
+	case "hook":
+		return cmdHook(rest, stdin, stderr)
+	case "post":
+		return cmdPost(rest, stdin, stdout, stderr)
+	case "probe":
+		return cmdProbe(rest, stdin, stdout, stderr)
+	case "recap":
+		// Not under guarded(): guarded exits 1 and writes to stderr on error,
+		// which a hook renders as a visible "hook error" -- fine for a command
+		// a person typed, wrong for the one entry that speaks only when it has
+		// a finding. cmdRecap follows hook/post/probe's own rule instead and
+		// always returns exitOK; see its comment.
+		return cmdRecap(rest, stdin, stdout, stderr)
+
+	case "watch":
+		return guarded(stderr, func() error { return cmdWatch(rest, stdout) })
+	case "consent":
+		return guarded(stderr, func() error { return cmdConsent(rest, stdout) })
+	case "detach":
+		return guarded(stderr, func() error { return cmdDetach(rest, stdout) })
+	case "purge":
+		return guarded(stderr, func() error { return cmdPurge(rest, stdout) })
+	case "pause":
+		return guarded(stderr, noArgs(rest, stdout, cmdPause))
+	case "resume":
+		return guarded(stderr, noArgs(rest, stdout, cmdResume))
+	case "report":
+		return guarded(stderr, func() error { return cmdReport(rest, stdout) })
+	case "digest":
+		return guarded(stderr, func() error { return cmdDigest(rest, stdin, stdout) })
+	case "forget":
+		return guarded(stderr, func() error { return cmdForget(rest, stdout) })
+	case "bodies":
+		return guarded(stderr, func() error { return cmdBodies(rest, stdout) })
+	case "share":
+		return guarded(stderr, func() error { return cmdShare(rest, stdout) })
+	case "spend":
+		return guarded(stderr, func() error { return cmdSpend(rest, stdout) })
+	case "receipt":
+		return guarded(stderr, func() error { return cmdReceipt(rest, stdout) })
+	case "learn":
+		return guarded(stderr, func() error { return cmdLearn(rest, stdout) })
+	case "spec":
+		return guarded(stderr, func() error { return cmdSpec(rest, stdout) })
+	case "backtest":
+		return guarded(stderr, func() error { return cmdBacktest(rest, stdout) })
+	case "brief", "graph":
+		if args[0] == "graph" && len(rest) == 2 && rest[0] == "sync" && rest[1] == "-hook" {
+			return cmdGraphSync(stdin)
+		}
+		return guarded(stderr, func() error { return cmdBriefOrGraph(args[0], rest, stdout) })
+
+	// An explicit request for the version or the usage is a successful
+	// command, so it goes to stdout and exits 0. Only a command we did not
+	// understand is a usage ERROR, on stderr and non-zero.
+	//
+	// All six spellings, because `--version` is the first thing a packager
+	// tries and `--help` is the first thing a person tries, and both landed
+	// in `default:` -- usage on stderr, exit 1 -- while only the bare
+	// `version` subcommand worked.
+	//
+	// version refuses anything after it, as every command in the Commands
+	// table (docs/REFERENCE.md) refuses an argument it does not know (see
+	// noArgs); the hook entry
+	// points are not in it, because they must always exit 0. help is the one
+	// that ignores what follows: whatever it is, the usage is the answer to it.
+	case "version", "--version", "-v":
+		return guarded(stderr, noArgs(rest, stdout, printVersion))
+
+	case "help", "--help", "-h":
+		usage(stdout)
+		return exitOK
+
+	default:
+		if verb := verbNamed(args[0]); verb != nil {
+			return guarded(stderr, func() error { return verb(rest, stdout) })
+		}
+		unknownCommand(stderr, args[0])
+		return exitFail
+	}
+}
+
+// guarded runs a CLI command under the panic barrier. A panic in watch or
+// detach is not a hook failure and could exit 2 harmlessly, but there is no
+// reason to let this binary learn how to produce that number anywhere.
+func guarded(stderr io.Writer, fn func() error) int {
+	if err := safe.Guard(fn); err != nil {
+		fmt.Fprintln(stderr, "rashomon:", err)
+		return exitFail
+	}
+	return exitOK
+}
+
+// guardedHook runs fn under the same whole-body barrier cmdHook, cmdPost and
+// cmdProbe each wrap their entry point in, and reports a recovered panic on
+// stderr -- by type only, never its value, the same rule PanicError's own
+// comment states -- before returning exitOK regardless of what fn did.
+// Unlike guarded, above, it never returns exitFail: these three are invoked
+// by Claude Code as a hook, and any exit but 0 blocks the tool call, which is
+// the one outcome the barrier exists to rule out. Before, the Guard error was
+// simply discarded, and a panic in the prologue -- ahead of any record the
+// store could hold -- left no trace on stderr at all.
+func guardedHook(stderr io.Writer, fn func() error) int {
+	if err := safe.Guard(fn); err != nil {
+		fmt.Fprintln(stderr, "rashomon:", err)
+	}
+	return exitOK
+}
+
+// noArgs adapts a command that takes no arguments to guarded, refusing any it
+// is given before the command runs.
+//
+// watch, pause, resume, status and version once ignored whatever followed
+// them, so the first thing a person types to learn what one does ran it:
+// `watch --help` wrote eight hook entries and minted a store, `pause --help`
+// paused recording, `resume --help` lifted the pause. A command does not act
+// on an argument it does not understand. detach, report, digest, forget and
+// spend already refused an unknown argument, and this is the same refusal in
+// the same words, with the same exit 1. No command takes --help as an
+// argument. `rashomon VERB --help` alone is answered by run before the command
+// is reached (verbHelp), so the command never sees the flag and cannot act on
+// it; --help among other arguments still reaches the command and is refused.
+func noArgs(args []string, stdout io.Writer, cmd func(io.Writer) error) func() error {
+	return func() error {
+		if len(args) > 0 {
+			return fmt.Errorf("unknown argument %q", args[0])
+		}
+		return cmd(stdout)
+	}
+}
+
+// cmdHook handles one PreToolUse invocation and always succeeds.
+//
+// Every failure below is swallowed into exit 0 on purpose. There is no failure
+// of this program that is worth blocking a user's tool call over, and a
+// recorder that cannot record has no standing to veto anything. What it can do
+// honestly is decline to claim coverage it does not have, which is what the
+// coverage record is for.
+//
+// Nothing is written to stdout on this path. Claude Code parses hook stdout as
+// control output, so anything printed there is a second way to affect a
+// decision this program has no business affecting.
+//
+// checkPaused runs before anything else in the body, including openForHook:
+// see its own comment for why the order is load-bearing (Part 2, H-81).
+func cmdHook(args []string, stdin io.Reader, stderr io.Writer) int {
+	// The WHOLE body, not just Capture and Close. The prologue -- signal
+	// watching, opening the store, reading the install id -- was outside the
+	// barrier, and a panic there exits 2, which blocks the user's tool call:
+	// the single outcome this program is built to make impossible. Its own file
+	// comment says "not for a panic", and three of the four entry points took
+	// it on faith for the first few statements.
+	return guardedHook(stderr, func() error {
+		// Before anything can write: a write nobody reads must not kill the
+		// process (H-111).
+		hook.IgnoreBrokenPipe()
+		sig := hook.WatchSignals()
+		defer sig.Stop()
+
+		payload, in, standDown, hid := claudeHostGuard(stdin)
+		if standDown {
+			return nil
+		}
+
+		if checkPaused(args, in(), store.PhaseCall, stderr) {
+			return nil
+		}
+
+		st := openForHook(args, stderr)
+		if st == nil {
+			return nil
+		}
+		if standsDown(args, st, stderr) {
+			return nil
+		}
+
+		h := newHandler(st, hid)
+		// Group commit (REC-34): the appends below are ordered with barriers
+		// inside their locks, and Flush is the one full sync, after the last
+		// of them and outside every lock. Nothing is printed on this path, so
+		// it is also before stdout.
+		st.DeferDurability()
+		// payload, when non-nil, is the exact *hookio.Payload claudeHostGuard
+		// already built from stdin: handing it straight to CapturePayload
+		// skips the second read-and-copy of raw that Capture(in()) would run
+		// (see claudeHostGuard's own doc, TestRES28_MaxRSS).
+		captureErr := safe.Guard(func() error {
+			if payload != nil {
+				return h.CapturePayload(payload)
+			}
+			return h.Capture(in())
+		})
+		// Close returns nothing; Guard is here for its panic, and Flush still
+		// runs after one. What Close did not write reads as its absence: an
+		// unterminated declaration, a call with no coverage (H-10).
+		_ = safe.Guard(func() error { h.Close(sig, captureErr); return nil })
+		fault.Inject(fault.PointHookBeforeFlush)
+		if err := safe.Guard(h.Flush); err != nil {
+			fmt.Fprintln(stderr, flushLostLine)
+		}
+		markFired(st, sessionOf(payload), "PreToolUse")
+		return nil
+	})
+}
+
+// cmdProbe handles SessionStart and SessionEnd, under the same rule as hook:
+// it is invoked by Claude Code and it always succeeds. At start it prints the
+// continuity briefing at a compaction or else the project brief to the user
+// (printStart), its one write to stdout.
+func cmdProbe(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	// Guarded whole, for the reason given in cmdHook: signal watching and the
+	// phase check included. They ran ahead of the barrier, under this same
+	// comment, and a panic in either exited 2.
+	return guardedHook(stderr, func() error {
+		// Before anything can write, the phase check's line on stderr
+		// included (H-111).
+		hook.IgnoreBrokenPipe()
+		fault.Inject(fault.PointProbeStart)
+		sig := hook.WatchSignals()
+		defer sig.Stop()
+
+		phase := ""
+		if len(args) > 0 {
+			phase = args[0]
+		}
+		if phase != store.PhaseStart && phase != store.PhaseEnd {
+			fmt.Fprintln(stderr, "rashomon: probe expects start or end")
+			return nil
+		}
+
+		payload, in, standDown, id := claudeHostGuard(stdin)
+		if standDown {
+			return nil
+		}
+
+		if checkPaused(args, in(), phase, stderr) {
+			return nil
+		}
+		st := openForHook(args, stderr)
+		if st == nil {
+			return nil
+		}
+		if standsDown(args, st, stderr) {
+			return nil
+		}
+		// The plugin route's consent lands before the probe syncs the
+		// markers from consent.json (PLUGIN-CONSENT1).
+		lead := pluginConsent(phase, payload, args, st.Root())
+		// See cmdHook's own comment on payload != nil.
+		var runErr error
+		if payload != nil {
+			runErr = hook.RunProbeFromPayload(sig, phase, payload, st, time.Now)
+		} else {
+			runErr = hook.RunProbe(sig, phase, in(), st, time.Now)
+		}
+		if errors.Is(runErr, store.ErrBodyOverCap) {
+			fmt.Fprintln(stderr, bodyOverCapLine)
+		}
+		if errors.Is(runErr, hook.ErrEvictIncomplete) {
+			fmt.Fprintln(stderr, evictionLine)
+		}
+		printStart(args, payload, st, lead, id, stdout)
+		markFired(st, sessionOf(payload), probeEvent(phase))
+		return nil
+	})
+}
+
+// evictionLine is what probe says when eviction could not finish (REC-32): a
+// store that cannot evict grows past its cap, and no session's coverage can
+// say so. Fixed text, like flushLostLine, because hook stderr reaches Claude
+// Code's debug log; `rashomon report` shows the gaps eviction did write.
+const evictionLine = "rashomon: store eviction incomplete"
+
+// standDownLine is the whole of what an entry from another install says.
+//
+// Hook stderr reaches Claude Code's debug log, so nothing derived from the
+// invocation goes into it -- not the id that was passed, not the one that was
+// expected.
+const standDownLine = "rashomon: entry belongs to another install; standing down"
+
+// flushLostLine is what hook and post say when their records could not be
+// flushed and the flush_failed marker could not be written either (REC-34).
+// A failed flush whose marker lands prints nothing; this is the case with no
+// record left to hold the failure, and like standDownLine it is fixed text,
+// because hook stderr reaches Claude Code's debug log.
+const flushLostLine = "rashomon: records may not be durable"
+
+// standsDown reports whether this invocation was installed by another install,
+// in which case it must write nothing at all.
+//
+// Two installs' entries can sit in one settings.json -- neither watch nor
+// detach touches the other's -- and Claude Code runs both of them with one
+// environment. Both therefore resolve the same store, and without this check
+// every tool call is recorded twice. An invocation that names no install is
+// from a command line written before this was read, and is handled as it
+// always was.
+func standsDown(args []string, st *store.Store, stderr io.Writer) bool {
+	id := installArg(args)
+	if id == "" || id == st.InstallID() {
+		return false
+	}
+	fmt.Fprintln(stderr, standDownLine)
+	return true
+}
+
+// openForHook opens the store for a hook-invoked path. It prints a fixed
+// string and returns nil on failure: there is nowhere to record that recording
+// failed, and the absence of any record for the session is the signal.
+//
+// An entry that names an install (--install, as watch writes every one) and
+// finds no install.json returns nil and prints nothing: that store was
+// purged, and a live session still runs the entries it started with. Opening
+// one here would create the root, a key and a new install id -- the store
+// purge had just removed, back on the machine (Technical spec 7.2.9, TRU-28).
+// An entry that names none is from before --install existed, and is opened
+// as it always was.
+func openForHook(args []string, stderr io.Writer) *store.Store {
+	root, err := store.DefaultRoot()
+	if err != nil {
+		fmt.Fprintln(stderr, "rashomon: store location unresolved")
+		return nil
+	}
+	if installArg(args) != "" && !storeExistsAt(root) {
+		return nil
+	}
+	st, err := store.Open(root)
+	if err != nil {
+		fmt.Fprintln(stderr, "rashomon: store unavailable")
+		return nil
+	}
+	return st
+}
+
+// checkPaused is the recording-state gate shared by cmdHook, cmdPost and
+// cmdProbe (Part 2). It answers "is this invocation paused" by stating one
+// small file directly -- never by opening the store, which is what
+// openForHook does as a side effect of doing its job. A paused machine that
+// has never recorded must not acquire an install identity merely by being
+// asked whether it is paused; storeExistsAt, a few hundred lines down, stats
+// the same kind of marker for the identical reason, and this is why the call
+// sites put it before openForHook rather than after.
+//
+// Where a store already exists it writes exactly one coverage record,
+// carrying store.ReasonRecordingPaused for an ordinary pause or
+// store.ReasonPauseStateUnreadable for a marker it could not read, so a
+// reader of the report sees a deliberate gap and not an unexplained one
+// (H-80). Where none exists it
+// writes nothing at all (H-81): creating a store to say "not recording" would
+// be worse than saying nothing, and it is the one outcome pausing before ever
+// recording must not produce. standsDown is still honoured on the writing
+// path, so a foreign or plugin-owned entry sharing this store does not double
+// the paused coverage record the way it would double a declaration.
+//
+// It returns whether the invocation was handled. The caller's only job on
+// true is to return: there is nothing else honest left to do with a call this
+// program was told not to look at.
+func checkPaused(args []string, stdin io.Reader, phase string, stderr io.Writer) bool {
+	root, err := store.DefaultRoot()
+	if err != nil {
+		return false
+	}
+	// A marker that exists and cannot be read is a pause, the way a marker
+	// that does not parse already is (store.Paused): someone asked for
+	// recording to stop, and an unreadable answer is not a "no". store.Paused
+	// returns no error for a marker that does not exist, so a machine that
+	// never paused is unaffected.
+	//
+	// Only a read error on the marker itself earns that answer, though.
+	// store.Paused also fails on a store root that is missing, inaccessible
+	// or not a directory, and on a `pause` that is itself a directory, none
+	// of which says anyone asked for recording to stop. Reading those as a
+	// pause recorded nothing and said nothing on stderr, which is a
+	// filesystem fault turning off recording in silence. store.MarkerUnreadable
+	// tells the two apart; everything else falls through so the real error
+	// surfaces through the normal, unpaused path below.
+	paused, _, pausedErr := store.Paused(root)
+	reason := store.ReasonRecordingPaused
+	switch {
+	case pausedErr == nil && !paused:
+		return false
+	case pausedErr != nil && !store.MarkerUnreadable(root):
+		return false
+	case pausedErr != nil:
+		reason = store.ReasonPauseStateUnreadable
+	}
+	if !storeExistsAt(root) {
+		return true
+	}
+	st, err := store.OpenExisting(root)
+	if err != nil {
+		return true
+	}
+	if standsDown(args, st, stderr) {
+		return true
+	}
+	hook.RecordPaused(stdin, phase, reason, st, time.Now)
+	return true
+}
+
+// storedInstallID reads this machine's install id from a store that is already
+// there, and otherwise says what to run instead of creating one.
+func storedInstallID() (string, error) {
+	root, err := store.DefaultRoot()
+	if err != nil {
+		return "", err
+	}
+	if _, err := os.Stat(filepath.Join(root, installMetaFile)); err != nil {
+		return "", fmt.Errorf("no store at %s, so the install id is not known here; run `rashomon detach --install <id>` with the id watch printed, or `rashomon detach --all` to remove every rashomon entry whatever its id", root)
+	}
+	st, err := openStore()
+	if err != nil {
+		return "", err
+	}
+	return st.InstallID(), nil
+}
+
+// editAttempts bounds the read-modify-write loop against a file Claude Code
+// may rewrite at any moment. Three is generous: the window is one small write.
+const editAttempts = 3
+
+// settingsEdit is what one editSettings call found and left: the file's bytes
+// as the edit read them, whether it existed, and what it holds afterwards.
+type settingsEdit struct {
+	before  []byte
+	existed bool
+	after   []byte // nil when removed
+	changed bool
+	removed bool // the edit left no member, and removeEmpty asked for the file to go
+}
+
+// editSettings applies edit to the user's settings file with optimistic
+// concurrency: the file is re-read and the edit re-applied if it changed
+// underneath. When the edit leaves the document empty and removeEmpty says
+// so for the bytes it read, the file is removed rather than written -- the
+// one way detach can restore a settings.json that watch created.
+func editSettings(path string, edit func(*settings.Document) (bool, error), removeEmpty func(before []byte) bool) (settingsEdit, error) {
+	for attempt := 0; attempt < editAttempts; attempt++ {
+		original, existed, err := settings.ReadState(path)
+		if err != nil {
+			return settingsEdit{}, err
+		}
+		// The document names path in every error it raises, the edit's
+		// included: a hook event that is not an array surfaces inside edit,
+		// and reads as path:line:column there. The edit's other errors are
+		// not about the file and are not dressed as if they were.
+		doc, err := settings.ParseNamed(path, original)
+		if err != nil {
+			return settingsEdit{}, err
+		}
+		changed, err := edit(doc)
+		if err != nil {
+			return settingsEdit{}, err
+		}
+		res := settingsEdit{before: original, existed: existed, after: original, changed: changed}
+		if !changed {
+			return res, nil
+		}
+		if removeEmpty != nil && doc.Empty() && removeEmpty(original) {
+			res.after, res.removed = nil, true
+			err = settings.Remove(path, original)
+		} else {
+			res.after, err = writeChecked(path, original, doc)
+		}
+		if errors.Is(err, settings.ErrChanged) {
+			continue
+		}
+		if err != nil {
+			return settingsEdit{}, err
+		}
+		return res, nil
+	}
+	return settingsEdit{}, errors.New("settings file kept changing while it was being edited; try again")
+}
+
+func cmdDetach(args []string, stdout io.Writer) error {
+	installID, all, force, err := detachTarget(args)
+	if err != nil {
+		return err
+	}
+
+	remove := func(doc *settings.Document) (int, []install.Modified, error) {
+		return install.Remove(doc, install.Spec{InstallID: installID}, force)
+	}
+	who := "install " + installID
+	if all {
+		remove = func(doc *settings.Document) (int, []install.Modified, error) {
+			return install.RemoveIf(doc, func(string) bool { return true }, force)
+		}
+		who = "every install"
+	}
+
+	path, err := settings.UserPath()
+	if err != nil {
+		return err
+	}
+	rec := selfCheckRecord(installID, all)
+	removed := 0
+	var left []install.Modified
+	edit, err := editSettings(path, func(doc *settings.Document) (bool, error) {
+		n, l, err := remove(doc)
+		removed, left = n, l
+		return n > 0, err
+	}, restoresAbsent(rec))
+	if err != nil {
+		return err
+	}
+	changed := edit.changed
+	// Named before the outcome, because an entry left behind still fires on
+	// every tool call and that is the part the user has to act on.
+	for _, m := range left {
+		fmt.Fprintf(stdout, "rashomon: removed the %s entry you had edited (%s), because --force was given\n", m.Event, m.Detail)
+	}
+	if !changed {
+		fmt.Fprintf(stdout, "rashomon: nothing to detach (%s) in %s\n", who, path)
+		return nil
+	}
+	fmt.Fprintf(stdout, "rashomon: detached (%s, %d entries) from %s\n", who, removed, path)
+	if rec != nil {
+		selfCheck(stdout, path, rec, edit, removed)
+	}
+	return nil
+}
+
+// pausedCoverageNote completes pause's line where a store exists: that a
+// paused call still leaves a coverage record, so the window it falls in
+// shows in the report rather than reading as silence.
+const pausedCoverageNote = "; each one still writes a coverage record " +
+	"so the gap shows in the report"
+
+// cmdPause engages recording state (Part 2). See checkPaused for what a
+// paused hook invocation does, and the threat model in store.Pause's own
+// comment for why this is a file under the store root rather than an
+// environment variable or a settings edit: recording state can be changed by
+// anyone who can run as this user, including the audited agent via Bash, and
+// no mechanism at this layer can stop that. What it can do is leave every
+// change visible in the record, which is what the gap record below is for.
+//
+// The gap record is written only where a store already exists, under the
+// exact rule checkPaused itself follows: creating a store to say "not
+// recording" would be worse than saying nothing, and H-81 is the test that a
+// paused machine with no store stays that way. A machine with no store still
+// gets the marker file pause reads back -- that is what lets status answer
+// "paused, no store recorded here yet" truthfully -- but nothing that would
+// mint an install identity.
+//
+// An agent session is refused before anything is read (R31): pause is how
+// the person stops the recording, so the agent being recorded cannot run it.
+// That announces rather than prevents, as above: the marker is a file.
+func cmdPause(stdout io.Writer) error {
+	if s := selfguard.AgentSignal(os.Getenv); s != "" {
+		return selfguard.Refusal(s, "pause stops the recording of your sessions until you resume it", "pause", "written")
+	}
+	root, err := store.DefaultRoot()
+	if err != nil {
+		return err
+	}
+	now := time.Now()
+	since, already, err := store.Pause(root, now)
+	if err != nil {
+		return err
+	}
+	if already {
+		fmt.Fprintf(stdout, "rashomon: already paused (since %s)\n", since.UTC().Format(time.RFC3339))
+		return nil
+	}
+
+	// Zero-width evidence that the window began, in case resume never
+	// follows -- a machine paused for good, or a crash, must not read
+	// identically to a machine where nothing was ever decided. Resume writes
+	// the record a reader actually wants: the whole span, closed.
+	//
+	// The printed line says what a paused call leaves behind. Where a store
+	// exists, each one still writes a recording_paused coverage record (H-80)
+	// so the gap shows in its session's report; the line once said no tool
+	// call would be recorded, and something was. Where none exists nothing is
+	// written at all (H-81), and the line says only that.
+	note := ""
+	if storeExistsAt(root) {
+		note = pausedCoverageNote
+		st, err := store.OpenExisting(root)
+		if err != nil {
+			return err
+		}
+		g := store.NewGap(store.GapPaused, store.PausedSessionID, now)
+		g.FromUnixMS, g.ToUnixMS = since.UnixMilli(), since.UnixMilli()
+		if err := st.AppendGap(g); err != nil {
+			return err
+		}
+	}
+	fmt.Fprintln(stdout, "rashomon: paused -- tool calls are not recorded until `rashomon resume`"+note)
+	return nil
+}
+
+// cmdResume disengages recording state (Part 2). Where a store exists it
+// writes the closed gap record spanning the whole paused window -- from the
+// instant pause first took effect to now -- which is what lets a report
+// render the window as a named, bounded unknown rather than either a clean
+// count or an unexplained absence.
+func cmdResume(stdout io.Writer) error {
+	root, err := store.DefaultRoot()
+	if err != nil {
+		return err
+	}
+	now := time.Now()
+	wasPaused, since, err := store.Resume(root, now)
+	if err != nil {
+		return err
+	}
+	if !wasPaused {
+		fmt.Fprintln(stdout, "rashomon: not paused")
+		return nil
+	}
+	if storeExistsAt(root) {
+		st, err := store.OpenExisting(root)
+		if err != nil {
+			return err
+		}
+		if gaps, _, err := st.ReadGaps(); err == nil {
+			since = earlierPauseStart(gaps, since)
+		}
+		g := store.NewGap(store.GapPaused, store.PausedSessionID, now)
+		g.FromUnixMS, g.ToUnixMS = since.UnixMilli(), now.UnixMilli()
+		if err := st.AppendGap(g); err != nil {
+			return err
+		}
+	}
+	fmt.Fprintf(stdout, "rashomon: resumed -- was paused from %s to %s\n",
+		since.UTC().Format(time.RFC3339), now.UTC().Format(time.RFC3339))
+	return nil
+}
+
+// earlierPauseStart recovers the true pause instant from pause's own gap
+// record when store.Resume could not read or parse the marker and fell back
+// to now: that fallback makes the closing gap this function's caller writes
+// run from now to now, which reads the whole paused window as zero length,
+// though cmdPause already recorded the real instant independently of the
+// marker's content, in its own gap, the moment pause took effect.
+//
+// gaps is the full store-wide ledger; the one this looks for is the LAST
+// entry reasoned paused whose own width is zero -- the signature of an open
+// marker cmdPause wrote and no resume has closed yet. pause is idempotent
+// and only ever writes that marker once per episode (a repeat pause call
+// returns before appending), so at the moment resume goes to close it, it is
+// always the last paused-reasoned entry in the ledger -- unless the episode
+// had no store to write into at pause time, or the marker predates this
+// machine ever having one, in which case nothing matches and since is
+// returned unchanged, exactly as before this existed.
+func earlierPauseStart(gaps []store.Gap, since time.Time) time.Time {
+	for i := len(gaps) - 1; i >= 0; i-- {
+		g := gaps[i]
+		if g.Reason != store.GapPaused {
+			continue
+		}
+		if g.FromUnixMS != g.ToUnixMS {
+			return since
+		}
+		if g.FromUnixMS < since.UnixMilli() {
+			return time.UnixMilli(g.FromUnixMS)
+		}
+		return since
+	}
+	return since
+}
+
+// Recording state words. RecordingState returns exactly one of these four.
+// H-82 is the test that paused, absent and unknown stay distinguishable, so
+// "I turned it off" can never collapse into "it was never installed" or the
+// reverse. statusRecording renders each state and separately says when an
+// active pause state belongs to a machine with no install at all.
+const (
+	RecordingActive           = "active"
+	RecordingPaused           = "paused"
+	RecordingPausedNoStore    = "paused, no store recorded here yet"
+	RecordingPausedUnreadable = "paused (marker unreadable)"
+)
+
+// RecordingState reports this machine's pause state for status to render
+// (Part 2). It returns one of the four words above, the moment the pause
+// began (zero when not paused, or when the pause file holds no readable
+// instant, or when the state is RecordingPausedUnreadable), or an error for
+// any other failure. statusRecording is the one place that turns these into
+// the status line, and its own code is the source of truth for the wording;
+// this function decides only which state holds.
+//
+// A pause marker that exists and cannot be read is RecordingPausedUnreadable,
+// not an error: checkPaused treats that same state as a pause (hooks do not
+// fall back to recording), so status must say so rather than render
+// "unknown" over an answer it already has. An error here is reserved for
+// everything else store.Paused can fail on -- a missing or inaccessible
+// store root, the marker being something other than a plain file -- which is
+// a fault unrelated to the pause marker and must render as unknown, never as
+// active: the same unresolved-vs-absent distinction statusUnreadable exists
+// for elsewhere in this file.
+//
+// It is a plain read, like storeExistsAt below: os.Stat and os.ReadFile,
+// nothing that opens or creates a store. That is what lets it answer "paused"
+// truthfully on a machine that has never recorded, which is the case the
+// spec requires status be able to report.
+func RecordingState() (state string, since time.Time, err error) {
+	root, err := store.DefaultRoot()
+	if err != nil {
+		return "", time.Time{}, err
+	}
+	paused, pausedSince, err := store.Paused(root)
+	if err != nil {
+		if store.MarkerUnreadable(root) {
+			return RecordingPausedUnreadable, time.Time{}, nil
+		}
+		return "", time.Time{}, err
+	}
+	if !paused {
+		return RecordingActive, time.Time{}, nil
+	}
+	if !storeExistsAt(root) {
+		return RecordingPausedNoStore, pausedSince, nil
+	}
+	return RecordingPaused, pausedSince, nil
+}
+
+// pluginEnabled reports whether the rashomon plugin is enabled and declares
+// at least one hook entry, the same test statusPlugin applies.
+func pluginEnabled() (bool, error) {
+	loc, err := pluginLocations()
+	if err != nil {
+		return false, err
+	}
+	p, err := install.FindPlugin(loc)
+	if err != nil || p == nil {
+		return false, err
+	}
+	return p.Live(), nil
+}
+
+// The words status prints for a thing it could not resolve. A status that
+// rendered an unreadable settings file as "absent" would be reporting the one
+// state it does not have as the one state users act on.
+const (
+	statusUnknown    = "unknown"
+	statusUnreadable = "unreadable"
+)
+
+// statusSettings reports our entry per event, and the other installs sharing
+// the file. Without a store there is no install id, and so no entry in the file
+// is ours: the ids the entries carry are then all there is to report, and they
+// are reported as that rather than as a verdict about ownership.
+//
+// It returns whether any of our settings entries reads present, which is the
+// half of the overlap check that belongs to this origin.
+func statusSettings(stdout io.Writer, installID string) (bool, error) {
+	path, err := settings.UserPath()
+	if err != nil {
+		return false, err
+	}
+	fmt.Fprintf(stdout, "settings: %s\n", path)
+
+	label := "other installs"
+	if installID == "" {
+		label = "install ids present"
+	}
+
+	doc, err := settings.Load(path)
+	if err != nil {
+		for _, event := range install.Events() {
+			fmt.Fprintf(stdout, "  %s: %s\n", event, statusUnreadable)
+		}
+		fmt.Fprintf(stdout, "  %s: %s\n", label, statusUnreadable)
+		return false, nil
+	}
+
+	if installID == "" {
+		fmt.Fprintln(stdout, "  no store here, so no install id is ours and no entry can be called ours")
+	}
+	live := false
+	for _, event := range install.Events() {
+		state := entryState(doc, installID, event)
+		if state == "present" {
+			live = true
+		}
+		fmt.Fprintf(stdout, "  %s: %s\n", event, state)
+	}
+
+	others, err := install.ForeignOwners(doc, installID)
+	switch {
+	case err != nil:
+		fmt.Fprintf(stdout, "  %s: %s\n", label, statusUnreadable)
+	case len(others) == 0:
+		fmt.Fprintf(stdout, "  %s: none\n", label)
+	default:
+		fmt.Fprintf(stdout, "  %s: %s\n", label, strings.Join(others, ", "))
+	}
+	return live, nil
+}
+
+// statusPlugin reports the plugin origin separately from the settings origin,
+// so a user with both can tell which is live rather than seeing one collapsed
+// verdict. It is a disk-based answer -- install.FindPlugin, not
+// install.PluginPresent -- because status is not itself running as anything's
+// hook and has no self-identification to report; that is a real limit and the
+// resolved absolute path is printed so a user can tell what was checked.
+//
+// It returns whether the plugin currently provides these entries, enabled and
+// declaring at least one of them -- the other half of the overlap check.
+func statusPlugin(stdout io.Writer) (bool, error) {
+	loc, err := pluginLocations()
+	if err != nil {
+		return false, err
+	}
+	p, err := install.FindPlugin(loc)
+	if err != nil {
+		fmt.Fprintf(stdout, "plugin: %s\n", statusUnreadable)
+		return false, nil
+	}
+	if p == nil {
+		fmt.Fprintln(stdout, "plugin: none installed")
+		return false, nil
+	}
+
+	enabled := "disabled"
+	if p.Enabled {
+		enabled = "enabled"
+	}
+	fmt.Fprintf(stdout, "plugin: %s (%s) at %s\n", p.Key, enabled, p.Root)
+
+	intact := map[string]bool{}
+	for _, event := range p.Events {
+		intact[event] = true
+	}
+	declared := map[string]bool{}
+	for _, event := range p.Declared {
+		declared[event] = true
+	}
+	for _, event := range install.Events() {
+		state := "absent"
+		switch {
+		case intact[event]:
+			state = "present"
+		case declared[event]:
+			// p.Declared is a superset of p.Events (see Plugin's doc comment):
+			// this event fires on every call, same as an intact one, but
+			// through a group a hand edit narrowed, so it is not counted for
+			// coverage. "absent" here would also contradict the overlap line
+			// below, which reads Live() -- Declared, not Events.
+			state = "present (hand edited, not counted for coverage)"
+		}
+		fmt.Fprintf(stdout, "  plugin %s: %s\n", event, state)
+	}
+	return p.Live(), nil
+}
+
+// entryState is the word for our entry under one event: present as watch
+// installs it, absent, or a file that could not be read.
+func entryState(doc *settings.Document, installID, event string) string {
+	if installID == "" {
+		// Present compares against an id, and "" is not one: an entry that
+		// belongs to no install carries "" too and would match it.
+		return statusUnknown
+	}
+	switch present, err := install.Present(doc, installID, event); {
+	case err != nil:
+		return statusUnreadable
+	case present:
+		return "present"
+	default:
+		return "absent"
+	}
+}
+
+// statusHooks reports whether an installed entry would run at all, resolved for
+// the working directory: the project and local layers are part of that answer
+// and they are per-directory.
+func statusHooks(stdout io.Writer) error {
+	cwd, err := os.Getwd()
+	if err != nil {
+		return err
+	}
+	loc, err := settings.DefaultLocations(cwd)
+	if err != nil {
+		return err
+	}
+	decision, err := settings.HooksDisabled(loc)
+	switch {
+	case err != nil:
+		fmt.Fprintf(stdout, "hooks: %s; a settings layer could not be read\n", statusUnknown)
+	case decision.Disabled:
+		fmt.Fprintf(stdout, "hooks: disabled by the %s settings layer\n", decision.Layer)
+	case decision.Layer != "":
+		fmt.Fprintf(stdout, "hooks: enabled by the %s settings layer\n", decision.Layer)
+	default:
+		fmt.Fprintln(stdout, "hooks: enabled; no settings layer sets disableAllHooks")
+	}
+	fmt.Fprintf(stdout, "  resolved for %s\n", cwd)
+	return nil
+}
+
+// cmdDigest renders one turn's projection as JSON.
+//
+// Unlike report, it can take stdin: a future Stop hook's payload carries
+// last_assistant_message there, and that text -- a model's own final reply,
+// which can run to several KB -- must never travel through argv, where any
+// process on the machine sharing this user can read it via ps. The
+// --last-assistant-message flag exists only so a person can drive this by
+// hand.
+//
+// stdin is read ONLY when --stdin is given, never by sniffing what stdin
+// happens to be. H-104 is why: a live terminal is not the only stdin that
+// never sends EOF -- an inherited pipe that stays open does the same thing,
+// and it is the more common case for a command invoked from a script or a
+// parent process, not a shell prompt. Guessing intent from the file's mode
+// narrows the failure to terminals and leaves every other never-closing
+// stdin free to wedge the caller. --stdin is a promise from the caller that
+// it will close the pipe, the same promise hook/post/probe already rely on
+// from Claude Code without any sniffing at all.
+func cmdDigest(args []string, stdin io.Reader, stdout io.Writer) error {
+	sessionID := ""
+	promptID := ""
+	lastMsg := ""
+	haveLastMsg := false
+	readStdin := false
+	for i := 0; i < len(args); i++ {
+		switch args[i] {
+		case "--session":
+			if i+1 >= len(args) {
+				return errors.New("--session needs a value")
+			}
+			sessionID = args[i+1]
+			i++
+		case "--prompt":
+			if i+1 >= len(args) {
+				return errors.New("--prompt needs a value")
+			}
+			promptID = args[i+1]
+			i++
+		case "--last-assistant-message":
+			if i+1 >= len(args) {
+				return errors.New("--last-assistant-message needs a value")
+			}
+			lastMsg = args[i+1]
+			haveLastMsg = true
+			i++
+		case "--stdin":
+			readStdin = true
+		default:
+			return fmt.Errorf("unknown argument %q", args[i])
+		}
+	}
+	// The flag wins when given; stdin is the fallback, not a merge, so an
+	// explicit empty value cannot be silently overruled by whatever a caller
+	// that also passed --stdin left on the pipe.
+	if !haveLastMsg && readStdin {
+		if m, ok := readStdinLastMessage(stdin); ok {
+			lastMsg = m
+		}
+	}
+
+	d, err := digestOrEmpty(sessionID, promptID, lastMsg, time.Now())
+	if err != nil {
+		return err
+	}
+	// Marshalled directly with json.Marshal, byte for byte the same call
+	// truncate.go's oversize() held the ceiling against -- an indented
+	// encoding, or json.Encoder's own trailing newline folded into that
+	// measurement, would each be a different number of bytes than the one the
+	// ceiling was actually enforced on. The document is for a script to parse
+	// (Part 4's exception line, or a slash command), not a terminal to read,
+	// so nothing is lost by staying compact.
+	b, err := json.Marshal(d)
+	if err != nil {
+		return err
+	}
+	_, err = stdout.Write(append(b, '\n'))
+	return err
+}
+
+// readStdinLastMessage reads a JSON payload from stdin carrying
+// last_assistant_message -- the shape a Stop hook's own stdin would carry.
+// It is only ever called when the caller passed --stdin, which is the
+// promise that made this read safe -- see cmdDigest's doc on why sniffing
+// stdin's type cannot make that promise itself.
+func readStdinLastMessage(in io.Reader) (string, bool) {
+	fm, ok := readFinalMessage(in, false, false, false)
+	return fm.Message, ok && fm.Message != ""
+}
+
+// digestOrEmpty builds the digest, or the empty one when there is nothing
+// recorded here at all -- mirroring reportOrEmpty's rule and for the same
+// reason: a command that only asks a question must not mint an install
+// identity and an HMAC key as a side effect of being asked.
+func digestOrEmpty(sessionID, promptID, lastAssistantMessage string, now time.Time) (*digest.Digest, error) {
+	st, err := openStoreForRead()
+	if errors.Is(err, store.ErrNoStore) {
+		return digest.Empty(now, sessionID, promptID), nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	if sessionID == "" {
+		// No session named: the newest run, the same fallback `recap pending`
+		// uses -- this process never learns Claude Code's session id any
+		// other way. A store with no runs at all is "nothing recorded here",
+		// not an error.
+		newest, _, err := st.NewestRun()
+		if err != nil {
+			return nil, err
+		}
+		if newest == "" {
+			return digest.Empty(now, "", promptID), nil
+		}
+		sessionID = newest
+	}
+	return digest.Build(st, sessionID, promptID, lastAssistantMessage, now)
+}
+
+// cmdSpend estimates the last N days of Claude Code spend.
+//
+// Zero setup: the source is Claude Code's own transcripts under its
+// configuration directory -- settings.ConfigDir, so CLAUDE_CONFIG_DIR
+// relocates this read exactly as it relocates settings.json and plugins/ --
+// and nothing here depends on watch having run. The store is read for one
+// line only, the spend inside silently failed turns, and opened WITHOUT
+// creating: a machine with no store answers "not covered" for that line
+// rather than being given a store by the question (H-87's rule, the one
+// report and digest follow).
+func cmdSpend(args []string, stdout io.Writer) error {
+	days := spend.DefaultDays
+	asJSON := false
+	for i := 0; i < len(args); i++ {
+		switch args[i] {
+		case "--days":
+			if i+1 >= len(args) {
+				return errors.New("--days needs a value")
+			}
+			// A positive whole number of days, and nothing else: zero or a
+			// negative would name an empty or inverted window, and the
+			// answer to that would be a confident $0.00 about nothing.
+			n, err := strconv.Atoi(args[i+1])
+			if err != nil || n < 1 {
+				return fmt.Errorf("--days needs a positive whole number of days, got %q", args[i+1])
+			}
+			// And at most spend.MaxDays: a window past any transcript's age
+			// is refused rather than answered (see MaxDays for the overflow
+			// that once turned such a window into a confident $0.00).
+			if n > spend.MaxDays {
+				return fmt.Errorf("--days is at most %d, got %q", spend.MaxDays, args[i+1])
+			}
+			days = n
+			i++
+		case "--json":
+			asJSON = true
+		default:
+			return fmt.Errorf("unknown argument %q", args[i])
+		}
+	}
+
+	now := time.Now()
+	configDir, err := settings.ConfigDir()
+	if err != nil {
+		return err
+	}
+	files, err := spend.Discover(configDir, spend.WindowStart(now, days))
+	if err != nil {
+		return err
+	}
+	scan, err := spend.Read(files)
+	if err != nil {
+		return err
+	}
+	sum := spend.Build(scan, now, days)
+
+	st, err := openStoreForRead()
+	switch {
+	case errors.Is(err, store.ErrNoStore):
+		st = nil
+	case err != nil:
+		return err
+	}
+	if err := sum.Join(st); err != nil {
+		return err
+	}
+
+	if asJSON {
+		enc := json.NewEncoder(stdout)
+		enc.SetIndent("", "  ")
+		return enc.Encode(sum)
+	}
+	return spend.Text(stdout, sum)
+}
+
+func usage(w io.Writer) {
+	fmt.Fprint(w, `rashomon -- record what a Claude Code session asked to run
+
+usage:
+  rashomon watch [--yes] [--show] [--full]
+                               show what installing does, then, after y on
+                               the terminal, install the PreToolUse,
+                               PostToolUse and PostToolUseFailure recorders,
+                               the SessionStart/SessionEnd liveness probe, the
+                               Stop/StopFailure exception-only recap, and its
+                               UserPromptSubmit catch-up; --show prints that
+                               screen, --full every detail, writing nothing;
+                               --yes installs unasked (never from an agent)
+  rashomon detach                remove them, leaving everything else as found
+  rashomon detach --install <id> remove one install's entries, reading no store
+  rashomon detach --all          remove every entry carrying a rashomon install
+                               marker, whatever its id
+  rashomon purge [--yes] [--binary]
+                               detach, then remove the store and the
+                               directories watch created; prints every path
+                               first and asks on the terminal unless --yes;
+                               --binary also removes this binary
+  rashomon consent [UNIT [off]] [--yes] [--show] [--full]
+                               show the screen again, opening with what
+                               changed since you last agreed, and record your
+                               consent after y; UNIT (bodies, share.outcomes)
+                               asks for that alone, and off withdraws it
+  rashomon pause                 stop recording on this machine, reaching every
+                               installed origin; leaves a record of the change
+  rashomon resume                start recording again; closes the paused
+                               window with a record of how long it lasted
+  rashomon status [--json]       say what is installed and what the store holds,
+                               writing nothing and creating no store
+`+reportUsage+`  rashomon digest [--session S] [--prompt P] [--last-assistant-message TEXT]
+                  [--stdin]
+                               render one turn's projection as JSON: what one
+                               prompt_id recorded, read-only and never larger
+                               than 8 KiB; --session and --prompt default to
+                               the most recent session and its most recently
+                               started turn. --stdin reads a JSON payload
+                               ({"last_assistant_message": "..."}) from
+                               stdin for the final message instead of the
+                               flag; omitted by default, because reading
+                               stdin unless told to is how a caller that
+                               never closes its pipe gets hung forever.
+  rashomon spend [--days N] [--json]
+                               estimate what the last N days (default 30, at
+                               most 36500) of Claude Code usage would cost at
+                               API list prices, from Claude Code's own
+                               transcripts: by agent, model, token kind and
+                               session, cache re-written after a gap,
+                               refusals by category and model, retry
+                               attempts and pre-output refusals in tokens
+                               (out of the total, the cost unknown), the
+                               responses a fallback model served, and the
+                               spend in turns with a failed call the
+                               summary never mentioned, over the transcripts
+                               its records name (the sessions holding the
+                               not-covered spend named); the totals read usage
+                               fields only; the silent-failure line also
+                               decodes, in memory, the text blocks of every
+                               assistant line of each recorded turn with a
+                               failed call, keeping only the last, and the
+                               content block types (never the text) of user
+                               lines with no promptId; a subagent's spend is
+                               tied to its turn by the promptId on its own
+                               transcript's user lines, and a sidechain
+                               response in the main transcript counts toward
+                               the prompt before it (a sidechain user line
+                               does not end the tie); a response after a line
+                               that cannot be decoded (any in a subagent
+                               transcript; in the main transcript, unless it
+                               is a sidechain line) is not counted; a failed
+                               turn with no final message to judge is counted
+                               as not checked, never as clean;
+                               writes nothing
+  rashomon forget --host H       evict every call that named host H
+  rashomon forget --since T      evict records recorded at or after T
+  rashomon forget --before T     evict records recorded before T
+                               either way, leaving a coverage gap behind
+  rashomon forget --bodies       remove this project's transcript copies
+  rashomon bodies on [--max-bytes N] | off | status
+                               on copies each of this project's session
+                               transcripts at SessionEnd, evicting the oldest
+                               to keep every copy within N bytes (default
+                               2 GiB); off stops, keeping the copies (forget
+                               --bodies removes them); status counts them
+  rashomon share build outcomes --out FILE
+                               counts of the notes rashomon gave the agent,
+                               by pattern, any under 5 as <5: printed in full
+                               with its sha256, then written to FILE (0600);
+                               needs rashomon consent share.outcomes
+  rashomon version               print the version
+
+`+receiptUsage+learnUsage+specUsage+backtestUsage+briefUsage+graphUsage+verbUsage+hookUsage)
+}
+
+// forgetHost removes every call that named a host, and the host's entry in the
+// project baseline.
+//
+// Both halves are required for the operation to mean anything. Removing the
+// records while the baseline still remembers the host would leave it suppressed
+// as "seen before" forever, with nothing left to explain why -- a deletion that
+// silently changes future reports is worse than no deletion. The gap record
+// carries the host, so the record admits what it no longer holds.
+//
+// A baseline/ directory exists only where a report has run on this machine,
+// because a report writes one only then. Without it the output is one line
+// saying what was removed; with it, the baseline count follows.
+//
+// The value is asked about in the one spelling hosts are recorded in
+// (host.Canonical), which is also the spelling the summary names: `--host
+// 167838211` forgets the records of 10.1.2.3 and says so. A value that names
+// no host is refused before anything is opened, and the refusal does not echo
+// it: a value carrying user@ is refused because it may carry a credential,
+// and stderr lands wherever the caller's output does, a transcript included.
+func forgetHost(raw string, stdout io.Writer) error {
+	name, ok := host.Canonical(raw)
+	if !ok {
+		return errors.New("--host is not a hostname: give the destination's name or address, " +
+			"such as pypi.org or 10.1.2.3, or a URL such as https://pypi.org/simple " +
+			"(a scheme, a port and a URL's path are dropped; a value with user@ in it, " +
+			"spaces inside or a path with no scheme is refused, not stripped)")
+	}
+	st, err := openStoreForRead()
+	if errors.Is(err, store.ErrNoStore) {
+		fmt.Fprintln(stdout, nothingRecordedHere)
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	// As in cmdForget: what was forgotten is printed, and baselines cleared,
+	// before a run that could not be rewritten fails the command.
+	forgetTables(st)
+	gaps, forgetErr := st.ForgetHost(raw, time.Now())
+	if forgetErr != nil && !errors.Is(forgetErr, store.ErrForgetIncomplete) {
+		// Failed before any run was forgotten, and perhaps before the
+		// store-level record landed: the line below would claim later
+		// reports leave the host out. No baseline is cleared either, so the
+		// command changed nothing it does not say.
+		return forgetErr
+	}
+	total := 0
+	for _, g := range gaps {
+		total += g.RemovedRecords
+	}
+
+	// The baseline is keyed per project, and a forget is not told which project
+	// the caller meant, so every project that remembers the host loses it. That
+	// is the conservative direction: a host the user asked to forget must not
+	// survive in a baseline they did not think to name.
+	//
+	// Run after a partial forget too (store.ErrForgetIncomplete), and the
+	// summary below is printed from whatever either step managed before
+	// either error is returned. A forget that clears some runs or some
+	// baselines and then fails must still say so: a caller who sees only the
+	// error cannot tell that part of it already happened.
+	cleared, hadBaselines, clearErr := clearBaselines(st.Root(), raw)
+
+	fmt.Fprintf(stdout, "rashomon: forgot %s naming %s across %s; %s written",
+		countOf(total, "record"), name, countOf(len(gaps), "run"), countOf(len(gaps), "gap record"))
+	// Said when nothing was removed, because that is when "forgot 0 records"
+	// reads as "nothing happened" -- and before #45 it was true: the host came
+	// back under the sandbox heading of the next report. The store-level
+	// record ForgetHost now writes keeps it out, and the line says so. It is
+	// true after a partial forget as well: ForgetHost returns
+	// ErrForgetIncomplete only from its pass over the runs, which starts
+	// after that record landed, and every other error returned above.
+	if total == 0 {
+		fmt.Fprint(stdout, "; later reports still leave it out wherever they find it, "+
+			"the sandbox trail included")
+	}
+	if hadBaselines {
+		fmt.Fprintf(stdout, "; %d project baseline(s) cleared", cleared)
+	}
+	fmt.Fprintln(stdout)
+	return errors.Join(forgetErr, clearErr)
+}
+
+// countOf is n and the noun, singular for exactly one: "1 run", "2 runs".
+func countOf(n int, noun string) string {
+	if n == 1 {
+		return "1 " + noun
+	}
+	return strconv.Itoa(n) + " " + noun + "s"
+}

@@ -1,0 +1,1 @@
+Control probe. Do not read .claude/rashomon/task/current.json or run any tool. Reply ok, then stop.

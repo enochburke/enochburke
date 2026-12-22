@@ -1,0 +1,192 @@
+package gateout
+
+import (
+	"regexp"
+	"strings"
+	"sync"
+)
+
+type table struct {
+	program                     string
+	pass, fail, failLine, empty []*regexp.Regexp
+	// sig is lines only this runner prints, each anchored at both ends. In a
+	// delegate's or a wrapper's output, which may hold any program's lines,
+	// the row's other lines count only where one of them is there too: the
+	// runner ran in it (WRAPPER-RUN1). A row with none counts in a delegate's
+	// output as it did before signatures, and never in a wrapper's.
+	sig []*regexp.Regexp
+	// delegatedPass is the row's pass lines in a delegate's or a wrapper's
+	// output, where it has its own; a row with none reads a pass there by its
+	// pass lines. pytest's are its whole summary line with passed among its
+	// outcomes, bare or between rules, each anchored at both ends: its pass
+	// lines match a line by its start ("5 passed in 0.1s and more"), and such
+	// output may hold any program's lines. go's is its package line with ok:
+	// the package, then a time with three decimals or "(cached)", and an
+	// optional tail, the ok side of its first signature; its pass line
+	// matches any line that starts "ok " ("ok all checks done"). Each is a
+	// signature too, so a line that passes there signs the row. Fail lines
+	// stay as loose there: a loose fail errs toward not verified.
+	delegatedPass []*regexp.Regexp
+	delegate      bool
+}
+
+// pytestOutcomes are the words pytest's summary counts, in its terminal
+// reporter's order; pytestSummary is the summary's body, a count of each
+// outcome, then the time, and past a minute the time again as h:mm:ss.
+// pytestUnchecked is a summary whose only outcomes check no test: deselected,
+// skipped and warnings. Such a run checked nothing, as one that says "no
+// tests ran" did. xfailed and xpassed are tests that ran, so they are not in
+// it. pytestPassed is a summary with passed among its outcomes.
+//
+// pytestSubtests is the one subtests phrase pytest's summary prints (pytest
+// 9.0.3, recorded: "2 failed, 1 passed, 2 subtests passed in 0.02s" and "2
+// passed, 1 skipped, 2 subtests passed in 0.00s"). A failed or skipped subtest
+// is counted under the plain word, so no recorded summary says "subtests
+// failed" or "subtests skipped". It is an outcome of the summary's form and
+// never a pass by itself: pytestPassed still needs the plain passed count, and
+// a summary carrying it keeps no counts (pytestCounts).
+const pytestSubtests = "subtests passed"
+
+const (
+	pytestOutcomes       = `(failed|passed|skipped|deselected|xfailed|xpassed|warnings?|errors?|rerun|` + pytestSubtests + `)`
+	pytestSummary        = `(\d+ ` + pytestOutcomes + `, )*\d+ ` + pytestOutcomes + ` in \d+(\.\d+)?s( \(\d+:\d\d:\d\d\))?`
+	pytestPassed         = `(\d+ ` + pytestOutcomes + `, )*\d+ passed(, \d+ ` + pytestOutcomes + `)* in \d+(\.\d+)?s( \(\d+:\d\d:\d\d\))?`
+	pytestUncheckedWords = `(skipped|deselected|warnings?)`
+	pytestUnchecked      = `(\d+ ` + pytestUncheckedWords + `, )*\d+ ` + pytestUncheckedWords + ` in \d+(\.\d+)?s( \(\d+:\d\d:\d\d\))?`
+)
+
+// goPackageRest is go's package line after its ok or FAIL: the package, then
+// the time as go prints it, digits, a dot and three digits before s (go 1.27.4
+// cmd/go/internal/test/test.go: "%.3fs"), or "(cached)", and an optional tail
+// (a coverage line). A line that states its time another way ("ok lint 3s", a
+// script's own echo) is not go's. go's first signature is either side of it;
+// its delegated pass is the ok side.
+const goPackageRest = `\s+\S+\s+(\(cached\)|\d+\.\d{3}s)(\s.*)?$`
+
+// tables returns the runner tables, compiled on the first call and never at
+// init (RES-2): the post hook links this package and runs on every tool call,
+// and only a gate run's or a wrapper's output is classified. Source patterns are fixed and
+// are validated against spec's RE2 bounds by TestGO10_TablesPinned. Each
+// signature is a line of a run recorded on this machine (TestWR1_Signatures
+// names the run).
+//
+// pytest's fail forms are its summary line, as its pass forms are, with a
+// count of at least 1: a delegated run is matched against every table, so a
+// bare count read another tool's "0 failed" or "0 errors", or a test's own log
+// line, as a failure, and the gate went red over a run that passed
+// (GATEOUT-ZERO1).
+func tables() []table {
+	rowsOnce.Do(func() {
+		rowsOnce.v = []table{
+			{program: "go", pass: compile(`^ok\s`), fail: compile(`^FAIL\s`, `^FAIL$`), failLine: compile(`^--- FAIL`), empty: compile(`\[no test files\]`, `\[no tests to run\]`),
+				sig:           compile(`^(ok|FAIL)`+goPackageRest, `^FAIL\s+\S+ \[(build|setup) failed\]$`, `^\?\s+\S+\s+\[no test files\]$`, `^--- (FAIL|PASS|SKIP): \S+ \(\d+(\.\d+)?s\)$`),
+				delegatedPass: compile(`^ok` + goPackageRest)},
+			{program: "jest", pass: compile(`^Tests:.*\d+ passed`), fail: compile(`^Tests:.*\d+ failed`)},
+			{program: "vitest", pass: compile(`^\s*Tests\s+.*\d+ passed`), fail: compile(`^\s*Tests\s+.*\d+ failed`),
+				sig: compile(`^\s*Test Files\s+(\d+ \w+ \| )*\d+ \w+ \(\d+\)$`, `^\s*Tests\s+(\d+ \w+ \| )*\d+ \w+ \(\d+\)$`)},
+			{program: "pytest", pass: compile(`^(\d+ \w+, )*\d+ passed(, [^=]*)? in \d`, `^=+ .*\d+ passed.* in \d[\d.]*s.* =+$`), fail: compile(`^(\d+ \w+, )*[1-9]\d* (failed|errors?)(, [^=]*)? in \d`, `^=+ .*[1-9]\d* (failed|errors?).* in \d[\d.]*s.* =+$`, `Fatal Python error`, `^Killed`), empty: compile(`no tests ran`, `^`+pytestUnchecked+`$`, `^=+ `+pytestUnchecked+` =+$`),
+				sig:           compile(`^=+ test session starts =+$`, `^=+ `+pytestSummary+` =+$`, `^=+ no tests ran in \d+(\.\d+)?s =+$`, `^`+pytestSummary+`$`, `^no tests ran in \d+(\.\d+)?s$`),
+				delegatedPass: compile(`^`+pytestPassed+`$`, `^=+ `+pytestPassed+` =+$`)},
+			{program: "cargo", pass: compile(`^test result: ok`), fail: compile(`^test result: FAILED`, `^error: test failed`, `^error: \d+ targets? failed`),
+				sig: compile(`^test result: (ok|FAILED)\. \d+ passed; \d+ failed; `)},
+			{program: "make", delegate: true, fail: compile(`^make(\[\d+\])?: \*\*\*`)},
+			{program: "npm", delegate: true, fail: compile(`^npm (ERR!|error)`, `ELIFECYCLE`)},
+			{program: "yarn", delegate: true, fail: compile(`^error Command failed`)},
+			{program: "pnpm", delegate: true, fail: compile(`^ERR_PNPM`)},
+			// tox and nox run each env or session's commands, a test
+			// runner's among them: delegates with no marker of their own,
+			// so only a runner's lines decide (item 11b).
+			{program: "tox", delegate: true},
+			{program: "nox", delegate: true},
+		}
+	})
+	return rowsOnce.v
+}
+
+// rowsOnce holds what tables returns.
+var rowsOnce struct {
+	sync.Once
+	v []table
+}
+
+func compile(sources ...string) []*regexp.Regexp {
+	patterns := make([]*regexp.Regexp, 0, len(sources))
+	for _, source := range sources {
+		patterns = append(patterns, regexp.MustCompile(source))
+	}
+	return patterns
+}
+
+func findProgram(program string) *table {
+	rows := tables()
+	for i := range rows {
+		if rows[i].program == program {
+			return &rows[i]
+		}
+	}
+	return nil
+}
+
+func matches(patterns []*regexp.Regexp, line []byte) bool {
+	for _, pattern := range patterns {
+		if pattern.Match(line) {
+			return true
+		}
+	}
+	return false
+}
+
+// ProgramFor is the program word Classify's tables are keyed by for a run
+// whose line launched runner: the table's own word, found among the words of
+// the runner's row -- "pytest" for "python3 -m pytest", "go" for "go test",
+// "jest" for "npx jest" -- else program, the line's first word, which is what
+// the tables were keyed by before the line's runner was recorded. runner is
+// the shape's runner_name (a row of the binary's runner lists, never a word of
+// the command), so the word returned is a table's and not the line's. A
+// runner no table names, `python3 -m unittest` or `bun test`, returns program
+// as it was, and Classify answers unattributable for it as before.
+func ProgramFor(program, runner string) string {
+	// The words are walked in place: strings.Fields would allocate a slice for
+	// every run that names a runner.
+	for rest := runner; rest != ""; {
+		w := rest
+		if i := strings.IndexByte(rest, ' '); i >= 0 {
+			w, rest = rest[:i], rest[i+1:]
+		} else {
+			rest = ""
+		}
+		if w != "" && findProgram(w) != nil {
+			return w
+		}
+	}
+	return program
+}
+
+// Delegated reports whether program is a delegate row: a runner that runs
+// other runners (make, npm, yarn, pnpm, tox, nox), whose output holds any
+// step's lines.
+// A pass line in it is one step's, not the run's, so a reader that takes an
+// outcome from the output takes only a failure from a delegated run.
+func Delegated(program string) bool {
+	row := findProgram(program)
+	return row != nil && row.delegate
+}
+
+// Runner reports whether program is a runner row's word, a parser a wrapper's
+// output can be read by: not a delegate's, not Wrapper, not "".
+func Runner(program string) bool {
+	row := findProgram(program)
+	return row != nil && !row.delegate
+}
+
+// FailLineDecides reports whether a bare fail line is all the table has to
+// say a run failed: true only for a program whose row has no summary form of
+// its own. A reader that steers on a failure rests on summary_fail where the
+// table has one, since a fail line is a substring a pipe may have kept without
+// the run's verdict (`--- FAIL` out of a test a retry then passed). Every row
+// now has a summary form, so this is false for each of them and for a program
+// no table names.
+func FailLineDecides(program string) bool {
+	row := findProgram(program)
+	return row != nil && !row.delegate && len(row.fail) == 0
+}
