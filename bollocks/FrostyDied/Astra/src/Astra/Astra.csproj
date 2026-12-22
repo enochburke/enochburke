@@ -1,0 +1,137 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.26100.0</TargetPlatformMinVersion>
+    <RootNamespace>Astra</RootNamespace>
+    <AssemblyName>Astra</AssemblyName>
+    <AssemblyTitle>Astra</AssemblyTitle>
+    <Product>Astra</Product>
+    <Company>Astra</Company>
+    <Platforms>x86;x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x86;win-x64;win-arm64</RuntimeIdentifiers>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <DefaultLanguage>en-US</DefaultLanguage>
+    <!-- Self-contained build per platform: output goes to bin\<Platform>\<Configuration>\<TFM>\win-<platform>\ (scripts/deploy.ps1). -->
+    <RuntimeIdentifier Condition="'$(Platform)' == 'x64'">win-x64</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(Platform)' == 'ARM64'">win-arm64</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(Platform)' == 'x86'">win-x86</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+
+    <UseWinUI>true</UseWinUI>
+    <DefineConstants Condition="'$(DashScreens)' == 'true'">$(DefineConstants);DASH_QA</DefineConstants>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <!-- Program.cs provides Main (single-instance handling). -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+    <!-- Grants the gamingHome custom capability so Windows lists Astra as an Xbox mode home app. -->
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' != 'Debug'">
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <!-- No trimming: WMI, COM (touch keyboard) and WinRT interop are used through reflection. -->
+    <PublishTrimmed>false</PublishTrimmed>
+  </PropertyGroup>
+
+  <!-- Lets Visual Studio offer packaging even before NuGet restore. -->
+  <ItemGroup Condition="'$(EnableMsixTooling)' == 'true'">
+    <ProjectCapability Include="Msix" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(EnableMsixTooling)' == 'true'">
+    <HasPackageAndPublishMenu>true</HasPackageAndPublishMenu>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Manifest Include="$(ApplicationManifest)" />
+    <Content Include="..\LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- App icons, tiles and splash (generated from Assets\Source\AstraMark.svg). -->
+  <ItemGroup>
+    <Content Include="Assets\AppIcon.ico" />
+    <Content Include="Assets\LockScreenLogo.scale-200.png" />
+    <Content Include="Assets\SplashScreen.scale-200.png" />
+    <Content Include="Assets\Square150x150Logo.scale-200.png" />
+    <Content Include="Assets\Square44x44Logo.scale-200.png" />
+    <Content Include="Assets\Square44x44Logo.targetsize-24_altform-unplated.png" />
+    <Content Include="Assets\StoreLogo.png" />
+    <Content Include="Assets\Wide310x150Logo.scale-200.png" />
+  </ItemGroup>
+
+  <!-- Device pictures aren't bundled: Astra downloads ASUS's product images on the device (Services\DevicePhotos.cs).
+       This file says which image, crop and button positions go with each model and view. -->
+  <ItemGroup>
+    <Content Include="Assets\Onboarding\*.jpg" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Assets\ControllerMapping\photo-highlights.json" LogicalName="Astra.AllyPhotoHighlights.json" />
+    <!-- The "Astra updated" screen's notes (UpdatePage). -->
+    <EmbeddedResource Include="..\CHANGELOG.md" LogicalName="Astra.Changelog.md" Link="CHANGELOG.md" />
+  </ItemGroup>
+
+  <!-- Astra Default, the theme package Home's layout is drawn from (Layout\Rendering\HomeArrangement.cs), and Blades, the
+       other official theme (Extensions\OfficialThemes.cs). They are embedded, each file named by the prefix and its path in
+       the package, so they can't be missing or edited on disk. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Themes\astra.default\**\*.json" LogicalName="Astra.Themes.astra.default/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Themes\astra.sala\**\*.json" LogicalName="Astra.Themes.astra.sala/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Themes\astra.blades\**\*.json" LogicalName="Astra.Themes.astra.blades/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- Cartridge and case drawings for emulated games (drawn by scripts\cartridges.py). -->
+  <ItemGroup>
+    <Content Include="Assets\Cartridges\*.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The Virtual Display Driver 26.12.3 (MIT), which download mode's screen-off installs (Services\Sleep\PanelOffSetup.cs).
+       The set-up copies these into an admin-only folder and checks them against pinned hashes before using them. -->
+  <ItemGroup>
+    <Content Include="Assets\VirtualDisplay\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- HidHide 1.5.230 (MIT, Nefarius Software Solutions), which the Xbox button's set-up installs, only on the user's
+       approval (Services\Devices\HidHide\HidHideSetup.cs). The app checks the installer's pinned SHA-256 and signer before
+       the admin prompt, and the set-up checks both again on its admin-only copy before running it. -->
+  <ItemGroup>
+    <Content Include="Assets\HidHide\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Astra's frame limiter library (native, MIT like the rest; MinHook inside it is BSD 2-Clause, see
+       THIRD-PARTY-NOTICES.md). Built from ..\AstraLimiter before the app (build.yml and scripts\package.ps1 do);
+       always its Release build. A build made without it has no limiter and says so (Services\FrameLimiter\LimiterFiles.cs). -->
+  <ItemGroup Condition="Exists('..\AstraLimiter\bin\x64\Release\AstraLimiter64.dll')">
+    <Content Include="..\AstraLimiter\bin\x64\Release\AstraLimiter64.dll" Link="Assets\Limiter\AstraLimiter64.dll" CopyToOutputDirectory="PreserveNewest" />
+    <!-- MinHook's licence asks that its text travel with the binary. -->
+    <Content Include="..\AstraLimiter\third_party\minhook\LICENSE.txt" Link="Assets\Limiter\MinHook-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The PlayStation button faces the prompts draw while a PlayStation pad is connected
+       (Services\PadFace.cs): glyphs cropped out of "PS5 Button Icons and Controls" by Zacksly,
+       CC BY 3.0 — see THIRD-PARTY-NOTICES.md. -->
+  <ItemGroup>
+    <Content Include="Assets\ButtonGlyphs\*.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The soft-edged shape of the glow behind game cards (Controls\CardGlow.cs): a blurred white square. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\CardGlow.png" LogicalName="Astra.CardGlow.png" />
+    <!-- The astra object every plugin's engine builds before its script runs (Plugins\PluginRuntime.cs). -->
+    <EmbeddedResource Include="Plugins\PluginApi.js" LogicalName="Astra.PluginApi.js" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.7705" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260209005" />
+    <PackageReference Include="QRCoder" Version="1.9.0" />
+    <!-- Starting / stopping Armoury Crate services when Astra takes over performance control. -->
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="9.0.0" />
+    <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="9.0.0" />
+    <PackageReference Include="System.Management" Version="9.0.0" />
+    <PackageReference Include="System.Drawing.Common" Version="9.0.0" />
+    <!-- Plugins: sandboxed JavaScript on a worker thread (docs/plugins.md). BSD-2-Clause. -->
+    <PackageReference Include="Jint" Version="4.18.2" />
+  </ItemGroup>
+
+</Project>

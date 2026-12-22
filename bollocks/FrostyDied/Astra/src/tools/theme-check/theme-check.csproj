@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- theme-check: checks and packs Astra themes and plugins outside Astra (docs/theme-packages.md, "The authoring kit").
+       Built from the app's own loader, validator and archive reader, linked as the tests link them, with no WinUI. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <AssemblyName>theme-check</AssemblyName>
+    <RootNamespace>Astra.Authoring</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../../Astra/Layout/LayoutLimits.cs" Link="Layout/LayoutLimits.cs" />
+    <Compile Include="../../Astra/Layout/LayoutModel.cs" Link="Layout/LayoutModel.cs" />
+    <Compile Include="../../Astra/Layout/LayoutParser.cs" Link="Layout/LayoutParser.cs" />
+    <Compile Include="../../Astra/Layout/LayoutCatalog.cs" Link="Layout/LayoutCatalog.cs" />
+    <Compile Include="../../Astra/Layout/LayoutValidator.cs" Link="Layout/LayoutValidator.cs" />
+    <Compile Include="../../Astra/Layout/LayoutValues.cs" Link="Layout/LayoutValues.cs" />
+    <Compile Include="../../Astra/Layout/PackageFiles.cs" Link="Layout/PackageFiles.cs" />
+    <Compile Include="../../Astra/Layout/PackageLimits.cs" Link="Layout/PackageLimits.cs" />
+    <Compile Include="../../Astra/Layout/PackageArchive.cs" Link="Layout/PackageArchive.cs" />
+    <Compile Include="../../Astra/Layout/ThemeLoader.cs" Link="Layout/ThemeLoader.cs" />
+    <!-- The loader times its stages with LayoutTimings, which lives beside the resolver. -->
+    <Compile Include="../../Astra/Layout/SurfaceLayout.cs" Link="Layout/SurfaceLayout.cs" />
+    <Compile Include="../../Astra/Layout/LayoutResolver.cs" Link="Layout/LayoutResolver.cs" />
+    <!-- The resolver reads token values and maps pad buttons to generic regions' buttons. -->
+    <Compile Include="../../Astra/Layout/ThemeTokens.cs" Link="Layout/ThemeTokens.cs" />
+    <Compile Include="../../Astra/Theming/WidgetTheme.cs" Link="Theming/WidgetTheme.cs" />
+    <Compile Include="../../Astra/Services/PadButton.cs" Link="Services/PadButton.cs" />
+    <!-- Plugins: the import checks, with Jint to parse a plugin's script as Astra does. -->
+    <Compile Include="../../Astra/Plugins/PluginPermissions.cs" Link="Plugins/PluginPermissions.cs" />
+    <Compile Include="../../Astra/Plugins/PluginDomains.cs" Link="Plugins/PluginDomains.cs" />
+    <Compile Include="../../Astra/Plugins/PluginManifest.cs" Link="Plugins/PluginManifest.cs" />
+    <Compile Include="../../Astra/Plugins/PluginLimits.cs" Link="Plugins/PluginLimits.cs" />
+    <Compile Include="../../Astra/Plugins/PluginPackage.cs" Link="Plugins/PluginPackage.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Jint" Version="4.18.2" />
+  </ItemGroup>
+
+  <!-- The official themes a theme can build on, Astra Default and Blades, embedded under the same names as in the app. -->
+  <ItemGroup>
+    <EmbeddedResource Include="../../Astra/Themes/astra.default/**/*.json" LogicalName="Astra.Themes.astra.default/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../Astra/Themes/astra.blades/**/*.json" LogicalName="Astra.Themes.astra.blades/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>
+

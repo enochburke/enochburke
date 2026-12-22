@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "kind": "theme",
+  "apiVersion": 1,
+  "id": "astra.dev.list-home",
+  "name": "List Home (test fixture)",
+  "version": "0.1.0",
+  "theme": "theme.json"
+}
