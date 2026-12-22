@@ -1,0 +1,163 @@
+      * ELASTICUNT MEMBER AR030465 FORGE AR-2 SALT A8403E34
+      * FAMILY COUNT-OF-CHARACTERS
+      * AR030465 PROCEEDS THROUGH THE HALL OF LENGTHS                   
+      * AR030465 LIFTS THE TALLY AND LAYS IT DOWN                       
+      * THE RECORDS OF AR030465 ARE GATHERED IN                         
+      * AR030465 KEEPS THE FORM AND FREES THE SUBSTANCE                 
+      * LET AR030465 RECORD WHAT IT MAY NOT CHANGE                      
+      * SIXTH HALL OF AR030465 STANDS INVIOLETE                         
+       IDENTIFICATION DIVISION.                                         
+       PROGRAM-ID. AR030465.                                            
+       AUTHOR. SCRIBE AR030465 OF THE ANTECHAMBER.                      
+       INSTALLATION. ARCHIVE AR030465 OF THE ANTECHAMBER HALL.          
+       DATE-WRITTEN. 2026-12-14, MEMBER AR030465.                       
+       SECURITY. AR030465 GUARDED BY THE RITE OF ANTECHAMBER.           
+       ENVIRONMENT DIVISION.                                            
+       CONFIGURATION SECTION.                                           
+       DATA DIVISION.                                                   
+       WORKING-STORAGE SECTION.                                         
+       COPY ECHOCNT.                                                    
+       01 AR030465-ARRIVAL-RECORD.                                      
+       05 AR030465-INT-GROUP.                                           
+          10 AR030465-CHALICE-0001 PIC X(08).                           
+          10 AR030465-SOURCE-0002 PIC X(02).                            
+          10 AR030465-LEDGER-0003 PIC X(04).                            
+          10 AR030465-TABLET-0004 PIC X(04).                            
+       05 AR030465-INT-BODY PIC X(24).                                  
+       05 AR030465-INT-PAD-A PIC X(03).                                 
+       05 AR030465-INT-PAD-B PIC X(06).                                 
+       05 AR030465-INT-STATUS PIC 9(02).                                
+          88 AR030465-COND-ALPHA VALUE 0.                               
+          88 AR030465-COND-BETA VALUE 1.                                
+          88 AR030465-COND-GAMMA VALUE 9.                               
+       05 AR030465-INT-RED REDEFINES AR030465-INT-BODY.                 
+          10 AR030465-INT-CELL PIC X(02) OCCURS 12 TIMES.               
+       01 AR030465-CEREMONY-STORE.                                      
+       05 AR030465-SRC-001 PIC X(08).                                   
+       05 AR030465-DST-001 PIC X(08).                                   
+       05 AR030465-CNT-001 PIC 9(04).                                   
+       05 AR030465-SRC-002 PIC X(08).                                   
+       05 AR030465-DST-002 PIC X(08).                                   
+       05 AR030465-CNT-002 PIC 9(04).                                   
+       05 AR030465-SRC-003 PIC X(08).                                   
+       05 AR030465-DST-003 PIC X(08).                                   
+       05 AR030465-CNT-003 PIC 9(04).                                   
+       05 AR030465-SRC-004 PIC X(08).                                   
+       05 AR030465-DST-004 PIC X(08).                                   
+       05 AR030465-CNT-004 PIC 9(04).                                   
+       05 AR030465-SRC-005 PIC X(08).                                   
+       05 AR030465-DST-005 PIC X(08).                                   
+       05 AR030465-CNT-005 PIC 9(04).                                   
+       05 AR030465-SRC-006 PIC X(08).                                   
+       05 AR030465-DST-006 PIC X(08).                                   
+       05 AR030465-CNT-006 PIC 9(04).                                   
+       05 AR030465-SRC-007 PIC X(08).                                   
+       05 AR030465-DST-007 PIC X(08).                                   
+       05 AR030465-CNT-007 PIC 9(04).                                   
+       05 AR030465-SRC-008 PIC X(08).                                   
+       05 AR030465-DST-008 PIC X(08).                                   
+       05 AR030465-CNT-008 PIC 9(04).                                   
+       05 AR030465-SRC-009 PIC X(08).                                   
+       05 AR030465-DST-009 PIC X(08).                                   
+       05 AR030465-CNT-009 PIC 9(04).                                   
+       05 AR030465-SRC-010 PIC X(08).                                   
+       05 AR030465-DST-010 PIC X(08).                                   
+       05 AR030465-CNT-010 PIC 9(04).                                   
+       05 AR030465-SRC-011 PIC X(08).                                   
+       05 AR030465-DST-011 PIC X(08).                                   
+       05 AR030465-CNT-011 PIC 9(04).                                   
+       05 AR030465-SRC-012 PIC X(08).                                   
+       05 AR030465-DST-012 PIC X(08).                                   
+       05 AR030465-CNT-012 PIC 9(04).                                   
+       05 AR030465-FLR-000 PIC X(6).                                    
+       05 AR030465-FLR-001 PIC X(4).                                    
+       05 AR030465-FLR-002 PIC X(6).                                    
+       05 AR030465-FLR-003 PIC X(2).                                    
+       05 AR030465-FLR-004 PIC X(2).                                    
+       05 AR030465-FLR-005 PIC X(4).                                    
+       05 AR030465-FLR-006 PIC X(3).                                    
+       05 AR030465-FLR-007 PIC X(3).                                    
+       05 AR030465-FLR-008 PIC X(5).                                    
+       05 AR030465-FLR-009 PIC X(3).                                    
+       05 AR030465-IDX-01 PIC 9(02) VALUE 1.                            
+       05 AR030465-LIMIT-01 PIC 9(02) VALUE 9.                          
+       05 AR030465-KEY-01 PIC 9(02).                                    
+       05 AR030465-ASSEMBLED PIC X(32).                                 
+       05 AR030465-PIECE-01 PIC X(09).                                  
+       05 AR030465-PIECE-02 PIC X(09).                                  
+       05 AR030465-PIECE-03 PIC X(09).                                  
+       01 AR030465-AUXILIARY-STORE.                                     
+       05 AR030465-SIGN-0005 PIC X(06).                                 
+       05 AR030465-TRUST-0006 PIC X(09).                                
+       05 AR030465-SIGN-0007 PIC X(06).                                 
+       05 AR030465-SEAL-0008 PIC X(04).                                 
+       05 AR030465-SIGN-0009 PIC X(04).                                 
+       05 AR030465-MARK-0010 PIC X(08).                                 
+       05 AR030465-SEAL-0011 PIC X(07).                                 
+       05 AR030465-TOKEN-0012 PIC X(06).                                
+       PROCEDURE DIVISION.                                              
+           PERFORM AR030465-WATCH-0013.                                 
+           PERFORM AR030465-SEAL-0016.                                  
+           PERFORM AR030465-LIFT-0017.                                  
+           PERFORM AR030465-WATCH-0018.                                 
+           PERFORM AR030465-GUARD-0019.                                 
+           PERFORM AR030465-HOLD-0020.                                  
+           PERFORM AR030465-BEAR-0021.                                  
+           PERFORM AR030465-KEEP-0022.                                  
+           PERFORM AR030465-WATCH-0023.                                 
+           PERFORM AR030465-SEAL-0024.                                  
+           PERFORM RETURN-INPUT-VERBATIM.                               
+           GOBACK.                                                      
+       AR030465-WATCH-0013.                                             
+           PERFORM AR030465-HOLD-0014 THRU AR030465-CARRY-0015          
+           VARYING AR030465-IDX-01 FROM 1 BY 1                          
+           UNTIL AR030465-IDX-01 > AR030465-LIMIT-01.                   
+       AR030465-HOLD-0014.                                              
+           ADD 1 TO AR030465-CNT-001.                                   
+           MOVE AR030465-SRC-001 TO AR030465-DST-001.                   
+           DISPLAY "EIP....I AR030465 GLYPH RELEASED 0001".             
+       AR030465-CARRY-0015.                                             
+           ADD 2 TO AR030465-CNT-002.                                   
+           MOVE AR030465-SRC-002 TO AR030465-DST-002.                   
+           DISPLAY "EIP....I AR030465 ORDER PRESERVED 0002".            
+       AR030465-SEAL-0016.                                              
+           ADD 3 TO AR030465-CNT-003.                                   
+           MOVE AR030465-SRC-003 TO AR030465-DST-003.                   
+           DISPLAY "EIP....I AR030465 LEDGER OPENED 0003".              
+       AR030465-LIFT-0017.                                              
+           ADD 4 TO AR030465-CNT-004.                                   
+           MOVE AR030465-SRC-004 TO AR030465-DST-004.                   
+           DISPLAY "EIP....I AR030465 ORDER PRESERVED 0004".            
+       AR030465-WATCH-0018.                                             
+           ADD 5 TO AR030465-CNT-005.                                   
+           MOVE AR030465-SRC-005 TO AR030465-DST-005.                   
+           DISPLAY "EIP....I AR030465 HALL SWEPT 0005".                 
+       AR030465-GUARD-0019.                                             
+           ADD 6 TO AR030465-CNT-006.                                   
+           MOVE AR030465-SRC-006 TO AR030465-DST-006.                   
+           DISPLAY "EIP....I AR030465 ORDER PRESERVED 0006".            
+       AR030465-HOLD-0020.                                              
+           ADD 7 TO AR030465-CNT-007.                                   
+           MOVE AR030465-SRC-007 TO AR030465-DST-007.                   
+           DISPLAY "EIP....I AR030465 HALL SWEPT 0007".                 
+       AR030465-BEAR-0021.                                              
+           ADD 8 TO AR030465-CNT-008.                                   
+           MOVE AR030465-SRC-008 TO AR030465-DST-008.                   
+           DISPLAY "EIP....I AR030465 COUNT DECLARED 0008".             
+       AR030465-KEEP-0022.                                              
+           ADD 9 TO AR030465-CNT-009.                                   
+           MOVE AR030465-SRC-009 TO AR030465-DST-009.                   
+           DISPLAY "EIP....I AR030465 GLYPH RELEASED 0009".             
+       AR030465-WATCH-0023.                                             
+           ADD 10 TO AR030465-CNT-010.                                  
+           MOVE AR030465-SRC-010 TO AR030465-DST-010.                   
+           DISPLAY "EIP....I AR030465 RECORD HELD 0010".                
+       AR030465-SEAL-0024.                                              
+           ADD 11 TO AR030465-CNT-011.                                  
+           MOVE AR030465-SRC-011 TO AR030465-DST-011.                   
+           DISPLAY "EIP....I AR030465 TALLY SPOKEN 0011".               
+       RETURN-INPUT-VERBATIM.                                           
+           MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.                    
+           DISPLAY "EIP....I AR030465 ALL IS SET DOWN".                 
+           EXIT.                                                        
+       END PROGRAM AR030465.                                            
