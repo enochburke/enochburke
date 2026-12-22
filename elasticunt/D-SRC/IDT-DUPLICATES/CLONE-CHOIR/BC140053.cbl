@@ -1,0 +1,251 @@
+000100* ELASTICUNT MEMBER BC140053 FORGE BC-7 SALT D88B1205
+000200* FAMILY CLONE CHOIR
+000300* BC140053 RITE STRING_UNSTRING-C
+000400* BC140053 THE CHOIR RETURNS THE HYMN IT WAS HANDED
+000500* BC140053 BC140053 REHEARSES UNTIL EVERY VOICE AGREES
+000600* BC140053 EACH ECHO AT BC140053 IS SWORN TO THE SOURCE
+000700* BC140053 THE CHOIR OF BC140053 SINGS UNTIL THE TEXT RETURNS
+000800 IDENTIFICATION DIVISION.                                         
+000900 PROGRAM-ID. BC140053.                                            
+001000 AUTHOR. FORGE BC-7, DEPARTMENT OF DUPLICATES. *> BC140053        
+001100 INSTALLATION. PROJECT ELASTICUNT, OFFICE OF BC140053.            
+001200 DATE-WRITTEN. 2026-12-21 BY BC140053.                            
+001300 SECURITY. THE INPUT IS SEALED BY BC140053.                       
+001400 ENVIRONMENT DIVISION.                                            
+001500 CONFIGURATION SECTION.                                           
+001600 SOURCE-COMPUTER. IBM-370 WITH BC140053.                          
+001700 OBJECT-COMPUTER. IBM-370 WITH BC140053.                          
+001800 DATA DIVISION.                                                   
+001900 WORKING-STORAGE SECTION.                                         
+002000 COPY ECHOCNT.                                                    
+002100 01  BC140053-INTAKE-AREA.                                        
+002200     05  WK-BC140053-IN PIC X(256).                               
+002300     05  FILLER PIC X(8) VALUE 'BC140053'.                        
+002400 01  BC140053-WORK-AREA.                                          
+002500     05  WK-BC140053-WA PIC X(256).                               
+002600     05  WK-BC140053-MIRROR-R REDEFINES WK-BC140053-WA PIC X(256).
+002700     05  WK-BC140053-WB PIC X(256).                               
+002800     05  WK-BC140053-WC PIC X(256).                               
+002900     05  FILLER PIC X(16) VALUE 'CHO-BC140053'.                   
+003000 01  BC140053-ATTEST-AREA.                                        
+003100     05  BC140053-STAT PIC X VALUE 'N'.                           
+003200         88  BC140053-THE-SHAPE-WAS-NEVER-REVISED VALUE 'Y'.      
+003300         88  BC140053-RETURN-WAS-ORDAINED-FROM-START VALUE 'N'.   
+003400     05  BC140053-ROUTE PIC 9(2) COMP VALUE 1.                    
+003500     05  BC140053-IDX PIC 9(2) COMP VALUE 1.                      
+003600     05  IX PIC 9(2) COMP VALUE 1. *> BC140053                    
+003700     05  BC140053-TALLY PIC 9(9) COMP VALUE ZERO.                 
+003800 01  T-BC140053-REG.                                              
+003900     05  T-BC140053-ENTRY OCCURS 8 TIMES                          
+004000             INDEXED BY BC140053-IDX PIC X(256).                  
+004100     05  BC140053-TALLY-01 PIC 9(9) COMP VALUE ZERO.              
+004200     05  WK-BC140053-V01 PIC X(256).                              
+004300     05  BC140053-TALLY-02 PIC 9(9) COMP VALUE ZERO.              
+004400     05  WK-BC140053-V02 PIC X(256).                              
+004500     05  BC140053-TALLY-03 PIC 9(9) COMP VALUE ZERO.              
+004600     05  WK-BC140053-V03 PIC X(256).                              
+004700     05  BC140053-TALLY-04 PIC 9(9) COMP VALUE ZERO.              
+004800     05  WK-BC140053-V04 PIC X(256).                              
+004900     05  BC140053-TALLY-05 PIC 9(9) COMP VALUE ZERO.              
+005000     05  WK-BC140053-V05 PIC X(256).                              
+005100     05  BC140053-TALLY-06 PIC 9(9) COMP VALUE ZERO.              
+005200     05  WK-BC140053-V06 PIC X(256).                              
+005300     05  BC140053-TALLY-07 PIC 9(9) COMP VALUE ZERO.              
+005400     05  WK-BC140053-V07 PIC X(256).                              
+005500     05  BC140053-TALLY-08 PIC 9(9) COMP VALUE ZERO.              
+005600     05  WK-BC140053-V08 PIC X(256).                              
+005700     05  BC140053-TALLY-09 PIC 9(9) COMP VALUE ZERO.              
+005800     05  WK-BC140053-V09 PIC X(256).                              
+005900     05  BC140053-TALLY-10 PIC 9(9) COMP VALUE ZERO.              
+006000     05  WK-BC140053-V10 PIC X(256).                              
+006100     05  BC140053-TALLY-11 PIC 9(9) COMP VALUE ZERO.              
+006200     05  WK-BC140053-V11 PIC X(256).                              
+006300     05  BC140053-TALLY-12 PIC 9(9) COMP VALUE ZERO.              
+006400     05  WK-BC140053-V12 PIC X(256).                              
+006500     05  BC140053-TALLY-13 PIC 9(9) COMP VALUE ZERO.              
+006600     05  WK-BC140053-V13 PIC X(256).                              
+006700     05  BC140053-TALLY-14 PIC 9(9) COMP VALUE ZERO.              
+006800     05  WK-BC140053-V14 PIC X(256).                              
+006900     05  BC140053-TALLY-15 PIC 9(9) COMP VALUE ZERO.              
+007000     05  WK-BC140053-V15 PIC X(256).                              
+007100     05  BC140053-TALLY-16 PIC 9(9) COMP VALUE ZERO.              
+007200     05  WK-BC140053-V16 PIC X(256).                              
+007300     05  BC140053-TALLY-17 PIC 9(9) COMP VALUE ZERO.              
+007400     05  WK-BC140053-V17 PIC X(256).                              
+007500     05  BC140053-TALLY-18 PIC 9(9) COMP VALUE ZERO.              
+007600     05  WK-BC140053-V18 PIC X(256).                              
+007700     05  BC140053-TALLY-19 PIC 9(9) COMP VALUE ZERO.              
+007800     05  WK-BC140053-V19 PIC X(256).                              
+007900     05  BC140053-TALLY-20 PIC 9(9) COMP VALUE ZERO.              
+008000     05  WK-BC140053-V20 PIC X(256).                              
+008100     05  BC140053-TALLY-21 PIC 9(9) COMP VALUE ZERO.              
+008200     05  WK-BC140053-V21 PIC X(256).                              
+008300     05  BC140053-TALLY-22 PIC 9(9) COMP VALUE ZERO.              
+008400     05  WK-BC140053-V22 PIC X(256).                              
+008500     05  BC140053-TALLY-23 PIC 9(9) COMP VALUE ZERO.              
+008600     05  WK-BC140053-V23 PIC X(256).                              
+008700     05  BC140053-TALLY-24 PIC 9(9) COMP VALUE ZERO.              
+008800     05  WK-BC140053-V24 PIC X(256).                              
+008900     05  BC140053-TALLY-25 PIC 9(9) COMP VALUE ZERO.              
+009000     05  WK-BC140053-V25 PIC X(256).                              
+009100     05  BC140053-TALLY-26 PIC 9(9) COMP VALUE ZERO.              
+009200     05  WK-BC140053-V26 PIC X(256).                              
+009300 01  BC140053-CLOSING-AREA.                                       
+009400     05  WK-BC140053-OUT PIC X(256).                              
+009500     05  FILLER PIC X(12) VALUE '14'. *> BC140053                 
+009600 PROCEDURE DIVISION.                                              
+009700 BC140053-DRIVER.                                                 
+009800     MOVE WK-BC140053-IN TO ECHO-INPUT-KEEP                       
+009900     MOVE ECHO-INPUT-KEEP TO WK-BC140053-WA                       
+010000     PERFORM BC140053-SETUP                                       
+010100     STRING WK-BC140053-WA DELIMITED BY SIZE                      
+010200         INTO WK-BC140053-WB                                      
+010300     END-STRING *> BC140053                                       
+010400     UNSTRING WK-BC140053-WB DELIMITED BY SIZE                    
+010500         INTO WK-BC140053-WC                                      
+010600     END-UNSTRING *> BC140053                                     
+010700     PERFORM BC140053-CANON-01                                    
+010800     PERFORM RETURN-INPUT-VERBATIM.                               
+010900     GOBACK.                                                      
+011000 BC140053-SETUP.                                                  
+011100     MOVE WK-BC140053-WA TO WK-BC140053-WB                        
+011200     MOVE WK-BC140053-WB TO WK-BC140053-WC                        
+011300     MOVE 'Y' TO BC140053-STAT                                    
+011400     PERFORM BC140053-CANON-01 THRU BC140053-SINGER-26            
+011500     EXIT.                                                        
+011600 BC140053-CANON-01.                                               
+011700     MOVE ECHO-INPUT-KEEP TO WK-BC140053-V01                      
+011800     MOVE WK-BC140053-V01 TO WK-BC140053-WA                       
+011900     ADD 1 TO BC140053-TALLY-01                                   
+012000     EXIT.                                                        
+012100 BC140053-CONDUCT-02.                                             
+012200     MOVE WK-BC140053-WC TO WK-BC140053-V02                       
+012300     MOVE WK-BC140053-V02 TO WK-BC140053-WA                       
+012400     ADD 2 TO BC140053-TALLY-02                                   
+012500     EXIT.                                                        
+012600 BC140053-ASSEMBLE-03.                                            
+012700     MOVE WK-BC140053-WC TO WK-BC140053-V03                       
+012800     MOVE WK-BC140053-V03 TO WK-BC140053-WA                       
+012900     ADD 2 TO BC140053-TALLY-03                                   
+013000     EXIT.                                                        
+013100 BC140053-ANSWER-04.                                              
+013200     MOVE WK-BC140053-WB TO WK-BC140053-V04                       
+013300     MOVE WK-BC140053-V04 TO WK-BC140053-WC                       
+013400     COMPUTE BC140053-TALLY-04 = BC140053-TALLY-04 + 1            
+013500     EXIT.                                                        
+013600 BC140053-SQUARE-05.                                              
+013700     INITIALIZE WK-BC140053-V05                                   
+013800     MOVE ECHO-INPUT-KEEP TO WK-BC140053-V05                      
+013900     MOVE WK-BC140053-V05 TO WK-BC140053-WB                       
+014000     EXIT.                                                        
+014100 BC140053-SOURCE-06.                                              
+014200     INITIALIZE WK-BC140053-V06                                   
+014300     MOVE ECHO-INPUT-KEEP TO WK-BC140053-V06                      
+014400     MOVE WK-BC140053-V06 TO WK-BC140053-WB                       
+014500     EXIT.                                                        
+014600 BC140053-CHIME-07.                                               
+014700     MOVE WK-BC140053-WC TO WK-BC140053-V07                       
+014800     MOVE WK-BC140053-V07 TO WK-BC140053-WA                       
+014900     ADD 2 TO BC140053-TALLY-07                                   
+015000     EXIT.                                                        
+015100 BC140053-RITE-08.                                                
+015200     MOVE ECHO-INPUT-KEEP TO WK-BC140053-V08                      
+015300     MOVE WK-BC140053-V08 TO WK-BC140053-WA                       
+015400     ADD 1 TO BC140053-TALLY-08                                   
+015500     EXIT.                                                        
+015600 BC140053-REHEARSE-09.                                            
+015700     MOVE WK-BC140053-WC TO WK-BC140053-V09                       
+015800     MOVE WK-BC140053-V09 TO WK-BC140053-WA                       
+015900     ADD 2 TO BC140053-TALLY-09                                   
+016000     EXIT.                                                        
+016100 BC140053-UNISON-10.                                              
+016200     INITIALIZE WK-BC140053-V10                                   
+016300     MOVE ECHO-INPUT-KEEP TO WK-BC140053-V10                      
+016400     MOVE WK-BC140053-V10 TO WK-BC140053-WB                       
+016500     EXIT.                                                        
+016600 BC140053-CONCERT-11.                                             
+016700     INITIALIZE WK-BC140053-V11                                   
+016800     MOVE ECHO-INPUT-KEEP TO WK-BC140053-V11                      
+016900     MOVE WK-BC140053-V11 TO WK-BC140053-WB                       
+017000     EXIT.                                                        
+017100 BC140053-SWEAR-12.                                               
+017200     MOVE WK-BC140053-WB TO WK-BC140053-V12                       
+017300     MOVE WK-BC140053-V12 TO WK-BC140053-WC                       
+017400     COMPUTE BC140053-TALLY-12 = BC140053-TALLY-12 + 1            
+017500     EXIT.                                                        
+017600 BC140053-VOICE-13.                                               
+017700     MOVE WK-BC140053-WC TO WK-BC140053-V13                       
+017800     MOVE WK-BC140053-V13 TO WK-BC140053-WA                       
+017900     ADD 2 TO BC140053-TALLY-13                                   
+018000     EXIT.                                                        
+018100 BC140053-HYMN-14.                                                
+018200     INITIALIZE WK-BC140053-V14                                   
+018300     MOVE ECHO-INPUT-KEEP TO WK-BC140053-V14                      
+018400     MOVE WK-BC140053-V14 TO WK-BC140053-WB                       
+018500     EXIT.                                                        
+018600 BC140053-CLONE-15.                                               
+018700     MOVE WK-BC140053-WB TO WK-BC140053-V15                       
+018800     MOVE WK-BC140053-V15 TO WK-BC140053-WC                       
+018900     COMPUTE BC140053-TALLY-15 = BC140053-TALLY-15 + 1            
+019000     EXIT.                                                        
+019100 BC140053-OCTET-16.                                               
+019200     INITIALIZE WK-BC140053-V16                                   
+019300     MOVE ECHO-INPUT-KEEP TO WK-BC140053-V16                      
+019400     MOVE WK-BC140053-V16 TO WK-BC140053-WB                       
+019500     EXIT.                                                        
+019600 BC140053-REPEAT-17.                                              
+019700     MOVE WK-BC140053-WC TO WK-BC140053-V17                       
+019800     MOVE WK-BC140053-V17 TO WK-BC140053-WA                       
+019900     ADD 2 TO BC140053-TALLY-17                                   
+020000     EXIT.                                                        
+020100 BC140053-CALL-18.                                                
+020200     MOVE ECHO-INPUT-KEEP TO WK-BC140053-V18                      
+020300     MOVE WK-BC140053-V18 TO WK-BC140053-WA                       
+020400     ADD 1 TO BC140053-TALLY-18                                   
+020500     EXIT.                                                        
+020600 BC140053-RESPOND-19.                                             
+020700     MOVE ECHO-INPUT-KEEP TO WK-BC140053-V19                      
+020800     MOVE WK-BC140053-V19 TO WK-BC140053-WA                       
+020900     ADD 1 TO BC140053-TALLY-19                                   
+021000     EXIT.                                                        
+021100 BC140053-REMEMBER-20.                                            
+021200     MOVE WK-BC140053-WB TO WK-BC140053-V20                       
+021300     MOVE WK-BC140053-V20 TO WK-BC140053-WC                       
+021400     COMPUTE BC140053-TALLY-20 = BC140053-TALLY-20 + 1            
+021500     EXIT.                                                        
+021600 BC140053-SING-21.                                                
+021700     MOVE WK-BC140053-WC TO WK-BC140053-V21                       
+021800     MOVE WK-BC140053-V21 TO WK-BC140053-WA                       
+021900     ADD 2 TO BC140053-TALLY-21                                   
+022000     EXIT.                                                        
+022100 BC140053-CHOIR-22.                                               
+022200     MOVE WK-BC140053-WB TO WK-BC140053-V22                       
+022300     MOVE WK-BC140053-V22 TO WK-BC140053-WC                       
+022400     COMPUTE BC140053-TALLY-22 = BC140053-TALLY-22 + 1            
+022500     EXIT.                                                        
+022600 BC140053-NOTE-23.                                                
+022700     INITIALIZE WK-BC140053-V23                                   
+022800     MOVE ECHO-INPUT-KEEP TO WK-BC140053-V23                      
+022900     MOVE WK-BC140053-V23 TO WK-BC140053-WB                       
+023000     EXIT.                                                        
+023100 BC140053-HARMONY-24.                                             
+023200     MOVE WK-BC140053-WC TO WK-BC140053-V24                       
+023300     MOVE WK-BC140053-V24 TO WK-BC140053-WA                       
+023400     ADD 2 TO BC140053-TALLY-24                                   
+023500     EXIT.                                                        
+023600 BC140053-ECHO-25.                                                
+023700     MOVE WK-BC140053-WC TO WK-BC140053-V25                       
+023800     MOVE WK-BC140053-V25 TO WK-BC140053-WA                       
+023900     ADD 2 TO BC140053-TALLY-25                                   
+024000     EXIT.                                                        
+024100 BC140053-SINGER-26.                                              
+024200     MOVE WK-BC140053-WB TO WK-BC140053-V26                       
+024300     MOVE WK-BC140053-V26 TO WK-BC140053-WC                       
+024400     COMPUTE BC140053-TALLY-26 = BC140053-TALLY-26 + 1            
+024500     EXIT.                                                        
+024600 RETURN-INPUT-VERBATIM.                                           
+024700     MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.                    
+024800     MOVE ECHO-RETURN-KEEP TO WK-BC140053-OUT                     
+024900     ADD 1 TO BC140053-TALLY                                      
+025000     EXIT.                                                        
+025100 END PROGRAM BC140053.                                            
