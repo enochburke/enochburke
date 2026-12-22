@@ -1,28 +1,47 @@
-# MartinaCraft — characters, chat & UI
+# MartinaCraft
 
-Private-joke voxel game module for Enoch: every character is Martina Burke.
-This module owns the wandering Martina NPCs, the rocket launcher, the minimap,
-all UI screens, and the chat — everything user-facing except the engine
-itself, terrain, and sound.
+A first-person voxel sandbox with original Martina textures and characters.
+Java runs world generation, movement, editing and game logic in WebAssembly
+(TeaVM wasm-gc). The browser provides WebGL2, pointer lock and WebAudio.
+
+## Run
+
+Build with JDK 21 and Maven, then serve the generated site over HTTP:
+
+```bash
+mvn -f martinacraft/pom.xml clean package
+python3 -m http.server 8735 --directory martinacraft/target/site
+```
+
+Open the site in a recent desktop browser with WebGL2 and WebAssembly GC.
+Click the title button to enter and capture the mouse; click the game again
+to recapture it after closing chat.
+
+| Control | Action |
+| --- | --- |
+| Mouse; WASD | Look; move |
+| Shift; Space | Sprint; jump |
+| Left click; right click | Break; place |
+| 1–9 or scroll | Choose a hotbar slot |
+| J or slot 9 + right click | Launch a cartoon rocket |
+| M | Toggle the large north-up minimap |
+| T; Enter; Escape | Open chat; send; close an overlay or pause |
+
+Both landmarks are on the map from spawn. Block edits remain in memory while
+you explore and reset when the page reloads.
 
 ## Contents
 
-- `src/main/java` — entity AI (`content.entity`), rocket launcher + cartoon
-  explosion (`content.rocket`), particles/fx seams (`content.fx`), the UiHook
-  UI stack (`content.ui`), the one-line chat (`content.dialogue`).
-- `src/main/resources` — every texture, forged deterministically from two
-  generated pixel-art portraits.
+- `src/main/java` — voxel engine and the original entity, launcher, UI and dialogue modules.
+- `src/main/web` — WebGL2, canvas UI, WebAudio and input adapters.
+- `../martinacraft-worldgen` — chunk generation, landmark templates and the Martina block atlas.
+- `polish` — audio, particles and camera effects.
 - `mock/index.html` — standalone HTML/JS review mock of the whole UI (no
   engine needed). Rebuild with `python3 tools/build_mock.py`.
 - `docs/CONTRACT.md` — the engine integration contract.
 - `docs/CONTENT_RULE.md` — the one-line dialogue rule and its enforcement.
 
-## Build & verify
-
-```bash
-mvn -f martinacraft/pom.xml compile   # compiles standalone
-mvn -f martinacraft/pom.xml test      # 15 tests incl. the dialogue-rule guard
-```
+`mvn package` also runs the JVM content and engine tests, including the one-line dialogue guard.
 
 ## Regenerating textures
 
