@@ -1,0 +1,309 @@
+basalt_module(server-world
+    SOURCES
+        src/Chunk.cpp
+        src/blending/BlendingData.cpp
+        src/terrain/decoration/BiomePresence.cpp
+        src/blending/Blender.cpp
+        src/GeneratedBlockWrites.cpp
+        src/ChunkTracker.cpp
+        src/WorldTypes.cpp
+        src/GenerationMetrics.cpp
+        src/LeafDistances.cpp
+        src/NoiseWorldGenerator.cpp
+        src/SimpleWorldGenerators.cpp
+        src/portal/PortalShape.cpp
+        src/ChunkDataCodec.cpp
+        src/FolderRegions.cpp
+        src/ChunkSection.cpp
+        src/ChunkTypes.cpp
+        src/PalettedContainer.cpp
+        src/BlockStateJson.cpp
+        src/densityfunction/DensityFunctionJson.cpp
+        src/densityfunction/Generators.cpp
+        src/densityfunction/Operators.cpp
+        src/densityfunction/PowerAndRound.cpp
+        src/densityfunction/RandomState.cpp
+        src/densityfunction/SamplerContext.cpp
+        src/densityfunction/Structural.cpp
+        src/densityfunction/Upscale.cpp
+        src/terrain/BiomeUpscaler.cpp
+        src/terrain/ChunkTerrainBuilder.cpp
+        src/noise/Interval.cpp
+        src/noise/Noise.cpp
+        src/terrain/NoiseChunk.cpp
+        src/terrain/material/MaterialRuleJson.cpp
+        src/terrain/material/MaterialSystem.cpp
+        src/climate/Climate.cpp
+    src/climate/SpawnFinder.cpp
+        src/climate/OverworldBiomes.cpp
+        src/light/Light.cpp
+        src/light/LightSection.cpp
+        src/light/LightSpread.cpp
+        src/light/LightUpdate.cpp
+        src/light/LightWindow.cpp
+        src/region/ChunkBlob.cpp
+        src/region/ChunkNbt.cpp
+        src/region/ChunkNbtParts.cpp
+        src/structure/StrongholdBrush.cpp
+    src/structure/StrongholdCorridors.cpp
+    src/structure/StrongholdLayout.cpp
+    src/structure/StrongholdLibrary.cpp
+    src/structure/StrongholdPortalRoom.cpp
+    src/structure/StrongholdRooms.cpp
+    src/structure/StructureBounds.cpp
+    src/structure/ConcentricRingsPlacement.cpp
+    src/structure/JigsawAssembly.cpp
+    src/structure/MansionExterior.cpp
+    src/structure/MansionGrid.cpp
+    src/structure/MansionPlacer.cpp
+    src/structure/MansionRoomCollection.cpp
+    src/structure/MineshaftBlocks.cpp
+    src/structure/MineshaftFill.cpp
+    src/structure/MonumentBrush.cpp
+    src/structure/MonumentDoubleRooms.cpp
+    src/structure/MonumentRoomFitters.cpp
+    src/structure/MonumentRoomGraph.cpp
+    src/structure/MonumentShell.cpp
+    src/structure/MonumentSingleRooms.cpp
+    src/structure/MonumentWings.cpp
+    src/structure/MineshaftLayout.cpp
+    src/structure/StructurePieceFill.cpp
+    src/structure/StructurePlacementGrid.cpp
+    src/structure/StructureProcessor.cpp
+    src/structure/StructureQueries.cpp
+    src/structure/StructureSpawnOverrides.cpp
+    src/structure/StructureTemplate.cpp
+    src/structure/StructureTemplatePool.cpp
+    src/structure/StructureTemplateTransform.cpp
+    src/structure/TemplateBlockProcessors.cpp
+    src/structure/StructureTransform.cpp
+    src/structure/VillagePoolJson.cpp
+        src/terrain/carver/Carvers.cpp
+    src/terrain/decoration/AquaticPatchDecoration.cpp
+    src/terrain/decoration/AquaticSupport.cpp
+    src/terrain/decoration/BiomeDecoration.cpp
+    src/terrain/decoration/BiomeFlowerFeatures.cpp
+    src/terrain/decoration/ExtraVegetationDecoration.cpp
+    src/terrain/decoration/FireflyBushPatchDecoration.cpp
+    src/terrain/decoration/FlowerFeatures.cpp
+    src/terrain/decoration/FossilFeature.cpp
+    src/terrain/decoration/FlowerPatchDecoration.cpp
+    src/terrain/decoration/FlowerVegetation.cpp
+    src/terrain/decoration/ForestRockDecoration.cpp
+    src/terrain/decoration/GrassScatterPatches.cpp
+    src/terrain/decoration/GlowLichenDecoration.cpp
+        src/terrain/decoration/IceCaveDecoration.cpp
+    src/terrain/decoration/GrassPatchDecoration.cpp
+    src/terrain/decoration/GroundPlantPatchDecoration.cpp
+    src/terrain/decoration/GroundVegetation.cpp
+    src/terrain/decoration/IceSpikesDecoration.cpp
+    src/terrain/decoration/HugeMushroomFeature.cpp
+    src/terrain/decoration/IntProvider.cpp
+    src/terrain/decoration/OreBlockRules.cpp
+    src/terrain/decoration/VegetationBlockRules.cpp
+    src/terrain/decoration/StoneBlockTags.cpp
+    src/terrain/decoration/end/EndDecoration.cpp
+    src/terrain/decoration/end/EndSurfaceStructuresDecoration.cpp
+    src/terrain/decoration/end/EndFeatureBlocks.cpp
+    src/terrain/decoration/end/EndSpikes.cpp
+    src/terrain/decoration/nether/NetherForestVegetation.cpp
+    src/terrain/decoration/nether/NetherHugeFungus.cpp
+    src/terrain/decoration/nether/NetherLavaSpring.cpp
+    src/terrain/decoration/nether/NetherLocalDecoration.cpp
+    src/terrain/decoration/nether/NetherMushroom.cpp
+    src/terrain/decoration/nether/NetherOreDecoration.cpp
+    src/terrain/decoration/nether/NetherSurfaceStructuresDecoration.cpp
+    src/terrain/decoration/nether/NetherUndergroundDecoration.cpp
+    src/terrain/decoration/nether/NetherVegetalDecoration.cpp
+    src/terrain/decoration/nether/NetherVegetalShared.cpp
+    src/terrain/decoration/nether/NetherVines.cpp
+    src/terrain/decoration/OverworldLakeDecoration.cpp
+    src/terrain/decoration/OverworldOreConfigs.cpp
+    src/terrain/decoration/LushCaveVegetationDecoration.cpp
+    src/terrain/decoration/MushroomFieldsDecoration.cpp
+    src/terrain/decoration/OverworldBiomePaths.cpp
+    src/terrain/decoration/OverworldSpringDecoration.cpp
+    src/terrain/decoration/OverworldUndergroundStructures.cpp
+    src/terrain/decoration/OverworldVegetalDecoration.cpp
+    src/terrain/decoration/OverworldOreDecoration.cpp
+    src/terrain/decoration/PlacedFeatures.cpp
+    src/terrain/decoration/PlacedFeaturesContextual.cpp
+    src/terrain/decoration/PlacementRegion.cpp
+    src/terrain/decoration/BushPatchDecoration.cpp
+    src/terrain/decoration/BambooDecoration.cpp
+    src/terrain/decoration/BambooVegetationDecoration.cpp
+    src/terrain/decoration/CactusFeature.cpp
+    src/terrain/decoration/CaveLocalModificationDecoration.cpp
+    src/terrain/decoration/CoralDecoration.cpp
+    src/terrain/decoration/FrozenOceanDecoration.cpp
+    src/terrain/decoration/IcebergFeature.cpp
+    src/terrain/decoration/CaveSpeleothemDecoration.cpp
+    src/terrain/decoration/SculkDecoration.cpp
+    src/terrain/decoration/SculkVeinSpread.cpp
+    src/terrain/decoration/JungleFeatures.cpp
+    src/terrain/decoration/LushVegetationPatchFeature.cpp
+    src/terrain/decoration/MelonPatchDecoration.cpp
+    src/terrain/decoration/CaveVineColumnFeature.cpp
+    src/terrain/decoration/DesertWellDecoration.cpp
+    src/terrain/decoration/DoublePlantPatchDecoration.cpp
+    src/terrain/decoration/MushroomPatchDecoration.cpp
+    src/terrain/decoration/PaleMossDecoration.cpp
+    src/terrain/decoration/PatchRegion.cpp
+    src/terrain/decoration/PlainsFlowerFeatures.cpp
+    src/terrain/decoration/TaigaGroundDecoration.cpp
+    src/terrain/decoration/TallGrassDecoration.cpp
+    src/terrain/decoration/TreeDecoration.cpp
+    src/terrain/decoration/TreePatchDecoration.cpp
+    src/terrain/decoration/tree/FallenTreeFeature.cpp
+    src/terrain/decoration/BushSurvival.cpp
+    src/terrain/decoration/tree/LeafDistances.cpp
+    src/terrain/decoration/tree/MangroveRootPlacer.cpp
+    src/terrain/decoration/tree/TreeBlockRules.cpp
+    src/terrain/decoration/tree/TreeBranchingTrunkPlacers.cpp
+    src/terrain/decoration/tree/TreeConfigs.cpp
+    src/terrain/decoration/tree/TreeFeature.cpp
+    src/terrain/decoration/tree/TreeFeatureDecorators.cpp
+    src/terrain/decoration/tree/TreeFoliagePlacers.cpp
+    src/terrain/decoration/tree/TreePoplarFoliage.cpp
+    src/terrain/decoration/tree/TreeShelfMushroom.cpp
+    src/terrain/decoration/tree/TreeHelpers.cpp
+    src/terrain/decoration/tree/TreeTrunkPlacers.cpp
+    src/terrain/decoration/VillageFeatures.cpp
+    src/terrain/decoration/VinePatchDecoration.cpp
+    src/terrain/decoration/SmallFeatures.cpp
+    src/terrain/decoration/StandaloneFeatures.cpp
+    src/terrain/decoration/SugarCanePatchDecoration.cpp
+    src/terrain/decoration/SurfaceFreezingDecoration.cpp
+    src/terrain/decoration/SurfacePatches.cpp
+    src/terrain/decoration/Placement.cpp
+    src/terrain/decoration/RootedAzaleaFeature.cpp
+    src/terrain/decoration/RootedSulfurSpringFeature.cpp
+    src/terrain/decoration/SimpleBlockFeature.cpp
+    src/terrain/BiomeClimateData.cpp
+    src/terrain/BubbleColumnFormation.cpp
+    src/terrain/BuriedTreasureStructureGenerator.cpp
+    src/terrain/DensityChunkSampler.cpp
+    src/terrain/NetherBiomeSource.cpp
+    src/terrain/TheEndBiomeSource.cpp
+    src/terrain/surface/ChunkBiomeEnvironment.cpp
+    src/advancement/Advancement.cpp
+    src/advancement/AdvancementJson.cpp
+    src/crafting/Crafting.cpp
+    src/crafting/RecipeJson.cpp
+    src/crafting/StackedContents.cpp
+    src/crafting/SpecialCrafting.cpp
+    src/loot/ContextNumbers.cpp
+    src/loot/Loot.cpp
+    src/loot/LootCondition.cpp
+    src/loot/LootConditionJson.cpp
+    src/loot/LootFunction.cpp
+    src/loot/LootFunctionJson.cpp
+    src/loot/LootNumberJson.cpp
+    src/loot/LootTableJson.cpp
+    src/loot/LootPredicates.cpp
+    src/loot/LootItemFunctions.cpp
+    src/loot/LootJsonParts.cpp
+    src/loot/LootFill.cpp
+    src/loot/LootComponentFunctions.cpp
+    src/loot/LootComponentJson.cpp
+    src/loot/LootContainerFunctions.cpp
+    src/terrain/BiomeTemperature.cpp
+    src/terrain/DesertPyramidPiece.cpp
+    src/terrain/DesertPyramidStructureGenerator.cpp
+    src/terrain/BiomeZoomer.cpp
+    src/terrain/DimensionTerrainGenerator.cpp
+    src/terrain/EndCityPieces.cpp
+    src/terrain/EndCityStructureGenerator.cpp
+    src/terrain/StructureReferenceOrder.cpp
+    src/terrain/VillageStructureGenerator.cpp
+    src/terrain/WoodlandMansionStructureGenerator.cpp
+    src/terrain/IglooStructureGenerator.cpp
+    src/terrain/JungleTemplePiece.cpp
+    src/terrain/JungleTempleStructureGenerator.cpp
+    src/terrain/MineshaftStructureGenerator.cpp
+    src/terrain/NetherFortressBridgePlacement.cpp
+    src/terrain/NetherFortressBrush.cpp
+    src/terrain/NetherFortressCastlePlacement.cpp
+    src/terrain/NetherFortressPieces.cpp
+    src/terrain/NetherRuinedPortalGenerator.cpp
+    src/terrain/NetherStructureGenerator.cpp
+    src/terrain/NeighbourTerrain.cpp
+    src/terrain/ProtoRegion.cpp
+    src/terrain/ProtoChunks.cpp
+    src/terrain/NoiseColumnHeights.cpp
+    src/terrain/RuinedPortalStructureGenerator.cpp
+    src/terrain/RealTerrainGenerator.cpp
+    src/terrain/ShipwreckStructureGenerator.cpp
+    src/terrain/StrongholdStructureGenerator.cpp
+    src/terrain/StructureBeardifier.cpp
+    src/terrain/SwampHutStructureGenerator.cpp
+    src/terrain/OverworldBiomeSource.cpp
+    src/terrain/NoiseRouterData.cpp
+    src/terrain/OceanMonumentStructureGenerator.cpp
+    src/terrain/OceanRuinStructureGenerator.cpp
+    src/terrain/JigsawStructureGenerator.cpp
+    src/terrain/JigsawStructureSettings.cpp
+        src/noise/NormalNoise.cpp
+    DEPENDS basalt::metamorph-datafix basalt::metamorph-region basalt::server-random basalt::server-registry basalt::wire-common
+            basalt::wire-io basalt::wire-protocol basalt::wire-text
+)
+
+basalt_test(server-world-density-function-test
+    SOURCES
+        test/DensityFunctionTest.cpp
+    DEPENDS basalt::server-world
+)
+
+basalt_test(server-world-light-test
+    SOURCES
+        test/LightTest.cpp
+    DEPENDS basalt::server-world
+)
+
+basalt_test(server-world-chunk-tracker-test
+    SOURCES
+        test/ChunkTrackerTest.cpp
+    DEPENDS basalt::server-world
+)
+
+basalt_test(server-world-proto-chunks-test
+    SOURCES
+        test/ProtoChunksTest.cpp
+    DEPENDS basalt::server-world
+)
+
+basalt_test(server-world-climate-test
+    SOURCES
+        test/ClimateTest.cpp
+    DEPENDS basalt::server-world
+)
+
+basalt_test(server-world-region-test
+    SOURCES
+        test/RegionTest.cpp
+    DEPENDS basalt::server-world
+)
+
+basalt_test(server-world-chunk-test
+    SOURCES
+        test/ChunkTest.cpp
+    DEPENDS basalt::server-world
+)
+
+basalt_bench(server-world-noise-bench
+    SOURCES
+        bench/NoiseBench.cpp
+    DEPENDS basalt::server-world
+)
+
+basalt_bench(server-world-chunk-io-bench
+    SOURCES
+        bench/ChunkIoBench.cpp
+    DEPENDS basalt::server-world basalt::zstd
+)
+
+basalt_bench(server-world-light-leaf-bench
+    SOURCES
+        bench/LightLeafBench.cpp
+    DEPENDS basalt::server-world
+)

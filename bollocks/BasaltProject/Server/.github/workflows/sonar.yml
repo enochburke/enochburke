@@ -1,0 +1,45 @@
+name: SonarQube
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  build:
+    name: Analyze
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          submodules: true
+      - name: Install the toolchain
+        uses: lukka/get-cmake@16e8153a8b4918849d92aad131befe67a3705daa # latest
+      - name: Install ccache
+        uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1
+        with:
+          job-summary: ''
+          max-size: 1200M
+          key: sonar
+      - name: Select the compiler
+        shell: bash
+        run: .github/scripts/select-compiler.sh
+      - name: Configure
+        shell: bash
+        run: eval cmake --preset release -DCMAKE_BUILD_TYPE=Release -DSTRATUM_BUKKIT=OFF $BASALT_CMAKE_ARGS
+      - name: Build
+        run: cmake --build build/release -- -k 0
+      - name: Cache SonarQube packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.sonar/cache
+          key: ${{ runner.os }}-sonar
+          restore-keys: ${{ runner.os }}-sonar
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
