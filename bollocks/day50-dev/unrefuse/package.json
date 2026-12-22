@@ -1,0 +1,32 @@
+{
+  "name": "@day50-dev/unrefuse",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "When your model refuses, retry the turn on another provider. For pi, opencode and Claude Code.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/day50-dev/unrefuse.git"
+  },
+  "keywords": [
+    "pi-package",
+    "opencode-plugin",
+    "claude-code-plugin",
+    "refusal",
+    "llm"
+  ],
+  "exports": {
+    "./tui": "./opencode/tui.ts"
+  },
+  "pi": {
+    "extensions": [
+      "./pi/index.ts"
+    ]
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
