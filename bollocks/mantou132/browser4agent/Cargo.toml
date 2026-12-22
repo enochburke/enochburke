@@ -1,0 +1,47 @@
+[package]
+name = "browser4agent"
+version = "0.8.0"
+edition = "2024"
+description = "MCP server that reads browser tab content and controls the browser via a browser extension"
+license = "MIT"
+repository = "https://github.com/mantou132/browser4agent"
+homepage = "https://github.com/mantou132/browser4agent"
+readme = "README.md"
+keywords = ["mcp", "browser", "ai-agent", "automation", "userscripts"]
+categories = ["command-line-utilities", "development-tools"]
+include = ["/src/**", "/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE"]
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+chrono = { version = "0.4", features = ["clock"] }
+dirs = "6"
+clap = { version = "4", features = ["derive"] }
+dialoguer = "0.12"
+rmcp = { version = "1", features = ["client", "macros", "server", "transport-streamable-http-client-reqwest", "transport-streamable-http-server"] }
+schemars = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+strum = { version = "0.27", features = ["derive"] }
+tokio = { version = "1", features = ["full"] }
+tokio-util = "0.7"
+axum = "0.8"
+jsonc-parser = { version = "0.32", features = ["serde"] }
+keepawake = "0.6.1"
+futures-util = "0.3"
+tracing = "0.1"
+tracing-appender = "0.2"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "env-filter", "chrono", "std"] }
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.52"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+opt-level = "z"
