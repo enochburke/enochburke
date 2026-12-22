@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="admin-base-path" content="{{ base_path }}">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}sqlx-admin{% endblock %}</title>
+  <link rel="stylesheet" href="{{ base_path }}/assets/css/admin.css">
+  <script src="{{ base_path }}/assets/js/theme.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <div class="app" x-data="appShell" @keydown.escape.window="closeSidebar()">
+    <header class="topbar">
+      <button type="button" class="icon-button" aria-controls="sidebar" x-bind:aria-expanded="expandedValue" @click="toggleSidebar()">
+        <svg class="icon" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M40 60h176M40 128h176M40 196h176" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round"/></svg>
+        <span>Menu</span>
+      </button>
+      <span class="brand">sqlx-admin</span>
+      <div x-data="themeToggle">
+        <button type="button" class="icon-button" aria-label="Switch theme" @click="toggle()">
+          <svg class="icon theme-icon theme-icon--sun" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><circle cx="128" cy="128" r="60" fill="none" stroke="currentColor" stroke-width="16"/><path d="M128 32v-16M128 240v-16M48 128H32M224 128h-16M71 71 60 60M196 196l-11-11M71 185l-11 11M196 60l-11 11" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round"/></svg>
+          <svg class="icon theme-icon theme-icon--moon" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M216 150.6A88 88 0 0 1 105.4 40 88 88 0 1 0 216 150.6Z" fill="none" stroke="currentColor" stroke-width="16"/></svg>
+          <span data-theme-label>Switch to light theme</span>
+        </button>
+      </div>
+    </header>
+    <div class="shell">
+      <aside id="sidebar" class="sidebar" x-bind:class="sidebarClass()">
+        <a class="brand" href="{{ base_path }}/">
+          <span class="brand-dot" aria-hidden="true"></span>
+          sqlx-admin
+        </a>
+        <nav aria-label="Tables">
+          {% if nav_is_empty %}
+          <p class="nav-empty">No tables in the allowed schemas.</p>
+          {% else %}
+          <ul class="nav-list">
+            {% for item in nav_items %}
+            <li>
+              <a class="nav-item" href="{{ item.href }}" title="{{ item.name }}"{% if item.is_active %} aria-current="page"{% endif %}>
+                {% if item.is_view %}
+                <svg class="icon icon-eye" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z"/></svg>
+                {% else %}
+                <svg class="icon icon-table" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM40,112H80v32H40Zm56,0H216v32H96ZM216,64V96H40V64ZM40,160H80v32H40Zm176,32H96V160H216v32Z"/></svg>
+                {% endif %}
+                <span class="nav-name">{{ item.name }}</span>
+                {% if item.is_view %}<span class="badge">view</span>{% endif %}
+              </a>
+            </li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </nav>
+        <footer class="sidebar-footer">
+          <a href="{{ base_path }}/schema/refresh" @click="markBusy($event)">Refresh schema</a>
+          <div x-data="themeToggle">
+            <button type="button" class="theme-toggle" @click="toggle()">
+              <svg class="icon theme-icon theme-icon--sun" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><circle cx="128" cy="128" r="60" fill="none" stroke="currentColor" stroke-width="16"/><path d="M128 32v-16M128 240v-16M48 128H32M224 128h-16M71 71 60 60M196 196l-11-11M71 185l-11 11M196 60l-11 11" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round"/></svg>
+              <svg class="icon theme-icon theme-icon--moon" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M216 150.6A88 88 0 0 1 105.4 40 88 88 0 1 0 216 150.6Z" fill="none" stroke="currentColor" stroke-width="16"/></svg>
+              <span data-theme-label>Switch to light theme</span>
+            </button>
+          </div>
+        </footer>
+      </aside>
+      <div class="scrim" x-show="sidebarOpen" @click="closeSidebar()"></div>
+      <main id="main">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  {% block scripts %}{% endblock %}
+  <script src="{{ base_path }}/assets/js/admin.js" defer></script>
+  <script src="{{ base_path }}/assets/js/alpine.min.js" defer></script>
+</body>
+</html>

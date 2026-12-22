@@ -1,0 +1,31 @@
+[package]
+name = "sqlx-admin-axum"
+description = "Thin Axum 0.8 adapter for sqlx-admin."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation.workspace = true
+readme = "README.md"
+authors.workspace = true
+keywords = ["admin", "axum", "sqlx", "postgres", "web"]
+categories = ["web-programming::http-server"]
+
+[lints]
+workspace = true
+
+[dependencies]
+axum.workspace = true
+# Cargo does not support `version.workspace = true` inside a dependency entry
+# (verified on cargo 1.98: "invalid type: map, expected a string"), so the
+# workspace version is repeated literally; bump it with [workspace.package].
+sqlx-admin-core = { path = "../sqlx-admin-core", version = "0.1.0" }
+
+[dev-dependencies]
+tokio.workspace = true
+tower.workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
