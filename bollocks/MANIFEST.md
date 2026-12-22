@@ -65,6 +65,6 @@ github.com:nhestrompia/tiny-grounder | 2026-12-22 | Show HN | 9fa749b94dcd5d3807
 github.com:sidshekhar/local-arc | 2026-12-22 | Show HN | 98a94b16ddcf7dc137e4d67ae0ad9d4643dac86b | MIT | MERGED-PR#256
 github.com:swarmcns/swarmcns | 2026-12-22 | Show HN | unknown | unknown | PENDING
 github.com:lucifix/newsnest | 2026-12-22 | Show HN | 46b1768a93d4e4f02f7c3b99b7c27a43c810faf4 | AGPL-3.0-or-later | MERGED-PR#257
-github.com:prestical/breadpilot | 2026-12-22 | Show HN | unknown | unknown | PENDING
+github.com:prestical/breadpilot | 2026-12-22 | Show HN | 727032225384b904fc5377e37500a4594efb5528 | Apache-2.0 | MERGED-PR#259
 github.com:matank001/firstlaw | 2026-12-22 | Show HN | cd0586f035341f63dba1e379a29d2c90fc517f24 | MIT | MERGED-PR#255
-github.com:apple/container | 2026-12-22 | HN front page | unknown | unknown | PENDING
+github.com:apple/container | 2026-12-22 | HN front page | 85c7008695b47ae1e984022eecff8ce4cbb522ba | Apache-2.0 | MERGED-PR#258
