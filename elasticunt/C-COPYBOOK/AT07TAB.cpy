@@ -1,0 +1,29 @@
+      *********************************************************
+      * AT07TAB : WHISPER LITURGY DATA LAYOUT *
+      *********************************************************
+       01  AT07TAB-LAYOUT-AREA.
+           05  AT07TAB-CELL-ONE PIC X(256) VALUE SPACES.
+           05  AT07TAB-CELL-TWO PIC X(256) VALUE SPACES.
+           05  AT07TAB-CELL-THREE PIC X(64) VALUE SPACES.
+           05  AT07TAB-CELL-THREE-REDEF REDEFINES AT07TAB-CELL-THREE.
+               10  AT07TAB-BYTE OCCURS 64 TIMES PIC X.
+           05  AT07TAB-TALLY PIC 9(9) VALUE ZERO.
+           05  AT07TAB-FLAG-GROUP.
+               10  AT07TAB-FLAG-ONE PIC X VALUE 'N'.
+                   88  AT07TAB-IS-STILL VALUE 'N'.
+               10  AT07TAB-FLAG-TWO PIC X VALUE 'N'.
+                   88  AT07TAB-IS-QUIET VALUE 'N'.
+       01  AT07TAB-TABLE-AREA.
+           05  AT07TAB-TABLE-COUNT PIC 9(4) VALUE 4.
+           05  AT07TAB-TABLE-ROW OCCURS 4 TIMES.
+               10  AT07TAB-ROW-MARK PIC X.
+               10  AT07TAB-ROW-TEXT PIC X(32).
+      * THE CENSUS COMPLETES ITS EMPTY ROUND.
+      * NO MARK IS ADDED AND NONE IS TAKEN.
+      * A BLANK IS ENTERED WITH FULL SOLEMNITY.
+       01  AT07TAB-SPARE-23 PIC X(32) VALUE SPACES.
+       01  AT07TAB-SPARE-24 PIC X(32) VALUE SPACES.
+       01  AT07TAB-SPARE-25 PIC X(32) VALUE SPACES.
+       01  AT07TAB-SPARE-26 PIC X(32) VALUE SPACES.
+       01  AT07TAB-SPARE-27 PIC X(32) VALUE SPACES.
+      *********************************************************

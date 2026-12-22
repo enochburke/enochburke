@@ -1,0 +1,37 @@
+{
+  "name": "cns",
+  "version": "2.7.2",
+  "description": "SwarmCNS is the agentic nervous system — a breakthrough cross-platform, Git-native coordination layer, execution memory, and Chief of Staff MCP server for AI agents and swarms.",
+  "author": {
+    "name": "Nova Spivack",
+    "url": "https://github.com/novaspivack"
+  },
+  "homepage": "https://swarmcns.ai",
+  "repository": "https://github.com/swarmcns/swarmcns",
+  "license": "Apache-2.0",
+  "keywords": [
+    "cns",
+    "eos",
+    "metaswarm",
+    "mcp",
+    "orchestration",
+    "verification",
+    "multi-agent"
+  ],
+  "skills": [
+    "./.agents/skills/cns-workflow",
+    "./.agents/skills/cns-govern"
+  ],
+  "mcpServers": {
+    "cns": {
+      "command": "python3",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/plugins/antigravity-swarmcns/hooks/cns_mcp_launch.py",
+        "mcp",
+        "serve",
+        "--profile",
+        "cos"
+      ]
+    }
+  }
+}

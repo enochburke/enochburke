@@ -1,0 +1,10 @@
+*.out
+main
+.vscode
+build/
+release/
+*.exe
+*.gz
+shone
+main
+*.o

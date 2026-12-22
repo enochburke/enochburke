@@ -1,0 +1,71 @@
+name: dialectical-panel
+title: "Multi-Round Dialectical Panel (Genius Team / Tiger Team / User & Expert Panel)"
+description: "Compose tailored domain/expert/simulated-user/historical-thinker panel -> 3-10 consecutively numbered dialectical rounds (propose, question, challenge, rebut, synthesize) -> Preserve Panel Notes, consensus & dissent -> Human Sign-Off."
+vars:
+  topic: "Target Problem, Spec, Design, UI, or Release"
+  panel_type: "genius_team"
+  panel_format: "open_dialectic"
+  standardized_questions: ""
+  moderator: "Moderator (Panel Chair)"
+  panelists: "Domain Scientist, Systems Architect, Information Theorist, Critical Skeptic, Practical Builder"
+  min_members: "3"
+  default_members: "5"
+  min_rounds: "3"
+  max_rounds: "10"
+  human_role: "observer"
+  turn_mode: "interactive"
+cards:
+  - key: compose_panel
+    stage: S1
+    methodology: dialectical-panel
+    title: "Compose Dialectical Panel & Frame Motivating Question ({{panel_type}}): {{topic}}"
+    tags: [panel, dialectical, planning]
+    scope: |
+      Frame the motivating question, constraints, panel format (`panel_format`: `open_dialectic`, `roundtable`, `formal_debate`, `standardized_questionnaire` [for consumer/opinion panels], `advisory_review`, `management_team` [department heads], `board_of_directors` [governance/oversight], or custom agenda; optional `standardized_questions`: {{standardized_questions}}), and evaluation bar for {{topic}}, and assemble a panel of >= {{min_members}} members (default {{default_members}}, or as many as desired; {{panel_type}}) chaired by {{moderator}}: {{panelists}}.
+      Supported archetypes:
+      - `genius_team`: multidisciplinary domain leaders (optionally modeled on historical or iconic thinkers' published reasoning frameworks — clearly labeled as simulated analytical lenses, never fabricated endorsements).
+      - `tiger_team`: high-stakes engineering/safety/security/crisis specialists.
+      - `user_panel`: simulated mock users/consumers (first-time user, power user, skeptical buyer/admin, accessibility/mobile user) for UI, onboarding, spec, or release feedback.
+      - `management_team`: heads of departments (e.g., Engineering, Product, Security, Finance/FinOps, Legal/Compliance, Growth/Marketing, Operations) reviewing execution, cross-functional tradeoffs, budgets, or launches.
+      - `board_of_directors`: fiduciary/strategic oversight board reviewing long-term strategy, governance, major risks, and capital allocation.
+      - `expert_panel`: regulatory, economic, architectural, or domain advisors.
+      **3 Seat Sources (Hybrid + Live Human):** Each seat may draw from (1) EOS's opt-in persona catalog (e.g., `security_auditor`, `solutions_architect`, `scientist`, `domain_expert`, `program_manager`, `breakthrough_strategist`, `technical_writer`), (2) an ad-hoc/bespoke panelist defined on the fly (simulated users, executives, board members, or simulated historical thinker lenses), or (3) a **Live Human Participant** (`human` / `human:<handle>`) serving as Panelist, Co-Chair, or Moderator—or mix all three in the same panel without pre-registering ad-hoc panelists in repository config (AI seats remain read-only during deliberation).
+      **Live Human Seat Controls (`human_role` & `turn_mode`):** `human_role` (`observer` | `member` | `moderator`, current: `{{human_role}}`, default `observer`) and `turn_mode` (`interactive` | `autonomous`, current: `{{turn_mode}}`, default `interactive`). When `human_role != observer`, register the human seat explicitly in the roster and never simulate or answer on behalf of `human` / `human:<handle>`.
+      Give each panelist a distinct lens and non-overlapping mandate; the **Moderator** introduces the panel, sets the goal, tracks open questions/threads so no balls are dropped, ensures deep exploration, and makes the binding synthesis/ruling if full consensus cannot be achieved.
+    acceptance: "Motivating question, evaluation criteria, panel roster with distinct lenses (including any live `human`/`human:<handle>` seat, `human_role`, and `turn_mode`), and round bounds (min={{min_rounds}}, max={{max_rounds}}) documented cleanly."
+  - key: dialectical_rounds
+    stage: S1
+    methodology: dialectical-panel
+    title: "Run {{min_rounds}}-{{max_rounds}} Consecutively Numbered Dialectical Rounds: {{topic}}"
+    depends_on: [compose_panel]
+    tags: [panel, dialectical, debate, brainstorm, consensus]
+    scope: |
+      Execute at least {{min_rounds}} and at most {{max_rounds}} consecutively numbered rounds (Round 1 .. Round N) on {{topic}} following format `{{panel_format}}` (`human_role={{human_role}}`, `turn_mode={{turn_mode}}`) — either via isolated `/swarm` agents collaborating on `.eos-board/` or a structured multi-persona session.
+      In every round:
+      - If `panel_format` is `standardized_questionnaire` (or `standardized_questions` are provided), the **Moderator** walks **every panelist** systematically through every standardized question until the full response matrix is complete, followed by cross-reaction/probing rounds.
+      - **Every panelist gets a turn** to present their ideas/thoughts and to ask questions of other panelists.
+      - **Live Human Participant Turn (`human` / `human:<handle>` when `human_role != observer`):** Never auto-speak or fabricate answers for the live human seat. In interactive chat (`turn_mode=interactive`), **pause on the human's turn in each round** so the user can present ideas, ask/answer questions, or (when `human_role=moderator` or Co-Chair) issue Moderator rulings before Round `N+1`. In headless/Autopilot runs, park cleanly via `awaiting: human` (with `question:` summarizing pending questions/prompts) until the user responds.
+      - **Every question MUST be answered and responded to** (zero ignored questions or dropped threads).
+      - Panelists cross-examine, challenge, rebut, defend assumptions, propose deeper-level unifications and higher-level abstractions, and request concrete code/tests/probes for empirical claims.
+      - The **Moderator** keeps the dialectic healthy, well-reasoned, and inclusive (ensuring every member participates and every angle is genuinely considered), tracks all open questions, and brings the panel to a clear conclusion — issuing the binding synthesis/ruling if full consensus cannot be achieved by Round {{max_rounds}} (preserving minority dissents), summarizing the results, and ensuring durable documentation.
+    acceptance: "At least {{min_rounds}} (<= {{max_rounds}}) numbered rounds completed across >= {{min_members}} members (default {{default_members}}) where every member presented & asked questions, every question was answered, and the Moderator drove the panel to a documented conclusion/summary (consensus or ruling + minority dissents)."
+  - key: preserve_panel_notes
+    stage: S2
+    methodology: dialectical-panel
+    title: "Preserve Dialectical Panel Notes, Consensus, Dissent & Reproducibility: {{topic}}"
+    depends_on: [dialectical_rounds]
+    tags: [panel, dialectical, reasoning-preservation, lab-notes]
+    scope: |
+      Preserve the full reasoning chain (not only the final verdict) in durable Panel Notes / Lab Notes:
+      1. Motivating question, panel roster, and round-by-round dialectical moves (who proposed, challenged, and refined what).
+      2. What worked and what was ruled out (with concrete failure modes so future sessions never repeat dead ends).
+      3. Final consensus decision plus any unresolved minority dissents and open threads.
+      4. Inline reproducibility for any code, simulations, or checks run (exact commands, assumptions/thresholds, artifact SHA-256s).
+    acceptance: "Durable Panel Notes written with full dialectical reasoning chain, ruled-out approaches, consensus/dissent record, and concrete candidate action items or DEC-* entries."
+  - key: panel_signoff
+    stage: S3
+    methodology: dialectical-panel
+    template: human-gate
+    title: "Review Panel Consensus & Approve Next Action Cards: {{topic}}"
+    depends_on: [preserve_panel_notes]
+    question: "Approve the dialectical panel consensus for {{topic}} and promote its recommended decisions/action cards?"

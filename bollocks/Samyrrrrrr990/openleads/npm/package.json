@@ -1,0 +1,43 @@
+{
+  "name": "openleads",
+  "version": "5.29.0",
+  "description": "Find B2B leads with verified emails from free public sources, no API keys. One search box (\"dentists in Austin\", \"fintech founders\") → real people + emails, plus a local CRM with sequences, tasks and deals, timed outreach, and an MCP server for Claude/Cursor. npx wrapper around the Python CLI.",
+  "bin": {
+    "openleads": "bin/openleads.js"
+  },
+  "files": [
+    "bin/openleads.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=14"
+  },
+  "preferGlobal": true,
+  "keywords": [
+    "apollo-alternative",
+    "b2b",
+    "cli",
+    "email-finder",
+    "email-verification",
+    "hunter-alternative",
+    "lead-generation",
+    "leads",
+    "mcp",
+    "mcp-server",
+    "openstreetmap",
+    "osint",
+    "prospecting",
+    "sales"
+  ],
+  "homepage": "https://github.com/Samyrrrrrr990/openleads",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Samyrrrrrr990/openleads.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Samyrrrrrr990/openleads/issues"
+  },
+  "license": "AGPL-3.0-or-later",
+  "author": "Samyar Shafiee <samyar.shafiee2009@gmail.com>"
+}

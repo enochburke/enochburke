@@ -1,0 +1,71 @@
+# Checks every push to main and every pull request on Windows, macOS and Linux (Fedora).
+# No `cargo fmt --check`: the code is not formatted by rustfmt (see AGENTS.md).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  native:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows x64, os: windows-latest }
+          - { name: Windows ARM64, os: windows-11-arm }
+          - { name: macOS, os: macos-latest }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      # The runners ship an older Rust than rust-version in Cargo.toml.
+      - name: Install the current stable Rust
+        run: |
+          rustup toolchain install stable --profile minimal --component clippy
+          rustup default stable
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test
+      # The tests built the program too. Before macOS 11 it must not need
+      # UniformTypeIdentifiers, or it does not start there.
+      - name: Starts on macOS before 11
+        if: runner.os == 'macOS'
+        run: sh packaging/macos/check-links.sh target/debug/TBCombine
+
+  linux:
+    name: Linux (Fedora)
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    steps:
+      # Compiler and linker, plus a software Vulkan/OpenGL driver for the
+      # off-screen window tests (the runners have no GPU).
+      - name: Install the build tools
+        run: >
+          dnf install -y gcc pkgconf-pkg-config curl git tar gzip
+          mesa-vulkan-drivers vulkan-loader mesa-dri-drivers mesa-libEGL
+      - uses: actions/checkout@v7
+      - name: Install the current stable Rust
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable --component clippy
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test

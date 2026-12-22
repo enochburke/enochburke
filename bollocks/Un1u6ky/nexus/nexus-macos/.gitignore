@@ -1,0 +1,8 @@
+.build/
+App/Nexus.app/
+App/Intel/
+App/NexusCamera.plugin/
+.DS_Store
+*.keychain
+*.keychain-db
+build/

@@ -1,0 +1,94 @@
+name: "Deprecated: EOS PR Proof Check (Forwarding Shim)"
+description: "Deprecated forwarding shim for actions/cns-proof-check. Migrate to swarmcns/swarmcns/actions/cns-proof-check@v2."
+author: "SwarmCNS"
+
+inputs:
+  epic:
+    description: "Optional path to a specific SwarmCNS/EOS epic directory"
+    required: false
+    default: ""
+  cards:
+    description: "Optional comma-separated SwarmCNS/EOS card IDs"
+    required: false
+    default: ""
+  strict:
+    description: "Fail closed (exit 1) when the PR Proof Gate returns a failing verdict"
+    required: false
+    default: "true"
+  strict-scope:
+    description: "Fail on non-protected files modified outside linked card owns_paths"
+    required: false
+    default: "false"
+  require-cross-model:
+    description: "Require distinct writer vs auditor agent/model family sign-off"
+    required: false
+    default: "false"
+  require-signed-commits:
+    description: "Require valid GPG/SSH/X.509 commit signatures across PR commits"
+    required: false
+    default: "false"
+  fail-on-unlinked:
+    description: "Fail when strict=true and no card is linked to the PR"
+    required: false
+    default: "true"
+  eos-version:
+    description: "Deprecated alias for cns-version fallback when cns/epic.py is not vendored"
+    required: false
+    default: ""
+  cns-version:
+    description: "Optional PyPI swarmcns version fallback when cns/epic.py is not vendored"
+    required: false
+    default: ""
+  upsert-comment:
+    description: "Upsert <!-- eos-pr-summary --> PR comment directly on non-fork PRs"
+    required: false
+    default: "true"
+  base-ref:
+    description: "Optional git base ref override"
+    required: false
+    default: ""
+  head-ref:
+    description: "Optional git head ref override"
+    required: false
+    default: ""
+  github-token:
+    description: "GitHub token used to upsert PR summary comments on non-fork PRs"
+    required: false
+    default: "${{ github.token }}"
+
+outputs:
+  verdict:
+    description: "PR Proof Gate verdict (pass_verified, pass_with_scope_warning, or fail_*)"
+    value: ${{ steps.delegate.outputs.verdict }}
+  proof-json-path:
+    description: "Path to generated proof-packet JSON"
+    value: ${{ steps.delegate.outputs.proof-json-path }}
+  proof-md-path:
+    description: "Path to generated proof-packet Markdown"
+    value: ${{ steps.delegate.outputs.proof-md-path }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Emit deprecation warning
+      shell: bash
+      run: |
+        echo "::warning::actions/eos-proof-check is deprecated in SwarmCNS v2.0.0; migrate to swarmcns/swarmcns/actions/cns-proof-check@v2."
+
+    - name: Forward to actions/cns-proof-check
+      id: delegate
+      uses: swarmcns/swarmcns/actions/cns-proof-check@v2
+      with:
+        epic: ${{ inputs.epic }}
+        cards: ${{ inputs.cards }}
+        strict: ${{ inputs.strict }}
+        strict-scope: ${{ inputs.strict-scope }}
+        require-cross-model: ${{ inputs.require-cross-model }}
+        require-signed-commits: ${{ inputs.require-signed-commits }}
+        fail-on-unlinked: ${{ inputs.fail-on-unlinked }}
+        cns-version: ${{ inputs.cns-version || inputs.eos-version }}
+        eos-version: ${{ inputs.eos-version }}
+        upsert-comment: ${{ inputs.upsert-comment }}
+        base-ref: ${{ inputs.base-ref }}
+        head-ref: ${{ inputs.head-ref }}
+        github-token: ${{ inputs.github-token }}

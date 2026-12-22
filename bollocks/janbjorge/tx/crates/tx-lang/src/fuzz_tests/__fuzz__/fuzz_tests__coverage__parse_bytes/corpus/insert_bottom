@@ -1,0 +1,8 @@
+insert
+  file
+    | f.txt
+  place
+    | after last line
+  with
+    | end
+end

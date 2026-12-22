@@ -1,0 +1,348 @@
+"""Work 的完整履历：事件流水、已决定的审核轮次、材料与关系的每一次变化。"""
+import json
+
+from work_result import _chunks
+
+#: 事件 op → 履历里的一句话（不解析 payload 的措辞，只按 op 选词）。
+#: 词表以外的一律 `work.event`：宁可少描述一句，也不为未知 op 编一个说法。
+EVENT_ZH = {
+    "work.create": "创建并指派 Work",
+    "work.start": "开始 Work",
+    "work.assign": "改派",
+    "work.reviewer": "改审核安排",
+    "work.edit": "改约定",
+    "work.place": "改挂到别处",
+    "work.references": "补材料",
+    "work.wait": "写等待说明",
+    "work.continue": "解除等待",
+    "work.cancel": "取消",
+    "work.publish": "交付",
+    "work.schedule": "调整周期设置",
+    "work.cycle_failed": "周期执行异常",
+    "work.submit": "交付",
+    "work.withdraw": "撤回提交",
+    "work.review": "审核决定",
+}
+EVENT_EN = {
+    "work.create": "created and assigned this Work",
+    "work.start": "started this Work",
+    "work.assign": "reassigned",
+    "work.reviewer": "changed the review arrangement",
+    "work.edit": "edited the goal",
+    "work.place": "changed which big Work this is for",
+    "work.references": "added material",
+    "work.wait": "declared a wait",
+    "work.continue": "cleared the wait",
+    "work.cancel": "cancelled",
+    "work.publish": "delivered",
+    "work.schedule": "updated the recurring schedule",
+    "work.cycle_failed": "scheduled run failed",
+    "work.submit": "delivered",
+    "work.withdraw": "withdrew a submission",
+    "work.review": "decided a submission",
+}
+
+
+def _payload(raw):
+    """事件 payload → dict。读不懂就是空 dict（一条坏行不该让整段履历失败）。"""
+    try:
+        got = json.loads(raw or "{}")
+    except ValueError:
+        return {}
+    return got if isinstance(got, dict) else {}
+
+
+def events(conn, work_ref, *, loc="zh", may_read=None):
+    """这件 Work 的每一次受控动作，按发生顺序。
+
+    每一步给：序号、时刻、谁、op、一句话、以及那一步真正指向的东西（`ref` / `review_ref`）。
+    **原文不动**：`payload` 只给这一次的字段名，不给整段 JSON（要原文去 `work.events`，
+    那是它自己的受控读口）。少给一份副本，就少一处会漂的说法。
+    """
+    words = EVENT_ZH if loc == "zh" else EVENT_EN
+    out = []
+    for e in conn.execute("SELECT seq, op, payload_json, version_after, epoch_after, actor, acted_at"
+                          " FROM work_events WHERE work_ref=? ORDER BY seq", (work_ref,)).fetchall():
+        p = _payload(e["payload_json"])
+        op = e["op"]
+        step = {"seq": e["seq"], "at": e["acted_at"], "who": e["actor"], "op": op,
+                "what": words.get(op, words.get("work.event", op)),
+                "version_after": e["version_after"]}
+        if op == "work.create":
+            if p.get("state") == "Planned":
+                step["what"] = "登记计划" if loc == "zh" else "recorded a plan"
+            step["assignee"] = p.get("assignee")
+            step["reviewer"] = p.get("reviewer")
+        elif op == "work.assign":
+            step["from"], step["to"] = p.get("from"), p.get("to")
+            if p.get("scope"):
+                step["scope"] = p["scope"]
+        elif op == "work.reviewer":
+            # `to` 为空且 `mode == "none"` 是**取消审核**，不是"换成空"——同一个 op 两种语义，
+            # 判据只用 Core 自己记的字段。
+            step["mode"] = p.get("mode")
+            if p.get("mode") == "none":
+                step["what"] = "取消审核" if loc == "zh" else "removed the reviewer"
+            else:
+                step["to"] = p.get("to")
+        elif op in ("work.publish", "work.submit", "work.withdraw"):
+            step["sub_ref"] = p.get("sub_ref")
+            if p.get("final"):
+                step["final"] = True
+            if p.get("replaces"):
+                step["replaces"] = p["replaces"]
+            if p.get("completion_basis"):
+                step["completion_basis"] = p["completion_basis"]
+        elif op == "work.review":
+            step["sub_ref"] = p.get("sub_ref")
+            step["decision"] = p.get("decision")
+            step["reason"] = p.get("reason") or ""
+            if p.get("evidence"):
+                step["evidence"] = p["evidence"]
+        elif op in ("work.wait", "work.continue"):
+            step["waiting"] = p.get("waiting")
+            if awaited := [ref for ref in p.get("waits_for") or () if may_read is None or may_read(ref)]:
+                step["waiting"] = {"on": "、".join(awaited)}
+        elif op == "work.place" and p.get("parent_work_ref") and (may_read is None or may_read(p["parent_work_ref"])):
+            step["to"] = p["parent_work_ref"]
+        elif op == "work.references":
+            step["added"] = p.get("added") or []
+            step["removed"] = p.get("removed") or []
+        elif op == "work.cancel":
+            step["reason"] = p.get("reason") or ""
+        elif op == "work.schedule" and (cycle := (p.get("recurrence") or {}).get("close_cycle")):
+            step["cycle"] = cycle
+            step["what"] = f"结束逾期未交付的第 {cycle} 轮" if loc == "zh" else f"closed overdue run {cycle} without a submission"
+        if "cycle" in p:
+            step["cycle"] = p["cycle"]
+        if op == "work.cycle_failed":
+            step["reason"] = p.get("reason")
+        out.append(step)
+    return out
+
+
+def review_view(r):
+    """一次审核轮次的形状 —— **只有这一处**（履历里的轮次与 `work.get` 的退回意见共用）。"""
+    return {"review_ref": r["review_ref"], "sub_ref": r["sub_ref"], "decision": r["decision"],
+            "reviewer": r["reviewer_ref"], "decided_at": r["decided_at"],
+            "reason": r["reason"] or ""}
+
+
+def review_rounds(conn, work_ref):
+    """已作出的审核轮次：每一份提交被怎么判的（可以为空 = 还没审过）。
+
+    `state` 三态分开说：`accepted` / `returned` / `pending`（交上去了还没判）。免审的 Work
+    没有轮次，这是"免审"而不是"尚未审核"—— 由调用方按 `review_mode` 区分，不在这里猜。
+    """
+    rounds = []
+    for r in conn.execute("SELECT * FROM reviews WHERE work_ref=? ORDER BY rowid",
+                          (work_ref,)).fetchall():
+        rounds.append(dict(review_view(r), evidence=_evidence(r)))
+    decided = {round_["sub_ref"] for round_ in rounds}
+    pending = [s["sub_ref"] for s in conn.execute(
+        "SELECT sub_ref FROM subs WHERE work_ref=? AND state='effective' ORDER BY seq",
+        (work_ref,)).fetchall() if s["sub_ref"] not in decided]
+    return {"rounds": rounds, "pending": pending,
+            "count": len(rounds), "has_pending": bool(pending)}
+
+
+def _evidence(r):
+    """审核依据：是不是存在这一列、有没有内容，都照实给。"""
+    try:
+        raw = r["evidence_json"]
+    except (IndexError, KeyError):
+        return []
+    if not raw:
+        return []
+    try:
+        got = json.loads(raw)
+    except ValueError:
+        return []
+    return got if isinstance(got, list) else []
+
+
+def material_changes(conn, work_ref, *, live_only=False):
+    """材料引用的现役与被撤下的两列；`live_only=True` 由 SQL 只取未撤的（默认读走这条）。"""
+    sql = ("SELECT * FROM inputs WHERE work_ref=?" + (" AND removed_at IS NULL" if live_only else "")
+           + " ORDER BY seq")
+    live, removed = [], []
+    for i in conn.execute(sql, (work_ref,)).fetchall():
+        item = {"seq": i["seq"], "resource": i["ref"], "kind": i["kind"],
+                "version": i["exact_version"] or None, "sub": i["sub_ref"],
+                "note": i["note"] or "", "recorded_by": i["recorded_by"],
+                "recorded_at": i["acted_at"]}
+        if i["removed_at"]:
+            item["removed_at"] = i["removed_at"]
+        (removed if i["removed_at"] else live).append(item)
+    return {"live": live, "removed": removed}
+
+
+def _relation_item(r, *, toward=False):
+    """一条关系的形状 —— **只有这一处**；`toward` 是"谁指向我"那一向。"""
+    item = {"relation_id": r["id"], "work": r["work_ref"] if toward else r["target_work_ref"],
+            "relation": r["relation"]}
+    if not toward:
+        item["note"] = r["note"] or ""
+    if r["removed_at"]:
+        item["removed_at"] = r["removed_at"]
+    return item
+
+
+def relation_changes(conn, work_ref, *, live_only=False, reverse=True, may_read=None):
+    """关系的两向（撤掉的靠 `removed_at` 辨认）；单件入口复用批量实现。"""
+    return relation_changes_many(conn, [work_ref], live_only=live_only,
+                                 reverse=reverse, may_read=may_read)[work_ref]
+
+
+def relation_changes_many(conn, work_refs, *, live_only=False, reverse=True, may_read=None):
+    """按当前页批量取关系；两个方向仍共用调用方给出的同一读权判据。"""
+    refs = list(dict.fromkeys(work_refs))
+    result = {ref: {"mine": [], "toward_me": [], "mine_complete": True,
+                     "toward_me_complete": True} for ref in refs}
+    if not refs:
+        return result
+    readable = {}
+
+    def allowed(ref):
+        if may_read is None:
+            return True
+        if ref not in readable:
+            readable[ref] = bool(may_read(ref))
+        return readable[ref]
+
+    cond = " AND removed_at IS NULL" if live_only else ""
+    for chunk in _chunks(refs):
+        marks = ",".join("?" for _ in chunk)
+        for row in conn.execute(
+                "SELECT * FROM work_relations WHERE work_ref IN (" + marks + ")" + cond + " ORDER BY id",
+                chunk).fetchall():
+            if allowed(row["target_work_ref"]):
+                result[row["work_ref"]]["mine"].append(_relation_item(row))
+            else:
+                result[row["work_ref"]]["mine_complete"] = False
+        if reverse:
+            for row in conn.execute(
+                    "SELECT * FROM work_relations WHERE target_work_ref IN (" + marks + ")" + cond
+                    + " ORDER BY id", chunk).fetchall():
+                if allowed(row["work_ref"]):
+                    result[row["target_work_ref"]]["toward_me"].append(_relation_item(row, toward=True))
+                else:
+                    result[row["target_work_ref"]]["toward_me_complete"] = False
+    return result
+
+
+SPLIT_CACHE_INPUT = frozenset({"claude", "dsh", "opencode", "pi", "agy"})
+USAGE_KEYS = ("in", "out", "cache")
+
+
+class UsageSum:
+    """SQLite 分组与 Work 履历共用同一计数规则，缺失格不当作 0。"""
+
+    def __init__(self):
+        self.events = self.estimated_events = 0
+        self.tokens = dict.fromkeys(USAGE_KEYS, 0)
+        self.missing = dict.fromkeys(USAGE_KEYS, 0)
+
+    def step(self, harness, attribution, token_in, token_out, cache):
+        self.events += 1
+        self.estimated_events += attribution == "estimated"
+        if token_in is not None and harness in SPLIT_CACHE_INPUT:
+            token_in += cache or 0
+        for key, value in zip(USAGE_KEYS, (token_in, token_out, cache)):
+            if value is None:
+                self.missing[key] += 1
+            else:
+                self.tokens[key] += value
+
+    def result(self):
+        return {"events": self.events, "estimated_events": self.estimated_events,
+                "tokens": {k: self.tokens[k] if self.events and not self.missing[k] else None for k in USAGE_KEYS}}
+
+    def finalize(self):
+        return json.dumps({**self.result(), "missing": self.missing})
+
+
+def combine_usage(groups):
+    return {"events": sum(g["events"] for g in groups),
+            "estimated_events": sum(g["estimated_events"] for g in groups),
+            "tokens": {k: sum(g["tokens"][k] for g in groups)
+                       if groups and all(g["tokens"][k] is not None for g in groups) else None for k in USAGE_KEYS}}
+
+
+def attribute_usage(conn, actor=None, since=""):
+    """Estimate the Work behind calls that carry no receipt.
+
+    A delivery, wait or review claims its author's calls back to the previous step of that Work. When spells
+    overlap, the one that ended first claims the call. A temporary worker reports its own usage, so a delivery
+    in its manager's name claims nothing.
+    """
+    for spell in conn.execute(
+            "SELECT work_ref, actor, iif(op='work.review','reviewer','assignee') AS role,"
+            " CAST(strftime('%s',acted_at,'utc') AS INTEGER) AS ended,"
+            " (SELECT CAST(strftime('%s',p.acted_at,'utc') AS INTEGER) FROM work_events p WHERE p.work_ref=e.work_ref"
+            " AND p.seq<e.seq AND p.op NOT IN ('work.edit','work.place','work.references','work.reviewer','work.schedule')"
+            " AND json_extract(p.payload_json,'$.for_assignee') IS NULL ORDER BY p.seq DESC LIMIT 1) AS began FROM work_events e"
+            " WHERE op IN ('work.publish','work.wait','work.review') AND (? IS NULL OR actor=?) AND acted_at>=?"
+            " AND json_extract(payload_json,'$.for_assignee') IS NULL"
+            " AND (op='work.review' OR NOT EXISTS (SELECT 1 FROM meta WHERE k='work.once:'||e.work_ref)) ORDER BY ended, seq",
+            (actor, actor, since)).fetchall():
+        conn.execute("UPDATE usage SET work_ref=?, role_in_work=?, attribution='estimated'"
+                     " WHERE actor=? AND work_ref IS NULL AND at>? AND at<=?",
+                     (spell["work_ref"], spell["role"], spell["actor"], spell["began"], spell["ended"]))
+
+
+def usage(conn, work_ref):
+    """本件的用量卡；单件入口复用批量实现，避免第二套聚合规则。"""
+    return usage_many(conn, [work_ref])[work_ref]
+
+
+def usage_many(conn, work_refs):
+    """按当前页批量归拢承办/审核/未归因用量，保持缺失格与单件语义一致。"""
+    refs = list(dict.fromkeys(work_refs))
+    by = {ref: {"assignee": {}, "reviewer": {}} for ref in refs}
+    unattributable = {ref: [] for ref in refs}
+    for chunk in _chunks(refs):
+        marks = ",".join("?" for _ in chunk)
+        for row in conn.execute(
+                "SELECT work_ref, role_in_work, model, actor, harness, attribution, tokens_in, tokens_out, tokens_cache"
+                " FROM usage WHERE work_ref IN (" + marks + ") ORDER BY work_ref, at, entry_id", chunk):
+            ref = row["work_ref"]
+            role, model = row["role_in_work"], row["model"] or None
+            models = by[ref].get(role)
+            if models is None:
+                totals = UsageSum()
+            else:
+                if model not in models:
+                    models[model] = UsageSum()
+                totals = models[model]
+            totals.step(row["harness"], row["attribution"], row["tokens_in"], row["tokens_out"], row["tokens_cache"])
+            if models is None:
+                unattributable[ref].append({**totals.result(), "actor": row["actor"], "role_in_work": role})
+
+    result = {}
+    for ref in refs:
+        roles = {}
+        for role, models in by[ref].items():
+            model_usage = [{"model": model, **totals.result()} for model, totals in models.items()]
+            roles[role] = {**combine_usage(model_usage), "by_model": model_usage} if model_usage else None
+        groups = [item for item in roles.values() if item is not None] + unattributable[ref]
+        result[ref] = {"work_ref": ref, "covered": bool(groups), **roles,
+                       "unattributable": unattributable[ref],
+                       "total": combine_usage(groups) if groups else None}
+    return result
+
+
+def history(conn, work_ref, *, loc="zh", may_read=None):
+    """完整履历：事件流 + 已决定的审核轮次 + 材料/关系的全部变化 + 用量。
+
+    每一块各自按自己的表取一次，不做交叉推导（"事件里有几条 review"不等于"审了几轮"——
+    撤回、替换、改派也会写事件；判"审了几轮"只有 `reviews` 算数）。
+    """
+    return {"events": events(conn, work_ref, loc=loc, may_read=may_read),
+            "reviews": review_rounds(conn, work_ref),
+            "materials": material_changes(conn, work_ref),
+            "relations": relation_changes(conn, work_ref, may_read=may_read),
+            "usage": usage(conn, work_ref),
+            "released": [dict(r) for r in conn.execute(
+                "SELECT release_ref, version, source_commit, at FROM releases WHERE EXISTS"
+                " (SELECT 1 FROM json_each(work_refs_json) WHERE value=?) ORDER BY rowid", (work_ref,))]}

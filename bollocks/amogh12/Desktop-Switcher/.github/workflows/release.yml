@@ -1,0 +1,51 @@
+name: Release
+
+# Publishes DesktopSwitcher.exe as a GitHub Release when you push a version tag, e.g.:
+#   git tag v1.0.0
+#   git push origin v1.0.0
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Get version from tag
+        id: ver
+        shell: bash
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          if ! [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "Tag '$GITHUB_REF_NAME' is not a valid version (expected v1.2.3 or v1.2.3-beta.1)"; exit 1
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - name: Publish
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: dotnet publish -c Release -o dist "-p:Version=$env:VERSION"
+
+      - name: SHA-256 checksum
+        shell: pwsh
+        run: (Get-FileHash dist/DesktopSwitcher.exe -Algorithm SHA256).Hash | Out-File -Encoding ascii dist/DesktopSwitcher.exe.sha256
+
+      - name: Create release
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65
+        with:
+          files: |
+            dist/DesktopSwitcher.exe
+            dist/DesktopSwitcher.exe.sha256
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}

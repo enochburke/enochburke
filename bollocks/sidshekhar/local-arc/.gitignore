@@ -1,0 +1,28 @@
+.DS_Store
+*.log
+*.zip
+*.pem
+.env*
+node_modules/
+__pycache__/
+History
+History.*
+History-wal
+History-journal
+History-shm
+bookmarks.html
+[0-9]*-*.json
+/extension/local-icons/
+# Other local profile and export files
+Cookies
+Cookies-*
+Favicons
+Favicons-*
+Login Data
+Login Data-*
+StorableSidebar.json
+*.sqlite
+*.sqlite3
+*.crx
+*.har
+/Migrations/

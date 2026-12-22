@@ -1,0 +1,49 @@
+# ─── Secrets ─── NEVER commit these
+.env
+.env.*
+!.env.example
+
+# ─── Real lead data / PII ─── keep scraped people's data out of git
+leads.csv
+leads_*.csv
+*_campaign_*.csv
+ngn_hacks_*.csv
+output/
+*.local.csv
+
+# ─── Python ───
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ─── Local tool / editor config ───
+.claude/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.log
+/tmp/
+npm/LICENSE
+
+# ─── The 5.5 app ───
+# Source lives in app/; `npm run build` there writes openleads/web/app, which the
+# release workflow builds into the wheel. Without it the classic dashboard is served.
+app/node_modules/
+openleads/web/app/
+# Studio (the site builder): source in studio/, built into openleads/web/studio.
+studio/node_modules/
+openleads/web/studio/

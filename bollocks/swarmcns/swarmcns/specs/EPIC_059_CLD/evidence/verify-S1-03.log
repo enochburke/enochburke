@@ -1,0 +1,25 @@
+EOS Verification Receipt (v2.6.3)
+Card: S1-03
+Epic: EPIC_059_CLD
+Agent: local
+Git HEAD: 409af7b56eda806fde5d1cecfd953f648a600472
+Owned Files SHA-256: sha256:adbfb19950c12958ec291727f8b277f4eb1924f41c8fe5b242a4c5a62120117a
+Writer Tool: antigravity
+Command: sh -c '/usr/bin/python3 -m pytest -q --disable-warnings tests/test_cloud_brief_and_runners.py tests/test_autopilot_dispatch_v170.py'
+Status: PASS
+Exit Code: 0
+Started (UTC): 2026-12-21T05:14:57Z
+Finished (UTC): 2026-12-21T05:15:12Z
+Duration (s): 15.694
+Receipt Schema: v2
+Claim Epoch: 0
+Command Argv JSON: ["sh", "-c", "/usr/bin/python3 -m pytest -q --disable-warnings tests/test_cloud_brief_and_runners.py tests/test_autopilot_dispatch_v170.py"]
+Parsed Test Summary: 29 passed
+Holdout Gate: NONE
+
+--- STDOUT ---
+.............................                                            [100%]
+29 passed, 1 warning in 15.31s
+
+--- STDERR ---
+

@@ -1,0 +1,62 @@
+# Weekly pull requests for outdated dependencies. Minor and patch bumps come grouped, one pull request per ecosystem;
+# a major version comes on its own, since it usually needs code changes. Security updates come at once, whatever the week.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    groups:
+      rust-minor:
+        update-types: [minor, patch]
+
+  - package-ecosystem: cargo
+    directory: /fuzz
+    schedule:
+      interval: monthly
+    groups:
+      fuzz:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # setup-gradle v6 and later load a closed caching component under Gradle's terms of use; v5 is MIT.
+      - dependency-name: gradle/actions
+        versions: [">=6"]
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # Dependabot offers alpha, beta, and rc versions only for a library already on one. Keep material3 and the
+  # Compose BOM on stable versions so it offers stable ones only.
+  - package-ecosystem: gradle
+    directory: /nexus-android
+    schedule:
+      interval: weekly
+    ignore:
+      # Compose 1.13 (BOM 2026.10 and later) and material3 1.6 need compileSdk 37.1, a newer Android platform.
+      # Drop these two entries when compileSdk is raised.
+      - dependency-name: androidx.compose:compose-bom
+        versions: [">=2026.10.00"]
+      - dependency-name: androidx.compose.material3:material3
+        versions: [">=1.6.0-alpha01"]
+    groups:
+      android-minor:
+        update-types: [minor, patch]
+
+  - package-ecosystem: nuget
+    # One folder: Dependabot reads Nexus.sln there and sees every project at once. A pattern of folders made it
+    # look at each project on its own and open a pull request per project and package.
+    directory: /nexus-windows
+    open-pull-requests-limit: 3
+    schedule:
+      interval: weekly
+    # Every test project pins the same packages: one pull request for all of them, majors included, instead of
+    # one per project and package.
+    groups:
+      windows:
+        patterns: ["*"]

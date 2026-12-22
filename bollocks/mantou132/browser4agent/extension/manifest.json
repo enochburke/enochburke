@@ -1,0 +1,81 @@
+{
+  "manifest_version": 3,
+  "default_locale": "zh_CN",
+  "name": "__MSG_appName__",
+  "version": "0.8.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmf/ivxXaTn26G0cUSJRIkrryI6guRbdZx8AFSbm3BAMfkYT6snslh+sCO9jTedmnfHSgtQr/3pfMK/9CEVuuH4vFhqb5kN3KQHHtrQZBPIKmb0ukSL/62bn2CW1B02BFRA0q/1yKeHG00cZFOoZPfaOE+YRWwc7Krf4k1/IKS330SoatdSOnuISvNJoVCClGEJg8vXWrrKCC4kx8sJxyUH5vBVlpYbWiTQsXxMana7BVB7L+r7VLZ6kjpX0n6SoW+eBgZOLBj220H2qCvlyjUqeueUZK18DNG1Y0JO8iMSjuL6NV1VE1vcXYrT3GueMKYe8lOiTWmb+YOCvkljVZtwIDAQAB",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "browser4agent@xianqiao.wang",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  },
+  "description": "__MSG_appDescription__",
+  "permissions": [
+    "nativeMessaging",
+    "sidePanel",
+    "storage",
+    "contextMenus",
+    "clipboardWrite",
+    "tabs",
+    "activeTab",
+    "scripting",
+    "userScripts",
+    "cookies",
+    "alarms",
+
+    "notifications",
+    "tabGroups",
+    "downloads",
+    "history",
+    "bookmarks",
+    "topSites",
+    "browsingData",
+    "sessions",
+    "webNavigation",
+    "webRequest",
+    "search",
+
+    "debugger",
+
+    "offscreen",
+
+    "pageCapture",
+    "favicon"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "chrome:background": { "service_worker": "background.js" },
+  "firefox:background": { "scripts": ["background.js"] },
+  "action": {
+    "default_popup": "popup/index.html",
+    "default_icon": "icon128.png",
+    "default_title": "__MSG_actionTitle__"
+  },
+  "options_ui": {
+    "page": "options/index.html",
+    "open_in_tab": true
+  },
+  "devtools_page": "devtools/devtools.html",
+  "content_scripts": [
+    {
+      "matches": ["*://*.feishu.cn/*"],
+      "js": ["read-content-hacks/feishu.cn.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["prepare.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ],
+  "icons": {
+    "128": "icon128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}

@@ -1,0 +1,53 @@
+:root { color-scheme: dark; font: 15px/1.45 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; background: #17191f; color: #f5f6fc; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { --accent: #c3acff; margin: 0; font-size: 15px; }
+body[data-slot="2"] { --accent: #9bbcff; }
+body[data-slot="3"] { --accent: #87dfbb; }
+main { width: min(780px, 90vw); margin: clamp(40px, 8vh, 86px) auto 60px; }
+h1, h2 { margin: 0; letter-spacing: -.04em; line-height: 1.2; overflow-wrap: anywhere; }
+h1 { font-size: clamp(28px, 5vw, 42px); }
+p, footer { color: #acb1bf; }
+p[role="alert"], #remove { color: #ffbba7; }
+header, .tools, footer, .actions { display: flex; gap: 12px; align-items: center; }
+header { gap: 16px; margin-bottom: 32px; }
+.tools { margin-bottom: 22px; }
+input, select, button { color: inherit; font: inherit; border: none; border-radius: 10px; }
+input:not([type="checkbox"]), select { display: block; width: 100%; min-width: 0; padding: 12px 14px; background: #111318; border: 1px solid #ffffff21; }
+input::placeholder { color: #9297a7; }
+button { background: transparent; cursor: pointer; font-weight: 500; padding: 10px 13px; transition: background .14s; }
+button:hover { background: #ffffff0c; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.primary { background: var(--accent); color: #121520; padding: 12px 18px; font-weight: 620; white-space: nowrap; }
+.primary:hover { background: color-mix(in srgb, var(--accent), white 22%); }
+#rename { margin-left: auto; color: #a8afc2; }
+.eyebrow { font-size: 12px; font-weight: 650; text-transform: uppercase; letter-spacing: .1em; color: #abb1c2; margin-bottom: 16px; }
+#new-section { white-space: nowrap; border: 1px solid #ffffff25; }
+#count { text-transform: none; letter-spacing: 0; font-weight: 450; font-size: 14px; margin: 0; }
+#favorites section { margin: 18px 0; }
+.heading, .favorite { display: flex; align-items: center; gap: 6px; }
+.heading { border-bottom: 1px solid #ffffff14; padding: 4px 0; color: #b0b6c6; margin-bottom: 5px; }
+.heading button, .favorite button + button { color: inherit; padding: 6px 9px; font-size: 15px; }
+.heading button:first-child { color: var(--accent); font-weight: 610; margin-right: auto; overflow-wrap: anywhere; }
+.heading button:first-child::before { content: ""; display: inline-block; height: 6px; width: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); margin: 0 13px 2px 0; }
+.heading button[aria-expanded=true]::before { transform: translateY(-2px) rotate(45deg); }
+.heading button:first-child::after { content: attr(data-count); margin-left: 10px; font-weight: 400; color: #989eb0; }
+.heading button:nth-child(2) { font-size: 20px; line-height: 18px; }
+.favorite { border-radius: 9px; min-height: 48px; transition: background .12s; }
+.favorite:is(:hover,:focus-within) { background: #ffffff0a; }
+.favorite button:first-child { flex: 1; min-width: 0; display: flex; align-items: center; background: transparent; gap: 14px; font-size: 16px; line-height: 1.4; font-weight: 450; padding: 10px; text-align: left; overflow-wrap: anywhere; }
+.favorite span { display: grid; flex: 0 0 28px; height: 28px; place-items: center; border-radius: 7px; color: var(--accent); background: #ffffff0e; font-size: 15px; }
+.favorite span img { width: 24px; height: 24px; object-fit: contain; border-radius: 5px; }
+.favorite span:has(img) { background: transparent; }
+.favorite button + button { color: #a8afc2; opacity: .48; }
+.favorite:is(:hover,:focus-within) button + button { opacity: 1; }
+@media(max-width: 570px) { .tools, footer { flex-wrap: wrap; } .tools input { flex-basis: 100%; } }
+footer { justify-content: space-between; border-top: 1px solid #ffffff14; padding-top: 12px; margin-top: 38px; font-size: 13px; }
+footer button { color: var(--accent); }
+dialog, #setup { width: min(420px, 90vw); margin: auto; }
+dialog { color: inherit; background: #21232b; border: 1px solid #ffffff20; border-radius: 18px; padding: 26px; }
+dialog::backdrop { background: #080b1477; }
+label { display: block; margin: 20px 0; font-size: 14px; }
+label input, label select { margin-top: 6px; }
+.actions { justify-content: flex-end; gap: 4px; }
+#remove { margin-right: auto; }

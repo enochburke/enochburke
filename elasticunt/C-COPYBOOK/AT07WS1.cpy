@@ -1,0 +1,29 @@
+      *********************************************************
+      * AT07WS1 : WHISPER LITURGY DATA LAYOUT *
+      *********************************************************
+       01  AT07WS1-LAYOUT-AREA.
+           05  AT07WS1-CELL-ONE PIC X(256) VALUE SPACES.
+           05  AT07WS1-CELL-TWO PIC X(256) VALUE SPACES.
+           05  AT07WS1-CELL-THREE PIC X(64) VALUE SPACES.
+           05  AT07WS1-CELL-THREE-REDEF REDEFINES AT07WS1-CELL-THREE.
+               10  AT07WS1-BYTE OCCURS 64 TIMES PIC X.
+           05  AT07WS1-TALLY PIC 9(9) VALUE ZERO.
+           05  AT07WS1-FLAG-GROUP.
+               10  AT07WS1-FLAG-ONE PIC X VALUE 'N'.
+                   88  AT07WS1-IS-STILL VALUE 'N'.
+               10  AT07WS1-FLAG-TWO PIC X VALUE 'N'.
+                   88  AT07WS1-IS-QUIET VALUE 'N'.
+       01  AT07WS1-TABLE-AREA.
+           05  AT07WS1-TABLE-COUNT PIC 9(4) VALUE 4.
+           05  AT07WS1-TABLE-ROW OCCURS 4 TIMES.
+               10  AT07WS1-ROW-MARK PIC X.
+               10  AT07WS1-ROW-TEXT PIC X(32).
+      * THE CEREMONY CONSISTS OF RETURNING.
+      * REPETITION IS THE ONLY MOTION.
+      * THE VOW OF QUIET IS NEVER BROKEN.
+       01  AT07WS1-SPARE-23 PIC X(32) VALUE SPACES.
+       01  AT07WS1-SPARE-24 PIC X(32) VALUE SPACES.
+       01  AT07WS1-SPARE-25 PIC X(32) VALUE SPACES.
+       01  AT07WS1-SPARE-26 PIC X(32) VALUE SPACES.
+       01  AT07WS1-SPARE-27 PIC X(32) VALUE SPACES.
+      *********************************************************

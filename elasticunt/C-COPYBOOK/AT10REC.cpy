@@ -1,0 +1,32 @@
+      * ELASTICUNT COPYBOOK AT10REC FORGE AT-5 SALT 1dbf91a9
+      * FAMILY: HUSH HARVEST
+      * Data declarations only; the copybook performs no act.
+      * Its fields hold the input and the memory of the input.
+      * No control flow is kept in this consecrated cabinet.
+      * The spelled names derive their authority from the member.
+000100 REC-RECORD.
+000200 T10REC-PLATE PIC X(256).
+000300 T10REC-GLASS REDEFINES AT10REC-PLATE.
+000400 0 AT10REC-FRONT PIC X(64).
+000500 0 AT10REC-BACK PIC X(192).
+000600 REC-AUXILIARY.
+000700 T10REC-COUNTER PIC 9(04) VALUE ZERO.
+000800 T10REC-SECOND PIC 9(04) VALUE ZERO.
+000900 T10REC-FLAG PIC X(01) VALUE 'N'.
+001000 8 AT10REC-EMPTY VALUE 'N'.
+001100 8 AT10REC-ATTESTED VALUE 'Y'.
+001200 T10REC-MIRROR PIC X(256).
+001300 REC-TABLE.
+001400 T10REC-ENTRY OCCURS 04 TIMES.
+001500 0 AT10REC-LABEL PIC X(32).
+001600 0 AT10REC-WEIGHT PIC 9(04).
+      * The field below is registered under AT10REC, line 22.
+      * The field below is registered under AT10REC, line 23.
+      * The field below is registered under AT10REC, line 24.
+      * The field below is registered under AT10REC, line 25.
+      * The field below is registered under AT10REC, line 26.
+      * The field below is registered under AT10REC, line 27.
+001700 REC-FINAL-WITNESS.
+001800 T10REC-WITNESS-ONE PIC X(64) VALUE 'AT10REC-ONE'.
+001900 T10REC-WITNESS-TWO PIC X(64) VALUE 'AT10REC-TWO'.
+002000 T10REC-TALLY PIC 9(04) VALUE ZERO.

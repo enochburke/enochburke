@@ -1,0 +1,491 @@
+# Basalt server configuration, generated once with vanilla-parity defaults.
+# Delete a value and restart to have it regenerated.
+#
+# This is one file of several under config/. Options move out of here as their own domain grows a
+# file of its own (worlds, permission groups, server list, commands); see the file each one lands
+# in for where an option went.
+
+[server]
+# How many players can be connected at once. Vanilla ships 20; this ships 80,
+# because 20 is a number from 2010 and nothing in the server cares. What the list
+# *shows* is a separate thing, in server_list.toml, since a profile can advertise
+# whatever it likes without changing who actually gets in.
+max-players = 80
+
+# Verify players against Mojang's session server. Disabling this accepts any
+# claimed username with no verification (vanilla's "cracked" mode).
+online-mode = true
+
+# Without online-mode, show each player's Mojang skin by looking their name up.
+# Needs outbound HTTPS to Mojang; a name that is not an account keeps the default skin. Does nothing in online
+# mode or behind a proxy, which already carry the skin.
+offline-skins = true
+
+# Send the player's address to Mojang's session server when they log in, as vanilla's prevent-proxy-connections
+# does, so a player whose address differs from the one they authenticated from is refused. Only takes effect in
+# online mode.
+prevent-proxy-connections = false
+
+# Require signed chat from every player, as vanilla's enforce-secure-profile does.
+# Only takes effect in online mode and while Mojang's public keys could be
+# fetched at startup; unsigned chat from a player then is refused.
+enforce-secure-profile = true
+
+# Link the client lists as "Report Bug" in its pause menu, as vanilla's bug-report-link does.
+# Only http and https are accepted; empty sends none.
+bug-report-link = ""
+
+# Resource pack offered to every player on joining, as vanilla's resource-pack does. Empty sends none.
+resource-pack = ""
+
+# SHA-1 of the pack, 40 hex digits. Without it the client only refetches when the URL changes.
+resource-pack-sha1 = ""
+
+# UUID that identifies the pack to the client; derived from the URL when empty.
+resource-pack-id = ""
+
+# Kick players who decline the pack.
+require-resource-pack = false
+
+# Message shown with the offer, as a JSON text component. Empty shows none.
+resource-pack-prompt = ""
+
+# Game mode new players join in: survival, creative, adventure or spectator.
+gamemode = "survival"
+
+# Only let players on the whitelist in. Who is on it is state, not configuration:
+# it lives in .basalt/players.db and is edited with /whitelist add and /whitelist remove.
+# /whitelist on and off move this for the run; a restart follows this file again.
+whitelist = false
+
+# Kick the players already online who are not on the whitelist whenever it is switched on or a name leaves
+# it, as vanilla's enforce-whitelist does. Off lets them stay until they leave on their own.
+enforce-whitelist = false
+
+# Permission level (1 to 4) every operator gets, as vanilla's op-permission-level does. Below 2 an operator
+# cannot use entity selectors in commands; below 2 command blocks cannot be used either. Who is an operator is
+# decided by the operator group in groups.toml.
+op-permission-level = 4
+
+# Show operators what a command run from the console, or over RCON, did, as vanilla's broadcast-console-to-ops
+# and broadcast-rcon-to-ops do.
+broadcast-console-to-ops = true
+broadcast-rcon-to-ops = true
+
+# Most players let through the final step of logging in each tick; the rest wait for the next one. Paper's
+# max-joins-per-tick (which ships as 5). 0 means no limit. NO VANILLA.
+max-joins-per-tick = 0
+
+# Seconds between saves of the players alone (inventory, position, stats), on top of the world save interval in
+# worlds.toml that saves them together with the world. 0 saves them only with the world, as vanilla does.
+player-autosave-seconds = 0
+
+# Seconds with nobody online before the server stops ticking, as vanilla's pause-when-empty-seconds
+# does. 0 never pauses. Connections are still served while paused.
+pause-when-empty-seconds = 60
+
+# Blocks around the world spawn only operators may change, as vanilla's spawn-protection does. 0 turns it off.
+spawn-protection = 16
+
+# Name sent to clients as the server brand, which they show on the F3 screen. Empty sends "Basalt <version>".
+brand = ""
+
+# Console commands to run once the worlds are up, in order, each time the server starts.
+# startup-commands = ["gamerule doDaylightCycle false", "difficulty hard"]
+startup-commands = []
+
+# Put every player back in the game mode above on each join, as vanilla's force-gamemode does, instead of
+# the one they left in.
+force-gamemode = false
+
+# A regular expression (ECMAScript) every player name must match to log in, on top of vanilla's own rule that a
+# name has at most 16 characters between "!" and "~". Empty applies only the vanilla rule. NO VANILLA when set.
+# username-pattern = "^[A-Za-z0-9_]+$"
+username-pattern = ""
+
+# Let clients that were sent here by another server's transfer packet join, as vanilla's accepts-transfers
+# does. Off turns them away with the "transfers are disabled" screen.
+accepts-transfers = false
+
+# Minutes without any action before a player is kicked as idle, as vanilla's player-idle-timeout does. 0 never
+# kicks. /setidletimeout changes it until the next restart.
+player-idle-timeout = 0
+
+# Stop kicking players who hover in the air for four seconds without being able to fly, as vanilla's
+# allow-flight does. Turn it on only if a mod or a plugin lets players float, since it also lets a flying
+# hack through.
+allow-flight = false
+
+# How far from a player other entities are drawn, as a percentage of the distance each kind is drawn at,
+# 10 to 1000, as vanilla's entity-broadcast-range-percentage does. 200 doubles it, 50 halves it. Never goes past
+# the player's view distance.
+entity-broadcast-range-percentage = 100
+
+# How many block updates one change may set off in a row before the server stops answering them, as vanilla's
+# max-chained-neighbor-updates does. -1 never stops. Redstone machines that loop on purpose hit this; lowering it
+# makes them stall sooner. NO VANILLA below 1000000.
+max-chained-neighbor-updates = 1000000
+
+# Farthest from the center, in blocks, that the world border may reach, as vanilla's max-world-size does:
+# the playable area is never wider than twice this, whatever size the border is set to. 1 to 29999984.
+max-world-size = 29999984
+
+# Check GitHub at startup for newer releases (or newer nightlies, on a nightly build) and log a warning when this
+# build is behind.
+update-checker = true
+
+[network]
+# The two editions are two doors into the same server: the same worlds, the same
+# players, the same chat. Neither is a layer on top of the other, so each one has
+# its own table here with its own port and its own answer to "how old a client
+# may be".
+
+[network.java]
+# Whether Java Edition clients are let in at all. Off makes this a Bedrock-only
+# server, which is a real thing to want; both off is refused, because then
+# nobody can join.
+enabled = true
+
+# Literal IPv4 or IPv6 listen address. Use 127.0.0.1 for a local proxy backend.
+bind = "0.0.0.0"
+# Accept IPv4 on an IPv6 listener only when explicitly enabled.
+dual-stack = false
+
+# Port the server listens on.
+port = 25565
+
+# Versions this server translates. "all" is everything this build knows how to
+# do, so updating the server adds versions without editing this file. A list of
+# protocol numbers fixes it to those: backwards = [775, 774].
+# An empty list leaves only the native version.
+backwards = "all"
+
+# A client newer than this server: "accept" lets it in, "warn" lets it in and
+# says so in the log, "refuse" turns it away with an explanation.
+#
+# It is "refuse" because a newer client cannot finish joining: measured between
+# 26.2 and the first 26.3 snapshot, ten packets of the configuration phase moved
+# and every block state number changed. Letting it in means it disconnects
+# halfway through with a decoding error instead of reading why. "accept" is
+# there for whoever wants to try their luck the day a version lands.
+future-protocols = "refuse"
+
+# Snapshots are recognised on their own (bit 30 of the protocol number) and get
+# their own answer, because a development version changes from one day to
+# the next.
+snapshots = "refuse"
+
+# What to do about content this server has and the client's version never had.
+#
+# It is shown something similar instead, which is all that client can draw. With
+# this on, what stands in is also renamed to what it really is, so a 26.2 block
+# reads "Cinnabar (26.2)" in the inventory rather than "Red Sandstone". An item
+# somebody named themselves keeps that name.
+name-substitutes = true
+
+# Packets of at least this many bytes are compressed, as vanilla's network-compression-threshold does. -1
+# turns compression off, 0 compresses everything. Lower it on a slow link, raise it on a fast local network.
+compression-threshold = 256
+
+# zlib level of compressed packets, 0 (no work) to 9 (smallest), -1 for zlib's default of 6. Paper's
+# compression-level. Lower trades bandwidth for CPU.
+compression-level = -1
+
+# Answer server list pings, as vanilla's enable-status does. Off makes the server invisible in the list
+# (clients show it as unreachable) while still letting players join by address.
+status-replies = true
+
+# Send each packet at once instead of letting the system wait to merge small ones (TCP_NODELAY), which is what
+# vanilla does. Turning it off trades a little latency for fewer, larger network packets.
+tcp-no-delay = true
+
+# Expect a HAProxy PROXY protocol header (v1 or v2) at the start of every connection and take the player's
+# address from it. Turn it on only behind a load balancer or hosting panel that sends one, and only when this
+# port cannot be reached any other way: with it on, a connection without the header is dropped.
+proxy-protocol = false
+
+# Milliseconds a player's address must wait between two login attempts (the CraftBukkit connection-throttle,
+# which ships as 4000). 0 turns it off. Loopback is never throttled, and neither are server list pings.
+# NO VANILLA: vanilla has no throttle.
+connection-throttle-ms = 0
+
+# Most connections open at once from one address, pings included. 0 means no limit. NO VANILLA.
+max-connections-per-address = 0
+
+[network.bedrock]
+# Minecraft Bedrock clients (phone, console, Windows). On by default: nobody
+# should have to configure being able to join.
+enabled = true
+
+# Bedrock speaks its own protocol over UDP, so it needs a port of its own. 19132
+# is the one every Bedrock client tries first.
+port = 19132
+
+# How Bedrock clients reach the server. NetherNet is Mojang's replacement for
+# RakNet and is the only one Bedrock 26.60 and newer still use; RakNet stays for
+# the older clients that have not updated yet, and will be removed from Basalt
+# once none are left.
+#   "both"       NetherNet and RakNet (recommended)
+#   "nethernet"  NetherNet only
+#   "raknet"     RakNet only (clients on 26.60 and newer cannot join)
+# NetherNet asks for TCP and UDP on the same machine: the TCP port is `port`
+# above, and the UDP one is `nethernet-port`.
+transport = "both"
+
+# The UDP port of NetherNet's game traffic. 0 picks `port` when RakNet is off
+# and `port` + 1 when it is on, since RakNet already holds `port` over UDP.
+nethernet-port = 0
+
+# The address NetherNet tells clients to send their game traffic to. Leave it
+# empty and it is the address the client reached the server on, which is right
+# unless the server sits behind NAT or a proxy that changes the address: then
+# write the public one here.
+advertise-address = ""
+
+# What goes in front of a Bedrock player's name inside the server, so a Steve
+# from each edition is two people and not one. Set it to "" on a server where
+# only Bedrock players join, and then two accounts with the same name are two
+# players shown with the same name.
+prefix = "."
+
+# Which Bedrock protocols may in. "all" is everything this build speaks, so
+# updating the server adds versions without editing this file. A list fixes it
+# to those: protocols = [2168].
+#
+# Bedrock has no launcher to pick a version in, so nobody is on an old one on
+# purpose: the window is the handful of protocols that devices are still being
+# updated from, and what falls out of it is retired rather than kept for ever.
+protocols = "all"
+
+# A Bedrock client newer than anything this server speaks. Bedrock updates
+# itself and will not let anyone stay behind, so the day a version lands half
+# the players are locked out until the server is updated. "warn" lets them in
+# and says so, "accept" lets them in quietly, "refuse" turns them away with the
+# screen that offers to update the server instead.
+future-protocols = "warn"
+
+[network.rcon]
+# RCON, for tools that only speak it. It is PLAINTEXT: the password and every command cross the network
+# unencrypted, so keep it on loopback or behind a VPN and prefer [network.api] below. Off by default; it
+# also refuses to start with an empty password.
+enabled = false
+bind = "127.0.0.1"
+port = 25575
+password = ""
+# Wrong passwords from one address before it is locked out, and for how long the first lockout lasts.
+# Every further lockout of the same address doubles it, up to a day.
+max-failures = 5
+lockout-seconds = 30
+# Connections open at once from one address, 1 to 16.
+max-connections-per-address = 8
+
+[network.api]
+# The management API: REST under /v1 and a WebSocket console at /v1/console, JSON everywhere. Every route
+# needs "Authorization: Bearer <token>". The token is generated on the first run and
+# kept in .basalt/remote-token (state, readable only by its owner); it is never written to the log.
+# Only loopback by default.
+enabled = true
+bind = "127.0.0.1"
+port = 25580
+# Serve HTTPS/WSS. Needs PEM files; without it the token crosses the network in the clear off loopback.
+tls = false
+tls-cert = ""
+tls-key = ""
+# Bad tokens from one address before it is locked out, and the first lockout (it doubles each time).
+max-failures = 5
+lockout-seconds = 30
+# Requests an address may make per minute, open connections at once, the largest request body, and how many
+# seconds a connection may stay silent before it is dropped.
+requests-per-minute = 120
+max-connections = 32
+# Connections open at once from one address.
+max-connections-per-address = 8
+max-body-bytes = 65536
+idle-seconds = 60
+
+[network.management]
+# The server management protocol of vanilla's dedicated server (management-server-enabled, -host and -port),
+# JSON-RPC 2.0 over a WebSocket at "/" of this port: allowlist, bans, operators, players, server state and
+# settings and game rules, plus notifications. Off by default. Connect with "Authorization: Bearer <secret>", or
+# with the subprotocol "minecraft-v1,<secret>" from a browser whose Origin is listed in allowed-origins.
+enabled = false
+bind = "127.0.0.1"
+port = 25585
+# Exactly 40 letters and digits, as management-server-secret. Empty generates one on the first run and keeps it in
+# .basalt/management-secret (state, readable only by its owner); it is never written to the log.
+secret = ""
+# Serve WSS (management-server-tls-enabled). Needs PEM files; off loopback the secret crosses the network in the
+# clear without it.
+tls = false
+tls-cert = ""
+tls-key = ""
+# Browser origins allowed to authenticate with the subprotocol, as management-server-allowed-origins.
+allowed-origins = []
+# Seconds between server/status notifications, 0 for none, as status-heartbeat-interval. Changeable at runtime.
+status-heartbeat-interval = 0
+# Bad secrets from one address before it is locked out, and the first lockout (it doubles each time).
+max-failures = 5
+lockout-seconds = 30
+# Requests an address may make per minute, open connections at once, from one address, and seconds of silence
+# before a connection is dropped.
+requests-per-minute = 600
+max-connections = 16
+max-connections-per-address = 8
+idle-seconds = 60
+
+[network.query]
+# Answer GameSpy 4 status queries over UDP, as vanilla's enable-query does: server list sites and monitoring tools
+# ask it for the player names and counts. IPv4 only.
+enabled = false
+
+# UDP port the query listens on, vanilla's query.port. It may share the number of the Java port: one is TCP, the other UDP.
+port = 25565
+
+# A proxy in front of this server (BungeeCord, Waterfall, Velocity, Gate) connects
+# on behalf of every player, so without forwarding the whole server sees one address
+# and one offline uuid: the proxy's. Forwarding is how the proxy passes on who is
+# really there, and every mode below replaces the login handshake, so the proxy
+# authenticates against Mojang and this server does not. Set online-mode = false
+# above when you turn any of them on.
+#
+# Leave this alone unless there is a proxy. A server reachable from the internet
+# with forwarding on and no secret lets anybody claim to be anybody.
+[network.forwarding]
+# Which proxy is speaking for the players, if any:
+#
+#   none         Nobody is. This server authenticates its own players.
+#   bungeecord   BungeeCord's ip_forward. NO SECRET: the data rides on the handshake
+#                and nothing proves it came from the proxy, so this port must be
+#                unreachable from anywhere but the proxy. Enable ip_forward on it.
+#   bungeeguard  The same, plus the token BungeeGuard injects. Put the proxy's
+#                token in tokens below.
+#   safenet      The same idea with SafeNET's passphrase and property name. Put the
+#                proxy's passphrase in tokens below.
+#   velocity     Velocity's modern forwarding, signed with a shared secret. Set
+#                player-info-forwarding-mode = "modern" on the proxy and copy its
+#                forwarding.secret into secret below. The only mode that cannot be
+#                forged, so the only one that is safe on a reachable port.
+#   basalt       Basalt Proxy's signed forwarding: this server issues a one-time
+#                challenge and accepts only a signature from a key listed in
+#                trusted-keys. It holds public keys only, so a leaked config
+#                forges nothing. Safe on a reachable port.
+mode = "none"
+
+# The shared secret for mode = "velocity". This is the content of the proxy's
+# forwarding.secret file, not the path to it.
+secret = ""
+
+# The public keys (64 hex characters each) accepted for mode = "basalt". The proxy
+# prints its key on first start. Listing two lets a key be rotated without downtime.
+trusted-keys = []
+
+# This backend's own name for mode = "basalt". It is part of what the proxy signs, so a
+# signature collected by another backend is useless here.
+backend-id = ""
+
+# Offers the session envelope to the proxy for mode = "basalt": when the proxy accepts, it forwards each
+# player's original packets and this server translates them, instead of the proxy doing it. On by default.
+session-envelope = true
+
+# The tokens accepted for mode = "bungeeguard" or "safenet". More than one so a key
+# can be rotated without a restart of everything at once.
+tokens = []
+
+# The property SafeNET carries its passphrase in, if you changed property-name.handshake
+# on the proxy. Ignored by every other mode.
+property-name = "safe_net_passphrase"
+
+[performance]
+# Seconds one server tick may take before the watchdog gives up on the server, logs it and exits, as vanilla's
+# max-tick-time does (it ships as 60000 milliseconds). 0 turns the watchdog off.
+watchdog-seconds = 60
+
+# Most chunks sent to one player per second, however many their client asks for. 0 leaves it to the client, which
+# in vanilla asks for up to 1280 a second. Lowering it eases the load of players who fly fast or join together, at
+# the price of slower loading. NO VANILLA below 1280.
+chunk-send-rate = 0
+
+# Where /timings uploads a finished profile so you get a link to read it in a browser. The report goes to that
+# site and nowhere else, and only when you ask with /timings stop or /timings report. Leave it empty to keep
+# reports on this machine, in .basalt/timings, and upload nothing.
+timings-url = "https://basaltmc.org"
+
+# A PEM file with the certificate authority that signed the viewer's certificate, for a viewer you host yourself
+# behind a private CA. Empty uses the system's trust store, which is right for basaltmc.org.
+timings-ca-file = ""
+
+# Count noise evaluations, biome lookups and per-phase timings while generating
+# chunks, then log a report once the startup chunks are ready. Diagnostics only:
+# it also forces startup generation onto a single thread so the counts are exact,
+# so leave it off unless you are measuring.
+generation-metrics = false
+
+# NO VANILLA. With this on, a world is split into regions that tick independently:
+# two of them stop having a fixed order of tick between each other, and what crosses
+# a border is deferred a tick. It only pays off when the players are spread out; a
+# hundred of them in the same town are one region either way.
+#
+# Splitting itself is not built yet, so today this only says which mode you asked
+# for: every world is still one region.
+regional = false
+
+# How many regions tick at once, with regional = true. "auto" works it out from the
+# cores available. Ignored while regional is off, where there is one region a world.
+region-threads = "auto"
+
+[plugins]
+# Whether the plugins folder is looked at. Off means nothing is loaded or compiled.
+enabled = true
+
+# The most memory one plugin's own objects may take, in megabytes.
+memory-mb = 32
+
+# What one Lua plugin callback may run before it is cut off, counted in loop iterations and calls.
+# Only Lua plugins are metered this way; WebAssembly plugins are limited by time.
+lua-instructions-per-turn = 250000
+
+# The data of a plugin that is no longer installed: "warn" names it at every startup,
+# "quiet" stops asking. Nothing is ever deleted on its own: /plugins purge does that.
+orphan-data = "warn"
+
+# The public keys, in hex, whose signature lets a signed plugin package load. A package carrying a
+# signature that no one of these made is refused.
+trusted-keys = []
+
+# What each plugin may reach beyond its own sandbox: "packets" sees everyone's chat,
+# "network" talks past the client, "commands" runs as the console. A plugin that asks for
+# one and is not listed here loads without it and says so. Entries go below the header.
+[plugins.allow]
+# arena = ["packets"]
+# lobby = ["network", "commands"]
+
+[datapacks]
+# The data packs a brand new world starts with, and the ones it leaves off: vanilla's
+# initial-enabled-packs and initial-disabled-packs. Read once, when the default world is
+# created; from then on the world keeps its own list, changed with /datapack. Packs go in
+# the default world's datapacks folder, as a folder or a .zip, and are named file/<name>.
+initial-enabled = ["vanilla"]
+initial-disabled = []
+
+# What the commands in a function may do, 1 to 4. Vanilla's function-permission-level.
+function-permission-level = 2
+
+[logging]
+# One of: trace, debug, info, warn, error.
+level = "info"
+
+# Put each player's address in the log line of their login, as vanilla's log-ips does. Off logs "IP hidden"
+# instead, for servers that must not keep addresses in their logs.
+log-ips = true
+
+# Mirror everything the console shows into .basalt/logs/latest.log, archiving the
+# previous run as .basalt/logs/archive/<date>-<n>.log.gz on every start.
+file = true
+
+# How many days of archived logs to keep. 0 keeps them forever.
+keep-days = 14
+
+# Colour the console output. One of: auto, always, never. "auto" colours only when
+# writing to a terminal, so redirected output and log files stay clean.
+color = "auto"
+
