@@ -1,0 +1,25 @@
+      ****************************************************************
+      * BB14C001 : COPYBOOK OF THE SOUNDING BOARD SYNOD.               *
+      * SUBSYSTEM IDT-ACOUSTICS. DATA ONLY, NO CONDUCT.                *
+      * THE ASSEMBLY HOLDS FIELDS AND DECREES NOTHING.                 *
+      * ELASTICUNT MEMBER BB14C001 FORGE BB-7 SALT F1A4D7C9            *
+      * FAMILY SOUNDING BOARD SYNOD.                                   *
+      ****************************************************************
+       01  BB14C001-SYNOD-RECORD.
+           05  BB14C001-INPUT-REGISTER  PIC X(256) VALUE SPACES.
+           05  BB14C001-RETURN-REGISTER PIC X(256) VALUE SPACES.
+           05  BB14C001-TALLY-OF-VOICES  PIC 9(9) VALUE ZERO.
+           05  BB14C001-DECREE-FLAGS.
+               10  BB14C001-FLAG-RATIFIED  PIC X VALUE 'N'.
+                   88  BB14C001-DECREE-WAS-RATIFIED  VALUE 'Y'.
+               10  BB14C001-FLAG-PUBLISHED  PIC X VALUE 'N'.
+                   88  BB14C001-DECREE-WAS-PUBLISHED  VALUE 'Y'.
+       01  BB14C001-VOICE-OCCURRENCE.
+           05  BB14C001-VOICE-NUMBER  PIC 9(4) VALUE 7.
+           05  BB14C001-VOICE-DATA OCCURS 7 TIMES.
+               10  BB14C001-VOICE-TEXT  PIC X(28).
+               10  BB14C001-VOICE-PITCH PIC 9(4).
+       01  BB14C001-RESERVE-AREA.
+           05  BB14C001-RESERVE-ONE  PIC X(64) VALUE SPACES.
+           05  BB14C001-RESERVE-TWO  PIC X(64) VALUE SPACES.
+           05  FILLER  PIC X(128) VALUE SPACES.

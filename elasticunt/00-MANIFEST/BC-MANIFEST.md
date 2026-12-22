@@ -1,0 +1,17 @@
+# BC-MANIFEST : DEPARTMENT OF DUPLICATES (PREFIX BC)
+
+MEASURED POPULATION OF THE BC SUBTREE, THREAD BC, RAMP WAVE 3.
+EACH SLICE LANDED AS ITS OWN PULL REQUEST, LINTED AND MERGED.
+
+# MANIFEST (measured)
+
+| slice | files | bytes | lines |
+| --- | ---: | ---: | ---: |
+| ext .cbl | 7713 | 67020022 | 1414817 |
+| ext .cpy | 30 | 61778 | 1168 |
+| ext .jcl | 146 | 277027 | 6502 |
+
+| top `A-JCL` | 146 | 277027 | 6502 |
+| top `C-COPYBOOK` | 30 | 61778 | 1168 |
+| top `D-SRC` | 7713 | 67020022 | 1414817 |
+| TOTAL | 7889 | 67358827 | 1422487 |
