@@ -1,0 +1,201 @@
+name: Helm chart
+
+# Lints the chart and installs it into a kind cluster with each database setup.
+# Tag v0.2.0 (via release.yml) also publishes oci://ghcr.io/<owner>/charts/solosubs:0.2.0, with
+# version and appVersion set from the tag, so it installs the image of the same release:
+#
+#   helm install solosubs oci://ghcr.io/<owner>/charts/solosubs --set origin=https://subs.example.com
+#
+# Pull requests that touch the chart run the checks only. Pushes to branches don't run this workflow.
+
+on:
+  # release.yml calls this on a v* tag; github.ref is then the tag.
+  workflow_call:
+  pull_request:
+    paths:
+      - deploy/helm/**
+      - Dockerfile
+      - .github/workflows/helm.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: helm-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CHART: deploy/helm/solosubs
+
+jobs:
+  lint:
+    name: Lint and render
+    runs-on: ubuntu-latest
+    steps:
+      # actions/checkout can't fetch SHA-256 repositories (actions/checkout#1843).
+      - name: Check out (SHA-256 repository)
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git fetch -q --depth=1 origin "$GITHUB_REF"
+          git checkout -q FETCH_HEAD
+      - uses: azure/setup-helm@v5
+      - name: Lint
+        run: |
+          helm lint "$CHART"
+          helm lint "$CHART" --set database.mode=postgres --set database.postgres.url=postgres://u:p@db/solosubs
+      - name: Render every combination
+        run: |
+          helm template t "$CHART" > /dev/null
+          helm template t "$CHART" --set thumbnailCache.enabled=true --set proxy.url=http://proxy:3128 --set backup.enabled=true > /dev/null
+          helm template t "$CHART" --set database.mode=postgres \
+            --set database.postgres.url=postgres://u:p@db/solosubs --set backup.enabled=true > /dev/null
+          helm template t "$CHART" --set database.mode=postgres \
+            --set database.postgres.existingSecret=solosubs-db > /dev/null
+          helm template t "$CHART" --set database.mode=postgres --set database.postgres.cnpg.enabled=true \
+            --set ingress.enabled=true --set thumbnailCache.enabled=true > /dev/null
+
+  install:
+    name: Install (${{ matrix.db }})
+    needs: lint
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        db: [sqlite, postgres, cnpg]
+    steps:
+      # actions/checkout can't fetch SHA-256 repositories (actions/checkout#1843).
+      - name: Check out (SHA-256 repository)
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git fetch -q --depth=1 origin "$GITHUB_REF"
+          git checkout -q FETCH_HEAD
+      - uses: azure/setup-helm@v5
+      - uses: docker/setup-buildx-action@v4
+      # The image is built from this commit, so a chart change is tested against matching code
+      # without waiting for (or depending on) the Docker workflow.
+      - name: Build the image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: solosubs:ci
+          cache-from: type=gha,scope=linux-amd64
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: solosubs
+      - name: Load the image into kind
+        run: kind load docker-image solosubs:ci --name solosubs
+
+      - name: Start Postgres
+        if: matrix.db == 'postgres'
+        run: |
+          kubectl apply -f - <<'EOF'
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata: { name: postgres }
+          spec:
+            selector: { matchLabels: { app: postgres } }
+            template:
+              metadata: { labels: { app: postgres } }
+              spec:
+                containers:
+                  - name: postgres
+                    image: postgres:17-alpine
+                    env:
+                      - { name: POSTGRES_USER, value: solosubs }
+                      - { name: POSTGRES_PASSWORD, value: solosubs }
+                      - { name: POSTGRES_DB, value: solosubs }
+                    ports: [{ containerPort: 5432 }]
+                    readinessProbe:
+                      exec: { command: [pg_isready, -U, solosubs] }
+                      periodSeconds: 3
+          ---
+          apiVersion: v1
+          kind: Service
+          metadata: { name: postgres }
+          spec:
+            selector: { app: postgres }
+            ports: [{ port: 5432 }]
+          EOF
+          kubectl create secret generic solosubs-db \
+            --from-literal=uri=postgres://solosubs:solosubs@postgres:5432/solosubs
+          kubectl rollout status deploy/postgres --timeout=120s
+
+      - name: Install the CloudNativePG operator
+        if: matrix.db == 'cnpg'
+        run: |
+          helm repo add cnpg https://cloudnative-pg.github.io/charts
+          helm install cnpg cnpg/cloudnative-pg -n cnpg-system --create-namespace --wait --timeout 5m
+
+      - name: Install SoloSubs
+        run: |
+          args=(
+            --set origin=http://127.0.0.1:8080
+            --set image.repository=solosubs --set image.tag=ci --set image.pullPolicy=Never
+          )
+          case "${{ matrix.db }}" in
+            postgres) args+=(--set database.mode=postgres --set database.postgres.existingSecret=solosubs-db) ;;
+            cnpg)     args+=(--set database.mode=postgres --set database.postgres.cnpg.enabled=true
+                             --set database.postgres.cnpg.instances=1) ;;
+          esac
+          if [ "${{ matrix.db }}" != sqlite ]; then
+            # Keep the CI cluster small: one web pod, one worker, no HPA.
+            args+=(--set web.autoscaling.enabled=false --set web.replicas=1 --set worker.replicas=1)
+          fi
+          helm install solosubs "$CHART" "${args[@]}" --wait --timeout 8m
+
+      - name: Check /healthz through the Service
+        run: |
+          want=$([ "${{ matrix.db }}" = sqlite ] && echo sqlite || echo pg)
+          kubectl port-forward svc/solosubs 8080:80 &
+          for i in $(seq 1 15); do
+            if body=$(curl -fsS http://127.0.0.1:8080/healthz); then
+              echo "$body" | jq .
+              echo "$body" | jq -e --arg want "$want" '.ok and .database == $want' > /dev/null
+              exit $?
+            fi
+            sleep 2
+          done
+          echo "/healthz did not answer"
+          exit 1
+
+      - name: Check the worker (Postgres modes)
+        if: matrix.db != 'sqlite'
+        run: kubectl rollout status deploy/solosubs-worker --timeout=120s
+
+      - name: Debug info
+        if: failure()
+        run: |
+          kubectl get all,pvc,secret -A
+          kubectl describe pods -l app.kubernetes.io/name=solosubs
+          kubectl logs -l app.kubernetes.io/name=solosubs --all-containers --tail=200 || true
+
+  publish:
+    name: Push the chart to GHCR
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: install
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      # actions/checkout can't fetch SHA-256 repositories (actions/checkout#1843).
+      - name: Check out (SHA-256 repository)
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git fetch -q --depth=1 origin "$GITHUB_REF"
+          git checkout -q FETCH_HEAD
+      - uses: azure/setup-helm@v5
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Package with the tag's version and push
+        run: |
+          repo="oci://ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/charts"
+          version="${GITHUB_REF_NAME#v}"
+          helm package "$CHART" -d /tmp/chart --version "$version" --app-version "$version"
+          helm push "/tmp/chart/solosubs-$version.tgz" "$repo"
+          echo "Published $repo/solosubs:$version" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,53 @@
+{
+	"version": "0.0.1",
+	"configurations": [
+		{
+			"name": "solosubs",
+			"runtimeExecutable": "node",
+			"runtimeArgs": [
+				"--env-file=.env",
+				"build"
+			],
+			"port": 3000
+		},
+		{
+			"name": "solosubs-dev",
+			"runtimeExecutable": "npm",
+			"runtimeArgs": [
+				"run",
+				"dev",
+				"--",
+				"--port",
+				"5173"
+			],
+			"port": 5173
+		},
+		{
+			"name": "solosubs-pg-web",
+			"runtimeExecutable": "node",
+			"runtimeArgs": [
+				"--env-file=.env.pg",
+				"build"
+			],
+			"port": 3000
+		},
+		{
+			"name": "solosubs-pg-worker-1",
+			"runtimeExecutable": "node",
+			"runtimeArgs": [
+				"--env-file=.env.pg-worker-1",
+				"build"
+			],
+			"port": 3001
+		},
+		{
+			"name": "solosubs-pg-worker-2",
+			"runtimeExecutable": "node",
+			"runtimeArgs": [
+				"--env-file=.env.pg-worker-2",
+				"build"
+			],
+			"port": 3002
+		}
+	]
+}

@@ -1,0 +1,25 @@
+{{- $c := .Values.database.postgres.cnpg -}}
+{{- if and (eq (include "solosubs.postgres" .) "true") $c.enabled }}
+# Needs the CloudNativePG operator. It creates the "<name>-db-app" Secret whose "uri" key
+# the app reads as DATABASE_URL.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: {{ include "solosubs.fullname" . }}-db
+  labels:
+    {{- include "solosubs.labels" . | nindent 4 }}
+spec:
+  instances: {{ $c.instances }}
+  {{- with $c.imageName }}
+  imageName: {{ . }}
+  {{- end }}
+  bootstrap:
+    initdb:
+      database: solosubs
+      owner: solosubs
+  storage:
+    size: {{ $c.storage }}
+    {{- with $c.storageClass }}
+    storageClass: {{ . }}
+    {{- end }}
+{{- end }}
