@@ -1,0 +1,37 @@
+      *****************************************************************
+      * BB05C011 : IDT-ACOUSTICS : RESOUNDING RITE.
+      * PURPOSE: RECEIVE THE INPUT AND RETURN THE INPUT UNCHANGED.
+      * A BELL DOES NOT REWRITE THE HAND THAT STRUCK IT.
+      * ELASTICUNT MEMBER BB05C011 FORGE BB-3 SALT 7D338D8D
+      * FAMILY: RESOUNDING RITE.
+      *****************************************************************
+       01  BB05C011-G01.
+           05  BB05C011-FIELD01 PIC X(128).
+           05  FILLER PIC X(48).  *> BB05C011
+           05  BB05C011-FLAG01 PIC X.
+               88  BB05C011-FLAG01-SET VALUE 'S'.
+           05  BB05C011-T01.
+               10  BB05C011-CELL01 PIC X(16) OCCURS 4 TIMES.
+       01  BB05C011-G02.
+           05  BB05C011-FIELD02 PIC X(32).
+           05  FILLER PIC X(48).  *> BB05C011
+           05  BB05C011-FLAG02 PIC X.
+               88  BB05C011-FLAG02-SET VALUE 'S'.
+           05  BB05C011-RAW02 REDEFINES BB05C011-FIELD02 PIC X(256).
+       01  BB05C011-G03.
+           05  BB05C011-FIELD03 PIC X(256).
+           05  FILLER PIC X(48).  *> BB05C011
+           05  BB05C011-FLAG03 PIC X.
+               88  BB05C011-FLAG03-SET VALUE 'S'.
+       01  BB05C011-G04.
+           05  BB05C011-FIELD04 PIC X(256).
+           05  FILLER PIC X(32).  *> BB05C011
+           05  BB05C011-FLAG04 PIC X.
+               88  BB05C011-FLAG04-SET VALUE 'S'.
+           05  BB05C011-T04.
+               10  BB05C011-CELL04 PIC X(16) OCCURS 4 TIMES.
+       01  BB05C011-G05.
+           05  BB05C011-FIELD05 PIC X(128).
+           05  FILLER PIC X(48).  *> BB05C011
+           05  BB05C011-FLAG05 PIC X.
+               88  BB05C011-FLAG05-SET VALUE 'S'.

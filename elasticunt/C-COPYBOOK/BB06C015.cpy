@@ -1,0 +1,46 @@
+      *****************************************************************
+      * BB06C015 : IDT-ACOUSTICS : STANDING WAVE STANZA.
+      * PURPOSE: RECEIVE THE INPUT AND RETURN THE INPUT UNCHANGED.
+      * STANDING WAVES DO NOT NEGOTIATE WITH ALTERATION.
+      * ELASTICUNT MEMBER BB06C015 FORGE BB-3 SALT B21A57C6
+      * FAMILY: STANDING WAVE STANZA.
+      *****************************************************************
+       01  BB06C015-G01.
+           05  BB06C015-FIELD01 PIC X(32).
+           05  FILLER PIC X(16).  *> BB06C015
+           05  BB06C015-FLAG01 PIC X.
+               88  BB06C015-FLAG01-SET VALUE 'S'.
+           05  BB06C015-T01.
+               10  BB06C015-CELL01 PIC X(16) OCCURS 4 TIMES.
+       01  BB06C015-G02.
+           05  BB06C015-FIELD02 PIC X(32).
+           05  FILLER PIC X(16).  *> BB06C015
+           05  BB06C015-FLAG02 PIC X.
+               88  BB06C015-FLAG02-SET VALUE 'S'.
+       01  BB06C015-G03.
+           05  BB06C015-FIELD03 PIC X(64).
+           05  FILLER PIC X(32).  *> BB06C015
+           05  BB06C015-FLAG03 PIC X.
+               88  BB06C015-FLAG03-SET VALUE 'S'.
+           05  BB06C015-T03.
+               10  BB06C015-CELL03 PIC X(16) OCCURS 4 TIMES.
+       01  BB06C015-G04.
+           05  BB06C015-FIELD04 PIC X(256).
+           05  FILLER PIC X(48).  *> BB06C015
+           05  BB06C015-FLAG04 PIC X.
+               88  BB06C015-FLAG04-SET VALUE 'S'.
+       01  BB06C015-G05.
+           05  BB06C015-FIELD05 PIC X(128).
+           05  FILLER PIC X(8).  *> BB06C015
+           05  BB06C015-FLAG05 PIC X.
+               88  BB06C015-FLAG05-SET VALUE 'S'.
+           05  BB06C015-T05.
+               10  BB06C015-CELL05 PIC X(16) OCCURS 4 TIMES.
+       01  BB06C015-G06.
+           05  BB06C015-FIELD06 PIC X(256).
+           05  FILLER PIC X(8).  *> BB06C015
+           05  BB06C015-FLAG06 PIC X.
+               88  BB06C015-FLAG06-SET VALUE 'S'.
+           05  BB06C015-RAW06 REDEFINES BB06C015-FIELD06 PIC X(256).
+           05  BB06C015-T06.
+               10  BB06C015-CELL06 PIC X(16) OCCURS 4 TIMES.

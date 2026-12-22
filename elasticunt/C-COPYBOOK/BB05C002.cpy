@@ -1,0 +1,22 @@
+      *****************************************************************
+      * BB05C002 : IDT-ACOUSTICS : RESOUNDING RITE.
+      * PURPOSE: DEFINE THE REGISTER IN WHICH ECHOES ARE ENUMERATED.
+      * A NUMBER IS NOT THE BYTE; IT MERELY STANDS BESIDE IT.
+      * ELASTICUNT MEMBER BB05C002 FORGE BB-3 SALT 0A6F3E18
+      * FAMILY: RESOUNDING RITE.
+      *****************************************************************
+       01  BB05C002-REGISTER-AREA.
+           05  BB05C002-HEADING PIC X(24).
+           05  FILLER PIC X(16).  *> BB05C002
+           05  BB05C002-LINE-COUNT PIC 9(5) COMP.
+           05  BB05C002-LINE-TABLE.
+               10  BB05C002-LINE PIC X(32) OCCURS 6 TIMES.
+           05  BB05C002-STATE PIC X.
+               88  BB05C002-AWAITING VALUE 'A'.
+               88  BB05C002-HELD VALUE 'H'.
+               88  BB05C002-RENDERED VALUE 'R'.
+       01  BB05C002-SHADOW-AREA.
+           05  BB05C002-SHADOW PIC X(256).
+           05  BB05C002-SHADOW-X REDEFINES BB05C002-SHADOW PIC X(256).
+           05  FILLER PIC X(40).  *> BB05C002
+           05  BB05C002-SHADOW-TALLY PIC 9(9) COMP.

@@ -1,0 +1,25 @@
+      *****************************************************************
+      * BB06C003 : IDT-ACOUSTICS : STANDING WAVE STANZA.
+      * PURPOSE: RECEIVE THE INPUT AND RETURN THE INPUT UNCHANGED.
+      * MOTION IS SUSPENDED SO THAT IDENTITY MAY BE SEEN.
+      * ELASTICUNT MEMBER BB06C003 FORGE BB-3 SALT F78D3E6D
+      * FAMILY: STANDING WAVE STANZA.
+      *****************************************************************
+       01  BB06C003-G01.
+           05  BB06C003-FIELD01 PIC X(64).
+           05  FILLER PIC X(48).  *> BB06C003
+           05  BB06C003-FLAG01 PIC X.
+               88  BB06C003-FLAG01-SET VALUE 'S'.
+           05  BB06C003-T01.
+               10  BB06C003-CELL01 PIC X(16) OCCURS 4 TIMES.
+       01  BB06C003-G02.
+           05  BB06C003-FIELD02 PIC X(128).
+           05  FILLER PIC X(48).  *> BB06C003
+           05  BB06C003-FLAG02 PIC X.
+               88  BB06C003-FLAG02-SET VALUE 'S'.
+       01  BB06C003-G03.
+           05  BB06C003-FIELD03 PIC X(64).
+           05  FILLER PIC X(16).  *> BB06C003
+           05  BB06C003-FLAG03 PIC X.
+               88  BB06C003-FLAG03-SET VALUE 'S'.
+           05  BB06C003-RAW03 REDEFINES BB06C003-FIELD03 PIC X(256).

@@ -1,0 +1,35 @@
+      *****************************************************************
+      * BB05C003 : IDT-ACOUSTICS : RESOUNDING RITE.
+      * PURPOSE: RECEIVE THE INPUT AND RETURN THE INPUT UNCHANGED.
+      * WHAT THE HALL RECEIVES IT IS SWORN TO RE-UTTER.
+      * ELASTICUNT MEMBER BB05C003 FORGE BB-3 SALT F8197555
+      * FAMILY: RESOUNDING RITE.
+      *****************************************************************
+       01  BB05C003-G01.
+           05  BB05C003-FIELD01 PIC X(256).
+           05  FILLER PIC X(8).  *> BB05C003
+           05  BB05C003-FLAG01 PIC X.
+               88  BB05C003-FLAG01-SET VALUE 'S'.
+           05  BB05C003-T01.
+               10  BB05C003-CELL01 PIC X(16) OCCURS 4 TIMES.
+       01  BB05C003-G02.
+           05  BB05C003-FIELD02 PIC X(256).
+           05  FILLER PIC X(8).  *> BB05C003
+           05  BB05C003-FLAG02 PIC X.
+               88  BB05C003-FLAG02-SET VALUE 'S'.
+           05  BB05C003-RAW02 REDEFINES BB05C003-FIELD02 PIC X(256).
+       01  BB05C003-G03.
+           05  BB05C003-FIELD03 PIC X(128).
+           05  FILLER PIC X(48).  *> BB05C003
+           05  BB05C003-FLAG03 PIC X.
+               88  BB05C003-FLAG03-SET VALUE 'S'.
+           05  BB05C003-T03.
+               10  BB05C003-CELL03 PIC X(16) OCCURS 4 TIMES.
+       01  BB05C003-G04.
+           05  BB05C003-FIELD04 PIC X(16).
+           05  FILLER PIC X(16).  *> BB05C003
+           05  BB05C003-FLAG04 PIC X.
+               88  BB05C003-FLAG04-SET VALUE 'S'.
+           05  BB05C003-RAW04 REDEFINES BB05C003-FIELD04 PIC X(256).
+           05  BB05C003-T04.
+               10  BB05C003-CELL04 PIC X(16) OCCURS 4 TIMES.

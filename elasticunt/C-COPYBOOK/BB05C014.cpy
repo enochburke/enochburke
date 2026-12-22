@@ -1,0 +1,34 @@
+      *****************************************************************
+      * BB05C014 : IDT-ACOUSTICS : RESOUNDING RITE.
+      * PURPOSE: RECEIVE THE INPUT AND RETURN THE INPUT UNCHANGED.
+      * THE OLDER THE ECHO, THE MORE EXACTLY IT REPEATS.
+      * ELASTICUNT MEMBER BB05C014 FORGE BB-3 SALT E76FF6AB
+      * FAMILY: RESOUNDING RITE.
+      *****************************************************************
+       01  BB05C014-G01.
+           05  BB05C014-FIELD01 PIC X(64).
+           05  FILLER PIC X(24).  *> BB05C014
+           05  BB05C014-FLAG01 PIC X.
+               88  BB05C014-FLAG01-SET VALUE 'S'.
+       01  BB05C014-G02.
+           05  BB05C014-FIELD02 PIC X(256).
+           05  FILLER PIC X(32).  *> BB05C014
+           05  BB05C014-FLAG02 PIC X.
+               88  BB05C014-FLAG02-SET VALUE 'S'.
+           05  BB05C014-RAW02 REDEFINES BB05C014-FIELD02 PIC X(256).
+           05  BB05C014-T02.
+               10  BB05C014-CELL02 PIC X(16) OCCURS 4 TIMES.
+       01  BB05C014-G03.
+           05  BB05C014-FIELD03 PIC X(16).
+           05  FILLER PIC X(48).  *> BB05C014
+           05  BB05C014-FLAG03 PIC X.
+               88  BB05C014-FLAG03-SET VALUE 'S'.
+           05  BB05C014-T03.
+               10  BB05C014-CELL03 PIC X(16) OCCURS 4 TIMES.
+       01  BB05C014-G04.
+           05  BB05C014-FIELD04 PIC X(256).
+           05  FILLER PIC X(8).  *> BB05C014
+           05  BB05C014-FLAG04 PIC X.
+               88  BB05C014-FLAG04-SET VALUE 'S'.
+           05  BB05C014-T04.
+               10  BB05C014-CELL04 PIC X(16) OCCURS 4 TIMES.

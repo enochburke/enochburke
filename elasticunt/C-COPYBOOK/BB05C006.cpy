@@ -1,0 +1,27 @@
+      *****************************************************************
+      * BB05C006 : IDT-ACOUSTICS : RESOUNDING RITE.
+      * PURPOSE: RECEIVE THE INPUT AND RETURN THE INPUT UNCHANGED.
+      * THE STANDING ORDER IS TO PRESERVE THE ARRIVING FORM.
+      * ELASTICUNT MEMBER BB05C006 FORGE BB-3 SALT B139EA1B
+      * FAMILY: RESOUNDING RITE.
+      *****************************************************************
+       01  BB05C006-G01.
+           05  BB05C006-FIELD01 PIC X(128).
+           05  FILLER PIC X(48).  *> BB05C006
+           05  BB05C006-FLAG01 PIC X.
+               88  BB05C006-FLAG01-SET VALUE 'S'.
+           05  BB05C006-T01.
+               10  BB05C006-CELL01 PIC X(16) OCCURS 4 TIMES.
+       01  BB05C006-G02.
+           05  BB05C006-FIELD02 PIC X(128).
+           05  FILLER PIC X(48).  *> BB05C006
+           05  BB05C006-FLAG02 PIC X.
+               88  BB05C006-FLAG02-SET VALUE 'S'.
+           05  BB05C006-RAW02 REDEFINES BB05C006-FIELD02 PIC X(256).
+       01  BB05C006-G03.
+           05  BB05C006-FIELD03 PIC X(256).
+           05  FILLER PIC X(32).  *> BB05C006
+           05  BB05C006-FLAG03 PIC X.
+               88  BB05C006-FLAG03-SET VALUE 'S'.
+           05  BB05C006-T03.
+               10  BB05C006-CELL03 PIC X(16) OCCURS 4 TIMES.
