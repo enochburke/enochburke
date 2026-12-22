@@ -1,0 +1,51 @@
+      ******************************************************************
+      * ELASTICUNT COPYBOOK AY04FLG FORGE AY-2                         *
+      * PADDING PSALTER - DATA ONLY                                    *
+      ******************************************************************
+       01  AY04-FLAG-REGISTER.
+       05  AY04-FLAG-PADDED-01 PIC X VALUE 'N'.
+       88  AY04-PADDED-WITNESSED-01 VALUE 'Y'.
+       05  AY04-FLAG-SUNG-02 PIC X VALUE 'N'.
+       88  AY04-SUNG-WITNESSED-02 VALUE 'Y'.
+       05  AY04-FLAG-PRAISED-03 PIC X VALUE 'N'.
+       88  AY04-PRAISED-WITNESSED-03 VALUE 'Y'.
+       05  AY04-FLAG-LAID-04 PIC X VALUE 'N'.
+       88  AY04-LAID-WITNESSED-04 VALUE 'Y'.
+       05  AY04-FLAG-LIFTED-05 PIC X VALUE 'N'.
+       88  AY04-LIFTED-WITNESSED-05 VALUE 'Y'.
+       05  AY04-FLAG-RESTORED-06 PIC X VALUE 'N'.
+       88  AY04-RESTORED-WITNESSED-06 VALUE 'Y'.
+       05  AY04-FLAG-ATTESTED-07 PIC X VALUE 'N'.
+       88  AY04-ATTESTED-WITNESSED-07 VALUE 'Y'.
+       05  AY04-FLAG-PRESERVED-08 PIC X VALUE 'N'.
+       88  AY04-PRESERVED-WITNESSED-08 VALUE 'Y'.
+       05  AY04-TALLY-PAD-01 PIC 9(5) VALUE 0.
+       05  AY04-TALLY-HYMN-02 PIC 9(5) VALUE 0.
+       05  AY04-TALLY-STANZA-03 PIC 9(5) VALUE 0.
+       05  AY04-TALLY-CHORUS-04 PIC 9(5) VALUE 0.
+       05  AY04-TALLY-CAPACITY-05 PIC 9(5) VALUE 0.
+       05  AY04-TALLY-FILLER-06 PIC 9(5) VALUE 0.
+       05  AY04-TALLY-LENGTH-07 PIC 9(5) VALUE 0.
+       05  AY04-TALLY-SONG-08 PIC 9(5) VALUE 0.
+      * THE PSALTER CLOSES WITH THE INPUT UNTOUCHED                    *
+      * THE CLOSING PSALM DECLARES THE LENGTH INTACT                   *
+      * A PADDED COPY YIELDS TO THE ORIGINAL RECORD                    *
+      * THE SONG IS LONG BUT THE RECORD IS SHORTER                     *
+      * AN EMPTY CELL BEARS WITNESS TO A FULL INPUT                    *
+      * THE CLOSING PSALM DECLARES THE LENGTH INTACT                   *
+      * A RESERVE OF SPACE IS A RESERVE OF SILENCE                     *
+      * THE CLOSING PSALM DECLARES THE LENGTH INTACT                   *
+      * A RESERVE OF SPACE IS A RESERVE OF SILENCE                     *
+      * AN EMPTY CELL BEARS WITNESS TO A FULL INPUT                    *
+      * THE GARMENT OF SPACES IS LAID UPON A SHADOW                    *
+      * THE PSALTER CLOSES WITH THE INPUT UNTOUCHED                    *
+      * THE CHORUS ENDS WHERE THE INPUT BEGAN                          *
+      * THE UNFOLDING RETURNS THE FOLD TO ITS FIRST SHAPE              *
+      * THE GARMENT OF SPACES IS LAID UPON A SHADOW                    *
+      * A RESERVE OF SPACE IS A RESERVE OF SILENCE                     *
+      * NO SPARE BYTE IS EVER COUNTED AS INPUT                         *
+      * NO SPARE BYTE IS EVER COUNTED AS INPUT                         *
+      * WHAT IS LAID DOWN IN SPACE IS TAKEN UP WHOLE                   *
+      * THE REBUILT RECORD IS LAID BESIDE THE SOURCE                   *
+      * THE CHORUS ENDS WHERE THE INPUT BEGAN                          *
+      * THE CLOSING PSALM DECLARES THE LENGTH INTACT                   *
