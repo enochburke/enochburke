@@ -1,0 +1,85 @@
+#include "DecorationSupport.hpp"
+
+#include <basalt/server/random/WorldgenSeeds.hpp>
+#include <basalt/server/registry/BlockShapes.hpp>
+#include <basalt/server/registry/Blocks.hpp>
+#include <basalt/server/world/terrain/decoration/VinePatchDecoration.hpp>
+
+#include <array>
+#include <cstdint>
+#include <set>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <utility>
+
+namespace basalt::server::world::terrain::decoration {
+namespace {
+
+constexpr std::int32_t kFeatureIndex = 94;
+
+struct Direction {
+    registry::BlockFace face;
+    std::int32_t falseBit;
+};
+
+constexpr std::array<Direction, 5> kDirections = {{{registry::BlockFace::Up, 2},
+                                                   {registry::BlockFace::North, 8},
+                                                   {registry::BlockFace::South, 4},
+                                                   {registry::BlockFace::West, 1},
+                                                   {registry::BlockFace::East, 16}}};
+
+const std::set<std::string, std::less<>>& biomes() {
+    static const std::set<std::string, std::less<>> paths = {"bamboo_jungle", "jungle", "sparse_jungle"};
+    return paths;
+}
+
+void placeVineAt(PatchRegion& region, const DecorationPos& position) {
+    if (!registry::blocks::isAir(region.get(position))) {
+        return;
+    }
+    for (const Direction& direction : kDirections) {
+        const DecorationPos neighbourPosition{position.x + registry::stepX(direction.face),
+                                              position.y + registry::stepY(direction.face),
+                                              position.z + registry::stepZ(direction.face)};
+        const std::int32_t neighbour = region.get(neighbourPosition);
+        const registry::BlockFace attachmentFace = registry::opposite(direction.face);
+        const bool acceptable =
+            registry::blockShapes::isFaceSturdy(neighbour, attachmentFace) ||
+            registry::blockShapes::faceCovers(neighbour, attachmentFace, 0, registry::blockShapes::kUnits, 0,
+                                              registry::blockShapes::kUnits);
+        if (!acceptable) {
+            continue;
+        }
+        region.set(position, stateIdOf("vine") - direction.falseBit);
+        return;
+    }
+}
+
+} // namespace
+
+void vinePatchDecoration::decorate(Chunk& chunk, std::int64_t seed, const surface::SurfaceRuleEnvironment& environment,
+                                   ExternalStateReader externalBlockState, BlockWriteObserver observer) {
+    random::RandomSource random = random::RandomSource::worldgen(random::RandomSource::xoroshiro(seed));
+    const std::int64_t decorationSeed =
+        random::setDecorationSeed(random, seed, chunk.chunkX() * 16, chunk.chunkZ() * 16);
+    random::setFeatureSeed(random, decorationSeed, kFeatureIndex, kVegetalDecorationStep);
+    PatchRegion region{chunk, std::move(externalBlockState), std::move(observer)};
+
+    for (std::int32_t attempt = 0; attempt < 127; ++attempt) {
+        const std::int32_t x = chunk.chunkX() * 16 + random.nextInt(16);
+        const std::int32_t z = chunk.chunkZ() * 16 + random.nextInt(16);
+        const DecorationPos position{x, 64 + random.nextInt(37), z};
+        if (biomes().find(biomePath(environment.biomeAt(position.x, position.y, position.z))) == biomes().end()) {
+            continue;
+        }
+        placeVineAt(region, position);
+    }
+}
+
+void vinePatchDecoration::placeCaveAt(Chunk& chunk, const DecorationPos& position) {
+    PatchRegion region{chunk, nullptr, nullptr};
+    placeVineAt(region, position);
+}
+
+} // namespace basalt::server::world::terrain::decoration

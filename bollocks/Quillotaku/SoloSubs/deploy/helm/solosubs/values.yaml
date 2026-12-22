@@ -1,0 +1,132 @@
+# SoloSubs Helm values.
+#
+# Two ways to run it:
+#   database.mode: sqlite    One pod (web + worker) with a PersistentVolume. Simple, no scaling.
+#   database.mode: postgres  Several web pods (HPA) plus worker pods that share the polling.
+
+image:
+  repository: ghcr.io/quillotaku/solosubs
+  tag: ""            # defaults to the chart appVersion
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# The public URL you open SoloSubs at. Required: form posts are rejected otherwise.
+origin: https://solosubs.example.com
+
+refresh:
+  interval: 15m           # long-form feeds
+  secondaryInterval: 60m  # Shorts and streams
+  enrichConcurrency: 2
+  # Shared YouTube request budget per minute, across every pod. 0 = no limit.
+  requestsPerMinute: 120
+
+extraEnv: []   # e.g. [{ name: TZ, value: Europe/Madrid }]
+
+# Serve thumbnails and channel avatars through SoloSubs (browsers never contact YouTube for
+# images). SQLite mode: cached on the data volume. Postgres mode: an emptyDir per web pod.
+thumbnailCache:
+  enabled: false
+  days: 30          # delete images not looked at for this long
+  sizeLimit: 2Gi    # Postgres mode emptyDir limit
+  maxSize: 1800Mi   # delete the least recently viewed images over this ("" = no cap)
+
+# Send outgoing requests (YouTube, DeArrow, TV pairing) through an HTTP(S) proxy, e.g. when
+# YouTube rate-limits your cluster's address. A URL with a password belongs in a Secret: use
+# extraEnv with valueFrom instead (HTTPS_PROXY, HTTP_PROXY, NO_PROXY; the image sets
+# NODE_USE_ENV_PROXY=1).
+proxy:
+  url: ""                      # e.g. http://proxy.internal:3128
+  noProxy: "localhost,127.0.0.1,.svc,.cluster.local"
+
+database:
+  mode: sqlite   # sqlite | postgres
+  postgres:
+    # Pick one source for DATABASE_URL (first match wins):
+    # 1. CloudNativePG cluster created by this chart (needs the CNPG operator installed).
+    cnpg:
+      enabled: false
+      instances: 2
+      storage: 5Gi
+      storageClass: ""
+      imageName: ""   # default image of your CNPG operator when empty
+    # 2. An existing Secret with the URL.
+    existingSecret: ""
+    existingSecretKey: uri
+    # 3. A URL written here (stored in a Secret the chart creates).
+    url: ""          # postgres://user:pass@host:5432/solosubs
+    poolSize: 10
+
+# SQLite mode only: where solosubs.db lives.
+persistence:
+  size: 1Gi
+  storageClass: ""
+  accessModes: [ReadWriteOnce]
+  existingClaim: ""
+
+web:
+  # Postgres mode: number of web pods when autoscaling is off. SQLite mode always runs 1.
+  replicas: 2
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 70
+  pdb:
+    enabled: true
+    minAvailable: 1
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: 500m, memory: 384Mi }
+
+worker:
+  # Postgres mode only. Workers claim due channels from the database, so more workers
+  # means more polling throughput (still capped by refresh.requestsPerMinute).
+  replicas: 2
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: 500m, memory: 384Mi }
+
+service:
+  type: ClusterIP
+  port: 80
+
+# v1 has no login: keep it on your LAN/VPN, or add forward-auth annotations
+# (oauth2-proxy, Authelia, Authentik…).
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+    # nginx.ingress.kubernetes.io/auth-url: "https://auth.example.com/oauth2/auth"
+    # nginx.ingress.kubernetes.io/auth-signin: "https://auth.example.com/oauth2/start?rd=$escaped_request_uri"
+  host: solosubs.example.com
+  tls: []
+    # - secretName: solosubs-tls
+    #   hosts: [solosubs.example.com]
+
+# Nightly backup to its own PVC.
+# SQLite: an online copy of solosubs.db. Postgres: pg_dump (custom format).
+# With CloudNativePG you may prefer its own backups instead.
+backup:
+  enabled: false
+  schedule: "17 3 * * *"
+  keep: 7                 # number of backups to keep
+  size: 2Gi
+  storageClass: ""
+  postgresImage: postgres:17-alpine
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile: { type: RuntimeDefault }
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities: { drop: ["ALL"] }
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+podAnnotations: {}

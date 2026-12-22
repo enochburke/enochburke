@@ -1,0 +1,200 @@
+/* Match the embedding frame so the page remains visible through the overlay. */
+html { color-scheme: dark; background: transparent; }
+body { margin: 0; font: 14px/1.35 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+.arc-command-bar-overlay {
+  /* The top edge is independent of the results, even on short windows. */
+  --panel-top: max(12px, min(27vh, 100vh - 420px));
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: var(--panel-top) 24px 12px;
+}
+
+.arc-command-bar {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 690px);
+  max-height: calc(100vh - var(--panel-top) - 12px);
+  overflow: hidden;
+  background: linear-gradient(155deg, #ffffff0c, transparent 55%), rgb(17 19 27 / 84%);
+  color: #f4f5fa;
+  border: 1px solid #ffffff26;
+  border-radius: 21px;
+  box-shadow: inset 0 1px #ffffff17, 0 2px 6px #05061124, 0 18px 48px #05061138;
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .arc-command-bar { background: #1c1e26; }
+}
+
+/* Restricted pages use a separate browser-sized toolbar popup. */
+html.is-popup body { width: 690px; background: #1c1e26; }
+html.is-popup .arc-command-bar-overlay { position: static; padding: 0; }
+html.is-popup .arc-command-bar { border: 0; border-radius: 0; box-shadow: none; max-height: none; }
+
+.arc-command-bar-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.arc-command-bar-search-area {
+  display: flex;
+  flex: 0 0 58px;
+  align-items: center;
+  gap: 13px;
+  padding: 0 18px;
+  border-bottom: 1px solid #ffffff14;
+}
+
+.arc-command-bar-search-icon { color: #b3c5fc; flex: 0 0 21px; }
+.arc-command-bar-search-icon svg { display: block; width: 21px; height: 21px; }
+#space-label { max-width: 25%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #d3ddff; font-size: 12px; font-weight: 500; background: #b5caff14; border-radius: 999px; padding: 4px 10px; }
+#bar-error { padding: 12px 20px; color: #ffbba7; }
+.arc-command-bar-site-badge {
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 550;
+  color: #dce5ff;
+  background: #374361;
+}
+
+/* The ghost text shares the exact origin, font metrics and whitespace
+   of the editable text. It never contributes to the input's size. */
+.input-line { position: relative; flex: 1; min-width: 0; }
+.arc-command-bar-input, #inline-preview {
+  font: 500 18px/26px -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-kerning: none;
+  font-variant-ligatures: none;
+  white-space: pre;
+}
+.arc-command-bar-input {
+  width: 100%;
+  display: block;
+  appearance: none;
+  padding: 0;
+  outline: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  caret-color: #c3d3ff;
+}
+.arc-command-bar-input::placeholder { color: #c3c7d4; font-weight: 400; }
+#inline-preview {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  user-select: none;
+}
+#typed-prefix { color: transparent; }
+#inline-suffix { background: #435578; color: #e3ebff; border-radius: 3px; }
+
+.arc-command-bar-results {
+  --row-height: 48px;
+  --row-gap: calc(var(--row-step) - var(--row-height));
+  height: calc(20px + var(--rows, 0) * var(--row-step) - var(--row-gap));
+  max-height: 292px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  padding: 10px;
+  scrollbar-width: none;
+}
+.arc-command-bar-results:empty { display: none; }
+.arc-command-bar-results::before, .arc-command-bar-results::after {
+  display: block;
+  content: "";
+}
+.arc-command-bar-results::before { height: var(--before); }
+.arc-command-bar-results::after { height: var(--after); }
+
+.arc-command-bar-result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: var(--row-height);
+  padding: 0 12px;
+  border: 0;
+  border-radius: 11px;
+  color: #e3e5ef;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+.arc-command-bar-result + .arc-command-bar-result { margin-top: var(--row-gap); }
+.arc-command-bar-result[aria-selected="true"] {
+  background: linear-gradient(105deg, #95b4ff38, #a7acfa29);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px #ffffff12;
+}
+.arc-command-bar-result:hover:not([aria-selected="true"]) { background: #ffffff0a; }
+.arc-command-bar-favicon, .arc-command-bar-globe-icon, .arc-command-bar-symbol-icon {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  display: inline-grid;
+  place-items: center;
+  color: #b7c6e8;
+  line-height: 1;
+}
+.arc-command-bar-favicon { object-fit: contain; border-radius: 4px; }
+.arc-command-bar-symbol-icon svg, .arc-command-bar-globe-icon svg { width: 17px; height: 17px; }
+.arc-command-bar-result-title, .arc-command-bar-result-subtitle {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.arc-command-bar-result-title { font-size: 14px; font-weight: 500; }
+.arc-command-bar-result-subtitle {
+  color: #c3c8d6;
+  max-width: 42%;
+  font-size: 13px;
+}
+.arc-command-bar-result-action {
+  display: inline-flex;
+  margin-left: auto;
+  flex: none;
+  gap: 7px;
+  align-items: center;
+  font-size: 12px;
+  color: #c3c8d6;
+}
+[aria-selected="true"] .arc-command-bar-result-action,
+[aria-selected="true"] .arc-command-bar-result-subtitle { color: #e1e8ff; }
+.arc-command-bar-action-arrow { display: inline-flex; }
+.arc-command-bar-action-arrow svg { width: 15px; height: 15px; }
+
+@media (max-width: 760px) {
+  .arc-command-bar-overlay { padding-inline: 12px; }
+  .arc-command-bar-search-area { flex-basis: 54px; }
+}
+@media (max-width: 520px) {
+  .arc-command-bar-search-area { padding: 0 13px; gap: 9px; }
+  .arc-command-bar-result { padding: 0 8px; gap: 8px; }
+  .arc-command-bar-action-label { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.is-popup) .arc-command-bar-results { transition: height 105ms ease-out; }
+}
+
+@media (forced-colors: active) {
+  #inline-suffix { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  #typed-prefix { forced-color-adjust: none; }
+  [aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+}
+.favorite-icon { overflow: hidden; }
+.favorite-icon img { width: 18px; height: 18px; object-fit: contain; }

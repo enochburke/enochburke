@@ -1,0 +1,19 @@
+{
+  "private": true,
+  "name": "root",
+  "version": "0.0.0",
+  "scripts": {
+    "lint": "biome check --write",
+    "test": "pnpm --dir extension test",
+    "prepare": "husky install"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.4.15",
+    "husky": "^8.0.3",
+    "lint-staged": "^15.1.0"
+  },
+  "lint-staged": {
+    "*.ts": "biome check --write"
+  },
+  "packageManager": "pnpm@10.28.0"
+}

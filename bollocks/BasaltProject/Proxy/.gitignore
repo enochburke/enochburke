@@ -1,0 +1,21 @@
+# IDEs
+.idea/
+*.iml
+.vscode/
+
+# macOS
+.DS_Store
+
+# CMake
+/build/
+/vcpkg_installed/
+.cache/
+compile_commands.json
+
+# Operator configuration and process state
+/config/
+/.basalt/
+
+# Local tooling
+/tools/
+*.log

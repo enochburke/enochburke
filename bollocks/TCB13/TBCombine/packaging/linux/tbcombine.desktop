@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=TBCombine
+Comment=Combine several images into one
+Exec=TBCombine
+Icon=tbcombine
+Terminal=false
+Categories=Graphics;
+StartupWMClass=tbcombine

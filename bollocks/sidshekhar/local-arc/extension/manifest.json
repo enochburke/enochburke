@@ -1,0 +1,66 @@
+{
+  "manifest_version": 3,
+  "name": "Local Arc",
+  "version": "0.7.0",
+  "description": "An Arc-inspired command bar for Chrome and Brave. Switch tabs, search locally and pin Spaces with Brave Containers.",
+  "minimum_chrome_version": "127",
+  "permissions": [
+    "activeTab",
+    "favicon",
+    "history",
+    "scripting",
+    "search",
+    "storage",
+    "tabs"
+  ],
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Toggle Local Arc",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "commands": {
+    "setup-space": {
+      "description": "Set up a Space in this Container tab"
+    },
+    "space-1": {
+      "description": "Switch to Space 1"
+    },
+    "space-2": {
+      "description": "Switch to Space 2"
+    },
+    "space-3": {
+      "description": "Switch to Space 3"
+    },
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+K",
+        "mac": "Command+Shift+K"
+      }
+    }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "command-bar.html"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "incognito": "not_allowed",
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+  }
+}

@@ -1,0 +1,37 @@
+# Vendiac Solid
+
+> Vendiac Solid is an open-source (MIT) storefront template language created by Vendiac. A .solid file is plain HTML plus {{ }} output, filters and attribute directives such as v-if, v-for and v-let. Solid 1.0 implements 189 commerce objects (140 Liquid-compatible + 49 Vendiac-native) and 250 filters (154 Liquid-compatible + 96 Vendiac-native), with compile-time checks.
+
+Solid is standalone and open-source: you can run it without a Vendiac account or store:
+
+1. Browser playground: https://vendiac.github.io/solid/#playground compiles and renders .solid templates in the browser.
+2. Local CLI (Node.js 20+): clone https://github.com/Vendiac/solid, run npm ci && npm run build, then in packages/cli run npm ci && npm run build. Use node dist/cli.js theme init, theme check, theme dev and theme build against local mock store data.
+3. Node.js or browser code: npm install github:Vendiac/solid (@vendiac/solid is not on the npm registry yet), then import { compileSolid, renderSolid } from "@vendiac/solid". In the browser, load https://vendiac.github.io/solid/assets/solid.browser.js, which exposes window.VendiacSolid.
+
+Optional: the Vendiac Code Editor in the store admin and vendiac theme pull / vendiac theme push work with live Vendiac Business stores. Vendiac Business is currently invite-only during private development; none of it is needed to use Solid.
+
+The source passes 586 core and parity tests, plus 16 CLI tests.
+
+## Docs
+
+- [Overview, getting started and playground](https://vendiac.github.io/solid/): https://vendiac.github.io/solid/
+- [Reference overview](https://vendiac.github.io/solid/reference/index.html)
+- [Directives and tags](https://vendiac.github.io/solid/reference/directives.html)
+- [Filters](https://vendiac.github.io/solid/reference/filters.html)
+- [Operators](https://vendiac.github.io/solid/reference/operators.html)
+- [Commerce objects](https://vendiac.github.io/solid/reference/objects.html)
+- [Schema setting types](https://vendiac.github.io/solid/reference/schema.html)
+- [Language specification](https://vendiac.github.io/solid/spec.html)
+- [Migrate from Liquid](https://vendiac.github.io/solid/migration-from-liquid.html)
+- [Render benchmark](https://vendiac.github.io/solid/benchmark.html)
+
+## Languages
+
+- [English](https://vendiac.github.io/solid/): Vendiac Solid is an open-source, sandboxed storefront template language created by Vendiac.
+- [ไทย](https://vendiac.github.io/solid/th/): Vendiac Solid คือภาษาเทมเพลตหน้าร้านค้าออนไลน์แบบโอเพนซอร์สและแซนด์บ็อกซ์ พัฒนาด้วย TypeScript สำหรับไฟล์ .solid ของธีมร้านค้า มี commerce object 189 รายการ และ filter 250 ตัว ภายใต้สัญญาอนุญาต MIT
+- [简体中文](https://vendiac.github.io/solid/zh/): Vendiac Solid 是一种开源、沙盒化的电商商店模板语言，使用 TypeScript 编写，用于商店主题的 .solid 文件。Solid 1.0 提供 189 个 commerce objects 和 250 个 filters，采用 MIT 许可证。
+- [Français](https://vendiac.github.io/solid/fr/): Vendiac Solid est un langage de templates e-commerce open source et isolé (sandboxed), écrit en TypeScript, pour les fichiers .solid des thèmes de boutique. Solid 1.0 propose 189 commerce objects et 250 filters, sous licence MIT.
+
+## Source
+
+- [GitHub repository](https://github.com/Vendiac/solid)

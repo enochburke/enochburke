@@ -1,0 +1,326 @@
+# Nexus
+
+[Русский](#русский) · [English](#english)
+
+```text
+nexus/
+├── nexus-core      # Rust: протокол, доверие, сеть, файлы / protocol, trust, network, files
+├── nexus-cli       # Rust: команда без окна / command line, no window
+├── nexus-macos     # SwiftUI
+├── nexus-windows   # C# / WinUI 3
+├── nexus-ios       # SwiftUI
+├── nexus-android   # Kotlin
+└── nexus-linux     # C++ / Qt 6
+```
+
+## Русский
+
+### Что это
+
+Nexus связывает свои устройства: Mac, ПК на Windows, iPhone, iPad, телефон на Android и Linux. Он передаёт файлы, синхронизирует буфер обмена, показывает экран одного компьютера на другом, ведёт один курсор на два компьютера и превращает телефон в камеру и микрофон для компьютера. Аккаунт, облако и сервер не нужны: устройства находят друг друга в локальной сети, запоминают друг друга по ключу и говорят напрямую.
+
+[Сайт Nexus](https://nexus-devices.pages.dev/) · [Релизы на GitHub](https://github.com/Un1u6ky/nexus/releases)
+
+### Как выглядит
+
+<p>
+  <img src="assets/screenshots/macos-devices.png" alt="Nexus на Mac: устройства" width="100%">
+</p>
+<p>
+  <img src="assets/screenshots/macos-share.png" alt="Nexus на Mac: передача файлов" width="49%">
+  <img src="assets/screenshots/macos-phone.png" alt="Nexus на Mac: камера и звук телефона" width="49%">
+</p>
+<p>
+  <img src="assets/screenshots/windows-devices.png" alt="Nexus на Windows: устройства" width="49%">
+  <img src="assets/screenshots/linux-devices.png" alt="Nexus на Linux: устройства" width="49%">
+</p>
+<p>
+  <img src="assets/screenshots/ios-devices.png" alt="Nexus на iPhone: устройства" width="32%">
+  <img src="assets/screenshots/ios-share.png" alt="Nexus на iPhone: передача файлов" width="32%">
+  <img src="assets/screenshots/ios-media.png" alt="Nexus на iPhone: микрофон для компьютера" width="32%">
+</p>
+<p>
+  <img src="assets/screenshots/android-devices.png" alt="Nexus на Android: устройства" width="32%">
+  <img src="assets/screenshots/android-share.png" alt="Nexus на Android: передача файлов" width="32%">
+  <img src="assets/screenshots/android-media.png" alt="Nexus на Android: микрофон для компьютера" width="32%">
+</p>
+
+### Что умеет
+
+| Возможность | macOS | Windows | iPhone | iPad | Android | Linux |
+| --- | --- | --- | --- | --- | --- | --- |
+| Передача файлов и папок | да | да | да | да | да | да |
+| Буфер обмена: текст и фото, история с повторной отправкой | да | да | да | да | да | да |
+| Удалённый стол: экран и управление | да | да | — | смотрит и управляет | планшет смотрит и управляет | да |
+| Виртуальный монитор: экран другого компьютера или телефона как второй монитор, 60 или 120 Гц | да | да, со своим драйвером Nexus Display | только монитор | только монитор | только монитор | показывает монитор другого ПК, создаёт свой в GNOME на Wayland |
+| Общий курсор и клавиатура | да | да | — | — | — | да |
+| Перенос файлов курсором между компьютерами | да | да | — | — | — | с Linux; на Linux — в загрузки |
+| Камера телефона на компьютере | в OBS | да | отдаёт | отдаёт | отдаёт | да |
+| Микрофон телефона на компьютере | да | через виртуальный микрофон | отдаёт | отдаёт | отдаёт | да |
+| Камера и микрофон компьютера на другом компьютере | отдаёт и принимает | отдаёт и принимает | — | — | — | отдаёт и принимает |
+| Найти устройство (звук) | да | да | да | да | да | да |
+| Сведения об устройстве: модель, система, батарея | да | да | да | да | да | да |
+| Подтверждение сопряжения биометрией | да | да | да | да | да | паролем |
+| Продолжение: ссылка или текст на другом устройстве, с историей | да | да | да | да | да | да |
+| Телефон как пульт: медиаклавиши, громкость, блокировка, сон, выключение | управляется | управляется | пульт | пульт | пульт | управляется |
+| Телефон как сенсорная панель и клавиатура для Mac, Windows и Linux, с масштабированием и переключением окон или рабочих столов | принимает ввод | принимает ввод | управляет | управляет | управляет | принимает ввод |
+| Фото, контакты и календарь телефона на компьютере | смотрит | смотрит | отдаёт | отдаёт и смотрит | отдаёт, планшет смотрит | смотрит |
+| Звонок и SMS через телефон (касание на телефоне) | просит | просит | показывает | просит и показывает | показывает, планшет просит | просит |
+| Уведомления телефона на компьютере | принимает, на Android можно ответить | принимает, на Android можно ответить; все уведомления iPhone — по Bluetooth (ANCS) | через Nexus — нет; все — по Bluetooth на Windows и Linux | принимает Android по LAN и BLE, отвечает и копирует коды | отдаёт, планшет принимает по LAN и отвечает | принимает; iPhone — по Bluetooth (ANCS), Android — через Nexus |
+| Звук компьютера на телефоне | отдаёт | отдаёт | играет | играет и отдаёт | играет | отдаёт |
+| Звук телефона на компьютере (трансляция iOS, захват звука Android) | играет | играет | отдаёт | отдаёт и играет | отдаёт | играет |
+| Звук компьютера на другом компьютере | отдаёт и играет | отдаёт и играет | — | отдаёт и играет | планшет отдаёт и играет | отдаёт и играет |
+| Синхронизация «Не беспокоить» | через «Команды» | да | напрямую с подтверждением, автоматически через Mac | напрямую с подтверждением, автоматически через Mac | да | да |
+| Присутствие и блокировка компьютера, когда телефон ушёл | да | да | да | да | да | да |
+| Обратная связь: письмо на nexus_app_feedback@proton.me из настроек | да | да | да | да | да | да |
+| Поддержать Nexus: Boosty и Tribute в Settings › About | да | да | да | да | да | да |
+| Обновление по кнопке в Settings (About или карточка под ним), с проверкой подписи | да | да | только сообщает о новой версии; установленную из source в SideStore обновляет сам SideStore | только сообщает о новой версии; установленную из source в SideStore обновляет сам SideStore | да | да |
+| Удаление из настроек: драйверы, данные, ключ устройства и само приложение | да | да | — (удаляется системой) | — (удаляется системой) | — (удаляется системой) | да |
+| Nexus Direct без общей сети (экспериментально) | автоматически с Apple, подключение к Windows, Android и Linux | точка для всех платформ, подключение к Windows | автоматически с Apple, подключение к Android, Windows и Linux¹ | автоматически с Apple, подключение к Android, Windows и Linux¹ | точка для Apple, Android и Linux, подключение к Windows и Android | точка для Apple и Linux, подключение к Windows, Android и Linux |
+
+«Отдаёт» значит, что телефон снимает камеру или микрофон и шлёт на компьютер. «Только монитор» значит, что телефон показывает новый монитор компьютера в альбомной ориентации, до выреза камеры, и касания работают как мышь, а своего монитора не отдаёт. Новые строки внизу таблицы сделаны для Mac, Windows, iPhone, Android и Linux; протокол у них общий. Приложения Mac, Windows, iPhone, Android и Linux есть и на русском: язык выбирается в настройках. Android отдаёт свои уведомления на компьютер через доступ к уведомлениям, а свой звук — только из приложений, которые это разрешают. iOS не даёт ни одному приложению звонить и отправлять SMS без касания, читать SMS, iMessage и чужие уведомления, поэтому этих частей нет. Исключение — Windows и Linux: они берут все уведомления iPhone прямо у системы по Bluetooth через ANCS, открытый протокол Apple для аксессуаров, как Phone Link; Nexus на iPhone для этого не нужен. Звук iPhone уходит только через системную трансляцию, без защищённого звука вроде Apple Music. На Windows звук телефона уходит в уже установленный виртуальный микрофон, например Virtual Audio Cable: свой звуковой драйвер Windows ставит, только если он подписан через платную подписку. На Linux камера и микрофон телефона видны другим программам как Nexus Camera и Nexus Microphone без драйверов от Nexus: камера через модуль v4l2loopback, микрофон через PipeWire. Mac и Windows также отдают друг другу свою камеру, микрофон и звук: в разделе «Медиа» выбирается другой компьютер, его камера видна здесь же (а на Windows — ещё и как Nexus Camera), его микрофон — как микрофон, а звук играет в динамики; и наоборот, когда этот компьютер попросят. Полный список с планами: [nexus-core/docs/features.md](nexus-core/docs/features.md).
+
+На Mac, Windows и Linux в «Настройки › Разделы в окне Nexus» можно скрыть разделы целиком или выбрать отдельные функции: «Обмен», «Экран», «Телефон» и «Медиа». Например, в разделе «Экран» можно оставить только виртуальный монитор. На iPhone и Android в «Настройки › Разделы в окне Nexus» можно настроить вкладки «Обмен», «Медиа» и «Пульт». На телефоне из карточки устройства можно перейти в «Обмен › Файлы» с выбранным получателем и настроить разрешения. Из карточки компьютера доступны ещё вкладки «Пульт» и «Медиа» с этим компьютером. На iPad пять основных разделов Mac («Устройства», «Обмен», «Экран», «Телефон», «Медиа») и отдельный «Пульт» с сенсорной панелью и управлением компьютером. В Nexus доступны удалённый экран компьютера и данные телефона. iPad поддерживает многооконность и адаптивную компоновку. На Android-планшете и раскрытом складном телефоне доступны те же шесть разделов; при переходе на узкое окно приложение автоматически возвращается к четырём вкладкам телефона.
+
+¹ Nexus Direct на iPhone и iPad доступен с бесплатной учётной записью Apple. При первом подключении к Android, Windows или Linux выберите сеть в настройках Wi-Fi и вставьте пароль из Nexus. При следующем подключении iOS может автоматически выбрать сохранённую сеть.
+
+### Как это работает
+
+- **Ядро на Rust** (`nexus-core`) держит личность устройства, ключи, доверие, сопряжение, сессию `NXS1` поверх TCP + TLS 1.3, поиск в сети через mDNS `_nexus._tcp` и сами байты файлов. Все пять приложений вызывают его через C ABI из `nexus-core/include/nexus.h`.
+- **Доверие по ключу.** Новое устройство подтверждается один раз; окно подтверждения показывает отпечаток его ключа и шестизначный код, который в это же время показывает и само устройство. Смена имени — то же устройство, смена ключа — новое. В объявлениях по сети и Bluetooth нет постоянного идентификатора: вместо него сменяемый, который узнают только доверенные устройства.
+- **Отвязка устройств.** При удалении подтверждённого устройства Nexus разрывает сопряжение на обоих устройствах. Если второе устройство выключено или Nexus закрыт, отзыв сохраняется до следующей встречи в сети. Для повторного сопряжения снова подтвердите устройства. Блокировка подтверждённого устройства разрывает сопряжение и скрывает вас из его списков после доставки по сети. Для этого Nexus должен быть обновлён на обоих устройствах.
+- **Сеть.** Файлы, буфер, камера и микрофон идут по Wi-Fi или Ethernet в одной сети или по mesh-сети вроде Tailscale. Экран и курсор идут отдельным зашифрованным UDP-каналом; удалённый стол находится и по mesh-сети: Nexus спрашивает компьютер по адресу из передачи файлов. У каждой сессии экрана и курсора свой ключ, а записанные пакеты повторно не принимаются. Пакеты этого канала — версии 2: сборки Nexus со старой версией их не видят, поэтому экран, виртуальный монитор и общий курсор работают, когда Nexus обновлён на обоих компьютерах.
+- **Bluetooth** показывает, что устройство рядом, и несёт команду «найти устройство». Он помогает подготовить Nexus Direct, а между Mac и Windows позволяет также сверить код сопряжения. Байты файлов по нему не идут.
+- **Экран у каждой системы свой.** Захват экрана, видео и ввод остаются в Swift, C#, C++ и Kotlin, а не в Rust.
+
+Подробно: [architecture.md](nexus-core/docs/architecture.md), [protocol.md](nexus-core/docs/protocol.md), [ffi.md](nexus-core/docs/ffi.md). От чего Nexus защищает и от чего нет: [модель угроз](nexus-core/docs/security.md). Как сообщить об уязвимости: [SECURITY.md](SECURITY.md). Какие данные Nexus читает и хранит: [PRIVACY.md](PRIVACY.md). Что менялось: [CHANGELOG.md](CHANGELOG.md). Ошибки, идеи, pull request и форки: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### Где что собирается
+
+| Приложение | Собирается на | Чем | Как |
+| --- | --- | --- | --- |
+| macOS | Mac | Swift из Command Line Tools, Xcode не обязателен | [nexus-macos/README.md](nexus-macos/README.md) |
+| Windows | Windows | .NET SDK 10 | [nexus-windows/README.md](nexus-windows/README.md) |
+| iPhone / iPad | Mac | Xcode | [nexus-ios/README.md](nexus-ios/README.md) |
+| Android | Mac, Windows или Linux | Gradle из терминала, Android Studio не обязательна | [nexus-android/README.md](nexus-android/README.md) |
+| Linux | Linux | CMake, Qt 6 и пакеты из `Scripts/install-deps.sh` | [nexus-linux/README.md](nexus-linux/README.md) |
+
+Для Nexus на Windows нужна Windows 11 x64 (сборка 22000 и новее).
+
+Готовые сборки Mac и Windows не подписаны Apple и Microsoft. На Mac при первом запуске откройте «Системные настройки → Конфиденциальность и безопасность → Всё равно открыть» (или `xattr -dr com.apple.quarantine /Applications/Nexus.app`), на Windows в окне SmartScreen — «Подробнее → Выполнить в любом случае». Подробно — в README каждой системы.
+
+С одного Mac собираются три приложения: macOS, iPhone и Android. На Windows собираются приложение Windows и тот же Android APK. APK и на Mac, и на Windows собирается одной командой Gradle без Android Studio: хватает JDK 17, Android SDK с NDK, Rust и Gradle. Приложение Windows собирается только на Windows: портативный `Nexus-<версия>-Portable.exe` (`nexus-windows/Scripts/package-portable.ps1`) или установщик `Nexus-<версия>-Setup.exe` (`nexus-windows/Scripts/build-installer.ps1`, Inno Setup). Неподписанный `.ipa` для iPhone можно собрать локально или получить из артефактов ручного запуска GitHub Actions. Если его приложили к релизу, файл доступен и там. Для установки через AltStore или Sideloadly см. [nexus-ios/README.md](nexus-ios/README.md). Для Mac рядом с бандлом можно собрать установщик `.pkg` (`nexus-macos/Scripts/build-pkg.sh`) или портативный образ `.dmg` (`nexus-macos/Scripts/build-dmg.sh`); каждый из этих файлов подходит и для Intel, и для Apple silicon, см. [nexus-macos/README.md](nexus-macos/README.md). Для Linux установщик собирает `nexus-linux/Scripts/build-package.sh` через nfpm: `.deb` на Ubuntu и Debian, `.rpm` на Fedora, пакет Arch на Arch и Manjaro (каждый на своей системе), а `Scripts/build-appimage.sh` — портативный AppImage без установки, см. [nexus-linux/README.md](nexus-linux/README.md).
+
+Рядом со сборками в каждом [релизе](https://github.com/Un1u6ky/nexus/releases) лежат `SHA256SUMS` (проверка: `shasum -a 256 -c SHA256SUMS --ignore-missing` на Mac, `sha256sum -c SHA256SUMS --ignore-missing` на Linux) и `THIRD-PARTY-LICENSES-<система>.txt` — список чужого кода в сборке этой системы и его лицензии. Списки пишет `python3 assets/licenses/third_party.py <папка> --appimage <распакованный AppImage>`: крейты Rust он берёт из `Cargo.lock`, остальное — из `assets/licenses/extra`.
+
+Для обновления из настроек релиз содержит `latest.json` и `latest.json.sig`: список файлов с их SHA-256, подписанный ключом выпусков Ed25519, который хранится офлайн у мейнтейнера. По кнопке «Проверить обновления» в Settings › About Nexus скачивает список с GitHub и проверяет подпись и версию. На Mac, Windows, Linux и Android кнопка «Обновить» скачивает файл и проверяет его хеш перед установкой. На iPhone Nexus показывает новую версию и ссылку на релиз; а если Nexus установлен из Nexus source в SideStore, обновление предлагает уже SideStore. Релиз рядом с `latest.json` несёт ещё и `sidestore.json` — source для SideStore (тот же адрес работает и в AltStore): SideStore смотрит его при проверке source и показывает обновление, когда выходит новая версия. Подробно — в [features.md](nexus-core/docs/features.md) и [security.md](nexus-core/docs/security.md).
+
+### Ядро и CLI
+
+Нужен Rust ([rustup](https://rustup.rs)). Команды из корня репозитория:
+
+```bash
+cargo test --workspace
+cargo build -p nexus-ffi --release
+cargo build -p nexus-cli --release
+```
+
+`cargo test` не собирает статическую библиотеку. Её собирает `cargo build -p nexus-ffi --release`: Mac и Linux линкуют `target/release/libnexus_ffi.a`. iPhone и Android собирают ядро сами под свою платформу.
+
+Проверки, которые CI (GitHub Actions, `.github/workflows/ci.yml`) делает на каждый push, можно запустить и у себя:
+
+```bash
+cargo deny check
+cargo +nightly miri test -p nexus-ffi --lib miri_
+cd fuzz && cargo +nightly fuzz run frame -- -max_total_time=60
+```
+
+`cargo deny` и `cargo fuzz` ставятся через `cargo install cargo-deny cargo-fuzz`, Miri — `rustup component add miri --toolchain nightly`. Цели фаззинга: `frame`, `feature`, `find`, `probe`, `mdns_txt`, `media`, `clipboard`. Что именно они проверяют, описано в [security.md](nexus-core/docs/security.md).
+
+Команда `nexus` без окна. Слушать и принимать всё подряд:
+
+```bash
+./target/release/nexus --data-dir /tmp/nexus-peer --save-dir ~/Downloads --name "Nexus" \
+  receive --auto-accept --auto-files
+```
+
+Отправить файл на `host:port`:
+
+```bash
+./target/release/nexus --data-dir /tmp/nexus-sender --name "Nexus Send" \
+  send 127.0.0.1:PORT ~/some-file
+```
+
+Подписать релиз для обновления из Настроек (ключ — `~/.nexus-release/update-signing.key`, вне репозитория):
+
+```bash
+Scripts/sign-release.sh "<папка с файлами релиза>" 1.3 notes.txt
+```
+
+### Как создан Nexus
+
+Замысел, архитектура, протоколы, разделение кода по платформам и все решения о том, что входит в проект, принадлежат автору. При написании кода использовались ИИ-помощники (Claude, Cursor). Автор ставил задачи, выбирал и проверял решения, правил код и тестировал его на реальных устройствах.
+
+### Поддержать проект
+
+Nexus бесплатен. Если он вам помогает, можно поддержать разработку: [Boosty](https://boosty.to/un1u6ky/donate) или [Tribute](https://web.tribute.tg/d/UwQ). Те же кнопки есть в каждом приложении, в Settings › About.
+
+### Лицензия
+
+Nexus распространяется по лицензии GNU General Public License версии 3 или, по вашему выбору, любой более поздней версии (GPL-3.0-or-later). Полный текст — в файле [LICENSE](LICENSE).
+
+## English
+
+### What it is
+
+Nexus connects your own devices: a Mac, a Windows PC, an iPhone, an iPad, an Android phone, and Linux. It sends files, syncs the clipboard, shows one computer's screen on another, drives two computers with one pointer, and turns a phone into a camera and microphone for a computer. No account, cloud, or server is needed: devices find each other on the local network, remember each other by key, and talk directly.
+
+[Nexus website](https://nexus-devices.pages.dev/) · [GitHub Releases](https://github.com/Un1u6ky/nexus/releases)
+
+### What it looks like
+
+<p>
+  <img src="assets/screenshots/macos-devices.png" alt="Nexus on a Mac: devices" width="100%">
+</p>
+<p>
+  <img src="assets/screenshots/macos-share.png" alt="Nexus on a Mac: file transfer" width="49%">
+  <img src="assets/screenshots/macos-phone.png" alt="Nexus on a Mac: the phone's camera and sound" width="49%">
+</p>
+<p>
+  <img src="assets/screenshots/windows-devices.png" alt="Nexus on Windows: devices" width="49%">
+  <img src="assets/screenshots/linux-devices.png" alt="Nexus on Linux: devices" width="49%">
+</p>
+<p>
+  <img src="assets/screenshots/ios-devices.png" alt="Nexus on an iPhone: devices" width="32%">
+  <img src="assets/screenshots/ios-share.png" alt="Nexus on an iPhone: file transfer" width="32%">
+  <img src="assets/screenshots/ios-media.png" alt="Nexus on an iPhone: microphone for a computer" width="32%">
+</p>
+<p>
+  <img src="assets/screenshots/android-devices.png" alt="Nexus on Android: devices" width="32%">
+  <img src="assets/screenshots/android-share.png" alt="Nexus on Android: file transfer" width="32%">
+  <img src="assets/screenshots/android-media.png" alt="Nexus on Android: microphone for a computer" width="32%">
+</p>
+
+### What it does
+
+| Feature | macOS | Windows | iPhone | iPad | Android | Linux |
+| --- | --- | --- | --- | --- | --- | --- |
+| Files and folders | yes | yes | yes | yes | yes | yes |
+| Clipboard: text and photos, with history and resending | yes | yes | yes | yes | yes | yes |
+| Remote desktop: screen and control | yes | yes | — | views and controls | tablet views and controls | yes |
+| Virtual display: another computer's or a phone's screen as a second monitor, 60 or 120 Hz | yes | yes, with its own Nexus Display driver | display only | display only | display only | shows another PC’s display, creates its own in GNOME on Wayland |
+| Shared pointer and keyboard | yes | yes | — | — | — | yes |
+| Dragging files across computers with the pointer | yes | yes | — | — | — | from Linux; into Linux they go to Downloads |
+| Phone camera on a computer | in OBS | yes | sends | sends | sends | yes |
+| Phone microphone on a computer | yes | via a virtual mic | sends | sends | sends | yes |
+| A computer's camera and microphone on another computer | sends and receives | sends and receives | — | — | — | sends and receives |
+| Find device (a sound) | yes | yes | yes | yes | yes | yes |
+| Device details: model, system, battery | yes | yes | yes | yes | yes | yes |
+| Biometric pairing confirmation | yes | yes | yes | yes | yes | password |
+| Handoff: a link or text on another device, with history | yes | yes | yes | yes | yes | yes |
+| A phone as a remote: media keys, volume, lock, sleep, shut down | controlled | controlled | remote | remote | remote | controlled |
+| Phone as a trackpad and keyboard for Mac, Windows, and Linux, with pinch-to-zoom and window or desktop switching | receives input | receives input | controls | controls | controls | receives input |
+| The phone's photos, contacts, and calendar on a computer | views | views | shares | shares and views | shares, tablet views | views |
+| A call or SMS through the phone (a tap on the phone) | asks | asks | shows | asks and shows | shows, tablet asks | asks |
+| A phone's notifications on a computer | receives, can answer Android | receives, can answer Android; all iPhone notifications over Bluetooth (ANCS) | none through Nexus; all over Bluetooth to Windows and Linux | receives Android over LAN and BLE, can reply and copy codes | sends, tablet receives over LAN and replies | receives; iPhone over Bluetooth (ANCS), Android through Nexus |
+| A computer's sound on the phone | sends | sends | plays | plays and sends | plays | sends |
+| The phone's sound on a computer (iOS broadcast, Android audio capture) | plays | plays | sends | sends and plays | sends | plays |
+| A computer's sound on another computer | sends and plays | sends and plays | — | sends and plays | tablet sends and plays | sends and plays |
+| Do Not Disturb sync | through Shortcuts | yes | direct with confirmation, automatic through Mac | direct with confirmation, automatic through Mac | yes | yes |
+| Presence, and locking the computer when the phone goes away | yes | yes | yes | yes | yes | yes |
+| Feedback: a mail to nexus_app_feedback@proton.me from Settings | yes | yes | yes | yes | yes | yes |
+| Support Nexus: Boosty and Tribute in Settings › About | yes | yes | yes | yes | yes | yes |
+| Update from a button in Settings (About, or the card under it), with a signature check | yes | yes | only tells about a new version; SideStore itself updates a copy installed from its source | only tells about a new version; SideStore itself updates a copy installed from its source | yes | yes |
+| Uninstall from Settings: drivers, data, the device key, and the app itself | yes | yes | — (the system removes it) | — (the system removes it) | — (the system removes it) | yes |
+| Nexus Direct without a shared network (experimental) | automatic with Apple, joins Windows, Android and Linux | hosts for all platforms, joins Windows | automatic with Apple, joins Android, Windows and Linux¹ | automatic with Apple, joins Android, Windows and Linux¹ | hosts for Apple, Android and Linux, joins Windows and Android | hosts for Apple and Linux, joins Windows, Android and Linux |
+
+"Sends" means the phone captures the camera or microphone and sends it to a computer. "Display only" means the phone shows a computer's new monitor in landscape, up to the camera cut-out, with touches working as a mouse, and offers no monitor of its own. The new rows at the bottom are built for Mac, Windows, iPhone, Android, and Linux; they share one protocol. The Mac, Windows, iPhone, Android, and Linux apps also come in Russian: the language is picked in their settings. Android sends its notifications to a computer through notification access, and its own sound only from apps that allow it. iOS lets no app place a call or send an SMS without a tap, or read SMS, iMessage, or other apps' notifications, so those parts do not exist. Windows and Linux are the exception: they take all of an iPhone's notifications straight from the system over Bluetooth through ANCS, Apple's open protocol for accessories, as Phone Link does; Nexus on the iPhone is not needed for that. The iPhone's sound leaves only through the system broadcast, without protected sound such as Apple Music. On Windows the phone sound goes to an already installed virtual microphone, such as Virtual Audio Cable: Windows installs an audio driver of its own only when it is signed through a paid subscription. On Linux the phone camera and microphone show in other apps as the Nexus Camera and the Nexus Microphone with no driver of Nexus's own: the camera through the v4l2loopback module, the microphone through PipeWire. A Mac and a Windows PC also send each other their own camera, microphone, and sound: pick the other computer in Media, and its camera shows here (and on Windows also as Nexus Camera), its microphone as a microphone, and its sound through the speakers; and the other way round when this computer is asked. The full list with plans: [nexus-core/docs/features.md](nexus-core/docs/features.md).
+
+On Mac, Windows, and Linux, Settings › Sections in the Nexus window lets you hide whole sections or choose which features to show in each: Share, Screen, Phone, and Media. For example, you can keep only the virtual display in Screen. On iPhone and Android, Settings › Sections in the Nexus window lets you customize Share, Media, and Remote. On a phone, the device card opens Share › Files with the recipient selected and includes per-device permissions. A computer card also switches to Remote and Media with that computer selected. On iPad, Devices, Share, Screen, Phone, and Media match the Mac sections, with a separate Remote section for the trackpad and computer controls. A computer’s shared screen and phone data are available within Nexus. iPad supports multiple windows and an adaptive workspace. Android tablets and unfolded foldables use the same six sections; a narrow window automatically switches back to the four phone tabs.
+
+¹ Nexus Direct on iPhone and iPad works with a free Apple ID. When first connecting to Android, Windows or Linux, select the network in Wi-Fi settings and paste the password from Nexus. iOS may rejoin the saved network automatically on subsequent connections.
+
+### How it works
+
+- **The Rust core** (`nexus-core`) holds the device identity, keys, trust, pairing, the `NXS1` session over TCP + TLS 1.3, network discovery over mDNS `_nexus._tcp`, and the file bytes. All five apps call it through the C ABI in `nexus-core/include/nexus.h`.
+- **Trust by key.** A new device is confirmed once; the confirmation window shows its key fingerprint and a six-digit code that the device itself shows at the same time. A new name is the same device; a new key is a new device. Announcements on the network and over Bluetooth carry no permanent identifier: a rotating one takes its place, and only trusted devices recognize it.
+- **Unpairing devices.** Removing a confirmed device unpairs the two devices. If the other device is offline or Nexus is closed, Nexus keeps the revocation and delivers it when the two apps can reach each other again. To pair again, confirm the devices again. Blocking a confirmed device ends the pairing and hides you from its lists once the block is delivered over the network. This requires an updated Nexus on both devices.
+- **Network.** Files, clipboard, camera, and microphone go over Wi-Fi or Ethernet on one network, or over a mesh network such as Tailscale. The screen and the pointer use a separate encrypted UDP channel; remote desktop is found over a mesh network too: Nexus asks the computer at the file-transfer address. Each screen and pointer session has its own key, and recorded packets are not taken again. This channel's packets are version 2: Nexus builds with the old version do not see them, so the screen, the virtual display, and the shared pointer work once Nexus is updated on both computers.
+- **Bluetooth** shows that a device is nearby and carries the Find device command. It helps set up Nexus Direct and lets a Mac and a Windows PC compare pairing codes. File bytes never go over it.
+- **Each system keeps its own screen.** Screen capture, video, and input stay in Swift, C#, C++, and Kotlin, not in Rust.
+
+Details: [architecture.md](nexus-core/docs/architecture.md), [protocol.md](nexus-core/docs/protocol.md), [ffi.md](nexus-core/docs/ffi.md). What Nexus protects against and what it does not: [threat model](nexus-core/docs/security.md). How to report a vulnerability: [SECURITY.md](SECURITY.md). What data Nexus reads and stores: [PRIVACY.md](PRIVACY.md). What changed: [CHANGELOG.md](CHANGELOG.md). Bugs, ideas, pull requests, and forks: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### Where each app builds
+
+| App | Builds on | With | How |
+| --- | --- | --- | --- |
+| macOS | Mac | Swift from the Command Line Tools; Xcode is optional | [nexus-macos/README.md](nexus-macos/README.md) |
+| Windows | Windows | .NET SDK 10 | [nexus-windows/README.md](nexus-windows/README.md) |
+| iPhone / iPad | Mac | Xcode | [nexus-ios/README.md](nexus-ios/README.md) |
+| Android | Mac, Windows, or Linux | Gradle from a terminal; Android Studio is optional | [nexus-android/README.md](nexus-android/README.md) |
+| Linux | Linux | CMake, Qt 6, and the packages from `Scripts/install-deps.sh` | [nexus-linux/README.md](nexus-linux/README.md) |
+
+Nexus for Windows requires Windows 11 x64 (build 22000 or later).
+
+The ready-made Mac and Windows builds are not signed by Apple or Microsoft. On the Mac, at first launch open System Settings → Privacy & Security → Open Anyway (or run `xattr -dr com.apple.quarantine /Applications/Nexus.app`); on Windows, in the SmartScreen window choose More info → Run anyway. Details are in each system's README.
+
+One Mac builds three apps: macOS, iPhone, and Android. Windows builds the Windows app and the same Android APK. On both a Mac and Windows the APK is one Gradle command without Android Studio: JDK 17, the Android SDK with the NDK, Rust, and Gradle are enough. The Windows app builds only on Windows: the portable `Nexus-<version>-Portable.exe` (`nexus-windows/Scripts/package-portable.ps1`) or the installer `Nexus-<version>-Setup.exe` (`nexus-windows/Scripts/build-installer.ps1`, Inno Setup). You can build the unsigned iPhone `.ipa` locally or download it from a manually triggered GitHub Actions run. It is also available on the release page when attached there. For AltStore or Sideloadly installation, see [nexus-ios/README.md](nexus-ios/README.md). For the Mac an installer `.pkg` (`nexus-macos/Scripts/build-pkg.sh`) or a portable `.dmg` (`nexus-macos/Scripts/build-dmg.sh`) can be built next to the bundle; both formats support Intel and Apple silicon Macs; see [nexus-macos/README.md](nexus-macos/README.md). For Linux `nexus-linux/Scripts/build-package.sh` builds the installer with nfpm: a `.deb` on Ubuntu and Debian, an `.rpm` on Fedora, an Arch package on Arch and Manjaro (each on its own system), and `Scripts/build-appimage.sh` builds a portable AppImage that needs no install; see [nexus-linux/README.md](nexus-linux/README.md).
+
+Next to the builds, each [release](https://github.com/Un1u6ky/nexus/releases) carries `SHA256SUMS` (check with `shasum -a 256 -c SHA256SUMS --ignore-missing` on a Mac, `sha256sum -c SHA256SUMS --ignore-missing` on Linux) and `THIRD-PARTY-LICENSES-<system>.txt`: the code of others in that system's build, with its licenses. `python3 assets/licenses/third_party.py <folder> --appimage <extracted AppImage>` writes them: the Rust crates from `Cargo.lock`, the rest from `assets/licenses/extra`.
+
+Updates from Settings use the release assets `latest.json` and `latest.json.sig`: the list of files with their SHA-256, signed with the Ed25519 release key that the maintainer keeps offline. Check for updates in Settings › About fetches the list from GitHub and verifies the signature and version. On Mac, Windows, Linux, and Android, Update downloads the file and verifies its hash before installation. On iPhone, Nexus shows the new version and links to the release; and when Nexus was installed from the Nexus source in SideStore, SideStore is the one to offer the update. Each release also carries `sidestore.json` next to `latest.json`: a source for SideStore (the same address works in AltStore). SideStore reads it when it checks the source and shows an update when a new version is out. More in [features.md](nexus-core/docs/features.md) and [security.md](nexus-core/docs/security.md).
+
+### Core and CLI
+
+Rust ([rustup](https://rustup.rs)) is required. Run these from the repository root:
+
+```bash
+cargo test --workspace
+cargo build -p nexus-ffi --release
+cargo build -p nexus-cli --release
+```
+
+`cargo test` does not build the static library. `cargo build -p nexus-ffi --release` does: the Mac and Linux apps link `target/release/libnexus_ffi.a`. The iPhone and Android builds compile the core for their own platform.
+
+The checks CI (GitHub Actions, `.github/workflows/ci.yml`) runs on every push can be run locally too:
+
+```bash
+cargo deny check
+cargo +nightly miri test -p nexus-ffi --lib miri_
+cd fuzz && cargo +nightly fuzz run frame -- -max_total_time=60
+```
+
+Install `cargo deny` and `cargo fuzz` with `cargo install cargo-deny cargo-fuzz`, and Miri with `rustup component add miri --toolchain nightly`. The fuzz targets are `frame`, `feature`, `find`, `probe`, `mdns_txt`, `media`, and `clipboard`. What each one checks is in [security.md](nexus-core/docs/security.md).
+
+The `nexus` command has no window. Listen and accept everything:
+
+```bash
+./target/release/nexus --data-dir /tmp/nexus-peer --save-dir ~/Downloads --name "Nexus" \
+  receive --auto-accept --auto-files
+```
+
+Send a file to `host:port`:
+
+```bash
+./target/release/nexus --data-dir /tmp/nexus-sender --name "Nexus Send" \
+  send 127.0.0.1:PORT ~/some-file
+```
+
+Sign a release for Update in Settings (the key is `~/.nexus-release/update-signing.key`, outside the repository):
+
+```bash
+Scripts/sign-release.sh "<folder with the release files>" 1.3 notes.txt
+```
+
+### How Nexus is made
+
+The idea, the architecture, the protocols, the split between platforms, and every decision about what goes into the project are the author's. AI assistants (Claude, Cursor) were used to write code. The author set the tasks, chose and reviewed the solutions, edited the code, and tested it on real devices.
+
+### Support the project
+
+Nexus is free. If it helps you, you can support its development on [Boosty](https://boosty.to/un1u6ky/donate) or [Tribute](https://web.tribute.tg/d/UwQ). Every app has the same buttons in Settings › About.
+
+### License
+
+Nexus is licensed under the GNU General Public License, version 3 or (at your option) any later version (GPL-3.0-or-later). The full text is in [LICENSE](LICENSE).

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Minecraft"
+  short_description: "Preview builds and packs or drive real Minecraft clients"
+  default_prompt: "Use $agent-minecraft to verify this Minecraft change."

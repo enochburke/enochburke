@@ -1,0 +1,19 @@
+name: human-gate
+title: "Human Review & Release Sign-Off Gate: {{gate_name}}"
+description: "Explicit human owner decision gate (sets awaiting: owner and question) with option tradeoffs, blast-radius summary, and DEC-* recording."
+stage: S3
+kind: task
+tags: [human-gate, approval]
+awaiting: owner
+question: "Approve {{gate_name}} for release / next wave?"
+vars:
+  gate_name: "Milestone Gate"
+scope: |
+  Prepare and present the decision packet for {{gate_name}} so the Project Owner can issue an explicit, auditable sign-off:
+  1. Summarize verified evidence (test pass counts, `epic.py verify` receipts, Cold-Eye/Align verdicts, and live visual/benchmark artifacts).
+  2. State concrete options (Approve / Request Revision / Defer), reversible vs irreversible side effects, and rollback plan if approved.
+  3. Register any open policy or architectural judgment call via `epic.py decide` (`DEC-*`) or update `_eos/DECISIONS.md` and wait on `awaiting: owner` without guessing.
+  4. After Owner sign-off, record the resolution and clear `awaiting` before advancing downstream cards.
+acceptance: |
+  Project Owner has reviewed evidence and tradeoff options, recorded approval in `_eos/DECISIONS.md` (or resolved `DEC-*`), and cleared `awaiting: owner`.
+key_facts: "Template: human-gate (awaiting: owner)"

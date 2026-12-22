@@ -1,0 +1,167 @@
+# Command reference
+
+Look up syntax here.
+For a full review and test cycle, read the [workflow guide](workflow.md).
+Run `tx <command> --help` for the flags of your version.
+
+## Global options
+
+| Option | Environment | Purpose |
+| --- | --- | --- |
+| `--root <path>` | `TX_ROOT` | Workspace root. |
+| `--agent <name>` | `TX_AGENT` | Transaction actor. |
+| | `TX_EXEC_STDIN_TIMEOUT` | Seconds `exec` waits for stdin (default 5, `0` waits forever). |
+
+Without `--root`, `tx` searches upward for the nearest `.tx/`.
+Outside a workspace, every command except `tx init` exits `2`.
+Paths are relative to the workspace root.
+`tx` refuses paths inside `.tx/`.
+A nested `.tx/` starts a separate workspace.
+
+Without an actor name, a Claude Code session uses `session-` and the first 8
+characters of its session id.
+Otherwise the actor is `agent`.
+
+## Initialize a workspace
+
+```text
+tx init
+```
+
+This creates `.tx/state.db` and a `.tx/.gitignore` that ignores the directory.
+It sets `.tx/` to mode `0700` so other users cannot read staged text.
+For a workspace from an older `tx`, run `chmod 700 .tx` once.
+
+## Find and read
+
+Use `find` to locate text and `peek` to read it.
+Keep the buffer version from the read for a later edit.
+
+```text
+tx find <regex> [path...] [--max N]
+tx peek <path> [N | start..end]
+tx peek <path> --block <kind>:<line>
+tx outline <path> [line]
+tx ls [path...] [--match REGEX] [--max N]
+```
+
+`find` returns 50 matches by default.
+`find` trims its output, so do not copy it as file content.
+Ranges are one-based and include both ends.
+The [buffer model](concepts.md#how-blocks-select-a-larger-piece-of-text) lists
+the block kinds.
+
+`outline` shows a file as closed indent folds.
+`tx outline <path> <line>` opens the fold at that line.
+
+`ls` prints one `path@vN` line per file and exits `1` on none.
+The suffix `dirty` marks staged edits, and `new` marks a staged new file.
+
+A path of `-` reads the lines that `find` and `ls` print:
+
+```text
+tx find <regex> | tx peek -          # each hit with 3 lines of context
+tx ls --match <regex> | tx find <regex> -
+```
+
+## Edit with a program
+
+Use `exec` for every edit.
+It stages changes in buffers and leaves disk files alone.
+
+```text
+tx exec [--intent TEXT] [--diff] < program
+```
+
+`--intent` records the reason.
+`--diff` adds the full diff to the report.
+The [edit program guide](exec.md#run-a-program) covers quoting, versions, and
+errors.
+
+## Inspect
+
+```text
+tx status [--json]
+tx log [path] [--limit N] [--by <agent>] [--json]
+tx agents [--json]
+tx diff [path] [--tx <id>] [--by <agent>]
+```
+
+`log` returns 20 transactions by default, for all files unless you give a
+path. A path that no transaction touched prints `no transactions`.
+Check it before you edit a shared file.
+
+A commit keeps only the newest 1000 transactions.
+`diff --tx` fails for a transaction that `.tx/state.db` dropped.
+`diff --by` skips files that a later commit wrote.
+It can still depend on other actors' changes, so check the base before you
+apply it as a patch.
+
+## Finish or recover
+
+```text
+tx undo [tx_id]
+tx commit [path...] [--all] [--json]
+tx reload [path...]
+```
+
+**Undo** affects only the latest staged transaction, even with an ID.
+A bare `tx undo` refuses when another actor staged it; pass its ID.
+It also refuses when a commit already wrote one of its files.
+The file gets a new version; see
+[versions](exec.md#versions-and-conflicts).
+
+**Commit** writes staged text to disk so builds and tests can read it.
+It does not create a Git commit.
+It writes whole files, so it refuses a file with another actor's staged edits
+and writes nothing.
+The error names those transactions.
+`--all` writes such a file with every actor's edits.
+
+Without paths, commit selects the dirty files where you staged edits.
+Each file is atomic, but several files are not: see
+[limits](limits.md#what-a-transaction-does-not-guarantee).
+
+**Reload** discards staged text for the selected files, or all loaded
+buffers.
+Preserve needed work first: see
+[recovery](recovery.md#a-file-changed-on-disk).
+
+## Build on staged edits
+
+```text
+tx run -- <cmd>...
+```
+
+`run` runs a command on the disk files plus your staged edits, for example
+`tx run -- cargo test`.
+The view holds the files that your actor staged.
+`tx run` names the actor on stderr.
+The exit code is the command's, or 128 plus the signal number.
+If `tx` cannot set up the view, it exits `5`.
+See the [run guide](run.md#how-it-works).
+
+## Watch and integrate
+
+```text
+tx watch [--follow <agent>] [--session <name>]
+tx hook [--enforce]
+```
+
+`watch` gives a live review; the [watch guide](watch.md) covers keys.
+The [agent guide](agents.md) explains hooks and shared workspaces.
+
+## Exit codes
+
+Codes `0` and `1` print to stdout, like grep.
+Other codes print to stderr.
+With several failures, the code is the first error's.
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Success. |
+| `1` | `tx find` found no match. |
+| `2` | Command-line error: unknown flag, bad argument or regex, path inside `.tx/`, or no workspace. `tx` ran no request. |
+| `3` | The program failed: bad syntax, a failed selection or check, or a missing file. Correct it and run it again. |
+| `4` | `CONFLICT` or `STALE`: something changed after your read. Read the file again and retry. |
+| `5` | I/O failure, such as a failed save or write: report it. |

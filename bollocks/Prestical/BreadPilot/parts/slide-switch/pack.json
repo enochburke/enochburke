@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "slide-switch",
+  "order": 25,
+  "kind": "slide-switch",
+  "review": {
+    "status": "reviewed",
+    "by": "written from the shop page and checked against a real switch",
+    "date": "2026-11-11"
+  },
+  "triedOnPico": true
+}

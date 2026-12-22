@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+*.token
+*.endpoint.json
+*.sock
+.env
+.DS_Store
+/dist/
