@@ -1,0 +1,470 @@
+name: Build & Publish Desktop Installers
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Optional tag name (e.g. v0.2.1) to publish a public GitHub Release
+        type: string
+        default: ''
+      include_mac_win:
+        description: Build macOS and Windows installers (requires self-hosted macOS/Windows runners)
+        type: boolean
+        default: false
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  package-mac:
+    name: Package macOS (${{ matrix.arch }})
+    if: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != '' || inputs.include_mac_win == true }}
+    runs-on: [self-hosted, macOS, arm64, better-robinhood-release]
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        arch: [arm64, x64]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Verify release tag matches package versions
+        env:
+          TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_tag }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const rootVer = JSON.parse(fs.readFileSync("package.json", "utf8")).version;
+            const desktopVer = JSON.parse(fs.readFileSync("packages/desktop/package.json", "utf8")).version;
+            if (rootVer !== desktopVer) {
+              console.error(`Version mismatch: package.json (${rootVer}) !== packages/desktop/package.json (${desktopVer})`);
+              process.exit(1);
+            }
+            const tag = (process.env.TAG || "").trim();
+            if (tag) {
+              const expected = tag.replace(/^v/, "");
+              if (desktopVer !== expected) {
+                console.error(`Tag/version mismatch: tag ${tag} expects ${expected}, found ${desktopVer}`);
+                process.exit(1);
+              }
+            }
+            console.log(`Version parity OK: v${desktopVer}${tag ? ` (tag ${tag})` : ""}`);
+          '
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - run: npm run build:desktop-runtime
+
+      - name: Write public desktop build-config.json
+        env:
+          GITHUB_UPDATE_REPO: ${{ github.repository }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            fs.writeFileSync("packages/desktop/build-config.json", JSON.stringify({
+              githubUpdateRepo: process.env.GITHUB_UPDATE_REPO || null
+            }, null, 2));
+          '
+
+      - name: Stage desktop runtime
+        run: node packages/desktop/scripts/stage-runtime.mjs --os=darwin --cpu=${{ matrix.arch }}
+
+      - name: Build macOS installers (${{ matrix.arch }})
+        working-directory: packages/desktop
+        env:
+          CSC_LINK: ${{ secrets.APPLE_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.APPLE_CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          CSC_IDENTITY_AUTO_DISCOVERY: ${{ secrets.APPLE_CSC_LINK != '' && 'true' || 'false' }}
+          GH_OWNER: ${{ github.repository_owner }}
+          GH_REPO: ${{ github.event.repository.name }}
+        run: |
+          rm -rf release
+          if [ -z "${CSC_LINK:-}" ]; then
+            unset CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID
+          fi
+          npx electron-builder --mac --${{ matrix.arch }} --publish never \
+            --config ./electron-builder.yml \
+            -c.publish.provider=github \
+            -c.publish.owner="$GH_OWNER" \
+            -c.publish.repo="$GH_REPO"
+          if [ -f release/latest-mac.yml ]; then
+            cp release/latest-mac.yml "release/latest-mac-${{ matrix.arch }}.yml"
+          fi
+
+      - name: Smoke-test packaged macOS app bundle (${{ matrix.arch }})
+        env:
+          BRH_SMOKE_REQUIRE_PACKAGED: '1'
+          BRH_SMOKE_TARGET: packaged-mac-${{ matrix.arch }}
+        run: node packages/desktop/scripts/smoke-staged-runtime.mjs
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: better-robinhood-mac-${{ matrix.arch }}
+          path: |
+            packages/desktop/release/*.dmg
+            packages/desktop/release/*.zip
+            packages/desktop/release/*.blockmap
+            packages/desktop/release/latest-mac-${{ matrix.arch }}.yml
+
+  package-win:
+    name: Package Windows (x64)
+    if: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != '' || inputs.include_mac_win == true }}
+    runs-on: [self-hosted, macOS, arm64, better-robinhood-release]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Verify release tag matches package versions
+        env:
+          TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_tag }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const rootVer = JSON.parse(fs.readFileSync("package.json", "utf8")).version;
+            const desktopVer = JSON.parse(fs.readFileSync("packages/desktop/package.json", "utf8")).version;
+            if (rootVer !== desktopVer) {
+              console.error(`Version mismatch: package.json (${rootVer}) !== packages/desktop/package.json (${desktopVer})`);
+              process.exit(1);
+            }
+            const tag = (process.env.TAG || "").trim();
+            if (tag) {
+              const expected = tag.replace(/^v/, "");
+              if (desktopVer !== expected) {
+                console.error(`Tag/version mismatch: tag ${tag} expects ${expected}, found ${desktopVer}`);
+                process.exit(1);
+              }
+            }
+            console.log(`Version parity OK: v${desktopVer}${tag ? ` (tag ${tag})` : ""}`);
+          '
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - run: npm run build:desktop-runtime
+
+      - name: Write public desktop build-config.json
+        env:
+          GITHUB_UPDATE_REPO: ${{ github.repository }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            fs.writeFileSync("packages/desktop/build-config.json", JSON.stringify({
+              githubUpdateRepo: process.env.GITHUB_UPDATE_REPO || null
+            }, null, 2));
+          '
+
+      - name: Stage desktop runtime
+        run: node packages/desktop/scripts/stage-runtime.mjs --os=win32 --cpu=x64
+
+      - name: Build Windows installer
+        working-directory: packages/desktop
+        env:
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+          WIN_RFC3161_TIME_STAMP_SERVER: ${{ secrets.WIN_RFC3161_TIME_STAMP_SERVER }}
+          WIN_PUBLISHER_NAME: ${{ secrets.WIN_PUBLISHER_NAME }}
+          CSC_IDENTITY_AUTO_DISCOVERY: ${{ secrets.WIN_CSC_LINK != '' && 'true' || 'false' }}
+          GH_OWNER: ${{ github.repository_owner }}
+          GH_REPO: ${{ github.event.repository.name }}
+        run: |
+          rm -rf release
+          EXTRA_ARGS=()
+          if [ -z "${WIN_CSC_LINK:-}" ]; then
+            unset WIN_CSC_LINK WIN_CSC_KEY_PASSWORD WIN_PUBLISHER_NAME
+          else
+            TIMESTAMP_SERVER="${WIN_RFC3161_TIME_STAMP_SERVER:-http://timestamp.digicert.com}"
+            EXTRA_ARGS+=("-c.win.signtoolOptions.rfc3161TimeStampServer=${TIMESTAMP_SERVER}")
+            if [ -n "${WIN_PUBLISHER_NAME:-}" ]; then
+              EXTRA_ARGS+=("-c.win.signtoolOptions.publisherName=${WIN_PUBLISHER_NAME}")
+            fi
+          fi
+          npx electron-builder --win --x64 --publish never \
+            --config ./electron-builder.yml \
+            -c.publish.provider=github \
+            -c.publish.owner="$GH_OWNER" \
+            -c.publish.repo="$GH_REPO" \
+            "${EXTRA_ARGS[@]}"
+
+      - name: Verify Windows Authenticode signature
+        env:
+          WIN_SIGNED: ${{ secrets.WIN_CSC_LINK != '' && 'true' || 'false' }}
+        run: |
+          set -euo pipefail
+          if [ "${WIN_SIGNED}" != "true" ]; then
+            echo "Skipping Authenticode verification (WIN_CSC_LINK not configured; unsigned build)."
+            exit 0
+          fi
+          command -v osslsigncode >/dev/null 2>&1 || { echo "osslsigncode is required to verify signed Windows installers on non-Windows runners" >&2; exit 1; }
+          shopt -s nullglob
+          installers=(packages/desktop/release/*.exe)
+          shopt -u nullglob
+          if [ "${#installers[@]}" -eq 0 ]; then
+            echo "No built .exe installer found under packages/desktop/release" >&2
+            exit 1
+          fi
+          for exe in "${installers[@]}"; do
+            osslsigncode verify -in "$exe"
+          done
+
+      - name: Smoke-test packaged Windows app bundle (x64)
+        env:
+          BRH_SMOKE_REQUIRE_PACKAGED: '1'
+          BRH_SMOKE_TARGET: packaged-win-x64
+        run: node packages/desktop/scripts/smoke-staged-runtime.mjs
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: better-robinhood-win-x64
+          path: |
+            packages/desktop/release/*.exe
+            packages/desktop/release/*.blockmap
+            packages/desktop/release/latest.yml
+
+  package-linux:
+    name: Package Linux (x64)
+    runs-on: [self-hosted, better-robinhood]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Verify release tag matches package versions
+        env:
+          TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_tag }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const rootVer = JSON.parse(fs.readFileSync("package.json", "utf8")).version;
+            const desktopVer = JSON.parse(fs.readFileSync("packages/desktop/package.json", "utf8")).version;
+            if (rootVer !== desktopVer) {
+              console.error(`Version mismatch: package.json (${rootVer}) !== packages/desktop/package.json (${desktopVer})`);
+              process.exit(1);
+            }
+            const tag = (process.env.TAG || "").trim();
+            if (tag) {
+              const expected = tag.replace(/^v/, "");
+              if (desktopVer !== expected) {
+                console.error(`Tag/version mismatch: tag ${tag} expects ${expected}, found ${desktopVer}`);
+                process.exit(1);
+              }
+            }
+            console.log(`Version parity OK: v${desktopVer}${tag ? ` (tag ${tag})` : ""}`);
+          '
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - run: npm run build:desktop-runtime
+
+      - name: Write public desktop build-config.json
+        env:
+          GITHUB_UPDATE_REPO: ${{ github.repository }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            fs.writeFileSync("packages/desktop/build-config.json", JSON.stringify({
+              githubUpdateRepo: process.env.GITHUB_UPDATE_REPO || null
+            }, null, 2));
+          '
+
+      - name: Stage desktop runtime
+        run: node packages/desktop/scripts/stage-runtime.mjs --os=linux --cpu=x64 --libc=glibc
+
+      - name: Build Linux installers (x64)
+        working-directory: packages/desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          GH_OWNER: ${{ github.repository_owner }}
+          GH_REPO: ${{ github.event.repository.name }}
+        run: |
+          rm -rf release
+          npx electron-builder --linux AppImage deb --x64 --publish never \
+            --config ./electron-builder.yml \
+            -c.publish.provider=github \
+            -c.publish.owner="$GH_OWNER" \
+            -c.publish.repo="$GH_REPO"
+
+      - name: Smoke-test packaged Linux app bundle (x64)
+        env:
+          BRH_SMOKE_REQUIRE_PACKAGED: '1'
+          BRH_SMOKE_TARGET: packaged-linux-x64
+        run: node packages/desktop/scripts/smoke-staged-runtime.mjs
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: better-robinhood-linux-x64
+          path: |
+            packages/desktop/release/*.AppImage
+            packages/desktop/release/*.deb
+            packages/desktop/release/*.blockmap
+            packages/desktop/release/latest-linux.yml
+
+  publish-release:
+    name: Publish Public GitHub Release
+    needs: [package-mac, package-win, package-linux]
+    if: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != '' }}
+    permissions:
+      contents: write
+    runs-on: [self-hosted, better-robinhood]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Verify release tag matches package versions
+        env:
+          TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_tag }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          root_ver = json.load(open("package.json", encoding="utf-8"))["version"]
+          desktop_ver = json.load(open("packages/desktop/package.json", encoding="utf-8"))["version"]
+          tag = os.environ.get("TAG", "").strip()
+          expected = tag[1:] if tag.startswith("v") else tag
+          if root_ver != desktop_ver:
+              sys.exit(f"Version mismatch: package.json ({root_ver}) != packages/desktop/package.json ({desktop_ver})")
+          if not expected or desktop_ver != expected:
+              sys.exit(f"Tag/version mismatch: tag {tag!r} expects {expected!r}, found {desktop_ver!r}")
+          print(f"Version parity OK: v{desktop_ver} (tag {tag})")
+          PY
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Merge macOS update manifests, generate SHA-256 checksums, and publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_tag }}
+          IS_TAG_PUSH: ${{ startsWith(github.ref, 'refs/tags/v') && 'true' || 'false' }}
+          MACOS_SIGNED: ${{ secrets.APPLE_CSC_LINK != '' && 'true' || 'false' }}
+          WIN_SIGNED: ${{ secrets.WIN_CSC_LINK != '' && 'true' || 'false' }}
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$TAG" =~ ^v[0-9A-Za-z._-]+$ ]]; then
+            echo "Invalid release tag: '$TAG' (expected ^v[0-9A-Za-z._-]+$)" >&2
+            exit 1
+          fi
+          cd release-assets
+
+          # Merge arm64 and x64 latest-mac.yml entries into a single multi-arch latest-mac.yml for electron-updater
+          python3 - <<'PY'
+          import pathlib, re
+
+          def parse_files_block(text: str) -> list[str]:
+              lines = text.splitlines()
+              out, in_files = [], False
+              for line in lines:
+                  if line.startswith("files:"):
+                      in_files = True
+                      continue
+                  if in_files:
+                      if line.startswith("  ") or line.startswith("- "):
+                          out.append(line)
+                      else:
+                          break
+              return out
+
+          arm = pathlib.Path("latest-mac-arm64.yml")
+          x64 = pathlib.Path("latest-mac-x64.yml")
+          if arm.exists() and x64.exists():
+              arm_text = arm.read_text(encoding="utf-8")
+              x64_text = x64.read_text(encoding="utf-8")
+              version = re.search(r"^version:\s*(.+)$", arm_text, re.M).group(1).strip()
+              release_date = re.search(r"^releaseDate:\s*(.+)$", arm_text, re.M).group(1).strip()
+              # Keep x64 zip as top-level fallback path/sha512, include both arm64 + x64 in files:
+              fallback_path = re.search(r"^path:\s*(.+)$", x64_text, re.M).group(1).strip()
+              fallback_sha = re.search(r"^sha512:\s*(.+)$", x64_text, re.M).group(1).strip()
+              merged_files = parse_files_block(arm_text) + parse_files_block(x64_text)
+              merged = "\n".join([
+                  f"version: {version}",
+                  "files:",
+                  *merged_files,
+                  f"path: {fallback_path}",
+                  f"sha512: {fallback_sha}",
+                  f"releaseDate: {release_date}",
+                  "",
+              ])
+              pathlib.Path("latest-mac.yml").write_text(merged, encoding="utf-8")
+              arm.unlink()
+              x64.unlink()
+              print("Merged multi-arch latest-mac.yml cleanly")
+          elif arm.exists():
+              arm.rename("latest-mac.yml")
+          elif x64.exists():
+              x64.rename("latest-mac.yml")
+          PY
+
+          shopt -s nullglob
+          for f in Better-Robinhood-*-mac-arm64.dmg; do cp -f "$f" Better-Robinhood-mac-Apple-Silicon.dmg; done
+          for f in Better-Robinhood-*-mac-x64.dmg; do cp -f "$f" Better-Robinhood-mac-Intel.dmg; done
+          for f in Better-Robinhood-*-win-x64.exe; do cp -f "$f" Better-Robinhood-Windows.exe; done
+          for f in Better-Robinhood-*-linux-*.AppImage; do cp -f "$f" Better-Robinhood-Linux-x64.AppImage; done
+          for f in Better-Robinhood-*-linux-*.deb; do cp -f "$f" Better-Robinhood-Linux-x64.deb; done
+          shopt -u nullglob
+          for alias_file in \
+            Better-Robinhood-mac-Apple-Silicon.dmg \
+            Better-Robinhood-mac-Intel.dmg \
+            Better-Robinhood-Windows.exe \
+            Better-Robinhood-Linux-x64.AppImage \
+            Better-Robinhood-Linux-x64.deb; do
+            test -f "$alias_file" || { echo "Missing expected release alias: $alias_file" >&2; exit 1; }
+          done
+
+          ls -lh
+          shopt -s nullglob
+          CHECKSUM_FILES=(*.dmg *.zip *.exe *.AppImage *.deb *.blockmap latest*.yml)
+          shopt -u nullglob
+          sha256sum -- "${CHECKSUM_FILES[@]}" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          RELEASE_NOTES=$(python3 - "$TAG" <<'PY'
+          import os, sys
+          tag = sys.argv[1]
+          repo = os.environ.get("GITHUB_REPOSITORY", "donoage/better-robinhood")
+          mac_signed = os.environ.get("MACOS_SIGNED") == "true"
+          win_signed = os.environ.get("WIN_SIGNED") == "true"
+          mac_note = (
+              "**macOS (Apple Signed & Notarized):** Open the `.dmg`, drag **Better Robinhood** into **Applications**, and double-click to launch. Automatic in-app updates are enabled."
+              if mac_signed
+              else "**macOS (Unsigned Preview Build):** Open the `.dmg`, drag **Better Robinhood** into **Applications**, then allow via **System Settings → Privacy & Security → Open Anyway**."
+          )
+          win_note = (
+              "**Windows (Authenticode Code-Signed):** Run the `.exe` installer to install and launch."
+              if win_signed
+              else "**Windows:** Run the `.exe`. If Windows SmartScreen appears on unsigned preview builds, click **More info** → **Run anyway**."
+          )
+          linux_note = (
+              "**Linux:** Make the `.AppImage` executable (`chmod +x Better-Robinhood-Linux-x64.AppImage`) and run it, or install the `.deb` package with `sudo apt install ./Better-Robinhood-Linux-x64.deb`."
+          )
+          print(f"""## Download Better Robinhood {tag} (No Coding or Terminal Required)
+
+          | Your Computer | Direct Download |
+          | :--- | :--- |
+          | **Mac (Apple Silicon — M1 / M2 / M3 / M4)** | [**Download Better-Robinhood-mac-Apple-Silicon.dmg**](https://github.com/{repo}/releases/download/{tag}/Better-Robinhood-mac-Apple-Silicon.dmg) |
+          | **Mac (Intel — older Macs)** | [**Download Better-Robinhood-mac-Intel.dmg**](https://github.com/{repo}/releases/download/{tag}/Better-Robinhood-mac-Intel.dmg) |
+          | **Windows (64-bit PC)** | [**Download Better-Robinhood-Windows.exe**](https://github.com/{repo}/releases/download/{tag}/Better-Robinhood-Windows.exe) |
+          | **Linux (AppImage — Universal 64-bit)** | [**Download Better-Robinhood-Linux-x64.AppImage**](https://github.com/{repo}/releases/download/{tag}/Better-Robinhood-Linux-x64.AppImage) |
+          | **Linux (Debian / Ubuntu `.deb` — 64-bit)** | [**Download Better-Robinhood-Linux-x64.deb**](https://github.com/{repo}/releases/download/{tag}/Better-Robinhood-Linux-x64.deb) |
+
+          > **Install (No Terminal Required):**
+          > - {mac_note}
+          > - {win_note}
+          > - {linux_note}
+
+          Includes automatic in-app update manifests (`latest-mac.yml` / `latest.yml` / `latest-linux.yml`). Verify downloads against `SHA256SUMS.txt`.""")
+          PY
+          )
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            if [ "$IS_TAG_PUSH" != "true" ]; then
+              echo "Refusing to overwrite existing release $TAG from non-tag workflow_dispatch" >&2
+              exit 1
+            fi
+            gh release upload "$TAG" --clobber -- *
+          else
+            gh release create "$TAG" \
+              --target "$TARGET_SHA" \
+              --title "Better Robinhood $TAG" \
+              --notes "$RELEASE_NOTES" \
+              -- *
+          fi

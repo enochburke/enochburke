@@ -1,0 +1,120 @@
+# Changelog
+
+All notable changes to **Better Robinhood** are documented in this file.
+
+## [0.2.7] — 2026-12-21
+
+### Execution & Order UX
+- **Non-Blocking Wide Spread Warnings:** Converted wide bid/ask spread and overnight GTH mark-only alerts from blocking confirmation checkboxes to non-blocking amber warning banners across `QuickTicket`, `EquityTicket`, `TradeLadder` (docked static strip above the ladder header), `TosActiveTraderCell`, quick-buy/direct-ladder actions, and server guardrails (`guardrails.ts`, `equityGuardrails.ts`). All other safety gates (0DTE acknowledgment, crossed quotes, stale overnight RTH quotes, equity collar override, and zero-bid/ask market/SMART blocks) remain enforced.
+
+## [0.2.6] — 2026-12-21
+
+### Charting
+- **Scale Price Chart Only:** Excluded overlay indicators (`VWAP`, `EMA 9`, `EMA 20`, `SMA 50`) and inactive `Candles`/`Area` series from right-axis price auto-scaling across both Desk and ToS Grid charts so price action fills the chart like TradingView's *Scale price chart only* mode.
+- **Monday / Weekend & Holiday Intraday Candle Reliability:** Aligned equity and option intraday lookbacks to Robinhood MCP's wall-clock 5,000-bar cap (`getMaxSafeEquityLookbackMs`), anchored closed-session intraday queries (`15s`/`30s`/`1m`) to the last completed session close (including 04:00–20:00 ET extended data windows), ensured `pgCandleCache` convergence across all bounds, and kept Friday's cached `SPX` `15s`/`30s` bars visible right after Monday's 09:30 ET open.
+- **Batch Resilience & Live Updates:** Isolated invalid/unknown symbols and index fallbacks in `getEquityHistoricals` (clamping dynamic index fallbacks to Robinhood's 1,500-bar cap), switched `/api/v1/charts/candles` to `Promise.allSettled` with stale-cache fallback, fixed live equity quote stitching freshness & session gating (`16:00 ET` equity RTH, RTH-only cash indexes, option-only `EXTENDED_CURB`), appended synthetic live bars across candle-bucket rollovers without tripping manual zoom locks, and kept overlay indicators synced to live ticks.
+- **Option Contract Charts & Multi-Chart Sync:** Clamped non-GTH equity options to `regular` bounds before upstream calls (cutting 2× MCP traffic), relaxed sparse option mark stitching, matched option cache TTL to sub-minute intervals, suppressed stale overnight option marks on the client, cleared hidden `areaSeries` timestamps on `Candles` switch, reset intraday `VWAP` daily in `24_5` mode, aligned synced pan/zoom by timestamp across mixed bar densities, and synced double-click reset across tiles.
+- **ToS Grid & Desk Chart Polish:** Added macOS trackpad horizontal pan and right-axis wheel zoom to `TosChartTile`, refreshed Volume/MACD histogram colors on Dark ↔ Warm Paper switches, added rate-limit retry recovery, `4h`/`12h` auto-refresh, `visibilitychange` catch-up, pinned clickable chart error badges, `BRK-B` ticker normalization, and filtered `OPTION_MARK` triggers and non-active accounts out of underlying chart overlays.
+
+### Execution, Safety & UI Polish
+- **Equity Execution Hardening:** Aborted active `EquityExecutionEngine` SMART chase loops on logout, guarded `submitEquityOrder` during `startupReconciling`, enforced Cancel-All/Flatten kill-switch preemption across reconciling submits and SMART-chase replacement hops, added `equityExecutionEngine.reconcileOnStartup()` to `/oauth/callback`, disarmed equity triggers *before* cancelling resting orders during flatten (with failure warnings), returned non-200 error status on failed equity flattens, tightened `parseToolResult()` deterministic-reject matching, and enabled 500ms trigger polling for extended/24-hour equity triggers.
+- **Order Tickets, State & Formatting:** Checked equity flatten failures and `alreadyFlat` covered calls across `useOrderActions` and `TosActiveTraderCell`, cleared stale cross-symbol Level 2 rows and enforced `ARMED_HOLD` tick rounding + Share-mode switching in `EquityTicket`, prevented high-frequency `QUOTE_DELTA` frames from dropping full HTTP snapshot resyncs while preserving `ORDER_STATE_DELTA` monotonicity, preserved 4-decimal sub-$1.00 equity pricing (`formatSubCentsDisplay`/`formatSubCentsPlain`), fixed Stock-mode `Orders: 0/0` telemetry, and moved `role="dialog"` onto the inner `FlattenAllModal` card for Warm Paper theme.
+- **UX/UI Polish:** Fixed narrow-width Gamma/Delta column collisions and added crisp center-strike framing in `StrikeLadder`, replaced clipped 3-letter watchlist badges with clean editorial monograms in `TickerLogo` / `WatchlistPane`, refined `TopBar` hierarchy, scrollbars, focus rings, and Warm Paper contrast tokens.
+- **Desktop, Docs & Release Hygiene:** Awaited `downloadPromise` in Electron's auto-updater to prevent unhandled rejections, disabled `GrantFileProtocolExtraPrivileges` Electron fuse, added tag-to-`package.json` version parity checks to the desktop release workflow, clarified local-OCO/sleep behavior and Linux x64 / local macOS build notes in `README.md`, and cleaned up public CI job naming.
+
+## [0.2.5] — 2026-12-21
+
+### Performance
+- Eliminated idle CSS/SVG GPU animations, 118+ permanent `will-change` layers, and linear Paper-theme attribute selectors (`cockpit.css` and chart/gauge/button components).
+- Virtualized ToS Active Trader option and equity DOM ladders, delegated `TradeLadder` row handlers, and split `StrikeLadder` cells/rows to cut DOM nodes and event listeners by 60–94%.
+- Replaced hot-path `toLocaleString` calls with pure-integer and cached formatters; added scoped `React.memo` comparators and minute-quantized `serverNowMs` across `TopBar`, `ChainPanel`, `QuickTicket`, `EquityTicket`, `HoldingsPanel`, `TradeLadder`, and `TosActiveTraderCell`.
+- Lazy-created chart indicator series (`area`, `EMA`, `SMA`, `VWAP`), paused chart/ticker updates when browser tabs are hidden with `visibilitychange` catch-up, and lazy-loaded `EquityTicket` and `FlattenAllModal`.
+- Added SQLite prepared statements, invalidation-backed caches with `priceTriggersVersion` delta suppression, and identity-preserving quote deltas on both server and client.
+
+### Fixed
+- Stabilized TopBar `FreshnessTicker` width (`min-w-[3ch]`) and scoped button transitions to visual properties (`background-color`, `border-color`, `color`, `scale`) to prevent resize layout jitter.
+- Made E2E TopBar overlap verification atomic and equity-ticket session E2E deterministic across market hours.
+- Added a `Reload Page` action and reverse-proxy session-expired copy to the unauthorized gate.
+
+## [0.2.4] — 2026-12-19
+
+### Removed
+- **Discord membership control plane:** Deleted `packages/control-plane` (Discord OAuth2, Ed25519 entitlement JWTs, R2 release feed), the local `EntitlementManager`, `/api/v1/entitlement/*` routes, `/internal/entitlement-token`, and Exit-Only membership gating. Better Robinhood is now a fully local app with no backend.
+- **External logo proxy:** Removed `/api/v1/logos/:symbol`, `RH_LOGO_API_URL`, and the `logoApiUrl` build-config field. Ticker badges render as local monograms with zero network requests.
+
+### Security
+- Packaged desktop builds strip `RH_*` overrides case-insensitively (Windows) and always strip Node/TLS/proxy/loader injection variables (`NODE_OPTIONS`, `NODE_TLS_REJECT_UNAUTHORIZED`, `NODE_EXTRA_CA_CERTS`, `OPENSSL_CONF`, `HTTP(S)_PROXY`, `LD_PRELOAD`, `DYLD_*`, …) from the local BFF child.
+- Removed the macOS `disable-library-validation` entitlement; added `will-redirect` navigation guard, loopback-validated READY IPC URLs, and a default-deny Electron permission handler (notifications only).
+- `safeStorage` stdin hand-off now fails closed (sealed key lock) instead of downgrading token custody.
+
+### Fixed (trading safety)
+- Multi-leg spreads: close-quantity, expiry, contract/saga lock, kill-switch and collateral checks across every leg; `BTC` no longer counts as covering `STO`.
+- Equities: duplicate-order race in limit walks, OCO double execution on ambiguous submits, kill-switch preemption, `expired`/`voided` state mapping, sub-penny tick math, and READ-ONLY flatten safety.
+- UI: Price Ladder, Spread Builder, Roll, Quick Ticket, Equity Ticket, Holdings and ToS Grid now honor `SAFE` / `ARMED_HOLD` modes, with mandatory holds on `STO`, opening `MKT`, and Flatten; cross-account state is cleared on account switch; Privacy Mode masks quantities, notionals and account numbers in modals, toasts and desktop alerts.
+
+### Tooling
+- Added Biome lint (`npm run lint`) as a required CI step.
+- Added Linux `AppImage` and `.deb` desktop packaging (`linux-x64`), cross-platform runtime staging (`--os`/`--cpu`/`--libc`), Linux-hosted Windows cross-packaging, and self-hosted Apple Silicon dual-arch (`arm64` + `x64`) releases.
+- Linux auto-update slugs (`linux-x64`, `linux-arm64`) and ±20% jitter on update checks.
+
+## [0.2.3] — 2026-12-19
+
+- **Options SMART Chase Pricing & Fill Speed:** Eliminated intermediate tick-rounding stalls in `computeLiveSmartChaseTarget` so resting orders inside live touch always step forward instead of idling for a dwell cycle; calibrated order-book imbalance nudges (2-tick advance on extreme `>0.70` adverse imbalance on wide `>=6`-tick spreads; tighter `55%` Step-1 HFR cap on strongly favorable wide opens for deeper midpoint price improvement); switched post-touch market-fallback dwell to the fast `<=110ms` touch-verify schedule.
+- **Equity (Shares) SMART Chase & Lane 0 Speed Parity:** Routed equity quote refreshes and position refreshes onto `RequestLane.URGENT_TRADING`, added `getEquityOrderById` for targeted single-order lookups, upgraded equity SMART Chase to cross 1-tick ($0.01) spreads directly to touch in 1 RTT, added `RateGovernor` urgent saga protection, parallelized order status + live NBBO checks, added partial-fill momentum grace, adaptive RTT-credited dwell, slippage collar, monotonic non-backwards guard, adaptive cancel-confirmation polling, parallel flatten quote+position refresh, and accurate multi-leg VWAP fill telemetry.
+
+## [0.2.2] — 2026-12-18
+
+- **Execution & Financial Safety Hardening:** Threaded deterministic `refId` from equity triggers into `flattenEquityPosition` for crash-safe OCO recovery, added SQLite `FLATTEN` saga locks and parallel open-sell cancels for equities, deferred equity trigger disarming until flatten succeeds, enforced `ACCOUNT_MISMATCH` on option `cancel`/`walk` routes, wired real Eastern-day `dailyOpenNotionalUsedCents` into snapshots & execution, made equity SMART chase abortable via `Clock`, fetched fresh open broker orders in `cancelAllEquityOrders`, respected `ackWideSpread` on equity walks, and canonicalized `hashEquityIntent`.
+- **Desktop, BFF & Supply-Chain Security:** Upgraded `@fastify/static` (`^11.0.0`) and `electron-updater` (patching high-severity advisories), delivered `safeStorage` master key over a private stdin pipe instead of child env, blocked upstream SVG on `/api/v1/logos/:symbol` with sandbox CSP, added strict CSP to OAuth denial HTML, removed `discord.com` from Electron external allowlist and omitted `fake-robinhood-mcp` from packaged desktop bundles, SHA-pinned all GitHub Actions, added explicit `permissions: contents: read` to CI, included update manifests & `.blockmap` in `SHA256SUMS.txt`, and blocked non-tag release overwrites.
+- **Performance & Fail-Closed Defaults:** Minute-bucket cached `getEasternParts` to eliminate per-500ms `Intl.DateTimeFormat` churn, isolated background reconciliation errors via `Promise.allSettled`, fail-closed `EquityTicket.hasPlaceEquityCap` and `TradeLadder.isAccountTradable`, paused hidden L2 polling, fixed Keychain tie-break precedence & transient HTTP 400 refresh handling, and aligned root/desktop versions.
+
+## [0.2.1] — 2026-12-18
+
+- **Public App (No Discord Gate):** Removed the "Continue with Discord" membership sign-in screen and disabled Discord entitlement gating in packaged desktop releases so anyone can open and connect directly to Robinhood MCP.
+- **Emerald Ignition Boot Animation:** Added an instant animated launch screen in Electron (opens immediately while the local BFF starts) and a matching Web SPA ignition reveal with animated candlesticks, laser momentum curve, rotating HUD rings, and holographic split-feather emblem.
+- **Zero-Shift Pane Switchers & Pane Keyboard Shortcuts:** Locked `[Chain | Ladder]`, `[Options | Shares]`, Holdings tabs, and Theme toggle to pixel-stable geometry with zero layout shift; added single-key pane shortcuts (`V` Chain/Ladder, `E` Options/Shares, `O/W/Q/H` Holdings tabs, `D` Audit Ledger, `T` Theme) with inline keycap hints, TopBar `?` trigger, and a 4-section Keyboard Shortcuts Guide.
+
+## [0.2.0] — 2026-12-18
+
+- **Full Shares (Equities) Trading Support:** Buy/Sell Market, Limit, SMART Midpoint Chase, Stop, and Stop-Limit orders across the Desk `Options | Shares` blade, ToS Grid Stock Active Trader DOM, and Holdings `Equities` tab — including whole & fractional shares / `$` notional sizing, SEC Rule 612 sub-dollar `$0.0001` ticks, Regular + Extended (`07:00–20:00 ET`) + 24-Hour Market sessions, covered-call collateral protection, and local equity price triggers.
+- **Flatten All Confirmation Modal:** `Flatten All` now liquidates **all** open option AND stock positions (closing short options first to release covered-call collateral), gated behind an explicit confirmation warning modal summarizing every position.
+- **Apple Developer Signed & Notarized macOS Builds:** Signed macOS Apple Silicon & Intel `.dmg` installers with Apple Developer ID + stapled notarization tickets and automatic in-app updates, plus stable versionless download links (`Better-Robinhood-mac-Apple-Silicon.dmg`, `Better-Robinhood-mac-Intel.dmg`, `Better-Robinhood-Windows.exe`).
+- Harden live quote freshness, overnight GTH safety, and adaptive background polling (`#1`).
+- Overhaul README with hero banner, live UI screenshots, animated demo, keyboard shortcuts cheat sheet, Mermaid architecture diagram, FAQ, roadmap, and Star History tracking.
+- Add community health files (`SECURITY.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `CODE_OF_CONDUCT.md`), structured GitHub issue/PR templates, and automatic release notes categorization.
+
+## [0.1.5] — 2026-12-18
+
+- **OS `safeStorage` Credential Encryption:** Store Robinhood OAuth tokens encrypted using OS Keychain / Credential Manager via Electron `safeStorage` (with AES-256-GCM fallback).
+- **1-Click Roll Position Modal:** Roll existing option positions to new strikes/expirations directly from the holdings exit bar.
+- **Chart Double-Click Reset:** Double-click price/time scales to snap charts back to auto-fit.
+- **Desktop Fill Alerts:** Native OS notifications for order fills and rejections.
+- **Execution Audit Trail CSV Export:** Export full order & execution audit records directly to CSV.
+
+## [0.1.4] — 2026-12-18
+
+- **Guided 4-Step Setup Wizard:** Live-checked Setup Guide modal with Agentic account switcher, LIVE 2-step enablement, and Day-1 troubleshooting.
+- **Privacy Mode (`Shift+P`):** Mask Net Liq, Option BP, account IDs, dollar P&L, and position sizes across the entire workstation.
+- **Copy Redacted Diagnostics:** One-click zero-PII diagnostics export in TopBar Tools menu.
+- **UX & Error Polish:** Fix narrow Active Trader header clipping, add Retry / Switch-to-5m empty chart actions, expandable Desk Feed rejection rows, and control-plane `/downloads` quickstart.
+
+## [0.1.3] — 2026-12-18
+
+- **Better Robinhood Rebrand:** Shipped official emerald split-feather logo, macOS `.icns`, Windows `.ico`, tray icons, and updated window/app titles.
+- **15m Equity Candles Sync:** Improved intraday candle alignment across Desk and ToS Grid charts.
+
+## [0.1.2] — 2026-12-18
+
+- **Trailing-Stop TP/SL & OCO Brackets:** Expanded local server-side trigger engine with trailing-stop exits and atomic SQLite single-fire locks.
+- **Execution & Flatten Hardening:** Hardened SMART midpoint chase, partial fill reconciliation, and Flatten All safety paths.
+- **Multi-Chart & Active Trader Sync:** Tightened Desk and ToS Flexible Grid quote deltas and ladder rendering.
+
+## [0.1.1] — 2026-12-18
+
+- **Public GitHub Releases Auto-Updater:** Added multi-arch `latest-mac.yml` (Apple Silicon & Intel) and `latest.yml` (Windows x64) auto-update feeds directly from GitHub Releases.
+- Silenced `/healthz` log spam in the local BFF.
+
+## [0.1.0] — 2026-12-18
+
+- **Initial Public Release:** Open-core local-first desktop options workstation for official Robinhood MCP (`macOS arm64/x64` `.dmg` and `Windows x64` `.exe` installers with `SHA256SUMS.txt`).
+- Bundled staged desktop runtime dependencies in `extraResources` with automated packaged-app smoke tests.
