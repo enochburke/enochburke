@@ -60,5 +60,5 @@ github.com:theogravity/deepseek-flash-v4.1-dual-rtx-6000 | 2026-12-22 | Show HN 
 github.com:nivox/chrominal | 2026-12-22 | Show HN | unknown | unknown | PENDING
 github.com:janbjorge/tx | 2026-12-22 | Show HN | unknown | unknown | PENDING
 github.com:a-alexander-k/lattice-dram | 2026-12-22 | Show HN | 4e73e133a4d8703573f8577568b072f432d25736 | unknown | SKIPPED-unlicensed
-github.com:skyhook-io/redact | 2026-12-22 | Show HN | unknown | unknown | PENDING
+github.com:skyhook-io/redact | 2026-12-22 | Show HN | b1373320c29c21301b131855827e5693e7364f64 | Apache-2.0 | SKIPPED-failed-push-protection
 github.com:nhestrompia/tiny-grounder | 2026-12-22 | Show HN | unknown | unknown | PENDING
