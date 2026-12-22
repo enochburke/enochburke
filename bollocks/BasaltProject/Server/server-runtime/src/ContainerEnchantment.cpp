@@ -1,0 +1,218 @@
+#include <basalt/server/registry/BlockStateDefinitions.hpp>
+#include <basalt/server/runtime/BlockInteractionHandler.hpp>
+#include <basalt/server/runtime/ClientSession.hpp>
+#include <basalt/server/runtime/ContainerMenuController.hpp>
+#include <basalt/server/runtime/item/ItemComponents.hpp>
+#include <basalt/server/runtime/player/PlayerSession.hpp>
+#include <basalt/server/runtime/world/AdvancementTriggers.hpp>
+#include <basalt/server/runtime/world/Enchanting.hpp>
+#include <basalt/server/runtime/world/ItemEnchantability.hpp>
+#include <basalt/server/runtime/world/LoadedWorld.hpp>
+#include <basalt/server/runtime/world/RealBlockTags.hpp>
+#include <basalt/server/runtime/world/TriggerFacts.hpp>
+
+#include <algorithm>
+#include <cstdint>
+#include <string>
+#include <utility>
+
+namespace basalt::server::runtime {
+namespace {
+
+namespace itemComponents = runtime::item::itemComponents;
+
+using player::Menu;
+using player::PlayerSession;
+using wire::common::Identifier;
+using wire::nbt::NbtCompound;
+using wire::nbt::NbtTag;
+using wire::protocol::play::BlockPos;
+using wire::protocol::play::ContainerSetDataPacket;
+using wire::protocol::play::OpenScreenPacket;
+using wire::protocol::play::SoundSource;
+using wire::text::Component;
+
+/// parity: the three rows, which is what the screen draws and nothing more.
+constexpr std::size_t kRows = 3;
+
+[[nodiscard]] bool alreadyEnchanted(const storage::StoredItemStack& stack) {
+    return stack.components.find(itemComponents::kEnchantments) != nullptr ||
+           stack.components.find(itemComponents::kStoredEnchantments) != nullptr;
+}
+
+} // namespace
+
+void ContainerMenuController::openEnchantmentMenu(PlayerSession& session, const BlockPos& pos) {
+    if (!mayOpen("enchanting", pos)) {
+        return;
+    }
+    returnCraftingGrid(session);
+    openMenu = Menu::enchantment(allocateContainerId());
+    openBlock = pos;
+    openBlockSecond.reset();
+    openEnderChest_ = false;
+    openEntity_.reset();
+    openStonecutter_ = false;
+    openSmithing_ = false;
+    openAnvil_ = false;
+    openGrindstone_ = false;
+    openEnchantment_ = true;
+    std::ranges::fill(enchantmentSlots_, std::nullopt);
+    enchantmentCosts_ = {0, 0, 0};
+    enchantmentClues_ = {-1, -1, -1};
+    enchantmentLevels_ = {-1, -1, -1};
+    if (session.enchantmentSeed == 0 && options_.nextSeed) {
+        session.enchantmentSeed = static_cast<std::int32_t>(options_.nextSeed());
+    }
+    openBlockSize = static_cast<std::int32_t>(enchantmentSlots_.size());
+    openBlockData_ = {-1, -1, -1, -1};
+    owner_->sendCompressed(OpenScreenPacket::kId, [&](wire::io::ByteBuffer& buffer) {
+        OpenScreenPacket{.containerId = openMenu.containerId(),
+                         .menuType = wire::protocol::play::menuType::kEnchantment,
+                         .title = Component::translatable("container.enchant")}
+            .write(buffer);
+    });
+    sendInventory();
+    sendEnchantmentNumbers();
+}
+
+void ContainerMenuController::rollEnchantmentOffers() {
+    PlayerSession* session = owner_->playerSession();
+    const std::optional<storage::StoredItemStack>& input = enchantmentSlots_[Menu::kEnchantmentInput];
+    enchantmentCosts_ = {0, 0, 0};
+    enchantmentClues_ = {-1, -1, -1};
+    enchantmentLevels_ = {-1, -1, -1};
+    enchantmentRows_ = {};
+    world::LoadedWorld* world = owner_->currentWorld();
+    if (session == nullptr || world == nullptr || !openBlock.has_value() || !input.has_value() ||
+        !world::itemEnchantability::valueOf(input->id).has_value() || alreadyEnchanted(*input)) {
+        sendEnchantmentNumbers();
+        return;
+    }
+    // parity: `EnchantingTableBlock.isValidBookShelf`.
+    const world::realBlockTags::TagMembers* tags = owner_->options().blockTags;
+    const std::int32_t shelves = world::enchanting::bookshelvesAround(
+        [world](const std::int32_t x, const std::int32_t y, const std::int32_t z) -> std::optional<Identifier> {
+            const std::optional<std::int32_t> state = world->state().blockState(x, y, z);
+            const Identifier* block =
+                state.has_value() ? server::registry::blockStateDefinitions::blockOf(*state) : nullptr;
+            return block == nullptr ? std::nullopt : std::optional{*block};
+        },
+        [tags](const std::string_view tag, const Identifier& block) {
+            return tags != nullptr && world::realBlockTags::contains(*tags, tag, block);
+        },
+        openBlock->x, openBlock->y, openBlock->z);
+    shelvesAround_ = shelves;
+
+    const world::EnchantmentBooks books{.enchantments = owner_->options().enchantments,
+                                        .itemTags = owner_->options().itemTags,
+                                        .enchantmentTags = owner_->options().enchantmentTags};
+    std::array<world::enchanting::Row, 3> rows =
+        world::enchanting::roll(books, *input, session->enchantmentSeed, shelves);
+    if (hooks_.enchantPrepared && !hooks_.enchantPrepared(*input, shelves, rows)) {
+        rows = {};
+    }
+    enchantmentRows_ = rows;
+    for (std::size_t row = 0; row < kRows; ++row) {
+        enchantmentCosts_[row] = rows[row].cost;
+        if (!rows[row].clue.has_value()) {
+            continue;
+        }
+        const std::optional<std::int32_t> id = books.enchantments == nullptr
+                                                   ? std::nullopt
+                                                   : books.enchantments->protocolIdOf(rows[row].clue->enchantment);
+        enchantmentClues_[row] = id.value_or(-1);
+        enchantmentLevels_[row] = rows[row].clue->level;
+    }
+    sendEnchantmentNumbers();
+}
+
+void ContainerMenuController::takeEnchantmentOffer(PlayerSession& session, const std::int32_t row) {
+    if (row < 0 || static_cast<std::size_t>(row) >= kRows || !openEnchantment_) {
+        return;
+    }
+    const std::int32_t price = row + 1;
+    const bool free = session.gamemode == wire::protocol::play::Gamemode::Creative;
+    std::optional<storage::StoredItemStack>& input = enchantmentSlots_[Menu::kEnchantmentInput];
+    std::optional<storage::StoredItemStack>& lapis = enchantmentSlots_[Menu::kEnchantmentLapis];
+    // parity: `clickMenuButton`.
+    if (!free && (!lapis.has_value() || lapis->count < price)) {
+        return;
+    }
+    if (enchantmentCosts_[static_cast<std::size_t>(row)] <= 0 || !input.has_value()) {
+        return;
+    }
+    if (!free && (session.experience.level() < price ||
+                  session.experience.level() < enchantmentCosts_[static_cast<std::size_t>(row)])) {
+        return;
+    }
+    // parity: the rows were worked out from the seed when they were shown, which is what goes on the item.
+    std::vector<world::enchanting::Offer> offers = enchantmentRows_[static_cast<std::size_t>(row)].offers;
+    if (offers.empty()) {
+        return;
+    }
+    std::int32_t levelsSpent = price;
+    if (hooks_.enchantAllowed && !hooks_.enchantAllowed(*input, row, levelsSpent, offers)) {
+        sendInventory();
+        return;
+    }
+    input = world::enchanting::applied(*input, offers);
+
+    if (!free) {
+        session.experience.giveLevels(-levelsSpent);
+        if (session.connection().syncExperience) {
+            session.connection().syncExperience();
+        }
+        if (lapis.has_value()) {
+            lapis->count -= price;
+            if (lapis->count <= 0) {
+                lapis.reset();
+            }
+        }
+    }
+    session.stats.increment(storage::stats::enchantItem());
+    // parity: `EnchantmentMenu.clickMenuButton` ends in `ENCHANTED_ITEM.trigger`.
+    if (world::AdvancementTriggers* triggers = owner_->options().advancementTriggers; triggers != nullptr) {
+        world::TriggerEvent enchanted{.numbers = {{"levels", price}}};
+        if (const std::optional<world::TriggerItem> item = world::triggerFacts::itemOf(input); item.has_value()) {
+            enchanted.items.emplace("item", *item);
+        }
+        triggers->fire("enchanted_item", session.name(), session.uuid().toString(), enchanted);
+    }
+    // parity: the seed moves on, which is what gives the next item different offers.
+    if (options_.nextSeed) {
+        session.enchantmentSeed = static_cast<std::int32_t>(options_.nextSeed());
+    }
+    rollEnchantmentOffers();
+    sendInventory();
+    world::LoadedWorld* world = owner_->currentWorld();
+    if (world != nullptr && openBlock.has_value()) {
+        owner_->blockInteraction().broadcastEffects(
+            *openBlock, world->state().blockState(openBlock->x, openBlock->y, openBlock->z).value_or(0),
+            {world::blockEffect::Sound{
+                .name = "block.enchantment_table.use", .source = SoundSource::Blocks, .volume = 1.0F, .pitch = 1.0F}});
+    }
+}
+
+void ContainerMenuController::sendEnchantmentNumbers() {
+    if (!openEnchantment_) {
+        return;
+    }
+    const PlayerSession* session = owner_->playerSession();
+    const auto send = [this](const std::int16_t id, const std::int32_t value) {
+        owner_->sendPlayPacket(ContainerSetDataPacket::kId, [this, id, value](wire::io::ByteBuffer& buffer) {
+            ContainerSetDataPacket{
+                .containerId = openMenu.containerId(), .id = id, .value = static_cast<std::int16_t>(value)}
+                .write(buffer);
+        });
+    };
+    for (std::size_t row = 0; row < kRows; ++row) {
+        const auto at = static_cast<std::int16_t>(row);
+        send(ContainerSetDataPacket::kEnchantmentCost + at, enchantmentCosts_[row]);
+        send(ContainerSetDataPacket::kEnchantmentClue + at, enchantmentClues_[row]);
+        send(ContainerSetDataPacket::kEnchantmentLevelClue + at, enchantmentLevels_[row]);
+    }
+    send(ContainerSetDataPacket::kEnchantmentSeed, session == nullptr ? 0 : session->enchantmentSeed);
+}
+
+} // namespace basalt::server::runtime
