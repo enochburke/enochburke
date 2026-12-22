@@ -1,0 +1,32 @@
+      ******************************************************************
+      * ELASTICUNT MEMBER AY09FLG FORGE AY-5 SALT 34E07085
+      * FAMILY 09 PALLET PILGRIM - FLAG AND ATTESTATION
+      * DATA ONLY; NO CONTROL FLOW IS KEPT HERE.
+      ******************************************************************
+       01  AY09FLG-AREA.
+           05  AY09FLG-TEXT PIC X(256).
+           05  AY09FLG-MIRROR REDEFINES AY09FLG-TEXT PIC X(256).
+           05  FILLER PIC X(24). *> AY09FLG
+       01  AY09FLG-GROUP.
+           05  AY09FLG-SLED-01 PIC X(20).
+           10  FILLER PIC X(8). *> AY09FLG-01
+           05  AY09FLG-BARROW-02 PIC X(20).
+           10  FILLER PIC X(6). *> AY09FLG-02
+           05  AY09FLG-BOARD-03 PIC X(16).
+           10  FILLER PIC X(6). *> AY09FLG-03
+           05  AY09FLG-RACK-04 PIC X(8).
+           10  FILLER PIC X(4). *> AY09FLG-04
+       01  AY09FLG-TABLE.
+           05  AY09FLG-ROW OCCURS 3 TIMES.
+           10  AY09FLG-KEY PIC X(10).
+           10  AY09FLG-VALUE PIC X(32).
+           10  FILLER PIC X(5). *> AY09FLG
+           05  AY09FLG-FLAG PIC X.
+           88  AY09FLG-WAS-SEEN VALUE 'Y'.
+           88  AY09FLG-WAS-HELD VALUE 'H'.
+      * AY09FLG THE SHELF HOLDS ONE LOAD
+      * AY09FLG A WITNESS MARKS THE COPY
+      * AY09FLG THE PALLET IS SEEN IN PASSAGE
+      * AY09FLG THE PALLET IS SEEN IN PASSAGE
+      * AY09FLG THE SHELF HOLDS ONE LOAD
+      * AY09FLG THE SHELF HOLDS ONE LOAD
