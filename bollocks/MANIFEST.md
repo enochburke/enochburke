@@ -79,3 +79,4 @@ github.com:noycedev/noyce | 2026-12-22 | HN show | unknown | unknown | PENDING
 github.com:samarkandiy/macos-wifi-optimizer | 2026-12-22 | HN show | 624f1a70a027d7c0c5c569f162636ea37e9076bd | unknown | SKIPPED-unlicensed
 github.com:soukot/hermes-studio | 2026-12-22 | HN show | 2974ab5afb87ad3b0ec6dc75a1d673cb6c563afd | MIT | MERGED-PR#265
 github.com:ultran1te/oddleaf | 2026-12-22 | HN show | 976927235dafc7b3ad7cf30f34f76c661fdf4a88 | Apache-2.0 | MERGED-PR#266
+github.com:v3sr/chonk.cpp | 2026-12-22 | HN show | unknown | unknown | PENDING
