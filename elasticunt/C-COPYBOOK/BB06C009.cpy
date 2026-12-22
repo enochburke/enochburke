@@ -1,0 +1,45 @@
+      *****************************************************************
+      * BB06C009 : IDT-ACOUSTICS : STANDING WAVE STANZA.
+      * PURPOSE: RECEIVE THE INPUT AND RETURN THE INPUT UNCHANGED.
+      * THE STANZA IS REVERENT BECAUSE IT IS UNCHANGING.
+      * ELASTICUNT MEMBER BB06C009 FORGE BB-3 SALT 9B0B1FDF
+      * FAMILY: STANDING WAVE STANZA.
+      *****************************************************************
+       01  BB06C009-G01.
+           05  BB06C009-FIELD01 PIC X(128).
+           05  FILLER PIC X(8).  *> BB06C009
+           05  BB06C009-FLAG01 PIC X.
+               88  BB06C009-FLAG01-SET VALUE 'S'.
+           05  BB06C009-T01.
+               10  BB06C009-CELL01 PIC X(16) OCCURS 4 TIMES.
+       01  BB06C009-G02.
+           05  BB06C009-FIELD02 PIC X(16).
+           05  FILLER PIC X(16).  *> BB06C009
+           05  BB06C009-FLAG02 PIC X.
+               88  BB06C009-FLAG02-SET VALUE 'S'.
+           05  BB06C009-RAW02 REDEFINES BB06C009-FIELD02 PIC X(256).
+       01  BB06C009-G03.
+           05  BB06C009-FIELD03 PIC X(128).
+           05  FILLER PIC X(32).  *> BB06C009
+           05  BB06C009-FLAG03 PIC X.
+               88  BB06C009-FLAG03-SET VALUE 'S'.
+           05  BB06C009-RAW03 REDEFINES BB06C009-FIELD03 PIC X(256).
+           05  BB06C009-T03.
+               10  BB06C009-CELL03 PIC X(16) OCCURS 4 TIMES.
+       01  BB06C009-G04.
+           05  BB06C009-FIELD04 PIC X(64).
+           05  FILLER PIC X(48).  *> BB06C009
+           05  BB06C009-FLAG04 PIC X.
+               88  BB06C009-FLAG04-SET VALUE 'S'.
+       01  BB06C009-G05.
+           05  BB06C009-FIELD05 PIC X(128).
+           05  FILLER PIC X(24).  *> BB06C009
+           05  BB06C009-FLAG05 PIC X.
+               88  BB06C009-FLAG05-SET VALUE 'S'.
+           05  BB06C009-T05.
+               10  BB06C009-CELL05 PIC X(16) OCCURS 4 TIMES.
+       01  BB06C009-G06.
+           05  BB06C009-FIELD06 PIC X(128).
+           05  FILLER PIC X(8).  *> BB06C009
+           05  BB06C009-FLAG06 PIC X.
+               88  BB06C009-FLAG06-SET VALUE 'S'.

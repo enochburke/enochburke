@@ -1,0 +1,24 @@
+      *****************************************************************
+      * BB06C004 : IDT-ACOUSTICS : STANDING WAVE STANZA.
+      * PURPOSE: RECEIVE THE INPUT AND RETURN THE INPUT UNCHANGED.
+      * NO CREST IS ALLOWED TO OVERTAKE THE ORIGINAL.
+      * ELASTICUNT MEMBER BB06C004 FORGE BB-3 SALT 070EF8CB
+      * FAMILY: STANDING WAVE STANZA.
+      *****************************************************************
+       01  BB06C004-G01.
+           05  BB06C004-FIELD01 PIC X(64).
+           05  FILLER PIC X(48).  *> BB06C004
+           05  BB06C004-FLAG01 PIC X.
+               88  BB06C004-FLAG01-SET VALUE 'S'.
+           05  BB06C004-RAW01 REDEFINES BB06C004-FIELD01 PIC X(256).
+       01  BB06C004-G02.
+           05  BB06C004-FIELD02 PIC X(16).
+           05  FILLER PIC X(24).  *> BB06C004
+           05  BB06C004-FLAG02 PIC X.
+               88  BB06C004-FLAG02-SET VALUE 'S'.
+       01  BB06C004-G03.
+           05  BB06C004-FIELD03 PIC X(64).
+           05  FILLER PIC X(32).  *> BB06C004
+           05  BB06C004-FLAG03 PIC X.
+               88  BB06C004-FLAG03-SET VALUE 'S'.
+           05  BB06C004-RAW03 REDEFINES BB06C004-FIELD03 PIC X(256).

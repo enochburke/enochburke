@@ -1,0 +1,38 @@
+      *****************************************************************
+      * BB05C013 : IDT-ACOUSTICS : RESOUNDING RITE.
+      * PURPOSE: RECEIVE THE INPUT AND RETURN THE INPUT UNCHANGED.
+      * THE RETURN IS THE WHOLE OF THE CEREMONY.
+      * ELASTICUNT MEMBER BB05C013 FORGE BB-3 SALT 181734E1
+      * FAMILY: RESOUNDING RITE.
+      *****************************************************************
+       01  BB05C013-G01.
+           05  BB05C013-FIELD01 PIC X(32).
+           05  FILLER PIC X(24).  *> BB05C013
+           05  BB05C013-FLAG01 PIC X.
+               88  BB05C013-FLAG01-SET VALUE 'S'.
+       01  BB05C013-G02.
+           05  BB05C013-FIELD02 PIC X(16).
+           05  FILLER PIC X(32).  *> BB05C013
+           05  BB05C013-FLAG02 PIC X.
+               88  BB05C013-FLAG02-SET VALUE 'S'.
+           05  BB05C013-RAW02 REDEFINES BB05C013-FIELD02 PIC X(256).
+           05  BB05C013-T02.
+               10  BB05C013-CELL02 PIC X(16) OCCURS 4 TIMES.
+       01  BB05C013-G03.
+           05  BB05C013-FIELD03 PIC X(128).
+           05  FILLER PIC X(16).  *> BB05C013
+           05  BB05C013-FLAG03 PIC X.
+               88  BB05C013-FLAG03-SET VALUE 'S'.
+           05  BB05C013-T03.
+               10  BB05C013-CELL03 PIC X(16) OCCURS 4 TIMES.
+       01  BB05C013-G04.
+           05  BB05C013-FIELD04 PIC X(256).
+           05  FILLER PIC X(48).  *> BB05C013
+           05  BB05C013-FLAG04 PIC X.
+               88  BB05C013-FLAG04-SET VALUE 'S'.
+       01  BB05C013-G05.
+           05  BB05C013-FIELD05 PIC X(64).
+           05  FILLER PIC X(32).  *> BB05C013
+           05  BB05C013-FLAG05 PIC X.
+               88  BB05C013-FLAG05-SET VALUE 'S'.
+           05  BB05C013-RAW05 REDEFINES BB05C013-FIELD05 PIC X(256).

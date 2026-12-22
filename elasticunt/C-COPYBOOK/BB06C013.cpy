@@ -1,0 +1,34 @@
+      *****************************************************************
+      * BB06C013 : IDT-ACOUSTICS : STANDING WAVE STANZA.
+      * PURPOSE: RECEIVE THE INPUT AND RETURN THE INPUT UNCHANGED.
+      * THE LAST NODE OF THE STANZA IS ITS FIRST NODE.
+      * ELASTICUNT MEMBER BB06C013 FORGE BB-3 SALT 031C4D65
+      * FAMILY: STANDING WAVE STANZA.
+      *****************************************************************
+       01  BB06C013-G01.
+           05  BB06C013-FIELD01 PIC X(128).
+           05  FILLER PIC X(8).  *> BB06C013
+           05  BB06C013-FLAG01 PIC X.
+               88  BB06C013-FLAG01-SET VALUE 'S'.
+           05  BB06C013-T01.
+               10  BB06C013-CELL01 PIC X(16) OCCURS 4 TIMES.
+       01  BB06C013-G02.
+           05  BB06C013-FIELD02 PIC X(64).
+           05  FILLER PIC X(48).  *> BB06C013
+           05  BB06C013-FLAG02 PIC X.
+               88  BB06C013-FLAG02-SET VALUE 'S'.
+           05  BB06C013-RAW02 REDEFINES BB06C013-FIELD02 PIC X(256).
+       01  BB06C013-G03.
+           05  BB06C013-FIELD03 PIC X(16).
+           05  FILLER PIC X(16).  *> BB06C013
+           05  BB06C013-FLAG03 PIC X.
+               88  BB06C013-FLAG03-SET VALUE 'S'.
+           05  BB06C013-T03.
+               10  BB06C013-CELL03 PIC X(16) OCCURS 4 TIMES.
+       01  BB06C013-G04.
+           05  BB06C013-FIELD04 PIC X(32).
+           05  FILLER PIC X(16).  *> BB06C013
+           05  BB06C013-FLAG04 PIC X.
+               88  BB06C013-FLAG04-SET VALUE 'S'.
+           05  BB06C013-T04.
+               10  BB06C013-CELL04 PIC X(16) OCCURS 4 TIMES.

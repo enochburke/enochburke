@@ -1,0 +1,45 @@
+      *****************************************************************
+      * BB05C010 : IDT-ACOUSTICS : RESOUNDING RITE.
+      * PURPOSE: RECEIVE THE INPUT AND RETURN THE INPUT UNCHANGED.
+      * THE CHAMBER MEASURES THE INPUT AND DECLARES IT SUFFICIENT.
+      * ELASTICUNT MEMBER BB05C010 FORGE BB-3 SALT 99AAB6E1
+      * FAMILY: RESOUNDING RITE.
+      *****************************************************************
+       01  BB05C010-G01.
+           05  BB05C010-FIELD01 PIC X(64).
+           05  FILLER PIC X(8).  *> BB05C010
+           05  BB05C010-FLAG01 PIC X.
+               88  BB05C010-FLAG01-SET VALUE 'S'.
+       01  BB05C010-G02.
+           05  BB05C010-FIELD02 PIC X(256).
+           05  FILLER PIC X(24).  *> BB05C010
+           05  BB05C010-FLAG02 PIC X.
+               88  BB05C010-FLAG02-SET VALUE 'S'.
+           05  BB05C010-T02.
+               10  BB05C010-CELL02 PIC X(16) OCCURS 4 TIMES.
+       01  BB05C010-G03.
+           05  BB05C010-FIELD03 PIC X(16).
+           05  FILLER PIC X(8).  *> BB05C010
+           05  BB05C010-FLAG03 PIC X.
+               88  BB05C010-FLAG03-SET VALUE 'S'.
+           05  BB05C010-T03.
+               10  BB05C010-CELL03 PIC X(16) OCCURS 4 TIMES.
+       01  BB05C010-G04.
+           05  BB05C010-FIELD04 PIC X(64).
+           05  FILLER PIC X(24).  *> BB05C010
+           05  BB05C010-FLAG04 PIC X.
+               88  BB05C010-FLAG04-SET VALUE 'S'.
+       01  BB05C010-G05.
+           05  BB05C010-FIELD05 PIC X(64).
+           05  FILLER PIC X(24).  *> BB05C010
+           05  BB05C010-FLAG05 PIC X.
+               88  BB05C010-FLAG05-SET VALUE 'S'.
+           05  BB05C010-T05.
+               10  BB05C010-CELL05 PIC X(16) OCCURS 4 TIMES.
+       01  BB05C010-G06.
+           05  BB05C010-FIELD06 PIC X(16).
+           05  FILLER PIC X(16).  *> BB05C010
+           05  BB05C010-FLAG06 PIC X.
+               88  BB05C010-FLAG06-SET VALUE 'S'.
+           05  BB05C010-T06.
+               10  BB05C010-CELL06 PIC X(16) OCCURS 4 TIMES.
