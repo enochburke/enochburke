@@ -1,0 +1,66 @@
+{
+  "version": "v1.0.0",
+  "entity": {
+    "type": "individual",
+    "role": "owner",
+    "name": "Tejas Prasad",
+    "email": "tejasprasad2008@gmail.com",
+    "description": "Cybersecurity student and open-source developer building defensive security and AI tooling.",
+    "webpageUrl": {
+      "url": "https://www.linkedin.com/in/tejas-prasad-a8b891334/"
+    }
+  },
+  "projects": [
+    {
+      "guid": "tracetree",
+      "name": "TraceTree",
+      "description": "Docker + eBPF/strace runtime sandbox that traces what untrusted MCP servers and npm packages actually touch (processes, files, outbound connections) and outputs a JSON/SARIF behavior receipt.",
+      "webpageUrl": {
+        "url": "https://github.com/tejasprasad2008-afk/TraceTree"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/tejasprasad2008-afk/TraceTree"
+      },
+      "licenses": [
+        "spdx:BUSL-1.1",
+        "spdx:Apache-2.0",
+        "spdx:GPL-2.0"
+      ],
+      "tags": [
+        "security",
+        "ebpf",
+        "mcp",
+        "supply-chain-security",
+        "sandbox",
+        "developer-tools",
+        "python",
+        "linux"
+      ]
+    }
+  ],
+  "funding": {
+    "channels": [
+      {
+        "guid": "github-sponsors",
+        "type": "other",
+        "address": "https://github.com/sponsors/tejasprasad2008-afk",
+        "description": "Direct maintainer funding for Linux x86_64 eBPF test VMs, CI runners, and ongoing TraceTree development."
+      }
+    ],
+    "plans": [
+      {
+        "guid": "infra-testing",
+        "status": "active",
+        "name": "Linux x86_64 & eBPF Test Infrastructure",
+        "description": "Covers monthly cloud Linux x86_64 VMs (kernel >= 5.15 with BTF and BPF LSM) and Docker CI runners needed to stress-test TraceTree's eBPF engine and stabilize MCP/npm scanning.",
+        "amount": 20,
+        "currency": "USD",
+        "frequency": "monthly",
+        "channels": [
+          "github-sponsors"
+        ]
+      }
+    ],
+    "history": []
+  }
+}
