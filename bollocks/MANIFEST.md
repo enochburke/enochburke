@@ -72,4 +72,4 @@ github.com:namip-computer-museum/gamma60 | 2026-12-22 | HN front page | unknown 
 github.com:clickhouse/chmig | 2026-12-22 | HN show | unknown | unknown | PENDING
 github.com:gianklug/esp-dect | 2026-12-22 | HN show | unknown | unknown | PENDING
 github.com:hitxueliang/cancel-without-pain | 2026-12-22 | HN show | unknown | unknown | PENDING
-github.com:jordanful/supergif | 2026-12-22 | HN show | unknown | unknown | PENDING
+github.com:jordanful/supergif | 2026-12-22 | HN show | ae79bf4370a57833f00d8a78ea4a6f57f09cefe0 | unknown | SKIPPED-unlicensed
