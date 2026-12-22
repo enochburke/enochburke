@@ -1,0 +1,9 @@
+# Build output
+target/
+
+# Local reference material
+/demo-images/
+
+# Editors and systems
+.idea/
+.DS_Store
