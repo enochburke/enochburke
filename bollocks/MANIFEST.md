@@ -70,6 +70,6 @@ github.com:matank001/firstlaw | 2026-12-22 | Show HN | cd0586f035341f63dba1e379a
 github.com:apple/container | 2026-12-22 | HN front page | 85c7008695b47ae1e984022eecff8ce4cbb522ba | Apache-2.0 | MERGED-PR#258
 github.com:namip-computer-museum/gamma60 | 2026-12-22 | HN front page | 88aa735bc258f729ee31672129e204af63b28f3b | GPL-3.0 | SKIPPED-too-big
 github.com:clickhouse/chmig | 2026-12-22 | HN show | c967746faeb395ef688d47a8cceb36fe8881af97 | Apache-2.0 | MERGED-PR#260
-github.com:gianklug/esp-dect | 2026-12-22 | HN show | unknown | unknown | PENDING
+github.com:gianklug/esp-dect | 2026-12-22 | HN show | f2927a9b1020c55129f9c183e01525a5aeb1d730 | AGPL-3.0-or-later | MERGED-PR#261
 github.com:hitxueliang/cancel-without-pain | 2026-12-22 | HN show | dd2bfac1a19bf67ae261b8c64eb5a1dcee3008a2 | MIT | MERGED-PR#262
 github.com:jordanful/supergif | 2026-12-22 | HN show | ae79bf4370a57833f00d8a78ea4a6f57f09cefe0 | unknown | SKIPPED-unlicensed
