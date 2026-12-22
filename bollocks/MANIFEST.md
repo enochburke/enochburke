@@ -86,7 +86,7 @@ github.com:donoage/better-robinhood | 2026-12-22 | safereddit r/sideproject | df
 github.com:matt-washere/homestand | 2026-12-22 | safereddit r/sideproject | 73f048f7c84509417bb0899a7ce6842b7a2329c9 | MIT | MERGED-PR#269
 github.com:mmccaff/placestopostyourstartup | 2026-12-22 | safereddit r/sideproject | 1941a95f344d90ea5ffe2e0b4c25ffa92dfd3d73 | CC0-1.0 | MERGED-PR#268
 github.com:vjeux/slean | 2026-12-22 | HN front page | unknown | unknown | PENDING
-github.com:bakedsoups/steamtagseverywhere | 2026-12-22 | safereddit r/sideprojects | unknown | unknown | PENDING
+github.com:bakedsoups/steamtagseverywhere | 2026-12-22 | safereddit r/sideprojects | 40ca7fae97d2bf0f65a4483cf132bf2c467b884a | unknown | SKIPPED-unlicensed
 github.com:mohitagarwal17/caninesense | 2026-12-22 | safereddit r/sideprojects | unknown | unknown | PENDING
 github.com:tcb13/tbcombine | 2026-12-22 | safereddit r/opensource | unknown | unknown | PENDING
 github.com:un1u6ky/nexus | 2026-12-22 | safereddit r/opensource | unknown | unknown | PENDING
