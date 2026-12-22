@@ -1,0 +1,18 @@
+SoloSubs is installed ({{ .Values.database.mode }} mode).
+{{- if eq (include "solosubs.postgres" .) "true" }}
+  Web pods: {{ if .Values.web.autoscaling.enabled }}{{ .Values.web.autoscaling.minReplicas }}–{{ .Values.web.autoscaling.maxReplicas }} (HPA){{ else }}{{ .Values.web.replicas }}{{ end }}
+  Worker pods: {{ .Values.worker.replicas }}
+  YouTube budget: {{ .Values.refresh.requestsPerMinute }} requests/min shared by all pods
+{{- else }}
+  One pod with the SQLite database on PVC {{ include "solosubs.pvcName" . }}.
+  To scale out later, switch to database.mode=postgres and copy your data with
+  scripts/sqlite-to-postgres.mjs (see docs/DEPLOYMENT.md).
+{{- end }}
+
+Open: {{ .Values.origin }}
+{{- if not .Values.ingress.enabled }}
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "solosubs.fullname" . }} 3000:{{ .Values.service.port }}
+  (set origin=http://localhost:3000 for port-forward use)
+{{- end }}
+
+SoloSubs has no login yet: keep it behind your LAN/VPN or a forward-auth proxy.

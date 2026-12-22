@@ -1,0 +1,21 @@
+services:
+  solosubs:
+    image: solosubs:latest
+    build: .
+    container_name: solosubs
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/data
+    environment:
+      # The URL you open SoloSubs at (needed for form posts behind a proxy).
+      ORIGIN: http://localhost:3000
+      REFRESH_INTERVAL: 15m
+      SECONDARY_REFRESH_INTERVAL: 60m
+      TZ: UTC
+      # Serve thumbnails from SoloSubs (cached in ./data/thumbs): browsers never contact YouTube for images.
+      # THUMBNAIL_CACHE: "on"
+    # To find Google Cast devices with "Search the network", run on the host network instead
+    # (then the ports: mapping above is not used). Adding a device by IP works without it.
+    # network_mode: host
+    restart: unless-stopped

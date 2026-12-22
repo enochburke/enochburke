@@ -1,0 +1,15 @@
+{{- if and (eq (include "solosubs.postgres" .) "true") .Values.web.pdb.enabled }}
+# Keep a web pod up while nodes are drained. (Not in SQLite mode: one pod can't be kept up.)
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "solosubs.fullname" . }}-web
+  labels:
+    {{- include "solosubs.labels" . | nindent 4 }}
+spec:
+  minAvailable: {{ .Values.web.pdb.minAvailable }}
+  selector:
+    matchLabels:
+      {{- include "solosubs.selector" . | nindent 6 }}
+      app.kubernetes.io/component: web
+{{- end }}
