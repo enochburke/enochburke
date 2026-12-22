@@ -63,13 +63,13 @@ github.com:a-alexander-k/lattice-dram | 2026-12-22 | Show HN | 4e73e133a4d870357
 github.com:skyhook-io/redact | 2026-12-22 | Show HN | b1373320c29c21301b131855827e5693e7364f64 | Apache-2.0 | SKIPPED-failed-push-protection
 github.com:nhestrompia/tiny-grounder | 2026-12-22 | Show HN | 9fa749b94dcd5d3807fd19058c665f0eb3950165 | MIT | MERGED-PR#254
 github.com:sidshekhar/local-arc | 2026-12-22 | Show HN | 98a94b16ddcf7dc137e4d67ae0ad9d4643dac86b | MIT | MERGED-PR#256
-github.com:swarmcns/swarmcns | 2026-12-22 | Show HN | unknown | unknown | PENDING
+github.com:swarmcns/swarmcns | 2026-12-22 | Show HN | 0ce29294be7b448ead5770c7de6c98186adafb94 | unknown | MERGED-PR#263
 github.com:lucifix/newsnest | 2026-12-22 | Show HN | 46b1768a93d4e4f02f7c3b99b7c27a43c810faf4 | AGPL-3.0-or-later | MERGED-PR#257
 github.com:prestical/breadpilot | 2026-12-22 | Show HN | 727032225384b904fc5377e37500a4594efb5528 | Apache-2.0 | MERGED-PR#259
 github.com:matank001/firstlaw | 2026-12-22 | Show HN | cd0586f035341f63dba1e379a29d2c90fc517f24 | MIT | MERGED-PR#255
 github.com:apple/container | 2026-12-22 | HN front page | 85c7008695b47ae1e984022eecff8ce4cbb522ba | Apache-2.0 | MERGED-PR#258
 github.com:namip-computer-museum/gamma60 | 2026-12-22 | HN front page | 88aa735bc258f729ee31672129e204af63b28f3b | GPL-3.0 | SKIPPED-too-big
-github.com:clickhouse/chmig | 2026-12-22 | HN show | unknown | unknown | PENDING
+github.com:clickhouse/chmig | 2026-12-22 | HN show | c967746faeb395ef688d47a8cceb36fe8881af97 | Apache-2.0 | MERGED-PR#260
 github.com:gianklug/esp-dect | 2026-12-22 | HN show | unknown | unknown | PENDING
-github.com:hitxueliang/cancel-without-pain | 2026-12-22 | HN show | unknown | unknown | PENDING
+github.com:hitxueliang/cancel-without-pain | 2026-12-22 | HN show | dd2bfac1a19bf67ae261b8c64eb5a1dcee3008a2 | MIT | MERGED-PR#262
 github.com:jordanful/supergif | 2026-12-22 | HN show | ae79bf4370a57833f00d8a78ea4a6f57f09cefe0 | unknown | SKIPPED-unlicensed
