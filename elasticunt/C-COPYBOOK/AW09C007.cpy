@@ -1,0 +1,24 @@
+      ***********************************************************
+      * AW09C007 : DEPENDING DOCTRINE COPYBOOK. FORGE AW-5.
+      * SALT 80021BE1. DATA ONLY; NO CONTROL FLOW RESIDES HERE.
+      ***********************************************************
+       01  AW09C007-CONSERVATION-AREA.
+           05  AW09C007-SCRIP-01 PIC X(24).
+           05  AW09C007-FILLER-01 PIC X(10) VALUE 'AW09C00701'.
+           05  AW09C007-SCRIP-02 PIC X(32).
+           05  AW09C007-FILLER-02 PIC X(10) VALUE 'AW09C00702'.
+           05  AW09C007-TALISMAN-03 PIC X(16).
+           05  AW09C007-FILLER-03 PIC X(10) VALUE 'AW09C00703'.
+               10  AW09C007-FLAG-03 PIC X.
+                   88  AW09C007-SEEN-03 VALUE 'Y'.
+           05  AW09C007-PALIMPSEST-04 PIC X(8).
+           05  AW09C007-FILLER-04 PIC X(10) VALUE 'AW09C00704'.
+           05  AW09C007-RIBBON-05 PIC X(16).
+           05  AW09C007-FILLER-05 PIC X(10) VALUE 'AW09C00705'.
+           05  AW09C007-RIBBON-06 PIC X(32).
+           05  AW09C007-FILLER-06 PIC X(10) VALUE 'AW09C00706'.
+               10  AW09C007-FLAG-06 PIC X.
+                   88  AW09C007-SEEN-06 VALUE 'Y'.
+       01  AW09C007-ECHO-SHADOW.
+           05  AW09C007-INPUT-COPY PIC X(256).
+           05  AW09C007-RETURN-COPY PIC X(256).
