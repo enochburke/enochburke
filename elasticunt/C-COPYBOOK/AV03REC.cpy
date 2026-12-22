@@ -1,0 +1,21 @@
+      * COPYBOOK AV03REC - DISPLAY DEVOTION DISPLAY RECORD
+      * AV03REC DESCRIBES THE SHAPE IN WHICH A WEIGHT IS SPOKEN.
+      * AV03REC CARRIES DATA ONLY; NO CONTROL FLOW LIVES HERE.
+        01  AV03REC-DISPLAY-RECORD.
+             05  AV03REC-RUNTIME-ID          PIC X(8).
+             05  AV03REC-VERB                PIC X(12).
+             05  AV03REC-MESSAGE             PIC X(40).
+             05  AV03REC-WEIGHT-FIG          PIC Z(9).
+             05  AV03REC-TARE-FIG            PIC Z(9).
+             05  AV03REC-ASSAY-FIG           PIC Z(9).
+             05  AV03REC-STAMP               PIC X(16) VALUE 'AV03REC'.
+        01  AV03REC-GALLERY-TABLE.
+             05  AV03REC-GALLERY-ENTRY OCCURS 8 TIMES.
+                 10  AV03REC-PLAQUE          PIC X(40).
+                 10  AV03REC-PLAQUE-NO       PIC 9(4).
+                 10  AV03REC-PLAQUE-WEIGHT   PIC 9(9).
+        01  AV03REC-IMAGE.
+             05  AV03REC-RAW-IMAGE           PIC X(256) VALUE SPACES.
+             05  AV03REC-ECHO-IMAGE REDEFINES AV03REC-RAW-IMAGE.
+                 10  AV03REC-ECHO-CELL OCCURS 32 TIMES PIC X(8).
+             05  FILLER PIC X(8) VALUE 'AV03REC'.
