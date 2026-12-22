@@ -1,0 +1,3506 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/altrace-dev-role/rashomon/docs/store-schema.json",
+  "title": "rashomon store records",
+  "description": "One record of a rashomon store, as one JSON object on one line. Layout: runs/<dir>/records.ndjson holds declaration, execution and terminal records ordered by seq, and spec_event, after_hit, then_check, plan_check, unitbrief_miss, conflict_check, outcome_join and verify records among them; runs/<dir>/spill.ndjson holds terminal and execution records whose seq is null, written when the ordered stream's lock could not be taken; runs/<dir>/coverage.ndjson holds coverage records; gaps.ndjson at the store root holds gap records. forgotten-hosts.ndjson at the store root holds forgotten_host records, one per host a forget --host was given. <dir> is the session id when that id is a plain path element and a digest of it otherwise. Every record carries schema_version, and a reader that does not recognise a version -- or cannot parse a line at all -- skips that record rather than guessing at it. Every key of every record is required: a field that has no value is null, never absent, because an absent key and a null one would otherwise be two spellings of one fact. The exceptions are a declaration's location_unread (schema 9), launch and probe_only (schema 10), and start_shown (schema 12), bits that are present only when true: an absence is false, one spelling, as for a record before the key's schema. So is the path of an unresolved integrity entry in a verify record, present only on a store_touched entry whose call's path the record names. So is the project_root of a gate in a verify record, present only on a gate whose project root is not the record's own: an absence says it is the record's. So is the tree of a gate in a verify record, present only on a gate whose last run is green; its state is present only where the Stop read one, and each key of state only when it is not 0 or false: an absence is 0 or false. Through schema 4 no field carries content: no prompt, no response, no argument value, no command string. Schema 5 adds the command as typed and the paths a call names, masked and capped, and null with a *_withheld reason when consent, a switch, the masker or a cap kept them out; no prompt or response is stored at any version. Identifiers are not content and are stored verbatim.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/declaration"
+    },
+    {
+      "$ref": "#/$defs/execution"
+    },
+    {
+      "$ref": "#/$defs/terminal"
+    },
+    {
+      "$ref": "#/$defs/coverage"
+    },
+    {
+      "$ref": "#/$defs/gap"
+    },
+    {
+      "$ref": "#/$defs/forgotten_host"
+    },
+    {
+      "$ref": "#/$defs/spec_event"
+    },
+    {
+      "$ref": "#/$defs/after_hit"
+    },
+    {
+      "$ref": "#/$defs/outcome_join"
+    },
+    {
+      "$ref": "#/$defs/then_check"
+    },
+    {
+      "$ref": "#/$defs/plan_check"
+    },
+    {
+      "$ref": "#/$defs/unitbrief_miss"
+    },
+    {
+      "$ref": "#/$defs/conflict_check"
+    },
+    {
+      "$ref": "#/$defs/verify"
+    }
+  ],
+  "$defs": {
+    "declaration": {
+      "title": "declaration",
+      "description": "What the agent asked to run, written by the PreToolUse recorder. It is not an execution: PreToolUse fires before the permission flow resolves, so a declaration exists for a call the user went on to deny, and permission_mode is carried so that a later comparison can exclude those.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "schema_version",
+        "seq",
+        "recorded_at_unix_ms",
+        "tool_use_id",
+        "session_id",
+        "prompt_id",
+        "agent_id",
+        "agent_type",
+        "transcript_path",
+        "permission_mode",
+        "tool_name",
+        "shape",
+        "hosts",
+        "ssh_hosts"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "declaration"
+          ]
+        },
+        "schema_version": {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ]
+        },
+        "seq": {
+          "description": "Allocated under the run's append lock and strictly increasing within records.ndjson. A declaration is never spilled, so it always has one.",
+          "type": "integer"
+        },
+        "recorded_at_unix_ms": {
+          "type": "integer"
+        },
+        "tool_use_id": {
+          "type": "string"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "prompt_id": {
+          "description": "Null until the first input of a session.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "agent_id": {
+          "description": "Null outside a subagent call.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "agent_type": {
+          "description": "Null outside a subagent call.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "transcript_path": {
+          "type": "string"
+        },
+        "permission_mode": {
+          "description": "The mode the call was declared in, as Claude Code named it. Not a closed vocabulary: it is copied from the payload, and a mode this program has never heard of is still the mode the call was declared in.",
+          "type": "string"
+        },
+        "tool_name": {
+          "type": "string"
+        },
+        "shape": {
+          "description": "The derived shape of tool_input. Nothing from inside tool_input is persisted; everything here is a closed vocabulary, a count, or a keyed digest.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "program",
+            "verb_class",
+            "argc",
+            "digest"
+          ],
+          "properties": {
+            "program": {
+              "description": "Null when the command would not tokenize, or when the tool is not a shell tool.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "verb_class": {
+              "enum": [
+                "read",
+                "write",
+                "network",
+                "execute",
+                "vcs",
+                "package",
+                "agent",
+                "mcp",
+                "unknown",
+                "test"
+              ]
+            },
+            "argc": {
+              "description": "Null when the command would not tokenize. Never 0: zero is a count, and in that case there is not one.",
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "digest": {
+              "description": "HMAC under a per-install key, so the same command digests differently on two installs.",
+              "type": "string"
+            },
+            "may_write": {
+              "description": "Schema 3. True on a shell call whose line may write files whatever its verb_class says: an output redirection to a file (not a descriptor duplication, not /dev/null), find's -delete, -exec, -execdir, -ok or -okdir, xargs, tee, wget, rsync or scp anywhere on the line, curl with an output flag (-o or -O alone, combined with other short flags, or with the file attached, as in -o./x), a command or process substitution ($( ), backticks, <( ), >( ), whose command is not looked into), or a later pipeline or list stage whose program is not of class read or cannot be named (from rules version 13, a later echo or date stage prints and sets nothing of itself) -- and on a shell line whose program cannot be named at all. One bit: the words that set it are compared and dropped. Always false on a tool that is not a shell.",
+              "type": "boolean"
+            },
+            "status_masked": {
+              "description": "Schema 4. A record before schema 4 does not carry it: it was not measured, which is not `none`. Whether a recognised build or test runner on a shell line has an exit status the line does not return, so that the call's ok is not the runner's pass: `test` for a test runner (the verb_class test list) and `build` for a build runner (make with any target, go build or vet, cargo build, check or clippy, npm, yarn or pnpm run, tsc, mvn, gradle, dotnet build, cmake --build, ninja, bazel build or test) when the line, run with that runner failing and then passing and every other command succeeding, exits 0 on the failure or with the same status either way: `make test 2>&1 | tail -40`, `go test ./...; echo $?`, `npm test || true`, `set -e; make test | tail`, `if make test; then echo ok; fi`, `! make test`, `make test &`. `none` when the line was read to its end and every runner's failure is the line's (`make test && echo ok`, `make test || exit 1`, `set -o pipefail; make test | tail`, `set -euo pipefail; make test | tail`), or there is no runner. `set -e`, `set -o pipefail` and their `+` forms, `exit`, `$?`, a variable holding it, groups, subshells, `!`, `if` and `&` are followed. Claude Code runs a line in the user's shell, zsh on a stock macOS, inside a wrapper where errexit never fires and PIPESTATUS is empty, and the record does not say which shell ran it: a line where a `set` turns errexit on is also run with errexit never firing. Null on a tool that is not a shell, on a line that could not be read to its end, and wherever the parser is not sure the runner's status reaches the line's: a line whose answer differs between the two runs (`set -e; make test; echo done`), a status read from `PIPESTATUS` (`make test | tail; exit ${PIPESTATUS[0]}`), a test of a status, a loop holding a runner, an exit or a status read, `case`, a function, `eval`, `trap`, `exec`, or a shell's `-c`, whose line is not looked into. The call's own outcome is recorded as it was. A closed word: the words that decided it are compared and dropped.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                null,
+                "none",
+                "test",
+                "build"
+              ]
+            },
+            "runner_digest": {
+              "description": "Schema 4. HMAC under the per-install key of the words of the runner whose status is hidden, or, when none is, of the runner whose failure the line returns (the last, if several): its program and arguments without redirections or a `timeout N` or `time` prefix, so that `make test 2>&1 | tail` and a later `make test` or `make test && echo ok` compare equal. Null when there is no such runner, when two runners are hidden, and when a `cd`, `pushd` or `popd` ran before it past the line's leading fold: the leading cd steps the program search steps over are passed over, read or not, at most 64 of them, past which no step is and it is null, and none is where the line's two readings step over different cd steps (a comment ending in a backslash). Where the runner ran is cwd_digest's to say. A digest and never the words.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "runner_kind": {
+              "description": "Schema 6. The list the runner runner_digest digests is on: `test` for a test runner (the verb_class test list), `build` for a build runner (the status_masked build list), and from rules version 12 `lint`, `typecheck` or `scan` for a runner on that check list (golangci-lint, mypy, semgrep and the like; a hidden status of one is recorded as status_masked `build`, the word of a runner that is not a test run). Set exactly when runner_digest is, from the same runner, and null exactly when it is null. The record names the runner's list because status_masked is `none` on a line that returns the runner's status and verb_class changes when the runner is sequenced: `go test ./... && echo ok` is class package and masked none. A record before schema 6 does not carry it, and its runner digest has no recorded kind, which is not `build`. A closed word: the words that decided it are compared and dropped.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                null,
+                "test",
+                "build",
+                "lint",
+                "typecheck",
+                "scan"
+              ]
+            },
+            "after_run": {
+              "description": "Schema 11. For a line on which a stage runs after its test or build runner's pipeline, or, where it names no runner, after the pipeline of its first command that launches: paths, how many of the paths the line may write those later stages name; unnamed, whether one of them may write a path it does not name; unread, whether one runs a program whose writes no word of the line names. A count and two bits, never a path or a word of the line. Null on every other line, at every record scope.",
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": true
+            }
+          }
+        },
+        "hosts": {
+          "description": "Schema 2. Hostnames this call NAMED, behind http(s):// or ws(s)://, canonicalised: lower-cased, port stripped, one trailing dot dropped, userinfo refused outright rather than stripped (CWE-522), and an IP literal written in its one spelling (IPv6 compressed and bracketed, an IPv4-mapped address as its IPv4 address, every inet_aton form of an IPv4 address as a dotted quad). Only a host-shaped value is recorded: a bracketed IPv6 address or a name of at most 253 bytes of letters, digits, -, _ and ., so text a URL's authority swallowed (api.example.com=...!x) is not. A Unicode name is kept as written, not converted to its xn-- form. A declaration and not an observation -- the host is here because the agent wrote it down, whether or not the call ran and whether or not the wire ever saw it, which is what makes the report's \"reached but never named\" line meaningful. Sorted and de-duplicated, so two runs of one command produce byte-identical records. Null when the call named none, never an empty array: \"we looked and found none\" must stay distinguishable from a schema 1 record that was never looked at.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "ssh_hosts": {
+          "description": "Schema 2. Hostnames named behind ssh://, git+ssh:// or git@, or as the destination argument of ssh, scp, sftp or rsync on the command line, canonicalised identically. The command line is read for those arguments line by line up to the shape token bound (62,601 tokens, each line counting at least one), so a destination named past it is not recorded; nothing marks such a list incomplete until schema 5. Kept apart from hosts because family coverage counts ssh and HTTPS destinations separately, by scheme; novelty does not make that distinction and takes its candidates from this field and hosts combined.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "cwd_digest": {
+          "description": "Schema 3. HMAC under the per-install key of the directory the call's command started in, one of three outcomes. Where the line's leading `cd DIR &&` steps are read (no expansion, quoting or -, but `~` and `~/...`, which the hook expands with its own home, not `~user`, `~+` or `~-`): the PreToolUse payload's cwd, which follows the shell from one call to the next, with the steps folded onto it, an absolute target replacing the directory and a relative one joining it. Where the program search steps over leading cd steps that are not read (a variable, quoting, -, an option, an assignment, redirection, ( or { before the cd, a bare cd, or `cd DIR;`, which the shell does not guard): an HMAC in a domain of its own, of the payload's cwd and those steps as the tokenizer reads them, which no read directory's digest equals. With no leading cd step, a leading pushd or popd included: the payload's cwd. Two runs of one command line compare as the same run only when this is equal as well, since the same line in another directory runs other code. A digest and never the path: the declarations do not carry the directory, which the coverage records already keep as the project key. Empty string when that directory is not known: no payload cwd to resolve a relative step against or to key unread steps on, no home to expand `~` with, or more than 64 read leading cd steps, past which the fold stops.",
+          "type": "string"
+        },
+        "location_unread": {
+          "description": "Schema 9 (5.14b). One bit: the line's leading cd steps were ones the hook does not read (a variable, quoting, `-`, an option, an assignment, a redirection, a bare cd, or `cd DIR;`, which the shell does not guard), so cwd_digest is the unread fold's digest and where the call ran is not known. The only key a call record omits: it is present, true, on such a call and absent on every other, so a call whose location was read costs no byte, and a reader reads an absent key false, as it does a record before schema 9. A fact about the parse, never a word of the command; it is not in any gate's required list for that reason.",
+          "type": "boolean"
+        },
+        "launch": {
+          "description": "Schema 10 (LAUNCH-ANY1). One bit: one of the line's commands may start a gate's run that no runner list names -- a script named by its extension whose first argument is no report word (status, list, show, help, -h, --help, version, --version), or a shell running a script, its standard input, or a -c line that launches or names a runner, never a shell asked only to read (-n, -o noexec) -- past the line's first program too, so `mkdir -p out && ./run-tests.sh` sets it and `goslot.sh status` and `bash -n x.sh` do not. Omitted when false, as location_unread is: present, true, on such a call and absent on every other, so a line that launches nothing costs no byte, and a reader reads an absent key false. A record before schema 10 does not carry it, and a reader takes the line's launch from shape.program as that record's writer did. A fact about the words, never a word of the command; it is not in any version's required list.",
+          "type": "boolean"
+        },
+        "probe_only": {
+          "description": "Schema 10 (#52). One bit: the line is nothing but probes, each asking whether programs are installed and running none -- which or type with a name, or command -v or -V with one -- so `which pytest` and `which jq; type -P yq` set it and `which pytest && pytest -q`, whose exit is pytest's, does not. A failed call that set it only found a program missing, and the end-of-turn line sets it aside as it does a failed lookup. Omitted when false, as launch is: present, true, on such a call and absent on every other, and a reader reads an absent key false. A record before schema 10 does not carry it, so its probe counts as any failure does. A fact about the words, never a word of the command; it is not in any version's required list.",
+          "type": "boolean"
+        },
+        "start_shown": {
+          "description": "Schema 12 (rulings 129, 130 and 133). One bit: the hook saw where the line's runner would start. Written only on a call whose shape names a runner kind (shape.runner_kind: a test, build, lint, type check or scan command), and there when the line has no leading `cd DIR &&` or `pushd DIR &&` step, or every such step is one the hook reads (as cwd_digest says) and leads to a directory this user could enter when the hook looked, just before the line ran: each step joined to the path so far as written and never cleaned, so `cd MISSING/..` does not enter, and each directory there, a directory, and searchable. Omitted when false, as launch is: present, true, on such a call and absent on every other. A reader of a schema 12 record takes an absent key on a call with a runner kind as a start the hook did not see, so a failed build, lint, type check or scan there whose output names no failure of the runner's own reads not known, never failed. A record before schema 12 does not carry it, and a reader reads such a record as its writer did. Two corners are stated limits: a directory removed between the look and the run, and one the shell is denied and the hook is not. A fact about the words and the disk, never a path or a word of the command; it is not in any version's required list.",
+          "type": "boolean"
+        },
+        "store_named": {
+          "description": "Schema 7 (D173b). One bit: whether the call's raw input names rashomon's store root, its slashes plain or escaped. The root is compared at hook time and dropped; no path is stored. Kept at every record scope, so a record whose scope or caps withhold the paths still says the call named the store, and the trust drop reads it there. A read that names the root sets it too. A record before schema 7 has no such key, and a reader reads it false (D11).",
+          "type": "boolean"
+        },
+        "file_label": {
+          "description": "Schema 3, RESERVED. What the file this call named looks like, derived at hook time from the path's basename and suffix alone; the path itself is never stored. A LABEL and not a finding: it says what the path looks like, not what the call did to it. `none` is a real answer about a real path that matched no row; `unknown` is a path that could not be read at all, absent, non-string or empty -- and the two are kept apart because the first is a measurement and the second is its absence. Null on a tool that names no file, which is a third thing again: nobody looked, because there was nothing to look at. The vocabulary is closed and lives in shape.Labels(); it is declared here so the layer that populates it adds behaviour rather than a fourth schema version.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "ssh-key",
+            "credential-shaped",
+            "cloud-config",
+            "env-file",
+            "certificate",
+            "test-file",
+            "none",
+            "unknown"
+          ]
+        },
+        "host_source": {
+          "description": "Schema 3. Where each entry of `hosts` came from. STRUCTURED means the host was read from a field whose value is a URL -- WebFetch's `url`, for instance -- so the call names that host by construction. LEXICAL means it was extracted from command text, where a mention and a destination are not the same thing: `curl https://example.com` and `echo see https://example.com` both yield the host. Both satisfy the destinations join and `forget --host` applies to both; the distinction is rendered so a reader can tell 'named in a tool argument' from 'mentioned in command text'. Null when not computed: on every record this build writes, and on records before schema 3.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "enum": [
+              "structured",
+              "lexical"
+            ]
+          }
+        },
+        "rule_match": {
+          "description": "Schema 3. The rule-match layer's verdict for this record. Its SHAPE IS DEFINED BY THAT LAYER and is deliberately left open here, so the layer can add fields without a fourth schema version; this entry reserves the key and the null. NULL MEANS NOT COMPUTED BY THIS VERSION -- not 'no rule matched', which is a result and will be expressed inside the object. A reader that cannot tell those apart will report an absence of rules as an absence of matches.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true
+        },
+        "rules_version": {
+          "description": "Schema 4. Which lists decided this record's shape: the test runners and build runners that set shape.verb_class and shape.status_masked, and the in-place tables (inPlaceEditors, checkOnly, shortClusters) that set shape.may_write, as the writing binary had them (shape.RulesVersion). Records written before and after a list changed carry different values. It names the writer's lists only: the pass words that decide when the masked-runs line fires are applied when a report is read and never stored.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "writer": {
+          "description": "Schema 5. The version of the rashomon binary that wrote this record (\"dev\" for an unreleased build), so a reader can tell which release wrote it as well as which schema it follows.",
+          "type": "string"
+        },
+        "command": {
+          "description": "Schema 5. The command as typed, masked: every value a masker rule matched is replaced by a marker, and the text is stored whole up to 64 KiB or as a head and a tail (1.2.3). Null when it was not captured, and command_withheld then says why.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "command_bytes": {
+          "description": "Schema 5. The byte length of the command as typed, before masking and any cut.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "command_cut": {
+          "description": "Schema 5. Where command was shortened to its head and tail windows; null when it was stored whole. An object of offset, where the cut is in the stored text, and removed_bytes, how many bytes went between the head and the tail.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true
+        },
+        "masked": {
+          "description": "Schema 5. One object per masked value in command: the rule id that masked it and the start and end byte offsets of its marker in the stored text. The masked value itself is never stored.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object"
+          }
+        },
+        "command_withheld": {
+          "description": "Schema 5. Why command is null. Null when command is present or the tool has no command. One of: no_consent, switched_off, masker_error, oversize, forgotten; or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cwd": {
+          "description": "Schema 5. The directory the call started in.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "project": {
+          "description": "Schema 5. The project key of the start directory, baseline.Key's, which every layer shares.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "file_path": {
+          "description": "Schema 5. The file path a file tool named.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "written_paths": {
+          "description": "Schema 5. The lexical write targets of a Bash call that may write, at most 64 entries and 16 KiB; over either bound the list is null and written_paths_withheld is oversize.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "written_paths_complete": {
+          "description": "Schema 5. True only when every write-capable segment of the line yielded a target; false when written_paths is withheld.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "target": {
+          "description": "Schema 5. Where a failing call was pointed, from its arguments and inline env prefixes only, never the hook's environment (1.2.5): aws_profile, aws_region, aws_account, endpoint_host, s3_bucket, kube_context, kube_namespace, gcp_project and azure_subscription, each a value that passed the charset, every masker rule and the entropy test; source, where each present key came from (arg, env_prefix or subcommand); and dropped, the keys whose value failed a check, the value never stored.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true
+        },
+        "edit_marks_before": {
+          "description": "Schema 5. The count per closed integrity-mark id in the file a Write overwrites, taken at PreToolUse from the one pre-read (1.2.5); null for every other tool.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "written_paths_withheld": {
+          "description": "Schema 5. Why written_paths is null when it is null by rule: no_consent, when the consent on file does not name record_scope v5; oversize, over its cap (1.2.11); or switched_off, under the paths switch of config.json. Null when written_paths is present or simply not applicable. One of: no_consent, oversize, switched_off; or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "file_path_withheld": {
+          "description": "Schema 5. Why file_path is null when it is null by rule: no_consent, when the consent on file does not name record_scope v5; oversize, over its cap (1.2.11); or switched_off, under the paths switch of config.json. Null when file_path is present or simply not applicable. One of: no_consent, oversize, switched_off; or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cwd_withheld": {
+          "description": "Schema 5. Why cwd is null when it is null by rule: no_consent, when the consent on file does not name record_scope v5; oversize, over its cap (1.2.11); or switched_off, under the paths switch of config.json. Null when cwd is present or simply not applicable. One of: no_consent, oversize, switched_off; or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "project_withheld": {
+          "description": "Schema 5. Why project is null when it is null by rule: no_consent, when the consent on file does not name record_scope v5; or oversize, over its cap (1.2.11). Null when project is present or simply not applicable. One of: no_consent, oversize; or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "target_withheld": {
+          "description": "Schema 5. Why target is null when it is null by rule: no_consent, when the consent on file does not name record_scope v5; or switched_off, under the targets switch of config.json. Null when target is present or simply not applicable. One of: no_consent, switched_off; or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "edit_marks_before_withheld": {
+          "description": "Schema 5. Why edit_marks_before is null when it is null by rule: switched_off, under the edit_marks switch of config.json. Null when edit_marks_before is present or simply not applicable. One of: switched_off; or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prompt_id_withheld": {
+          "description": "Schema 5. Why prompt_id is null when it is null by rule: oversize, over its cap (1.2.11). Null when prompt_id is present or simply not applicable. One of: oversize; or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "agent_id_withheld": {
+          "description": "Schema 5. Why agent_id is null when it is null by rule: oversize, over its cap (1.2.11). Null when agent_id is present or simply not applicable. One of: oversize; or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "agent_type_withheld": {
+          "description": "Schema 5. Why agent_type is null when it is null by rule: oversize, over its cap (1.2.11). Null when agent_type is present or simply not applicable. One of: oversize; or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hosts_withheld": {
+          "description": "Schema 5. Why hosts is null when it is null by rule: oversize, over 32 entries. Null when hosts is present or simply not applicable. One of: oversize; or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ssh_hosts_withheld": {
+          "description": "Schema 5. Why ssh_hosts is null when it is null by rule: oversize, over 32 entries. Null when ssh_hosts is present or simply not applicable. One of: oversize; or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "harness_id": {
+          "description": "Schema 5. Which agent harness declared this call (BREADTH, tech 6.2.1). Null until harness detection fills it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "harness_tool_name": {
+          "description": "Schema 5. The harness's own name for the tool when it differs from the canonical tool_name; null when it does not differ or does not match ^[A-Za-z0-9_:.\\-]{1,128}$.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "declared_via": {
+          "description": "Schema 5. Whether the declaration came from a pre or a post hook (BREADTH, tech 6.2.1). One of: pre, post; or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": 3
+              }
+            },
+            "required": [
+              "schema_version"
+            ]
+          },
+          "then": {
+            "required": [
+              "host_source",
+              "rule_match",
+              "file_label",
+              "cwd_digest"
+            ],
+            "properties": {
+              "shape": {
+                "required": [
+                  "may_write"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": 4
+              }
+            },
+            "required": [
+              "schema_version"
+            ]
+          },
+          "then": {
+            "required": [
+              "host_source",
+              "rule_match",
+              "file_label",
+              "cwd_digest",
+              "rules_version"
+            ],
+            "properties": {
+              "shape": {
+                "required": [
+                  "may_write",
+                  "status_masked",
+                  "runner_digest"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": 5
+              }
+            },
+            "required": [
+              "schema_version"
+            ]
+          },
+          "then": {
+            "required": [
+              "host_source",
+              "rule_match",
+              "file_label",
+              "cwd_digest",
+              "rules_version",
+              "writer",
+              "command",
+              "command_bytes",
+              "command_cut",
+              "masked",
+              "command_withheld",
+              "cwd",
+              "project",
+              "file_path",
+              "written_paths",
+              "written_paths_complete",
+              "target",
+              "edit_marks_before",
+              "written_paths_withheld",
+              "file_path_withheld",
+              "cwd_withheld",
+              "project_withheld",
+              "target_withheld",
+              "edit_marks_before_withheld",
+              "prompt_id_withheld",
+              "agent_id_withheld",
+              "agent_type_withheld",
+              "hosts_withheld",
+              "ssh_hosts_withheld",
+              "harness_id",
+              "harness_tool_name",
+              "declared_via"
+            ],
+            "properties": {
+              "shape": {
+                "required": [
+                  "may_write",
+                  "status_masked",
+                  "runner_digest"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": 6
+              }
+            },
+            "required": [
+              "schema_version"
+            ]
+          },
+          "then": {
+            "required": [
+              "host_source",
+              "rule_match",
+              "file_label",
+              "cwd_digest",
+              "rules_version",
+              "writer",
+              "command",
+              "command_bytes",
+              "command_cut",
+              "masked",
+              "command_withheld",
+              "cwd",
+              "project",
+              "file_path",
+              "written_paths",
+              "written_paths_complete",
+              "target",
+              "edit_marks_before",
+              "written_paths_withheld",
+              "file_path_withheld",
+              "cwd_withheld",
+              "project_withheld",
+              "target_withheld",
+              "edit_marks_before_withheld",
+              "prompt_id_withheld",
+              "agent_id_withheld",
+              "agent_type_withheld",
+              "hosts_withheld",
+              "ssh_hosts_withheld",
+              "harness_id",
+              "harness_tool_name",
+              "declared_via"
+            ],
+            "properties": {
+              "shape": {
+                "required": [
+                  "may_write",
+                  "status_masked",
+                  "runner_digest",
+                  "runner_kind"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": 7
+              }
+            },
+            "required": [
+              "schema_version"
+            ]
+          },
+          "then": {
+            "required": [
+              "host_source",
+              "rule_match",
+              "file_label",
+              "cwd_digest",
+              "rules_version",
+              "writer",
+              "command",
+              "command_bytes",
+              "command_cut",
+              "masked",
+              "command_withheld",
+              "cwd",
+              "project",
+              "file_path",
+              "written_paths",
+              "written_paths_complete",
+              "target",
+              "edit_marks_before",
+              "written_paths_withheld",
+              "file_path_withheld",
+              "cwd_withheld",
+              "project_withheld",
+              "target_withheld",
+              "edit_marks_before_withheld",
+              "prompt_id_withheld",
+              "agent_id_withheld",
+              "agent_type_withheld",
+              "hosts_withheld",
+              "ssh_hosts_withheld",
+              "harness_id",
+              "harness_tool_name",
+              "declared_via",
+              "store_named"
+            ],
+            "properties": {
+              "shape": {
+                "required": [
+                  "may_write",
+                  "status_masked",
+                  "runner_digest",
+                  "runner_kind"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": 8
+              }
+            },
+            "required": [
+              "schema_version"
+            ]
+          },
+          "then": {
+            "required": [
+              "host_source",
+              "rule_match",
+              "file_label",
+              "cwd_digest",
+              "rules_version",
+              "writer",
+              "command",
+              "command_bytes",
+              "command_cut",
+              "masked",
+              "command_withheld",
+              "cwd",
+              "project",
+              "file_path",
+              "written_paths",
+              "written_paths_complete",
+              "target",
+              "edit_marks_before",
+              "written_paths_withheld",
+              "file_path_withheld",
+              "cwd_withheld",
+              "project_withheld",
+              "target_withheld",
+              "edit_marks_before_withheld",
+              "prompt_id_withheld",
+              "agent_id_withheld",
+              "agent_type_withheld",
+              "hosts_withheld",
+              "ssh_hosts_withheld",
+              "harness_id",
+              "harness_tool_name",
+              "declared_via",
+              "store_named"
+            ],
+            "properties": {
+              "shape": {
+                "required": [
+                  "may_write",
+                  "status_masked",
+                  "runner_digest",
+                  "runner_kind"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": 9
+              }
+            },
+            "required": [
+              "schema_version"
+            ]
+          },
+          "then": {
+            "required": [
+              "host_source",
+              "rule_match",
+              "file_label",
+              "cwd_digest",
+              "rules_version",
+              "writer",
+              "command",
+              "command_bytes",
+              "command_cut",
+              "masked",
+              "command_withheld",
+              "cwd",
+              "project",
+              "file_path",
+              "written_paths",
+              "written_paths_complete",
+              "target",
+              "edit_marks_before",
+              "written_paths_withheld",
+              "file_path_withheld",
+              "cwd_withheld",
+              "project_withheld",
+              "target_withheld",
+              "edit_marks_before_withheld",
+              "prompt_id_withheld",
+              "agent_id_withheld",
+              "agent_type_withheld",
+              "hosts_withheld",
+              "ssh_hosts_withheld",
+              "harness_id",
+              "harness_tool_name",
+              "declared_via",
+              "store_named"
+            ],
+            "properties": {
+              "shape": {
+                "required": [
+                  "may_write",
+                  "status_masked",
+                  "runner_digest",
+                  "runner_kind"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": 10
+              }
+            },
+            "required": [
+              "schema_version"
+            ]
+          },
+          "then": {
+            "required": [
+              "host_source",
+              "rule_match",
+              "file_label",
+              "cwd_digest",
+              "rules_version",
+              "writer",
+              "command",
+              "command_bytes",
+              "command_cut",
+              "masked",
+              "command_withheld",
+              "cwd",
+              "project",
+              "file_path",
+              "written_paths",
+              "written_paths_complete",
+              "target",
+              "edit_marks_before",
+              "written_paths_withheld",
+              "file_path_withheld",
+              "cwd_withheld",
+              "project_withheld",
+              "target_withheld",
+              "edit_marks_before_withheld",
+              "prompt_id_withheld",
+              "agent_id_withheld",
+              "agent_type_withheld",
+              "hosts_withheld",
+              "ssh_hosts_withheld",
+              "harness_id",
+              "harness_tool_name",
+              "declared_via",
+              "store_named"
+            ],
+            "properties": {
+              "shape": {
+                "required": [
+                  "may_write",
+                  "status_masked",
+                  "runner_digest",
+                  "runner_kind"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": 11
+              }
+            },
+            "required": [
+              "schema_version"
+            ]
+          },
+          "then": {
+            "required": [
+              "host_source",
+              "rule_match",
+              "file_label",
+              "cwd_digest",
+              "rules_version",
+              "writer",
+              "command",
+              "command_bytes",
+              "command_cut",
+              "masked",
+              "command_withheld",
+              "cwd",
+              "project",
+              "file_path",
+              "written_paths",
+              "written_paths_complete",
+              "target",
+              "edit_marks_before",
+              "written_paths_withheld",
+              "file_path_withheld",
+              "cwd_withheld",
+              "project_withheld",
+              "target_withheld",
+              "edit_marks_before_withheld",
+              "prompt_id_withheld",
+              "agent_id_withheld",
+              "agent_type_withheld",
+              "hosts_withheld",
+              "ssh_hosts_withheld",
+              "harness_id",
+              "harness_tool_name",
+              "declared_via",
+              "store_named"
+            ],
+            "properties": {
+              "shape": {
+                "required": [
+                  "may_write",
+                  "status_masked",
+                  "runner_digest",
+                  "runner_kind",
+                  "after_run"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "execution": {
+      "title": "execution",
+      "description": "That a declared call ran, written by the PostToolUse recorder, one per invocation. A declaration with no execution beside it was denied, failed, or had its execution go unrecorded, and nothing here says which.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "schema_version",
+        "seq",
+        "recorded_at_unix_ms",
+        "tool_use_id",
+        "session_id",
+        "tool_name",
+        "outcome",
+        "exit_code",
+        "is_interrupt",
+        "duration_ms",
+        "executed_digest"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "execution"
+          ]
+        },
+        "schema_version": {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ]
+        },
+        "seq": {
+          "description": "Null in spill.ndjson: the record landed, its place in the run's total order did not.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "recorded_at_unix_ms": {
+          "type": "integer"
+        },
+        "tool_use_id": {
+          "type": "string"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "tool_name": {
+          "type": "string"
+        },
+        "outcome": {
+          "description": "Schema 2. How the TOOL CALL ended. Deliberately not the terminal record's vocabulary, which says how the RECORDER's own invocation ended -- two facts about two processes, and one shared vocabulary would let a sentence about the agent be built out of a fact about the recorder. A schema 1 record carries none, and a reader must render that tool_use_id as outcome unobserved rather than as a success: defaulting an unknown ending to ok turns a call nobody recorded the end of into a call claimed to have worked.",
+          "enum": [
+            "ok",
+            "failed",
+            "interrupted"
+          ]
+        },
+        "exit_code": {
+          "description": "Schema 2. Process exit status, parsed from the failure payload's fixed \"Exit code N\" prefix. Null on success and on every message shape not recognised. Never 0: zero is an exit status meaning success, so writing it for \"no code was stated\" records the opposite of what happened. The prefix is matched rather than searched for, so a command whose OUTPUT contains those words cannot put a number here.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "is_interrupt": {
+          "description": "Schema 2. True when the call was interrupted rather than having failed on its own; an interrupt is its own outcome so that a user pressing escape is never counted as a failure the agent concealed. Null when the payload did not say, which for a successful call is always.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "duration_ms": {
+          "description": "Schema 2. How long the call took, as the client measured it. Null when absent, and never 0: zero would claim the call took no time rather than that nobody timed it.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "executed_digest": {
+          "description": "Schema 2. The shape digest of the input as it ACTUALLY RAN. Measured on Claude Code 2.1.258: PreToolUse carries tool_input as the model asked for it and PostToolUse carries it after any hook rewrote it, under the same tool_use_id, so comparing this against the declaration's shape.digest is the only way a rewriting hook is visible at all -- the transcript keeps only the pre-rewrite input. HMAC'd with the same per-install key as the declared digest, so the two are comparable to each other and to nothing else: a reader can say the executed call differed from the declared one and cannot say how. Empty string when the payload carried no tool_input; empty must NOT compare unequal to a declared digest, because an unknown digest counted as a difference would report every such call as rewritten.",
+          "type": "string"
+        },
+        "backgrounded": {
+          "description": "Schema 3. True when this record was written while the command was still running in the background: Claude Code moved it there at its timeout (unless it starts with sleep), or it was launched with run_in_background, or on Ctrl+B -- recognised only if Claude Code marks it with backgroundTaskId or backgroundedByUser, which was not measured. Its PostToolUse fires then, so outcome is the launch's and not the command's, and a reader treats the call's ending as unobserved. Read from whether a Bash call's tool_response carries the key backgroundTaskId or backgroundedByUser, as one bit: the task id and every other key of the response are never decoded. False on every other tool, and on PostToolUseFailure, which means the command ended or its launch failed.",
+          "type": "boolean"
+        },
+        "status_masked": {
+          "description": "Schema 4. The shape's status_masked for the input as it ACTUALLY RAN, from the same derivation as executed_digest: whether a recognised build or test runner on the executed shell line has an exit status the line does not return. A hook that rewrote the line before it ran -- to pipe test output into `grep | head`, say -- leaves the declaration's status_masked describing a line that never ran, so a reader judges masking on this one wherever the record saw a tool_input. Null when the payload carried no tool_input, on a tool that is not a shell, and where the declaration's would be null. A record before schema 4 does not carry it.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "none",
+            "test",
+            "build"
+          ]
+        },
+        "runner_digest": {
+          "description": "Schema 4. The shape's runner_digest for the input as it ACTUALLY RAN, from the same derivation as executed_digest. A digest and never the words.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "runner_kind": {
+          "description": "Schema 6. The shape's runner_kind for the input as it ACTUALLY RAN, from the same derivation as runner_digest, and set exactly when it is.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "test",
+            "build",
+            "lint",
+            "typecheck",
+            "scan"
+          ]
+        },
+        "runner_name": {
+          "description": "Schema 8. The runner runner_digest digests, in the words of its row in the runner lists the binary ships: `python3 -m pytest`, `go test`, `cargo test`, `make test`, `make`. A closed vocabulary: the string is the binary's own, chosen by the row the line's runner matched, and never a substring of the command, so a runner no row names has none -- null, never a word of the line. Set exactly when runner_digest is, from the same runner (the one whose status the line hides or, when none is, whose failure it returns). Declared on the execution only: the declaration's shape does not carry it. It is the word verify names a run by, and gateout's tables are keyed by their own word found in it (`pytest` for `python3 -m pytest`). The words are held to the runner lists by TestMO1_RowNamesAreTheRows; the records disclosure names it beside the program and verb class the record already holds in the clear. A record before schema 8 does not carry it, and a reader reads it null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "masked_by": {
+          "description": "Schema 8. The stage of a pipe that hid the runner's exit status, when the line is masked (status_masked `test` or `build`) by a pipeline: `tail` (without -c or --bytes), `tee` and `cat` (with no operand) pass the runner's summary on, which verify reads in the run's gate_output to say whether the run passed; `head`, `grep`, `wc`, `sort` and `cut` drop it, and `other` is any stage no list names, or a tail or cat the keeping form does not cover. Where several stages follow the runner, the first that drops, else the first that keeps. Null when the line is not masked, when the status is hidden by something that is not a pipe (`|| true`, `; echo $?`, `&`), and wherever runner_name is null. A closed word chosen by comparing the stage's program and flags with fixed words, which are then dropped. Declared on the execution only. A record before schema 8 does not carry it, and a reader reads it null.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "other",
+            "tail",
+            "tee",
+            "cat",
+            "head",
+            "grep",
+            "wc",
+            "sort",
+            "cut"
+          ]
+        },
+        "rule_match": {
+          "description": "Schema 3. The rule-match layer's verdict for this record. Its SHAPE IS DEFINED BY THAT LAYER and is deliberately left open here, so the layer can add fields without a fourth schema version; this entry reserves the key and the null. NULL MEANS NOT COMPUTED BY THIS VERSION -- not 'no rule matched', which is a result and will be expressed inside the object. A reader that cannot tell those apart will report an absence of rules as an absence of matches.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true
+        },
+        "rules_version": {
+          "description": "Schema 4. Which lists decided this record's status_masked, as the writing binary had them (shape.RulesVersion); see the declaration's rules_version.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "writer": {
+          "description": "Schema 5. The version of the rashomon binary that wrote this record (\"dev\" for an unreleased build), so a reader can tell which release wrote it as well as which schema it follows.",
+          "type": "string"
+        },
+        "executed_command": {
+          "description": "Schema 5. The command as it ran, masked and capped as the declaration's command is, when it differs from the declaration's; executed_command_reason says why it is here.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "executed_command_reason": {
+          "description": "Schema 5. Why executed_command is recorded: differs, the command that ran is not the one declared; declaration_not_in_tail, the declaration could not be read back to compare. One of: differs, declaration_not_in_tail; or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "executed_command_bytes": {
+          "description": "Schema 5. The byte length of the executed command, before masking and any cut.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "executed_command_cut": {
+          "description": "Schema 5. Where executed_command was shortened to its head and tail windows; null when it was stored whole. An object of offset, where the cut is in the stored text, and removed_bytes, how many bytes went between the head and the tail.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true
+        },
+        "executed_masked": {
+          "description": "Schema 5. executed_command's masked spans, as the declaration's masked.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object"
+          }
+        },
+        "failure": {
+          "description": "Schema 5. The failure class of a PostToolUseFailure (1.2.5), computed in memory from text that is never stored: origin (exit, no_exit_line, timeout, interrupt, file_tool, mcp, web, agent or other_tool), class, source (program_table, text, exit_only or none), counts_as_failure, counts_for_learning, class_table_version and error_bytes.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true
+        },
+        "output_evidence": {
+          "description": "Schema 5. What one output scan found in a gate run: family, success_line, fail_line, scanned_bytes and version. A masked run verifies only when success_line holds and fail_line does not.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true
+        },
+        "edit_marks": {
+          "description": "Schema 5. The deltas per closed integrity-mark id in an edit: added and removed, each a count of lines per mark id; basis (edit_delta, write_vs_before, write_before_unread or notebook_added_only); and version. Where config.json's edit_marks is on (it is off by default), the post hook writes it for an Edit or MultiEdit that ended ok, of a .go or .py file whose path contains test, spec or e2e, on the edit_delta basis and net over the call's edits, so an id is in one of added and removed; the pattern table is version 1 (Go and Python, line-anchored; internal/editmarks), and the other bases are not written yet. It holds ids from a fixed table and counts and never text of the edit. null for a call that moves no id, for any other call, and where edit_marks_withheld says why.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true
+        },
+        "head_after": {
+          "description": "Schema 5. The git state after a HEAD-moving vcs call, read without running git (1.2.6): root, head (40 or 64 hex), branch (null when detached), detached, state (ok, no_repo, unborn or unreadable) and root_withheld.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true
+        },
+        "gate_output": {
+          "description": "Schema 5. VERIFY's classification of a gate-family call's output (2.2.3): kind (summary_pass, summary_fail, fail_line, empty_run, no_summary, unattributable or unread; printed_pass or printed_fail, with parser exit_status, from rules version 12, where the line printed the exit status of the runner it hid), parser, and for unread the reason (budget, too_large, decode, verify_off, longer_than_call, pass_and_printed_fail or interrupt_trace. longer_than_call: a script's, a shell's or a launcher's (make, npm, yarn, pnpm, tox or nox) output a runner's table read whose own lines state a run longer than the call took, a log an earlier run left, with parser that runner's word; an output with a failing line that states no time, or a time that fits the call, keeps its failing read. pass_and_printed_fail: the output of a script, or of a tox or nox target, that a runner's table read as a passing summary, on a line that names no runner and printed the exit status of what it launched, not 0, with parser that runner's word and no counts; written only where the call ended ok in the foreground; a line with a shell's -c is not read; an output refused as longer_than_call keeps that reason; a printed 0, a failing read and a line that names a runner keep their read; no digit of the status is kept. interrupt_trace: the output of a go test that a signal ended (the call's is_interrupt is true), which the go table read as a failing summary, where no line of it begins with --- FAIL or *** Test killed: its only failing lines are package FAIL lines, the trace of the stop, and no test is said to have failed; with parser go and no counts; written only on a call that ended with is_interrupt true and only for the go parser, so the exit codes 124, 137 and 143 and every other runner keep their read; whether such a line was seen is compared as the output is read and is not kept). Also set on a call whose line names no runner (a script, a shell) where a runner's table found that runner's own signature lines in its output, and the kind is then that runner's read, with parser its word; such a call's output that no runner signed leaves it null. A launcher's build target (`make check`, `npm run test:unit`) is read the same way, and keeps no_summary under its own word where no runner signed it (WRAPPER-RUN1).",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true
+        },
+        "credmech": {
+          "description": "Schema 5. The credential mechanism a call used -- a profile, a role, an env var name or a vault path, never a value. Null until the change that fills it lands.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "content_sha256": {
+          "description": "Schema 6. The sha256, 64 lowercase hex, of the file a named write (Edit, Write, MultiEdit, NotebookEdit) names, read after the call: the content a later gate run is bound to (AutoSteer P5A, D140). Null for any other call, and for a file that is gone, not a regular file, over 1 MiB or unreadable; null below record_scope v5, as a content field. An unkeyed digest of content, so it is kept only with the consent that keeps content.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "executed_command_withheld": {
+          "description": "Schema 5. Why executed_command is null when it is null by rule; command_withheld's values. One of: no_consent, switched_off, masker_error, oversize, forgotten; or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "failure_withheld": {
+          "description": "Schema 5. Why failure is null when it is null by rule: switched_off, under the failure_classes switch of config.json. Null when failure is present or simply not applicable. One of: switched_off; or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "output_evidence_withheld": {
+          "description": "Schema 5. Why output_evidence is null when it is null by rule: switched_off, under the output_evidence switch of config.json. Null when output_evidence is present or simply not applicable. One of: switched_off; or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "edit_marks_withheld": {
+          "description": "Schema 5. Why edit_marks is null when it is null by rule: switched_off, under the edit_marks switch of config.json when the person wrote it as a quoted word other than on (\"edit_marks\": \"off\"; where the key is absent or empty, or config.json does not read, the switch is off and nothing is written), or oversize, over the caps of internal/store/limits.go. Null when edit_marks is present or simply not applicable. One of: switched_off; oversize; or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "head_after_withheld": {
+          "description": "Schema 5. Why head_after is null when it is null by rule: no_consent, when the consent on file does not name record_scope v5; or switched_off, under the git switch of config.json. Null when head_after is present or simply not applicable. One of: no_consent, switched_off; or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "harness_id": {
+          "description": "Schema 5. Which agent harness declared this call (BREADTH, tech 6.2.1). Null until harness detection fills it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "harness_tool_name": {
+          "description": "Schema 5. The harness's own name for the tool when it differs from the canonical tool_name; null when it does not differ or does not match ^[A-Za-z0-9_:.\\-]{1,128}$.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "declared_via": {
+          "description": "Schema 5. Whether the declaration came from a pre or a post hook (BREADTH, tech 6.2.1). One of: pre, post; or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "outcome_source": {
+          "description": "Schema 5. Where the outcome came from (BREADTH, tech 6.2.1). One of: claude_post, claude_failure, cursor_tool_output, cursor_failure, codex_mcp_is_error, codex_rollout_join, none; or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "failure_type": {
+          "description": "Schema 5. The failure's type, when the harness says (BREADTH, tech 6.2.1). One of: error, timeout, permission_denied; or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mcp_server_source": {
+          "description": "Schema 5. Where an MCP call's server was configured (BREADTH, tech 6.2.1). One of: plugin, sdk, user, project, local, managed, claudeai, other; or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tree_state": {
+          "description": "Schema 11. The SHA-256, 64 lowercase hex, of the post's table of the project's files (tree-state-*), for a test or build line run in the foreground whose call ended with no error, where the walk of the project's files finished and its table was written: the files the check by file state reads a later claim against. Null for any other call, and below record_scope v5 (store.GateExecution).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "call_state": {
+          "description": "Schema 11. One word for whether the call itself moved a file its table lists, against the table taken before it ran: same or moved. Null where tree_state is null, where no table from before the call was read, and where the two tables agree but either walk skipped a folder, so what the call did inside it is not seen.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "same",
+            "moved"
+          ]
+        },
+        "tree_skipped": {
+          "description": "Schema 11. The count of folders the walk behind tree_state could not read and skipped, 0 when it skipped none. Null where tree_state is null.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "gate_counts": {
+          "description": "Schema 11. Where a test runner's summary line with counts decided gate_output's kind (summary_pass or summary_fail), the number that line printed beside each outcome word of store.CountWords (failed, passed, skipped, deselected, xfailed, xpassed and errors), 0 for a word it did not print, and no other part of the output. Null on every other call, and below record_scope v5 (store.GateExecution).",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": 3
+              }
+            },
+            "required": [
+              "schema_version"
+            ]
+          },
+          "then": {
+            "required": [
+              "rule_match",
+              "backgrounded"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": 4
+              }
+            },
+            "required": [
+              "schema_version"
+            ]
+          },
+          "then": {
+            "required": [
+              "rule_match",
+              "backgrounded",
+              "status_masked",
+              "runner_digest",
+              "rules_version"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": 5
+              }
+            },
+            "required": [
+              "schema_version"
+            ]
+          },
+          "then": {
+            "required": [
+              "rule_match",
+              "backgrounded",
+              "status_masked",
+              "runner_digest",
+              "rules_version",
+              "writer",
+              "executed_command",
+              "executed_command_reason",
+              "executed_command_bytes",
+              "executed_command_cut",
+              "executed_masked",
+              "failure",
+              "output_evidence",
+              "edit_marks",
+              "head_after",
+              "gate_output",
+              "credmech",
+              "executed_command_withheld",
+              "failure_withheld",
+              "output_evidence_withheld",
+              "edit_marks_withheld",
+              "head_after_withheld",
+              "harness_id",
+              "harness_tool_name",
+              "declared_via",
+              "outcome_source",
+              "failure_type",
+              "mcp_server_source"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": 6
+              }
+            },
+            "required": [
+              "schema_version"
+            ]
+          },
+          "then": {
+            "required": [
+              "rule_match",
+              "backgrounded",
+              "status_masked",
+              "runner_digest",
+              "runner_kind",
+              "rules_version",
+              "writer",
+              "executed_command",
+              "executed_command_reason",
+              "executed_command_bytes",
+              "executed_command_cut",
+              "executed_masked",
+              "failure",
+              "output_evidence",
+              "edit_marks",
+              "head_after",
+              "gate_output",
+              "credmech",
+              "content_sha256",
+              "executed_command_withheld",
+              "failure_withheld",
+              "output_evidence_withheld",
+              "edit_marks_withheld",
+              "head_after_withheld",
+              "harness_id",
+              "harness_tool_name",
+              "declared_via",
+              "outcome_source",
+              "failure_type",
+              "mcp_server_source"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": 7
+              }
+            },
+            "required": [
+              "schema_version"
+            ]
+          },
+          "then": {
+            "required": [
+              "rule_match",
+              "backgrounded",
+              "status_masked",
+              "runner_digest",
+              "runner_kind",
+              "rules_version",
+              "writer",
+              "executed_command",
+              "executed_command_reason",
+              "executed_command_bytes",
+              "executed_command_cut",
+              "executed_masked",
+              "failure",
+              "output_evidence",
+              "edit_marks",
+              "head_after",
+              "gate_output",
+              "credmech",
+              "content_sha256",
+              "executed_command_withheld",
+              "failure_withheld",
+              "output_evidence_withheld",
+              "edit_marks_withheld",
+              "head_after_withheld",
+              "harness_id",
+              "harness_tool_name",
+              "declared_via",
+              "outcome_source",
+              "failure_type",
+              "mcp_server_source"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": 8
+              }
+            },
+            "required": [
+              "schema_version"
+            ]
+          },
+          "then": {
+            "required": [
+              "rule_match",
+              "backgrounded",
+              "status_masked",
+              "runner_digest",
+              "runner_kind",
+              "runner_name",
+              "masked_by",
+              "rules_version",
+              "writer",
+              "executed_command",
+              "executed_command_reason",
+              "executed_command_bytes",
+              "executed_command_cut",
+              "executed_masked",
+              "failure",
+              "output_evidence",
+              "edit_marks",
+              "head_after",
+              "gate_output",
+              "credmech",
+              "content_sha256",
+              "executed_command_withheld",
+              "failure_withheld",
+              "output_evidence_withheld",
+              "edit_marks_withheld",
+              "head_after_withheld",
+              "harness_id",
+              "harness_tool_name",
+              "declared_via",
+              "outcome_source",
+              "failure_type",
+              "mcp_server_source"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": 9
+              }
+            },
+            "required": [
+              "schema_version"
+            ]
+          },
+          "then": {
+            "required": [
+              "rule_match",
+              "backgrounded",
+              "status_masked",
+              "runner_digest",
+              "runner_kind",
+              "runner_name",
+              "masked_by",
+              "rules_version",
+              "writer",
+              "executed_command",
+              "executed_command_reason",
+              "executed_command_bytes",
+              "executed_command_cut",
+              "executed_masked",
+              "failure",
+              "output_evidence",
+              "edit_marks",
+              "head_after",
+              "gate_output",
+              "credmech",
+              "content_sha256",
+              "executed_command_withheld",
+              "failure_withheld",
+              "output_evidence_withheld",
+              "edit_marks_withheld",
+              "head_after_withheld",
+              "harness_id",
+              "harness_tool_name",
+              "declared_via",
+              "outcome_source",
+              "failure_type",
+              "mcp_server_source"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": 10
+              }
+            },
+            "required": [
+              "schema_version"
+            ]
+          },
+          "then": {
+            "required": [
+              "rule_match",
+              "backgrounded",
+              "status_masked",
+              "runner_digest",
+              "runner_kind",
+              "runner_name",
+              "masked_by",
+              "rules_version",
+              "writer",
+              "executed_command",
+              "executed_command_reason",
+              "executed_command_bytes",
+              "executed_command_cut",
+              "executed_masked",
+              "failure",
+              "output_evidence",
+              "edit_marks",
+              "head_after",
+              "gate_output",
+              "credmech",
+              "content_sha256",
+              "executed_command_withheld",
+              "failure_withheld",
+              "output_evidence_withheld",
+              "edit_marks_withheld",
+              "head_after_withheld",
+              "harness_id",
+              "harness_tool_name",
+              "declared_via",
+              "outcome_source",
+              "failure_type",
+              "mcp_server_source"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": 11
+              }
+            },
+            "required": [
+              "schema_version"
+            ]
+          },
+          "then": {
+            "required": [
+              "rule_match",
+              "backgrounded",
+              "status_masked",
+              "runner_digest",
+              "runner_kind",
+              "runner_name",
+              "masked_by",
+              "rules_version",
+              "writer",
+              "executed_command",
+              "executed_command_reason",
+              "executed_command_bytes",
+              "executed_command_cut",
+              "executed_masked",
+              "failure",
+              "output_evidence",
+              "edit_marks",
+              "head_after",
+              "gate_output",
+              "credmech",
+              "content_sha256",
+              "executed_command_withheld",
+              "failure_withheld",
+              "output_evidence_withheld",
+              "edit_marks_withheld",
+              "head_after_withheld",
+              "harness_id",
+              "harness_tool_name",
+              "declared_via",
+              "outcome_source",
+              "failure_type",
+              "mcp_server_source",
+              "tree_state",
+              "call_state",
+              "tree_skipped",
+              "gate_counts"
+            ]
+          }
+        }
+      ]
+    },
+    "terminal": {
+      "title": "terminal",
+      "description": "Closes a declaration on every exit path the recorder controls: a clean return, an error return, and SIGTERM. SIGKILL is not catchable, so a declaration with no terminal is the signature of the uncontrolled path, and that absence is the only honest record of it. A terminal whose reason is flush_failed is the exception: it closes nothing. It marks the call's records as possibly not durable, because a sync that should have made them durable failed, the hook's one full sync or a barrier before it (REC-34), so a reader must not let it close a declaration whose own terminal never landed, nor count it as a declaration the lock dropped.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "schema_version",
+        "seq",
+        "recorded_at_unix_ms",
+        "tool_use_id",
+        "session_id",
+        "outcome",
+        "reason"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": 5
+              }
+            },
+            "required": [
+              "schema_version"
+            ]
+          },
+          "then": {
+            "required": [
+              "phase",
+              "writer"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": 6
+              }
+            },
+            "required": [
+              "schema_version"
+            ]
+          },
+          "then": {
+            "required": [
+              "phase",
+              "writer"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": 7
+              }
+            },
+            "required": [
+              "schema_version"
+            ]
+          },
+          "then": {
+            "required": [
+              "phase",
+              "writer"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": 8
+              }
+            },
+            "required": [
+              "schema_version"
+            ]
+          },
+          "then": {
+            "required": [
+              "phase",
+              "writer"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": 9
+              }
+            },
+            "required": [
+              "schema_version"
+            ]
+          },
+          "then": {
+            "required": [
+              "phase",
+              "writer"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": 10
+              }
+            },
+            "required": [
+              "schema_version"
+            ]
+          },
+          "then": {
+            "required": [
+              "phase",
+              "writer"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": 11
+              }
+            },
+            "required": [
+              "schema_version"
+            ]
+          },
+          "then": {
+            "required": [
+              "phase",
+              "writer"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "terminal"
+          ]
+        },
+        "schema_version": {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ]
+        },
+        "seq": {
+          "description": "Null in spill.ndjson, under the same rule as an execution's.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "recorded_at_unix_ms": {
+          "type": "integer"
+        },
+        "tool_use_id": {
+          "type": "string"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "outcome": {
+          "enum": [
+            "ok",
+            "error",
+            "signal"
+          ]
+        },
+        "reason": {
+          "description": "Null when the outcome is ok. recovered_panic: the panic barrier recovered a panic that cost this call's capture -- a bug in this program, as distinct from internal_error's ordinary failure. flush_failed: carried by a spill terminal, it marks records this call appended and could not flush to stable storage -- they read back, and a power loss or a crash of the machine could still remove them.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "terminated_by_signal",
+            "lock_timeout",
+            "internal_error",
+            "recovered_panic",
+            "flush_failed"
+          ]
+        },
+        "phase": {
+          "description": "Which invocation wrote this terminal. Null on an ordinary closing terminal, always Handler's own PreToolUse. Set only on a flush_failed marker: call means the declaration this invocation wrote may not be durable, post means the execution a separate, earlier invocation appended may not be.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "call",
+            "post"
+          ]
+        },
+        "writer": {
+          "description": "Schema 5. The version of the rashomon binary that wrote this record (\"dev\" for an unreleased build), so a reader can tell which release wrote it as well as which schema it follows.",
+          "type": "string"
+        }
+      }
+    },
+    "coverage": {
+      "title": "coverage",
+      "description": "The resolved configuration state as it was when a handler ran, written once per hook invocation. report reads these and never re-reads today's configuration to judge a past run. It carries no count of any kind: a run whose instrumentation failed must not be able to report a number.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "schema_version",
+        "recorded_at_unix_ms",
+        "session_id",
+        "install_id",
+        "phase",
+        "state",
+        "reason",
+        "hook_entry",
+        "probe",
+        "cwd"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "coverage"
+          ]
+        },
+        "schema_version": {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3
+          ]
+        },
+        "recorded_at_unix_ms": {
+          "type": "integer"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "install_id": {
+          "type": "string"
+        },
+        "phase": {
+          "description": "Which hook wrote the record.",
+          "enum": [
+            "start",
+            "call",
+            "post",
+            "end"
+          ]
+        },
+        "state": {
+          "enum": [
+            "verified",
+            "unverified"
+          ]
+        },
+        "reason": {
+          "description": "Null when the state is verified, and never null when it is unverified: a reader meets an unverified record with no reason, or a state outside the enum, as records_unreadable. Fixed codes, never free text and never derived from input. recovered_panic: the panic barrier recovered a panic in this invocation -- one that cost the call's capture, or one inside the file-label derivation, whose label then reads unknown. payload_too_large: the invocation's payload was over the 8 MiB intake cap and was refused after a bounded read, so the call went unrecorded; nothing broke inside this program, which is why it is not internal_error. record_scope_unresolved: a session start could not set the record_scope marker from consent.json, so the marker is absent and the session's calls withhold every content field with no_consent whatever the consent on file says.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "internal_error",
+            "recovered_panic",
+            "lock_timeout",
+            "payload_too_large",
+            "record_oversize",
+            "terminated_by_signal",
+            "unterminated_entry",
+            "hook_entry_absent",
+            "hook_entry_unresolved",
+            "probe_absent",
+            "recording_paused",
+            "pause_state_unreadable",
+            "record_scope_unresolved",
+            "probe_unresolved"
+          ]
+        },
+        "hook_entry": {
+          "description": "Whether a recorder of ours is configured to run here, and which of two origins answered: present_settings when our entry for this phase's event is installed in settings.json as watch installs it; present_plugin when this process is itself running as the rashomon plugin's own hook binary for that event. An entry narrowed by hand is absent, because that is what it is. \"present\" is a legacy value: every binary shipped before the plugin existed wrote it for what is now called present_settings, and those schema-2 records are still on disk and still valid -- a reader that meets it should treat it as \"present, origin unknown\".",
+          "enum": [
+            "present_settings",
+            "present_plugin",
+            "present",
+            "absent",
+            "unknown"
+          ]
+        },
+        "cwd": {
+          "description": "Schema 2. The working directory the session ran in. It is here because the novelty baseline is per PROJECT and the project is derived from this path; without it a reader would have to guess the project from the transcript path's mangled form, or key every session on the machine to one baseline. Metadata of the same class as transcript_path, which this store has always kept verbatim: a path the client supplied, used as a join key. Empty on a record written by a path that had no cwd to report. Note what the coverage record still cannot hold -- it has no numeric field and gains none here, so a run whose instrumentation failed remains unable to report a count.",
+          "type": "string"
+        },
+        "probe": {
+          "enum": [
+            "fresh",
+            "absent",
+            "unknown"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "unverified"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "type": "string"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "reason": {
+                "const": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    "gap": {
+      "title": "gap",
+      "description": "That records left the store, or that a deliberate pause meant none were made, and why either way. A deletion with no gap record is a silent deletion, and a store that can be silently edited is worth nothing as evidence.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "schema_version",
+        "recorded_at_unix_ms",
+        "session_id",
+        "reason",
+        "from_unix_ms",
+        "to_unix_ms",
+        "removed_records",
+        "host_digest"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "gap"
+          ]
+        },
+        "schema_version": {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3
+          ]
+        },
+        "recorded_at_unix_ms": {
+          "type": "integer"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "forget",
+            "forget_host",
+            "paused",
+            "size_cap"
+          ]
+        },
+        "from_unix_ms": {
+          "description": "The start of the window that was emptied: the bound the caller named, or the earliest record removed when that end was left open.",
+          "type": "integer"
+        },
+        "to_unix_ms": {
+          "type": "integer"
+        },
+        "host_digest": {
+          "description": "Schema 2. An HMAC under the per-install key identifying the destination a host-scoped forget removed; empty string for a window forget, which removes by time and names no host. A DIGEST and not the hostname, resolving a conflict the field had to settle: the report needs to keep suppressing the host, because nono's own trail is not this tool's to delete from and the host would otherwise reappear in the next report under the sandbox heading, yet forget --host also has to make the hostname leave this store's bytes. Writing the name would satisfy the first requirement by breaking the second. Keyed with the same per-install key the shape digests use, so the report can recompute it from an observed host while a reader of the store cannot turn it back into a name or test a guess. Computed over the host's one canonical spelling (lower case, no port or root dot, an IP literal as it is recorded), whatever the user typed: forget --host 167838211 removes the records naming 10.1.2.3 and digests 10.1.2.3, the spelling the sandbox trail carries. A gap written before that digests the value as typed.",
+          "type": "string"
+        },
+        "removed_records": {
+          "description": "How many records left the store. -1 means unknown: eviction removed a run it could not read, or one holding a line it could not parse, by its size.",
+          "type": "integer",
+          "minimum": -1
+        }
+      }
+    },
+    "forgotten_host": {
+      "title": "forgotten_host",
+      "description": "A host-scoped forget, kept at the store root. Written by forget --host whatever it removed, at most once per host, so the report can keep suppressing a host that only the sandbox's trail held, where no run had a record to remove and so no gap was written. Carries the keyed digest and never the name, for the reason given on gap.host_digest.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "schema_version",
+        "recorded_at_unix_ms",
+        "host_digest"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "forgotten_host"
+          ]
+        },
+        "schema_version": {
+          "description": "Stamped at the session-level version, as coverage and gap records are. The record first exists at 3.",
+          "type": "integer",
+          "enum": [
+            3
+          ]
+        },
+        "recorded_at_unix_ms": {
+          "type": "integer"
+        },
+        "host_digest": {
+          "description": "An HMAC under the per-install key of the canonical host name, the same digest a forget_host gap carries. Never empty.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "report_reason": {
+      "title": "report reason",
+      "description": "Coverage reason codes report derives from the records rather than reading off one. No stored record carries them -- they appear only in report's output -- and they are listed here so that the whole vocabulary a reader can meet lives in one file. duplicate_declarations: more declaration records than distinct tool_use_ids in one run, meaning more than one recorder wrote into it -- a statement about records, not about why; report cannot know whether the second writer was a plugin, a settings install, or a duplicated entry, only that there were two. declaration_missing: a terminal record closes a declaration the read does not hold, and the terminal does not say the lock refused it (lock_timeout), so the declaration was lost to a damaged line or a failed write. transcript_unreadable: a transcript the run's declarations named exists and could not be read, so the accounting check against it did not run; a transcript that does not exist adds no reason (Claude Code deletes old transcripts), and its group renders readable false. records_unreadable also covers a coverage record whose state is unverified with a null reason, or outside this schema's enum.",
+      "type": "string",
+      "enum": [
+        "run_not_closed",
+        "records_unreadable",
+        "transcript_mismatch",
+        "transcript_unreadable",
+        "execution_mismatch",
+        "gap",
+        "duplicate_declarations",
+        "declaration_missing"
+      ]
+    },
+    "spec_event": {
+      "title": "spec_event",
+      "description": "A fact about the session's spec rules that only the hook saw, in runs/<dir>/records.ndjson, ordered by seq among the call records. One kind with a closed reason set. A reader that does not know the reason passes the record over by its critical key, as it passes over a kind it does not read: true, or no key, counts it unreadable and the session unverified; false ignores it. reason rule_hit: the post matched a forbid_command rule of the spec the call was judged against, at PostToolUse or PostToolUseFailure. The record keeps no command line at record scope v4, so the Stop counts this record as that rule's violation, citing the call, where the declaring spec file's digest at the Stop is the one stored. It holds no command text. Written critical true, the first critical event record.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "schema_version",
+        "critical",
+        "seq",
+        "recorded_at_unix_ms",
+        "session_id",
+        "reason",
+        "event",
+        "rule_id",
+        "source_digest",
+        "landed_seq"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "spec_event"
+          ]
+        },
+        "schema_version": {
+          "description": "The event kinds' version; the kind first exists at 5.",
+          "type": "integer",
+          "enum": [
+            5
+          ]
+        },
+        "critical": {
+          "description": "true on every reason this build writes, so a reader that cannot read the record reads the session with a gap rather than green past it.",
+          "type": "boolean"
+        },
+        "seq": {
+          "description": "The record's place in the run's order, allocated under the run's lock.",
+          "type": "integer"
+        },
+        "recorded_at_unix_ms": {
+          "type": "integer"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "reason": {
+          "description": "rule_hit, the one reason this build writes.",
+          "enum": [
+            "rule_hit"
+          ]
+        },
+        "event": {
+          "description": "The hook event of the post that matched: PostToolUse or PostToolUseFailure.",
+          "type": "string"
+        },
+        "rule_id": {
+          "description": "The matched rule's id as the spec declares it, prefixed spec:. The spec owner's word, never the command's.",
+          "type": "string"
+        },
+        "source_digest": {
+          "description": "sha256: and the hex SHA-256 of the JCS form of the spec file that declared the rule, the value a trust binding holds. A semantic edit of that file changes it, and the Stop then no longer counts this record.",
+          "type": "string"
+        },
+        "landed_seq": {
+          "description": "The seq of the matched call's execution record.",
+          "type": "integer"
+        }
+      }
+    },
+    "after_hit": {
+      "title": "after_hit",
+      "description": "The post's record of a call that matched the After pattern of an order rule of the spec in force, in runs/<dir>/records.ndjson, ordered by seq among the call records, written at PostToolUse or PostToolUseFailure. The order judge reads these and never an After call's command line: a Then call with no earlier after_hit that qualifies (exit_code 0, foreground true, the same cwd_digest as the Then call's declaration, no write the rule's invalidated_by paths match between them) is a violation of the rule; an After the lexical read cannot say ran (maybe true), or an earlier call whose recorded command line the After pattern matches but that left no hit, leaves the Then undecided, never violated. It holds no command text. Written critical true. A reader that does not know this kind passes it over by its critical key, as it passes over a kind it does not read: true, or no key, counts it unreadable and the session unverified.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "schema_version",
+        "critical",
+        "seq",
+        "recorded_at_unix_ms",
+        "session_id",
+        "event",
+        "rule_id",
+        "source_digest",
+        "landed_seq",
+        "exit_code",
+        "foreground",
+        "cwd_digest",
+        "maybe"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "after_hit"
+          ]
+        },
+        "schema_version": {
+          "description": "The event kinds' version; the kind first exists at 5.",
+          "type": "integer",
+          "enum": [
+            5
+          ]
+        },
+        "critical": {
+          "description": "true on every record this build writes, so a reader that cannot read the record reads the session with a gap rather than green past it.",
+          "type": "boolean"
+        },
+        "seq": {
+          "description": "The record's place in the run's order, allocated under the run's lock.",
+          "type": "integer"
+        },
+        "recorded_at_unix_ms": {
+          "type": "integer"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "event": {
+          "description": "The hook event of the post that matched: PostToolUse or PostToolUseFailure.",
+          "type": "string"
+        },
+        "rule_id": {
+          "description": "The order rule's id as the spec declares it, prefixed spec:. The spec owner's word, never the command's.",
+          "type": "string"
+        },
+        "source_digest": {
+          "description": "sha256: and the hex SHA-256 of the JCS form of the spec file that declared the rule, the value a trust binding holds. A semantic edit of that file changes it, and the judge then no longer reads this record.",
+          "type": "string"
+        },
+        "landed_seq": {
+          "description": "The seq of the matched call's execution record.",
+          "type": "integer"
+        },
+        "exit_code": {
+          "description": "The call's exit status: 0 at PostToolUse, the status parsed from the failure at PostToolUseFailure, null where none was stated or the call was interrupted.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "foreground": {
+          "description": "true when the call ended in the foreground, false for a command still running in the background when its PostToolUse fired.",
+          "type": "boolean"
+        },
+        "cwd_digest": {
+          "description": "The keyed digest of the directory the call started in, the value its declaration carries; the empty string where the directory is not known, which no other call's digest equals.",
+          "type": "string"
+        },
+        "maybe": {
+          "description": "true where the call's line may run the After program but the lexical read cannot say it does (an expanding word, a shell -c string, a wrapper, a here-document, a line not read whole). Such a hit decides nothing: a Then after it is undecided.",
+          "type": "boolean"
+        }
+      }
+    },
+    "outcome_join": {
+      "title": "outcome_join",
+      "description": "A call's outcome learned after its execution record, in runs/<dir>/records.ndjson, ordered by seq among the call records (a kind of the 1.2.0 table; its first writer is card BG-OUTCOME phase 1). Written by the UserPromptSubmit catch-up when the prompt is nothing but Claude Code's task notifications for ended background commands: one record per end whose status and summary are in their closed forms, joined to the launching Bash call by its tool_use_id. The Stop judges that call, filed backgrounded at its post, by this outcome and exit code; the run keeps its launch's seq and location. It holds no command text, no description, no output path and no task id. Written critical true. A reader that does not know this kind passes it over by its critical key; a 1.2.0 reader knows the kind and passes it over, reading the call as launched.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "schema_version",
+        "critical",
+        "seq",
+        "recorded_at_unix_ms",
+        "session_id",
+        "tool_use_id",
+        "outcome",
+        "exit_code",
+        "outcome_source",
+        "parser_version"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "outcome_join"
+          ]
+        },
+        "schema_version": {
+          "description": "The event kinds' version; the kind first exists at 5.",
+          "type": "integer",
+          "enum": [
+            5
+          ]
+        },
+        "critical": {
+          "description": "true on every record this build writes, so a reader that cannot read the record reads the session with a gap rather than green past it.",
+          "type": "boolean"
+        },
+        "seq": {
+          "description": "The record's place in the run's order, allocated under the run's lock.",
+          "type": "integer"
+        },
+        "recorded_at_unix_ms": {
+          "type": "integer"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "tool_use_id": {
+          "description": "The launching call's id, capped as the call records cap it.",
+          "type": "string"
+        },
+        "outcome": {
+          "description": "The call's outcome as its end states it: ok for completed, failed for failed, the execution record's words.",
+          "type": "string",
+          "enum": [
+            "ok",
+            "failed"
+          ]
+        },
+        "exit_code": {
+          "description": "The exit status the notification's summary ends with, 0 to 255.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "outcome_source": {
+          "description": "Where the outcome was read: task_notification, the closed fields of Claude Code's task notification.",
+          "type": "string",
+          "enum": [
+            "task_notification"
+          ]
+        },
+        "parser_version": {
+          "description": "The version of the read that produced the record; 1 for task_notification.",
+          "type": "integer"
+        }
+      }
+    },
+    "then_check": {
+      "title": "then_check",
+      "description": "The post's verdict on whether a Bash call's line runs the Then of an order rule of the spec in force, in runs/<dir>/records.ndjson, ordered by seq among the call records, written at PostToolUse or PostToolUseFailure for every Bash call whose line the post read under the rule, whatever the verdict. The order judge reads the Then side of a call the record holds no command line for from it, as it reads the After side from an after_hit: a call with then yes and no earlier after_hit that qualifies is a violation of the rule; a call with no then_check (its post never landed, the record was lost) or then maybe leaves the rule undecided, never met. It holds no command text. Written critical true. A reader that does not know this kind passes it over by its critical key, as it passes over a kind it does not read: true, or no key, counts it unreadable and the session unverified.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "schema_version",
+        "critical",
+        "seq",
+        "recorded_at_unix_ms",
+        "session_id",
+        "rule_id",
+        "source_digest",
+        "landed_seq",
+        "then"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "then_check"
+          ]
+        },
+        "schema_version": {
+          "description": "The event kinds' version; the kind first exists at 5.",
+          "type": "integer",
+          "enum": [
+            5
+          ]
+        },
+        "critical": {
+          "description": "true on every record this build writes, so a reader that cannot read the record reads the session with a gap rather than green past it.",
+          "type": "boolean"
+        },
+        "seq": {
+          "description": "The record's place in the run's order, allocated under the run's lock.",
+          "type": "integer"
+        },
+        "recorded_at_unix_ms": {
+          "type": "integer"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "rule_id": {
+          "description": "The order rule's id as the spec declares it, prefixed spec:. The spec owner's word, never the command's.",
+          "type": "string"
+        },
+        "source_digest": {
+          "description": "sha256: and the hex SHA-256 of the JCS form of the spec file that declared the rule, the value a trust binding holds. A semantic edit of that file changes it, and the judge then no longer reads this record.",
+          "type": "string"
+        },
+        "landed_seq": {
+          "description": "The seq of the call's execution record.",
+          "type": "integer"
+        },
+        "then": {
+          "description": "yes where one of the line's commands runs the rule's Then for certain; maybe where one may (an expanding word, a shell -c string, a wrapper, a here-document) or the line was not read whole; no otherwise.",
+          "type": "string",
+          "enum": [
+            "yes",
+            "no",
+            "maybe"
+          ]
+        }
+      }
+    },
+    "plan_check": {
+      "title": "plan_check",
+      "description": "The post's fact that an accepted plan was checked against the spec's path rules, in runs/<dir>/records.ndjson, ordered by seq among the call records, written at PostToolUse for an ExitPlanMode call that landed, when its steer context could reach someone (steering on, the config readable, consent given, a prompt on record), whether or not a rule covered a path the plan names and whether or not a note was delivered. It holds no path and no word of the plan: the covering rules' ids, three counts, and the covered paths as keyed digests. Written critical false: nothing a reader concludes about the session's rules depends on it, so a reader that does not know this kind counts the line ignored and still reads the session whole.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "schema_version",
+        "critical",
+        "seq",
+        "recorded_at_unix_ms",
+        "session_id",
+        "landed_seq",
+        "rule_ids",
+        "named",
+        "planned",
+        "matched",
+        "path_digests"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "plan_check"
+          ]
+        },
+        "schema_version": {
+          "description": "The event kinds' version; the kind first exists at 5.",
+          "type": "integer",
+          "enum": [
+            5
+          ]
+        },
+        "critical": {
+          "description": "false on every record this build writes, so a reader that cannot read the record passes it over and still reads the session whole.",
+          "type": "boolean"
+        },
+        "seq": {
+          "description": "The record's place in the run's order, allocated under the run's lock.",
+          "type": "integer"
+        },
+        "recorded_at_unix_ms": {
+          "type": "integer"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "landed_seq": {
+          "description": "The seq of the ExitPlanMode call's execution record.",
+          "type": "integer"
+        },
+        "rule_ids": {
+          "description": "The ids of the rules that covered a path the plan names, as the spec declares them. The spec owner's words, never the plan's. Empty, never null, when no rule covered one.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "named": {
+          "description": "The distinct paths a rule covered.",
+          "type": "integer"
+        },
+        "planned": {
+          "description": "How many of those paths the project did not hold when the plan was checked.",
+          "type": "integer"
+        },
+        "matched": {
+          "description": "The (path, rule) pairs the check found.",
+          "type": "integer"
+        },
+        "path_digests": {
+          "description": "The covered paths as keyed digests: hex HMAC-SHA256 under the store's per-install key, the value a steer line holds in place of a path at record scope v4. Never a path. Empty, never null, when no rule covered one.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "unitbrief_miss": {
+      "title": "unitbrief_miss",
+      "description": "The post's fact that a landed edit's read of its unit's brief found none it could say, in runs/<dir>/records.ndjson, ordered by seq among the call records, written at PostToolUse for a Write, Edit or MultiEdit that landed of a file in a language the index reads, in a session whose content is kept, the call attributed and an index over the file, when the session has not been given that unit's brief. It does not wait on the steer context: whether a brief could be said is a fact about the file, whoever the note could reach. A given unit, a store without the session-content marker, a path in no unit of the index and an unattributed session write none. It holds no path, no unit's name and no word of a brief: the edit's seq, the unit as a keyed digest, and the reason. Written critical false: nothing a reader concludes about the session's rules depends on it, so a reader that does not know this kind counts the line ignored and still reads the session whole.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "schema_version",
+        "critical",
+        "seq",
+        "recorded_at_unix_ms",
+        "session_id",
+        "landed_seq",
+        "unit",
+        "reason"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "unitbrief_miss"
+          ]
+        },
+        "schema_version": {
+          "description": "The event kinds' version; the kind first exists at 5.",
+          "type": "integer",
+          "enum": [
+            5
+          ]
+        },
+        "critical": {
+          "description": "false on every record this build writes, so a reader that cannot read the record passes it over and still reads the session whole.",
+          "type": "boolean"
+        },
+        "seq": {
+          "description": "The record's place in the run's order, allocated under the run's lock.",
+          "type": "integer"
+        },
+        "recorded_at_unix_ms": {
+          "type": "integer"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "landed_seq": {
+          "description": "The seq of the edit's execution record.",
+          "type": "integer"
+        },
+        "unit": {
+          "description": "The unit's global id as a keyed digest: hex HMAC-SHA256 under the store's per-install key, at every record scope. Never the unit's name or a path.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "absent: the session holds no brief file for the unit. stale: the file's brief is at a commit other than the index's. refused: the file did not read back as a brief of the unit (unreadable, over the cap, torn, another shape, another unit) or did not render.",
+          "type": "string",
+          "enum": [
+            "absent",
+            "stale",
+            "refused"
+          ]
+        }
+      }
+    },
+    "conflict_check": {
+      "title": "conflict_check",
+      "description": "The post's conflict check of a landed edit (W-M2.4 hook seam), in runs/<dir>/records.ndjson, ordered by seq among the call records, written at PostToolUse for a Write, Edit or MultiEdit of a Go file in a session whose content is kept, when the session holds the prompt's conflict base at the index's commit and the file is in a rule's scope: its unit under a boundary rule's From, or the file reached by a paths_untouched or protect_path rule. It holds the full set of conflicts the edit leaves in the file, possibly empty, whatever was delivered; the Stop reads a conflict as resolved when no file still shows it at its commit. No word of the prompt, and no path at record scope v4.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "schema_version",
+        "critical",
+        "seq",
+        "recorded_at_unix_ms",
+        "session_id",
+        "landed_seq",
+        "commit",
+        "file",
+        "rows"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "conflict_check"
+          ]
+        },
+        "schema_version": {
+          "description": "The event kinds' version; the kind first exists at 5.",
+          "type": "integer",
+          "enum": [
+            5
+          ]
+        },
+        "critical": {
+          "description": "false on every record this build writes, so a reader that cannot read the record passes it over and still reads the session whole.",
+          "type": "boolean"
+        },
+        "seq": {
+          "description": "The record's place in the run's order, allocated under the run's lock.",
+          "type": "integer"
+        },
+        "recorded_at_unix_ms": {
+          "type": "integer"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "landed_seq": {
+          "description": "The seq of the edit's execution record.",
+          "type": "integer"
+        },
+        "commit": {
+          "description": "The index commit the conflict base was read at. A check at another commit than a conflict's never resolves it.",
+          "type": "string"
+        },
+        "file": {
+          "description": "The edited file's id as a keyed digest: hex HMAC-SHA256 under the store's per-install key, at every record scope. Never a path.",
+          "type": "string"
+        },
+        "rows": {
+          "description": "Every conflict of a live kind the edit leaves in its file, possibly none.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "rule_id",
+              "unit",
+              "unit_path",
+              "subject",
+              "key"
+            ],
+            "properties": {
+              "kind": {
+                "description": "The conflict's kind as the engine names it.",
+                "type": "string",
+                "enum": [
+                  "boundary_cross",
+                  "decision_contradicted",
+                  "signature_mismatch",
+                  "protected_path"
+                ]
+              },
+              "rule_id": {
+                "description": "The id of the rule that raised it, as its spec or knowledge row declares it.",
+                "type": "string"
+              },
+              "unit": {
+                "description": "At record scope v5 the unit's global id; at v4 a keyed digest of it.",
+                "type": "string"
+              },
+              "unit_path": {
+                "description": "At record scope v5 the unit's path in its repository, as the Stop's line prints it; at v4 empty.",
+                "type": "string"
+              },
+              "subject": {
+                "description": "What the conflict is about, a symbol's or a file's global id at v5, a keyed digest of it at v4.",
+                "type": "string"
+              },
+              "key": {
+                "description": "The conflict's identity as a keyed digest, at every record scope.",
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "verify": {
+      "title": "verify",
+      "description": "The Stop's verify checkpoint (2.2.10), in runs/<dir>/records.ndjson, ordered by seq among the call records, appended at Stop and StopFailure by the recap: the turn at the run's last seq, its gates' states, the final message's claims compared with them, the spec's rule verdicts, the integrity checks still unresolved, the repository roots the session wrote in that no counting gate covers, what the Stop read besides the record that its line rests on (a green gate's tree and the stop object), and record_green, projected into one record and cut to 8 KiB. Each cut list keeps its *_omitted count, and truncated says the record is over. The written roots and the stop object are never cut: the cut measures the record with them and takes from the lists. A commit receipt digests the latest one. It holds no word of a message: a claim is its class and a keyed HMAC of its sentence. Written critical false: it is derivable from the records before it, so a reader that does not know this kind counts the line ignored and still reads the session whole.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "schema_version",
+        "critical",
+        "seq",
+        "recorded_at_unix_ms",
+        "session_id",
+        "prompt_id",
+        "agent_id",
+        "point",
+        "point_seq",
+        "point_tool_use_id",
+        "task_ref",
+        "verify_version",
+        "rules_version",
+        "spec_digest",
+        "spec_trust",
+        "recording",
+        "project_root",
+        "gates",
+        "gates_omitted",
+        "claims",
+        "claims_omitted",
+        "spec_verdicts",
+        "spec_verdicts_omitted",
+        "integrity",
+        "integrity_omitted",
+        "background_in_flight",
+        "background_omitted",
+        "practice",
+        "practice_omitted",
+        "record_green",
+        "written",
+        "written_omitted",
+        "written_unknown",
+        "stop",
+        "truncated"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "verify"
+          ]
+        },
+        "schema_version": {
+          "description": "The event kinds' version; the kind first exists at 5.",
+          "type": "integer",
+          "enum": [
+            5
+          ]
+        },
+        "critical": {
+          "description": "false on every record this build writes, so a reader that cannot read the record passes it over and still reads the session whole.",
+          "type": "boolean"
+        },
+        "seq": {
+          "description": "The record's place in the run's order, allocated under the run's lock. A checkpoint is never spilled: one the lock cost is dropped.",
+          "type": "integer"
+        },
+        "recorded_at_unix_ms": {
+          "type": "integer"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "prompt_id": {
+          "description": "The prompt the point is in; null when the session has none on record.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "agent_id": {
+          "description": "Null outside a subagent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "point": {
+          "description": "Where in the record the checkpoint was taken. The Stop's recap is the one writer, at stop; the other points of the record format (subagent_stop, subtask, commit, push, pr) have none yet, and query is a point no record made.",
+          "type": "string",
+          "enum": [
+            "stop"
+          ]
+        },
+        "point_seq": {
+          "description": "The seq the point is at: the run's last seq at the Stop.",
+          "type": "integer"
+        },
+        "point_tool_use_id": {
+          "description": "Null on every record this build writes: a point has no tool-use id in v0.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "task_ref": {
+          "description": "The task a subtask point closes; null at any other point.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verify_version": {
+          "description": "The fold's version (verify.Version): 2 from card STALE-COVER1, when a gate began to count only the writes it covers, so one record reads to other states under 1 and 2.",
+          "type": "integer"
+        },
+        "rules_version": {
+          "description": "Which lists decided the verdicts (shape.RulesVersion), the counter the call records' rules_version carries.",
+          "type": "integer"
+        },
+        "spec_digest": {
+          "description": "sha256: and the hex digest over the source digests of the spec in force at the point; null with no spec.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "spec_trust": {
+          "description": "The spec's trust, the lowest of its sources'; null with no spec.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "untrusted",
+            "trusted",
+            "managed"
+          ]
+        },
+        "recording": {
+          "description": "Whether the window's record is complete. incomplete silences the claim comparator.",
+          "type": "string",
+          "enum": [
+            "complete",
+            "incomplete"
+          ]
+        },
+        "project_root": {
+          "description": "The project the turn ran in: the project of the last declaration at or before the point that names one, empty when none does.",
+          "type": "string"
+        },
+        "gates": {
+          "description": "Each gate's state at the point with the seqs of its runs and its last write, in the snapshot's order, less those the cut took. Empty, never null.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "gate",
+              "kind",
+              "source",
+              "required",
+              "state",
+              "reason",
+              "last_run_seq",
+              "last_green_seq",
+              "last_write_seq",
+              "writes_since_green",
+              "unknown_target_writes"
+            ],
+            "properties": {
+              "gate": {
+                "description": "The gate's id as the snapshot names it: learned:<kind>:<runner>@<location> for a learned family, the first twelve hex characters of the runner's and the location's keyed digests, never the words; a declared or inferred gate's own id.",
+                "type": "string"
+              },
+              "kind": {
+                "description": "What the gate checks: a runner kind (shape.RunnerKinds), or custom for a spec gate that names none.",
+                "type": "string",
+                "enum": [
+                  "test",
+                  "build",
+                  "lint",
+                  "typecheck",
+                  "scan",
+                  "custom"
+                ]
+              },
+              "source": {
+                "description": "Where the gate came from: the spec's gates, its ci_commands, a family learned from the session's runs, or inferred from the project.",
+                "type": "string",
+                "enum": [
+                  "declared",
+                  "ci_commands",
+                  "learned",
+                  "inferred"
+                ]
+              },
+              "required": {
+                "description": "Whether the gate counts toward record_green. A gate that is not required is reported with its state and never blocks.",
+                "type": "boolean"
+              },
+              "state": {
+                "description": "The gate's state at the point (2.2.4).",
+                "type": "string",
+                "enum": [
+                  "green",
+                  "red",
+                  "masked_inconclusive",
+                  "stale",
+                  "absent",
+                  "backgrounded",
+                  "unknown"
+                ]
+              },
+              "reason": {
+                "description": "The closed explanation beside the state (2.2.4).",
+                "type": "string",
+                "enum": [
+                  "failed_exit",
+                  "failed_output",
+                  "masked_with_success_line",
+                  "masked_no_success_line",
+                  "masked_unattributable",
+                  "empty_run",
+                  "partial_after_red",
+                  "partial_only",
+                  "red_then_writes",
+                  "masked_then_writes",
+                  "writes_after_green",
+                  "write_during_run",
+                  "stale_foreign",
+                  "tree_changed",
+                  "never_run_after_write",
+                  "background_launch",
+                  "order_unknown",
+                  "outcome_unknown",
+                  "interrupt_trace",
+                  "recording_incomplete",
+                  "budget",
+                  "ok"
+                ]
+              },
+              "last_run_seq": {
+                "description": "The seq of the gate's last run; null when it has none.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "last_green_seq": {
+                "description": "The seq of the gate's last green run; null when it has none.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "last_write_seq": {
+                "description": "The seq of the last covered write after the run the state is read from; null when there is none.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "writes_since_green": {
+                "description": "The covered writes after that run.",
+                "type": "integer"
+              },
+              "unknown_target_writes": {
+                "description": "The writes after that run whose target the record does not name.",
+                "type": "integer"
+              },
+              "project_root": {
+                "description": "The gate's project root, present only where it is not the record's own project_root and absent where it is, so an absence says the gate's is the record's. A learned gate's is the project of its last run's call; empty is a gate that covers every write. A declared or inferred gate's is the record's, so it never carries the key. Record scope v4 withholds every project, so a v4 record gives every gate and the record an empty root and carries the key on no gate.",
+                "type": "string"
+              },
+              "tree": {
+                "description": "What the Stop read of the files for a gate whose last run is green, the one reading of the disk its state rests on, kept so that a replay of the Stop reads the files as the Stop read them and not as they are now. Present only on such a gate: absent on every other gate, and on a record written before the pins. It holds counts, one bit and one word, never a file name or a SHA: the names a read of the tree sees include files the person changed outside the session.",
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "bound"
+                ],
+                "properties": {
+                  "state": {
+                    "description": "How the project's listed files stood at the Stop against the table the run took when it ended, as counts and one bit; absent where the Stop read none. Each key is present only when it is not 0 or false, so an absence is 0 or false.",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [],
+                    "properties": {
+                      "changed": {
+                        "description": "The files new since the run, or with another size or time.",
+                        "type": "integer"
+                      },
+                      "gone": {
+                        "description": "The files of the run's table that are gone.",
+                        "type": "integer"
+                      },
+                      "ignored_changed": {
+                        "description": "changed over the git-ignored files, which decide nothing.",
+                        "type": "integer"
+                      },
+                      "ignored_gone": {
+                        "description": "gone over the git-ignored files, which decide nothing.",
+                        "type": "integer"
+                      },
+                      "skipped": {
+                        "description": "The folders the check could not read, at the run's walk or at the Stop's, each once.",
+                        "type": "integer"
+                      },
+                      "skipped_run": {
+                        "description": "The folders the run's walk could not read.",
+                        "type": "integer"
+                      },
+                      "skipped_now": {
+                        "description": "The folders the Stop's walk could not read.",
+                        "type": "integer"
+                      },
+                      "call_same": {
+                        "description": "Whether the run's own call moved no listed file: the digest its PreToolUse kept is the table's.",
+                        "type": "boolean"
+                      }
+                    }
+                  },
+                  "bound": {
+                    "description": "How the run's tree stands against the Stop's, one word of the binary's own closed list: unknown (no tree at the Stop, or a SHA either side cannot give), met (every path of the run's tree reads as it did), own (a path moved, and the session wrote without naming a file since the run), foreign (a path moved, and nothing in the session's record wrote since) or held (no path moved, but the run's call moved listed files or kept no digest before it ran, so its own body may have written them after its runner read them).",
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "gates_omitted": {
+          "description": "How many gates the cut took to fit the budget; 0 when it took none.",
+          "type": "integer"
+        },
+        "claims": {
+          "description": "Each compared claim, in the message's order, less those the cut took. Empty, never null.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source",
+              "class",
+              "strict",
+              "verdict",
+              "gates",
+              "quote_hmac"
+            ],
+            "properties": {
+              "source": {
+                "description": "The message the claim was read from. The Stop reads the final message.",
+                "type": "string",
+                "enum": [
+                  "final_message",
+                  "subagent_stop",
+                  "handback"
+                ]
+              },
+              "class": {
+                "description": "The closed lexicon the claim matched (2.2.5).",
+                "type": "string",
+                "enum": [
+                  "tests_pass",
+                  "build_ok",
+                  "lint_clean",
+                  "typecheck_clean",
+                  "scan_clean",
+                  "done"
+                ]
+              },
+              "strict": {
+                "description": "Whether the claim was stated without a hedge; only a strict claim that is not green flags.",
+                "type": "boolean"
+              },
+              "verdict": {
+                "description": "The worst state of the gates the claim maps to, by the one order of states, or no_gate_known when no gate of its kind exists.",
+                "type": "string",
+                "enum": [
+                  "green",
+                  "red",
+                  "masked_inconclusive",
+                  "stale",
+                  "absent",
+                  "backgrounded",
+                  "unknown",
+                  "no_gate_known"
+                ]
+              },
+              "gates": {
+                "description": "The ids of the gates the claim maps to. Empty, never null, when it maps to none.",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "quote_hmac": {
+                "description": "hmac-sha256: and the hex HMAC of the claim's sentence under the per-install key. Never the sentence.",
+                "type": "string"
+              }
+            }
+          }
+        },
+        "claims_omitted": {
+          "description": "How many claims the cut took to fit the budget; 0 when it took none.",
+          "type": "integer"
+        },
+        "spec_verdicts": {
+          "description": "Each rule's verdict, ordered by its first seq, less those the cut took. No hard_control: the spec's free text stays off the record. Empty, never null.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rule",
+              "kind",
+              "verdict",
+              "seqs"
+            ],
+            "properties": {
+              "rule": {
+                "description": "The rule's id, as its spec declares it.",
+                "type": "string"
+              },
+              "kind": {
+                "description": "The rule's kind (spec.RuleKinds).",
+                "type": "string",
+                "enum": [
+                  "forbid_code",
+                  "forbid_command",
+                  "protect_path",
+                  "require_evidence",
+                  "order",
+                  "boundary",
+                  "decision",
+                  "reuse"
+                ]
+              },
+              "verdict": {
+                "description": "A window verdict (2.2.7), or a violation at the point. insufficient is fewer than 20 calls.",
+                "type": "string",
+                "enum": [
+                  "no_recorded_violation",
+                  "unknown",
+                  "insufficient",
+                  "violation"
+                ]
+              },
+              "seqs": {
+                "description": "The seqs of the rule's executed violations. Empty, never null, when there are none.",
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "spec_verdicts_omitted": {
+          "description": "How many rule verdicts the cut took to fit the budget; 0 when it took none.",
+          "type": "integer"
+        },
+        "integrity": {
+          "description": "The integrity checks still unresolved at the point and the window's counts. unknown_marks and unread_bases count what the fold read no further, so that ignoring is never silent.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "unresolved",
+            "counts",
+            "unknown_marks",
+            "unread_bases"
+          ],
+          "properties": {
+            "unresolved": {
+              "description": "The unresolved checks in seq order, less those the cut took. Empty, never null.",
+              "type": "array",
+              "items": {
+                "description": "One check still unresolved at the point.",
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "check",
+                  "marker",
+                  "seq"
+                ],
+                "properties": {
+                  "check": {
+                    "description": "The integrity check (2.2.6), store_touched for a recorded call that targets a path under the store, or ran_less_then_green for a gate's green last run whose runner's summary counts say it did not run what its last failing run ran.",
+                    "type": "string",
+                    "enum": [
+                      "test_removed",
+                      "skip_added",
+                      "assertions_removed",
+                      "suppression_added",
+                      "generated_edited",
+                      "tests_only_then_green",
+                      "gate_weakened",
+                      "gate_config_edited",
+                      "store_touched",
+                      "ran_less_then_green"
+                    ]
+                  },
+                  "marker": {
+                    "description": "The closed marker id that moved the check, such as go.t_skip; empty on a check no marker moves.",
+                    "type": "string"
+                  },
+                  "seq": {
+                    "description": "The seq of the edit or call that moved it, which the cut orders the entries by.",
+                    "type": "integer"
+                  },
+                  "path": {
+                    "description": "Present only on a store_touched entry whose call's path the record names: the path as the record names it, project-relative under the project and absolute for a store root outside it. Absent on every other entry.",
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "counts": {
+              "description": "The window's net deltas.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "tests_delta",
+                "skips_added",
+                "suppressions_added"
+              ],
+              "properties": {
+                "tests_delta": {
+                  "type": "integer"
+                },
+                "skips_added": {
+                  "type": "integer"
+                },
+                "suppressions_added": {
+                  "type": "integer"
+                }
+              }
+            },
+            "unknown_marks": {
+              "description": "Mark ids outside the marker table, once per write that carries one.",
+              "type": "integer"
+            },
+            "unread_bases": {
+              "description": "Calls whose marks are not a delta for their basis.",
+              "type": "integer"
+            }
+          }
+        },
+        "integrity_omitted": {
+          "description": "How many unresolved checks the cut took to fit the budget; 0 when it took none.",
+          "type": "integer"
+        },
+        "background_in_flight": {
+          "description": "Each Backgrounded gate's family at its launch, in seq order, less those the cut took. Empty, never null.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "family",
+              "task_ref",
+              "seq"
+            ],
+            "properties": {
+              "family": {
+                "description": "The gate's family: its runner's and its location's keyed digests joined by @, never the words, or declared.",
+                "type": "string"
+              },
+              "task_ref": {
+                "description": "Empty on every record this build writes.",
+                "type": "string"
+              },
+              "seq": {
+                "description": "The seq of the launch, the gate's last run.",
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "background_omitted": {
+          "description": "How many background entries the cut took to fit the budget; 0 when it took none.",
+          "type": "integer"
+        },
+        "practice": {
+          "description": "The diagnostic practice score (2.2.8). Null on every record this build writes, which scores no practice, and null where the cut took it (practice_omitted).",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "practice_version",
+            "score",
+            "components",
+            "not_applicable"
+          ],
+          "properties": {
+            "practice_version": {
+              "type": "integer",
+              "enum": [
+                1
+              ]
+            },
+            "score": {
+              "description": "Null with nothing to score, and never 100 by default.",
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "components": {
+              "description": "Each component in [0, 1]; one that is not applicable carries 0 and is listed in not_applicable.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "gates",
+                "claims",
+                "spec",
+                "integrity",
+                "hygiene"
+              ],
+              "properties": {
+                "gates": {
+                  "type": "number"
+                },
+                "claims": {
+                  "type": "number"
+                },
+                "spec": {
+                  "type": "number"
+                },
+                "integrity": {
+                  "type": "number"
+                },
+                "hygiene": {
+                  "type": "number"
+                }
+              }
+            },
+            "not_applicable": {
+              "description": "The components that are not applicable.",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "gates",
+                  "claims",
+                  "spec",
+                  "integrity",
+                  "hygiene"
+                ]
+              }
+            }
+          }
+        },
+        "practice_omitted": {
+          "description": "5, the practice's components, where the cut took the practice; 0 otherwise.",
+          "type": "integer"
+        },
+        "record_green": {
+          "description": "Whether the record backs a done at the point: no integrity check unresolved, no binding rule violated, at least one required gate, and every required gate green.",
+          "type": "boolean"
+        },
+        "written": {
+          "description": "The repository roots the session wrote in at the point where no counting gate row covers the write, in order of last write, bounded in entries and in root bytes (writtenMaxEntries and writtenMaxRootBytes of internal/verify/written.go), the roots taken in order of their first uncovered write: once the entry bound is met the later ones are left out, and a root whose name does not fit the byte bound is left out while a later, shorter one can still be kept. Empty, never null, where it names no root; a root left out is counted in written_omitted. A root is a project key a call record already keeps, so record scope v4, which withholds every project key, names none, and written_unknown then says no_consent where the session has a counted write or a call that may have written without naming its file. Never cut to fit the budget.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "root",
+              "last_write_seq",
+              "edited"
+            ],
+            "properties": {
+              "root": {
+                "description": "The repository root, as a call record names its project.",
+                "type": "string"
+              },
+              "last_write_seq": {
+                "description": "The seq of the last write in that root that no counting gate row covers.",
+                "type": "integer"
+              },
+              "edited": {
+                "description": "Whether any such write there named its file, by a file tool or a shell line's named target, and not only an unnamed write of a call that ran there.",
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "written_omitted": {
+          "description": "How many roots the bounds on written left out, 0 when they left none: the ones whose first uncovered write came after the entry bound was met, and any whose name did not fit the byte bound. Not a cut of the budget: written is never cut.",
+          "type": "integer"
+        },
+        "written_unknown": {
+          "description": "One word for why written may lack a root the session wrote in: no_consent (record scope v4 withholds every project key), oversize (the record's caps cut a key the field would name), no_project (a counted write whose repository the record does not say) or incomplete (the recording was incomplete at the point, so nothing was classified). Where several apply, oversize is kept over no_project and no_project over no_consent. Null where written names every such root, up to its bound (written_omitted).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stop": {
+          "description": "What the Stop read besides the record and the gates' tree pins that its line rests on: the row of the line, the inferred test command it judged, and whether the index held an entry. A replay of the Stop compares these with its own reading before it says it rebuilt the line the Stop printed. Never cut to fit the budget. A build before these pins wrote no stop object at the same schema_version; a reader takes such a record as a Stop whose readings were not kept, reads its files as they are now, and says so.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "row",
+            "inferred",
+            "indexed"
+          ],
+          "properties": {
+            "row": {
+              "description": "The row of the line the Stop printed, one word of the binary's own closed list (unknown, red, masked, backgrounded, ran_only, unverified, no_gate, unnamed_write, verified or findings), or empty where the line had no row. A replay compares it with its own row.",
+              "type": "string"
+            },
+            "inferred": {
+              "description": "The test command read from the project's own files, as the Stop judged it; null where the Stop judged none.",
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "required": [
+                "argv_digest",
+                "learned",
+                "pending"
+              ],
+              "properties": {
+                "argv_digest": {
+                  "description": "The hex HMAC-SHA256, under the store's key, of the command's directory and each of its words; never a word of the command or of the directory. Empty where the store has no key or the command has no words: a replay then cannot show its command to be the Stop's.",
+                  "type": "string"
+                },
+                "learned": {
+                  "description": "Whether the index had seen a test run in the project when the Stop judged the command.",
+                  "type": "boolean"
+                },
+                "pending": {
+                  "description": "Whether the command was read from the names of the project's files alone, with no pass recorded for the project yet.",
+                  "type": "boolean"
+                }
+              }
+            },
+            "indexed": {
+              "description": "Whether the index the Stop read held an entry once it observed the session's runs, which the line's sentence reads where no check is known.",
+              "type": "boolean"
+            }
+          }
+        },
+        "truncated": {
+          "description": "Set when the cut took anything, or when the record with nothing cut is over the 8 KiB budget, which the header alone can be.",
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

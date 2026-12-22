@@ -1,0 +1,124 @@
+# rashomon GoReleaser configuration
+#
+# Usage:
+#   goreleaser check                           # validate this file
+#   goreleaser build --snapshot --clean        # local build, all targets
+#   goreleaser release --snapshot --clean      # full pipeline without publishing
+#
+# Two pure-Go binaries, no cgo, so all six targets cross-compile natively:
+# rashomon, and pgraph from its own module under pgraph/. Each target's
+# archive carries both.
+
+version: 2
+
+project_name: rashomon
+
+builds:
+  - id: rashomon
+    main: ./cmd/rashomon
+    binary: rashomon
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    flags:
+      # Keep the build directory out of the binary: paths recorded by the
+      # compiler are the one place a "no content, ever" tool could leak the
+      # machine it was built on.
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{.Version}}
+  # pgraph is its own Go module under pgraph/, so it builds from there. It
+  # has no version variable, so its ldflags set none.
+  - id: pgraph
+    dir: pgraph
+    main: ./cmd/pgraph
+    binary: pgraph
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w
+
+archives:
+  - id: rashomon
+    ids:
+      - rashomon
+      - pgraph
+    name_template: "rashomon_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files:
+      - README.md
+      - LICENSE*
+      # The binaries are statically linked and pure Go, so every third-party
+      # module is compiled INTO them. Their licences have to travel with the
+      # artifact, not just live in the repository.
+      - THIRD_PARTY_NOTICES
+
+checksum:
+  name_template: "checksums.txt"
+  algorithm: sha256
+
+# NO HOMEBREW BLOCK, deliberately, and this is the record of why.
+#
+# It published to altrace-dev-role/altrace-homebrew-tap, which is PRIVATE and
+# also carries a different, closed product's formulae. So the public README's
+# `brew tap ...` instruction failed for everyone who was not the author, and it
+# has been removed; and the release job held HOMEBREW_TAP_TOKEN, a credential
+# with contents:write on that closed product's distribution path, reachable
+# from any code execution in this workflow.
+#
+# Three smaller things went with it. `brews` is hard-deprecated since goreleaser
+# v2.16, and `goreleaser check` exits 2 on any deprecation -- so the command
+# this file's own header advertises failed against this file. It also had no
+# `skip_upload: auto`, so tagging a release candidate, which the release
+# workflow's header names as expected, would have rewritten the stable formula
+# and moved every existing user onto an RC on their next `brew upgrade`. And
+# `brews` is removed entirely in goreleaser v3, so keeping it pinned this repo
+# to v2 forever.
+#
+# Homebrew comes back with a PUBLIC tap of its own -- altrace-dev-role/
+# homebrew-rashomon, which also earns the `brew install owner/tap/formula`
+# shorthand -- as `homebrew_casks` if the macOS binary is ever signed and
+# notarized, or as a formula in a tap that serves Linux too. Until then
+# `go install` is the documented route and it works today.
+
+# No changelog. GitHub caps a release body at 125,000 characters, and the
+# list of every commit since the previous tag had come within a thousand
+# characters of that cap. The notes for a version are written by hand and set
+# on the release after it is published. The value is a string because
+# GoReleaser reads this key as a template.
+changelog:
+  disable: "true"
+
+# The release starts as a draft, and the release job publishes it only after
+# the plugin archive is attached (release.yaml), so releases/latest never
+# serves a release without the archive the marketplace installs. Never
+# `prerelease: auto`: releases/latest never points at a prerelease, so an
+# alpha tag marked as one would leave the marketplace on the last full
+# release.
+#
+# With no changelog, the release body is the header alone until the notes are
+# set. The header is rendered only when a release is published, which no dry
+# run reaches, so it is fixed text with no template action, and there is no
+# footer. Change it before the first release that is not an early beta.
+release:
+  draft: true
+  name_template: "AutoSteer-1.1"
+  header: "This is an early beta release of rashomon. The notes for this version are added to this page once the release build has finished. The README in the repository has the install steps."

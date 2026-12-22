@@ -1,0 +1,657 @@
+package pylite
+
+import (
+	"regexp"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"unicode"
+)
+
+// def is one function definition. class is the dotted path of the classes
+// whose bodies hold it, innermost last, and empty for a module def: a def in
+// a class body is a method of that class. end is the 1-based last line of
+// its body (scan): the last line a body line or a call in it reaches, or the
+// line of the colon that ends its header (readDef) when no line follows in
+// its body. params is each parameter's name with its stars stripped, self
+// and cls included, the names a call in the body cannot take for a local's.
+// anns is each parameter's annotation in the order of params (annotation),
+// and pos is how many of params, from the first, a positional argument can
+// take: those before a bare * or a starred parameter. Neither reaches a
+// record.
+type def struct {
+	name   string
+	class  string
+	sig    string
+	min    int
+	max    string
+	line   int
+	end    int
+	params []string
+	anns   []string
+	pos    int
+}
+
+// key is the def's name inside its class path, as Store.get or get: the
+// name a call's caller carries, so a method shares no key with a module def
+// of its name.
+func (d def) key() string { return qualify(d.class, d.name) }
+
+// qualify is name inside the dotted class path outer, or name alone when
+// outer is empty.
+func qualify(outer, name string) string {
+	if outer == "" {
+		return name
+	}
+	return outer + "." + name
+}
+
+// scope is one class whose body is open: its dotted path and the indent of
+// its class line.
+type scope struct {
+	path   string
+	indent int
+}
+
+// constDef is one module-level constant, NAME = something, by its name and
+// its line: what it is set to is not kept.
+type constDef struct {
+	name string
+	line int
+}
+
+// importRef is one imported name: from module import attr, or import
+// module (attr ""), or a star import (attr "", see readFrom). A relative
+// module keeps its leading dots until parse resolves it against the file's
+// package.
+type importRef struct {
+	module string
+	attr   string
+}
+
+// call is one call by name inside a def; caller is that def's key. args
+// are its arguments as a class's constructor call passes them (readArgs),
+// which no record carries.
+type call struct {
+	caller string
+	name   string
+	argc   int
+	line   int
+	args   []arg
+}
+
+// arg is one argument of a call: its keyword when it is passed as kw=, and
+// what it is (valKind), a constructor or one bare name by ref, else
+// valOther.
+type arg struct {
+	kw  string
+	val valKind
+	ref string
+}
+
+// fileScan is what scan reads from one file. classes and binds are read
+// for the reach of a call on a local or an attribute (reach.go) and write
+// no record of their own.
+type fileScan struct {
+	defs    []def
+	consts  []constDef
+	imports map[string]importRef
+	calls   []call
+	classes []classDef
+	binds   []bind
+}
+
+// importedModules is the distinct modules imported, sorted.
+func (f fileScan) importedModules() []string {
+	seen := map[string]bool{}
+	for _, im := range f.imports {
+		seen[im.module] = true
+	}
+	out := make([]string, 0, len(seen))
+	for m := range seen {
+		out = append(out, m)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// patternSet is the line patterns, built on first use and never at init
+// (RES-2).
+type patternSet struct {
+	once                              sync.Once
+	def, class, cnst, call, from, imp *regexp.Regexp
+	// The binding forms readBinds and readInner read (binds.go).
+	target, bare, ctor, word, forIn, asName, lambda, rebind *regexp.Regexp
+	// A base readBases keeps, and the method call after super() (readCalls).
+	dotted, superDot *regexp.Regexp
+}
+
+var patterns patternSet
+
+// pats is the built pattern set.
+func pats() *patternSet {
+	patterns.once.Do(func() {
+		patterns.def = regexp.MustCompile(`^(\s*)(?:async\s+)?def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(`)
+		patterns.class = regexp.MustCompile(`^(\s*)class\s+([A-Za-z_][A-Za-z0-9_]*)\s*[(:]`)
+		patterns.cnst = regexp.MustCompile(`^([A-Z_][A-Z0-9_]*)\s*(?::[^=]+)?=\s*(.+?)\s*$`)
+		patterns.call = regexp.MustCompile(`(?:^|[^A-Za-z0-9_.])([A-Za-z_][A-Za-z0-9_.]*)\s*\(`)
+		patterns.from = regexp.MustCompile(`^from\s+(\.+(?:[A-Za-z_][A-Za-z0-9_.]*)?|[A-Za-z_][A-Za-z0-9_.]*)\s+import\s+(.+)$`)
+		patterns.imp = regexp.MustCompile(`^import\s+([A-Za-z_][A-Za-z0-9_.]*)(?:\s+as\s+([A-Za-z_][A-Za-z0-9_]*))?\s*$`)
+		patterns.target = regexp.MustCompile(`^\s*(self\.)?([A-Za-z_][A-Za-z0-9_]*)\s*(?::.*)?$`)
+		patterns.bare = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+		patterns.ctor = regexp.MustCompile(`^\s*([A-Za-z_][A-Za-z0-9_.]*)\s*\(`)
+		patterns.word = regexp.MustCompile(`(?:^|[^A-Za-z0-9_.])(self\.)?([A-Za-z_][A-Za-z0-9_]*)`)
+		patterns.forIn = regexp.MustCompile(`\bfor\s+(.+?)\s+in\b`)
+		patterns.asName = regexp.MustCompile(`\bas\s+(\([^)]*\)|\[[^\]]*\]|[A-Za-z_][A-Za-z0-9_.]*)`)
+		patterns.lambda = regexp.MustCompile(`\blambda\b([^:]*):`)
+		patterns.rebind = regexp.MustCompile(`(?:^|[^A-Za-z0-9_.])(self\.)?([A-Za-z_][A-Za-z0-9_]*)\s*(?::=|(?:\*\*|//|>>|<<|[-+*/%@&|^])=)`)
+		patterns.dotted = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*$`)
+		patterns.superDot = regexp.MustCompile(`^\s*\.\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(`)
+	})
+	return &patterns
+}
+
+// scan reads src line by line, a module-level import as one logical line
+// (importLine). A def's body is every following line more indented than the
+// def, or inside an open bracket; calls are read from bodies only. The body
+// rule comes before the test for a def: a def nested in a body is part of
+// that body, so it is no symbol, the calls in it and after it are the outer
+// def's, and an import indented in it is not the module's. Of a nested def's
+// own line only the parameters are read for calls (a default is evaluated
+// when the outer body runs). A class's body is every following line more
+// indented than its class line, its bases read past when they span lines; a
+// def in it is a method of the innermost class open at its line, and a class
+// in a def's body is part of that body. A def's end is the last line its
+// body takes, the lines of a call in it and of a def nested in it included;
+// a blank or comment line is no body line, so it moves no end. A def's
+// header is read to the colon that ends it, on whatever line that is
+// (readDef): no line of it is a body line or a statement of its own. A body
+// line is read for the bindings it makes before its calls (readBinds; a
+// nested def's line for its name and parameters, readNested), and so is a
+// statement of a class body outside its defs, whose lines past its first
+// are then passed over (stmtEnd). Each class at module level or in a class
+// body is kept by its path, with its bases (classDef, readBases).
+func scan(src string) (fileScan, error) {
+	f := fileScan{imports: map[string]importRef{}}
+	lines := strings.Split(src, "\n")
+	cur := ""
+	curIndent := -1
+	var classes []scope
+	for i := 0; i < len(lines); i++ {
+		line := lines[i]
+		trim := strings.TrimSpace(line)
+		if trim == "" || strings.HasPrefix(trim, "#") {
+			continue
+		}
+		indent := len(line) - len(strings.TrimLeft(line, " \t"))
+		if cur != "" && indent > curIndent {
+			from := 0
+			if m := pats().def.FindStringSubmatchIndex(line); m != nil {
+				from = m[1] - 1
+				readNested(&f, lines, i, from, cur, line[m[4]:m[5]])
+			} else {
+				readBinds(&f, lines, i, cur, false)
+			}
+			start := i
+			i = readCalls(&f, lines, i, from, cur)
+			for k := start + 1; k <= i; k++ {
+				c, _, _ := strings.Cut(lines[k], "#")
+				readInner(&f, c, k, cur, false)
+			}
+			f.defs[len(f.defs)-1].end = i + 1
+			continue
+		}
+		cur = ""
+		for len(classes) > 0 && indent <= classes[len(classes)-1].indent {
+			classes = classes[:len(classes)-1]
+		}
+		outer := ""
+		if len(classes) > 0 {
+			outer = classes[len(classes)-1].path
+		}
+		if m := pats().def.FindStringSubmatch(line); m != nil {
+			d, end, err := readDef(lines, i, m[2], len(m[0])-1)
+			if err != nil {
+				return fileScan{}, err
+			}
+			d.class = outer
+			f.defs = append(f.defs, d)
+			cur, curIndent = d.key(), len(m[1])
+			i = end
+			continue
+		}
+		if m := pats().class.FindStringSubmatch(line); m != nil {
+			cd := classDef{path: qualify(outer, m[2]), line: i + 1}
+			if strings.HasSuffix(m[0], "(") {
+				bases, end, ok := readBases(lines, i, len(m[0])-1)
+				if !ok {
+					// A list that does not close is a base no class is.
+					bases = []string{""}
+				}
+				cd.bases, i = bases, end
+			}
+			classes = append(classes, scope{path: cd.path, indent: len(m[1])})
+			f.classes = append(f.classes, cd)
+			continue
+		}
+		if importStart(trim) {
+			stmt, end := importLine(lines, i)
+			if m := pats().from.FindStringSubmatch(stmt); m != nil {
+				readFrom(f.imports, m[1], m[2])
+			} else if m := pats().imp.FindStringSubmatch(stmt); m != nil {
+				name := m[1]
+				if m[2] != "" {
+					name = m[2]
+				}
+				f.imports[name] = importRef{module: m[1]}
+			}
+			i = end
+			continue
+		}
+		if len(classes) > 0 {
+			// A line of a class body outside its defs: an indented line,
+			// which no module constant is.
+			readBinds(&f, lines, i, outer, true)
+			i = stmtEnd(lines, i)
+			continue
+		}
+		if m := pats().cnst.FindStringSubmatch(line); m != nil {
+			f.consts = append(f.consts, constDef{name: m[1], line: i + 1})
+		}
+	}
+	return f, nil
+}
+
+// importStart reports whether a statement's first word is from or import.
+func importStart(s string) bool {
+	if k := strings.IndexFunc(s, func(r rune) bool { return !nameRune(r) }); k >= 0 {
+		s = s[:k]
+	}
+	return s == "from" || s == "import"
+}
+
+// importLine is the import statement that starts at lines[i], read as
+// Python reads it, one logical line, with the index of the last physical
+// line it takes. A comment ends its physical line, so a backslash inside a
+// comment joins nothing; a backslash that ends the code joins the next line,
+// and so does a bracket still open. Inside the bracket an import holds only
+// names, commas, as, backslashes and the closing bracket, so a line with any
+// other character ends the statement before that line. The lines are read
+// after blank (blank.go), so an import-like line inside a string is spaces
+// here and starts nothing. The lines read are taken whether or not they make
+// an import, so no line is read twice and the scan stays linear in the lines.
+func importLine(lines []string, i int) (string, int) {
+	var b strings.Builder
+	depth, j := 0, i
+	for ; j < len(lines); j++ {
+		c := code(lines[j])
+		if depth > 0 && strings.IndexFunc(c, notName) >= 0 {
+			break
+		}
+		depth += strings.Count(c, "(") - strings.Count(c, ")")
+		joined := strings.HasSuffix(c, `\`)
+		b.WriteString(strings.TrimSuffix(c, `\`))
+		b.WriteByte(' ')
+		if !joined && depth <= 0 {
+			return strings.TrimSpace(b.String()), j
+		}
+	}
+	return strings.TrimSpace(b.String()), j - 1
+}
+
+// code is a physical line of an import or of a def's header without its
+// comment, trimmed.
+func code(line string) string {
+	c, _, _ := strings.Cut(line, "#")
+	return strings.TrimSpace(c)
+}
+
+// nameRune is a rune a Python name holds.
+func nameRune(r rune) bool {
+	return r == '_' || unicode.IsLetter(r) || unicode.IsDigit(r)
+}
+
+// notName is a rune no import holds inside its bracket: anything but a
+// name's runes, a comma, a backslash, the closing bracket and white space.
+func notName(r rune) bool {
+	return !nameRune(r) && r != ',' && r != '\\' && r != ')' && !unicode.IsSpace(r)
+}
+
+// readFrom records from module import a, b as c. A star import binds no one
+// name the scan can list, so it is kept under * and its module, a key no
+// name can take, with no attribute: it writes its module's imports edge, no
+// references edge, and no call resolves through it.
+func readFrom(imports map[string]importRef, module, names string) {
+	names = strings.Trim(strings.TrimSpace(names), "()")
+	for _, part := range strings.Split(names, ",") {
+		part = strings.TrimSpace(part)
+		if part == "" {
+			continue
+		}
+		if part == "*" {
+			imports["*"+module] = importRef{module: module}
+			continue
+		}
+		attr, alias, has := strings.Cut(part, " as ")
+		attr = strings.TrimSpace(attr)
+		if !has {
+			alias = attr
+		}
+		imports[strings.TrimSpace(alias)] = importRef{module: module, attr: attr}
+	}
+}
+
+// readDef reads a def starting at lines[i] with its parameter list opening
+// at column open, possibly over several lines, and returns the def and the
+// index of the line its header ends on (header). A list that does not
+// close, or a header with no colon after the close, is a parse refusal at
+// the def's line.
+func readDef(lines []string, i int, name string, open int) (def, int, error) {
+	text, end, closeAt, ok := group(lines, i, open)
+	if !ok {
+		return def{}, 0, parseError{line: i + 1, why: "a def's parameters do not close"}
+	}
+	colon, ok := header(lines, end, closeAt)
+	if !ok {
+		return def{}, 0, parseError{line: i + 1, why: "a def with no colon after its parameters"}
+	}
+	params := splitTop(text)
+	d := def{name: name, line: i + 1, end: colon + 1, max: "0"}
+	var shown []string
+	total, stop := 0, -1
+	for _, p := range params {
+		p = strings.TrimSpace(p)
+		if strings.HasPrefix(p, "*") && stop < 0 {
+			stop = len(d.params)
+		}
+		switch {
+		case p == "" || p == "/" || p == "*":
+		case strings.HasPrefix(p, "*"):
+			d.max = "*"
+			if n := paramName(strings.TrimLeft(p, "*")); n != "" {
+				d.params = append(d.params, n)
+				d.anns = append(d.anns, "?")
+			}
+		default:
+			shown = append(shown, paramName(p))
+			d.params = append(d.params, paramName(p))
+			d.anns = append(d.anns, annotation(p))
+			if p == "self" || p == "cls" {
+				continue
+			}
+			total++
+			if !strings.Contains(p, "=") {
+				d.min++
+			}
+		}
+	}
+	if d.max != "*" {
+		d.max = strconv.Itoa(total)
+	}
+	d.pos = len(d.params)
+	if stop >= 0 {
+		d.pos = stop
+	}
+	d.sig = "(" + strings.Join(shown, ", ") + ")"
+	return d, colon, nil
+}
+
+// header is the index of the line a def's header ends on: the line of the
+// first colon outside every bracket after its parameters close at
+// lines[end][closeAt], on the logical line they close on. That line goes on
+// past its physical line while a bracket is open, or when its code ends in
+// a backslash (code), as importLine joins an import, so a return annotation
+// may span lines; every bracket kind counts alike, as in group. The lines
+// are read after blank (blank.go), so no colon or bracket of a string or a
+// comment is seen here. It is false when the logical line ends with no such
+// colon, the file's last line included.
+func header(lines []string, end, closeAt int) (int, bool) {
+	depth := 0
+	for j, from := end, closeAt+1; j < len(lines); j, from = j+1, 0 {
+		line := lines[j]
+		for k := from; k < len(line); k++ {
+			switch line[k] {
+			case '(', '[', '{':
+				depth++
+			case ')', ']', '}':
+				depth--
+			case ':':
+				if depth == 0 {
+					return j, true
+				}
+			}
+		}
+		if depth <= 0 && !strings.HasSuffix(code(line), `\`) {
+			return 0, false
+		}
+	}
+	return 0, false
+}
+
+// paramName is one parameter's name as a def writes it: the text before the
+// first colon or equals sign, so neither an annotation nor a default reaches
+// a signature.
+func paramName(p string) string {
+	if k := strings.IndexAny(p, ":="); k >= 0 {
+		p = p[:k]
+	}
+	return strings.TrimSpace(p)
+}
+
+// annotation is what parameter p, as a def writes it, is annotated with:
+// "" when it has none, the dotted name it is when it is one, as Store in
+// store: Store = None, and "?" for any other, as Optional[Store], a union,
+// or a string (blanked), which no class is. A starred parameter's is "?"
+// too (readDef).
+func annotation(p string) string {
+	k := strings.IndexAny(p, ":=")
+	if k < 0 || p[k] == '=' {
+		return ""
+	}
+	a := p[k+1:]
+	if eqs := assignEqs(a); len(eqs) > 0 {
+		a = a[:eqs[0]]
+	}
+	if a = strings.TrimSpace(a); pats().dotted.MatchString(a) {
+		return a
+	}
+	return "?"
+}
+
+// readCalls records every call on lines[i] from column from on (and the
+// lines a call's arguments span) inside caller, and returns the last line
+// index read. A call's pattern takes one byte before the name, and the open
+// paren of the call before may be that byte, as in print(add(2, 3)); one
+// pass over the line has consumed it, so each search runs on its own from
+// that paren. A super() with nothing in its parens and .name( right after
+// its close is also a call of super().name, with that call's arguments.
+func readCalls(f *fileScan, lines []string, i, from int, caller string) int {
+	line := lines[i]
+	end := i
+	for pos := from; ; {
+		m := pats().call.FindStringSubmatchIndex(line[pos:])
+		if m == nil {
+			break
+		}
+		name := line[pos+m[2] : pos+m[3]]
+		open := pos + m[1] - 1
+		pos = open
+		if reserved(name) {
+			continue
+		}
+		text, e, closeAt, ok := group(lines, i, open)
+		if !ok {
+			continue
+		}
+		if e > end {
+			end = e
+		}
+		f.calls = append(f.calls, call{caller: caller, name: name, argc: argc(text), line: i + 1, args: readArgs(text)})
+		if name != "super" || strings.TrimSpace(text) != "" {
+			continue
+		}
+		// super().name( is one more call, of name past the caller's class:
+		// the call pattern takes no name right after a dot.
+		rest := lines[e][closeAt+1:]
+		if m := pats().superDot.FindStringSubmatchIndex(rest); m != nil {
+			if args, e2, _, ok := group(lines, e, closeAt+m[1]); ok {
+				f.calls = append(f.calls, call{caller: caller, name: "super()." + rest[m[2]:m[3]], argc: argc(args), line: e + 1})
+				end = max(end, e2)
+			}
+		}
+	}
+	return end
+}
+
+// argc is the count of arguments in text, a call's text inside its parens.
+func argc(text string) int {
+	n := 0
+	for _, a := range splitTop(text) {
+		if strings.TrimSpace(a) != "" {
+			n++
+		}
+	}
+	return n
+}
+
+// readArgs is each argument in text, a call's text inside its parens, in
+// order (arg): kw= read as a keyword when kw is one name, so a lambda's
+// default is no keyword. A call that passes *x or **x may pass any
+// parameter in any place, so it gives none.
+func readArgs(text string) []arg {
+	var out []arg
+	for _, a := range splitTop(text) {
+		a = strings.TrimSpace(a)
+		switch {
+		case a == "":
+			continue
+		case strings.HasPrefix(a, "*"):
+			return nil
+		}
+		var g arg
+		if eqs := assignEqs(a); len(eqs) > 0 {
+			if kw := strings.TrimSpace(a[:eqs[0]]); pats().bare.MatchString(kw) {
+				g.kw, a = kw, strings.TrimSpace(a[eqs[0]+1:])
+			}
+		}
+		g.val, g.ref = argValue(a)
+		out = append(out, g)
+	}
+	return out
+}
+
+// argValue is what argument a is: one bare name, a constructor (a call of
+// one dotted name with nothing after its close), or valOther.
+func argValue(a string) (valKind, string) {
+	if pats().bare.MatchString(a) {
+		return valName, a
+	}
+	m := pats().ctor.FindStringSubmatchIndex(a)
+	if m == nil {
+		return valOther, ""
+	}
+	name := a[m[2]:m[3]]
+	if reserved(name) || strings.HasSuffix(name, ".") || strings.Contains(name, "..") {
+		return valOther, ""
+	}
+	if _, _, closeAt, ok := group([]string{a}, 0, m[1]-1); !ok || strings.TrimSpace(a[closeAt+1:]) != "" {
+		return valOther, ""
+	}
+	return valCtor, name
+}
+
+// group is the text inside the bracket at lines[i][open], across lines,
+// with the index of the closing line and the column of the close on it.
+func group(lines []string, i, open int) (text string, end, closeAt int, ok bool) {
+	depth := 0
+	var b strings.Builder
+	for j := i; j < len(lines); j++ {
+		line := lines[j]
+		start := 0
+		if j == i {
+			start = open
+		}
+		for k := start; k < len(line); k++ {
+			switch line[k] {
+			case '(', '[', '{':
+				depth++
+				if depth == 1 {
+					continue
+				}
+			case ')', ']', '}':
+				depth--
+				if depth == 0 {
+					return b.String(), j, k, true
+				}
+			}
+			b.WriteByte(line[k])
+		}
+		b.WriteByte(' ')
+	}
+	return "", 0, 0, false
+}
+
+// splitTop splits text on commas at bracket depth zero that no lambda holds.
+// A lambda at depth zero is open from its word to the first colon at depth
+// zero after it, and a comma while one is open is that lambda's own, between
+// its parameters: so a lambda as a default or as an argument is one part. A
+// lambda in a lambda's parameters opens inside it and closes at its own
+// colon first, so open counts the lambdas not yet closed. A comma after a
+// lambda's colon, in its body, splits as any other.
+func splitTop(text string) []string {
+	var out []string
+	depth, open := 0, 0
+	start := 0
+	for i := 0; i < len(text); i++ {
+		switch text[i] {
+		case '(', '[', '{':
+			depth++
+		case ')', ']', '}':
+			depth--
+		case 'l':
+			if depth == 0 && lambdaAt(text, i) {
+				open++
+				i += len("lambda") - 1
+			}
+		case ':':
+			if depth == 0 && open > 0 {
+				open--
+			}
+		case ',':
+			if depth == 0 && open == 0 {
+				out = append(out, text[start:i])
+				start = i + 1
+			}
+		}
+	}
+	return append(out, text[start:])
+}
+
+// lambdaAt reports whether the word lambda starts at text[i]: the six
+// letters, with no byte of a name right before them or right after.
+func lambdaAt(text string, i int) bool {
+	if !strings.HasPrefix(text[i:], "lambda") {
+		return false
+	}
+	if i > 0 && nameByte(text[i-1]) {
+		return false
+	}
+	k := i + len("lambda")
+	return k >= len(text) || !nameByte(text[k])
+}
+
+// nameByte is a byte a Python name may hold: a letter, a digit, an
+// underscore, or any byte of a character past ASCII.
+func nameByte(b byte) bool {
+	return b == '_' || b >= 0x80 || ('a' <= b && b <= 'z') || ('A' <= b && b <= 'Z') || ('0' <= b && b <= '9')
+}
+
+// reserved is a keyword or statement word that precedes a parenthesis.
+func reserved(name string) bool {
+	switch name {
+	case "if", "elif", "while", "for", "return", "and", "or", "not", "in", "is", "with", "assert", "yield", "await", "lambda", "except", "del", "print":
+		return true
+	}
+	return false
+}

@@ -1,0 +1,552 @@
+package recap
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"maps"
+	"os"
+	"path/filepath"
+	"slices"
+	"time"
+
+	"github.com/altrace-dev-role/rashomon/internal/fault"
+	"github.com/altrace-dev-role/rashomon/internal/regfile"
+)
+
+// StateFileName is recap's own bookkeeping, a plain file under the store
+// root beside install.json and baseline/ -- not a store record, because
+// nothing here is evidence about a session; it is evidence about this
+// COMMAND, kept for exactly one reader: status (H-92).
+//
+// Exported so the disclosure inventory (internal/disclose) can name this
+// file from this package's own constant rather than a second copy of the
+// literal string.
+const StateFileName = "recap.json"
+
+// StateTempPrefix begins the name of every temporary file recap writes its
+// state to before renaming it over StateFileName: the prefix, then a suffix
+// unique to the write (writeState).
+const StateTempPrefix = "." + StateFileName + ".tmp-"
+
+// StateTempName is the one shared temporary file builds through v1.1.0 wrote
+// recap's state to, and may have left behind if killed before the rename.
+// Nothing writes it now; purge still removes it.
+const StateTempName = StateFileName + ".tmp"
+
+// maxTrackedSessions bounds the idempotency map. A machine that has run
+// rashomon for a year across many projects has opened many sessions, and
+// none of their ids are worth remembering once a claim has already done its
+// one job (stopping a duplicate line on the SAME turn); an unbounded map
+// would be this file's only way to grow forever.
+const maxTrackedSessions = 64
+
+// state is what recap.json holds. It is deliberately not store.Coverage
+// shaped and carries no session content -- only ids it was told directly and
+// the two facts H-92 asks status to be able to show.
+type state struct {
+	// LastEvaluatedAtUnixMS moves on EVERY run that reaches this file, found
+	// something to say or not. This is the timestamp status reads: silence on
+	// Stop is a notification policy (see package doc), and this field is what
+	// lets status answer "was the last turn actually evaluated" instead of
+	// letting a clean turn look identical to a recap that never ran at all.
+	LastEvaluatedAtUnixMS int64 `json:"last_evaluated_at_unix_ms"`
+	// Healthy is false when the run that last touched this file hit an
+	// internal failure (RecordFailure) rather than completing normally. The
+	// recap itself never prints on that path -- H-93 -- so this field is the
+	// only place that failure is visible anywhere.
+	Healthy bool `json:"healthy"`
+	// Spoken maps a session id to the last prompt id a line was actually
+	// PRINTED for in that session -- never merely evaluated. Keying on
+	// "printed" rather than "evaluated" matters: a turn that found nothing
+	// claims nothing here, so if the SAME prompt fires Stop again later
+	// (a continuation that goes on to produce a real finding) it is still
+	// free to speak once, which is what H-91 asks for and a blanket
+	// "evaluated" claim would have broken.
+	Spoken map[string]string `json:"spoken"`
+	// Checked maps a session id to the last prompt id a recap ran for,
+	// whether or not it printed. It is what lets the next prompt tell a turn
+	// Stop evaluated from one it never reached: saying No at a permission
+	// prompt interrupts the turn, Claude Code fires no Stop after an
+	// interrupt, and a refused call -- the case the line most exists for --
+	// was therefore the one case it could never show. Turn reads this.
+	Checked map[string]string `json:"checked"`
+	// Shown maps a session id to the fingerprint of the impact counts the
+	// last printed AutoSteer clause carried (Impact.Fingerprint): the memory
+	// that lets the clause print only when the counts changed (REPORT1a).
+	// Counts and no content, like the two maps above; absent in a file written
+	// before it, which reads as nothing shown.
+	Shown map[string]string `json:"shown"`
+	// Unverified maps a session id to the prompt id of the last Stop whose
+	// done flag fired (DoneFlag): a strict claim the record does not back. The
+	// next prompt of that session tells the agent once (TakeUnverified). A
+	// prompt id and no content, like the maps above; absent in a file written
+	// before it, which reads as none flagged (card c4, PF-PG9). Nil until a
+	// Stop flags one, as Owed is, so the prompt's read allocates no map.
+	Unverified map[string]string `json:"unverified"`
+	// Noted maps a session id to the Unverified prompt id the prompt path has
+	// taken, delivered or withheld: what makes the note once per flagged Stop,
+	// so a Stop replayed for the same turn does not raise it again. Nil until
+	// the first take.
+	Noted map[string]string `json:"noted"`
+	// Owed maps a session id to what its last turn end owes the next
+	// prompt (Owed): a record seq, a runner's name and a file name, no
+	// content. Absent in a file written before it, which reads as none; nil
+	// until a turn end owes one.
+	Owed map[string]Owed `json:"owed"`
+	// DoneEvidence maps a session id to the digests of its done flag's
+	// evidence (DoneMarks): what makes the note and the flag once per
+	// evidence, so a later Stop over the same evidence says neither again.
+	// Three 16-hex-digit digests, no content. Nil until a Stop flags one.
+	DoneEvidence map[string]DoneMarks `json:"done_evidence"`
+}
+
+// DoneMarks are a session's done-flag digests (verify.DoneEvidence): the
+// last flagged Stop's, the one whose flag the person's line last printed,
+// and the one whose note last reached the agent. "" for none. Backed is a
+// Stop's fact and never stored: its done claim was read and the record
+// backs it (DoneBacked).
+type DoneMarks struct {
+	Flagged   string `json:"flagged,omitempty"`
+	Shown     string `json:"shown,omitempty"`
+	Delivered string `json:"delivered,omitempty"`
+	Backed    bool   `json:"-"`
+}
+
+func newState() state {
+	return state{Spoken: map[string]string{}, Checked: map[string]string{}, Shown: map[string]string{}}
+}
+
+func statePath(root string) string {
+	return filepath.Join(root, StateFileName)
+}
+
+// storeExists reports whether a store has ever been opened at root, using
+// the same file storeInstalled() and RecordingState() check for the same
+// reason: a plain stat, never store.Open, because asking recap's own
+// question must not be what mints an install identity on a machine that has
+// recorded nothing (H-87's rule, applied here to a different file).
+func storeExists(root string) bool {
+	_, err := os.Stat(filepath.Join(root, "install.json"))
+	return err == nil
+}
+
+// maxStateBytes bounds recap.json's read. maxTrackedSessions bounds what it
+// holds: 64 sessions in three maps of an id and a short value, about 20 KiB,
+// so 1 MiB is fifty times that. Over it the read is an error, which every
+// caller takes as a fresh state (STORE-READ-REGULAR1).
+const maxStateBytes = 1 << 20
+
+func readState(path string) (state, error) {
+	f, err := regfile.Open(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return newState(), nil
+	}
+	if err != nil {
+		return state{}, err
+	}
+	defer f.Close() //nolint:errcheck // read-only
+	// One buffer sized from the file, as os.ReadFile sizes one, with
+	// bytes.MinRead to spare so the read that meets end of file needs no
+	// second; io.ReadAll grows from 512 bytes, about six buffers for a
+	// 20 KiB recap.json (#179 F5). A file over the cap sizes at the cap.
+	var buf bytes.Buffer
+	if fi, err := f.Stat(); err == nil {
+		buf.Grow(int(min(fi.Size(), maxStateBytes+1)) + bytes.MinRead)
+	}
+	_, err = buf.ReadFrom(io.LimitReader(f, maxStateBytes+1))
+	b := buf.Bytes()
+	if err == nil && len(b) > maxStateBytes {
+		err = fmt.Errorf("%s: over %d bytes", StateFileName, maxStateBytes)
+	}
+	if err != nil {
+		return state{}, err
+	}
+	var s state
+	if err := json.Unmarshal(b, &s); err != nil {
+		return state{}, err
+	}
+	if s.Spoken == nil {
+		s.Spoken = map[string]string{}
+	}
+	// A file written before Checked existed has none; nil would panic on the
+	// first write into it.
+	if s.Checked == nil {
+		s.Checked = map[string]string{}
+	}
+	if s.Shown == nil {
+		s.Shown = map[string]string{}
+	}
+	return s, nil
+}
+
+// writeState replaces the file atomically, the shape internal/settings/
+// write.go uses for the same reason: a temporary file of its own in the same
+// directory, written, synced and closed, then renamed over the path. A reader
+// (status, or a concurrent recap) must never observe a half-written file, and
+// a process killed mid-write must leave either the old file or the new one,
+// never a truncated third thing.
+//
+// The temporary name is unique per write (os.CreateTemp), never path+".tmp".
+// Two recap processes overlap -- a Stop still running when the next prompt's
+// catch-up starts -- and with one shared temp path the second writer opened
+// and truncated the inode the first had just renamed into place, so recap.json
+// read as part of one state and status said "unknown (state unreadable)".
+// Last rename wins between overlapping writers: each state is whole, and a
+// lost update costs at most one duplicate line or a stale timestamp, which is
+// this file's documented worst case (Claim).
+//
+// current is the session this write claims for, "" for none; the cap never
+// drops it (capSessions).
+func writeState(path string, s state, current string) error {
+	for _, m := range []map[string]string{s.Spoken, s.Checked, s.Shown, s.Unverified, s.Noted} {
+		capSessions(m, current)
+	}
+	capSessions(s.Owed, current)
+	capSessions(s.DoneEvidence, current)
+	removeStaleTemps(filepath.Dir(path))
+	b, err := json.Marshal(s)
+	if err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(path), StateTempPrefix+"*")
+	if err != nil {
+		return err
+	}
+	// A no-op after a successful rename; cleanup after any failure before it.
+	defer os.Remove(tmp.Name()) //nolint:errcheck // best effort
+	if _, err := tmp.Write(b); err != nil {
+		tmp.Close() //nolint:errcheck // the write error is what matters
+		return err
+	}
+	if err := tmp.Sync(); err != nil {
+		tmp.Close() //nolint:errcheck // the sync error is what matters
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	fault.Inject(fault.PointRecapBeforeRename)
+	return os.Rename(tmp.Name(), path)
+}
+
+// staleTempAge is how old a StateTempPrefix file must be before
+// removeStaleTemps clears it unexamined. A write holds its own temp file for
+// a few syscalls, not a minute, so a file this old was orphaned by a process
+// killed between CreateTemp and the rename -- the one case the temp file's
+// own deferred Remove never runs for -- and a minute leaves no realistic
+// window to mistake a concurrent writer's live file for one.
+const staleTempAge = time.Minute
+
+// removeStaleTemps clears recap's own orphaned temp files from a past killed
+// write, riding this write's own call rather than a goroutine of its own:
+// nothing here is worth a process that runs between writes, and every write
+// is itself best-effort (Claim's doc). Errors are ignored for the same
+// reason the write's own cleanup ignores them.
+func removeStaleTemps(dir string) {
+	matches, err := filepath.Glob(filepath.Join(dir, StateTempPrefix+"*"))
+	if err != nil {
+		return
+	}
+	now := time.Now()
+	for _, m := range matches {
+		info, err := os.Stat(m)
+		if err != nil || now.Sub(info.ModTime()) < staleTempAge {
+			continue
+		}
+		os.Remove(m) //nolint:errcheck // best effort
+	}
+}
+
+// capSessions drops sessions from m until it holds maxTrackedSessions, in
+// the order of their ids: which ones go carries no meaning worth a real LRU,
+// and a fixed order makes the cap the same on every run. It never drops
+// current. That is the claim just made, and dropping it let a replayed Stop
+// for the same turn find no claim and print its line twice (lld-7).
+func capSessions[V any](m map[string]V, current string) {
+	if len(m) <= maxTrackedSessions {
+		return
+	}
+	for _, id := range slices.Sorted(maps.Keys(m)) {
+		if len(m) <= maxTrackedSessions {
+			return
+		}
+		if id != current {
+			delete(m, id)
+		}
+	}
+}
+
+// Claim is recap's one piece of persistent bookkeeping.
+//
+// It ALWAYS timestamps this evaluation when a store exists here -- see
+// storeExists's doc for why nothing is written when one does not -- so
+// status can move "last evaluated" on every run, whether or not this run
+// found anything. It reports the final speak decision: wantSpeak, unless
+// this exact (sessionID, promptID) pair already produced a line, in which
+// case speak comes back false regardless of what the caller asked for --
+// H-101's guard against a Stop a continuation replays for the same turn.
+//
+// A read or write failure never changes the speak decision it already made
+// in memory: recap.json is bookkeeping, not evidence, and losing it must
+// cost at most a future duplicate or a stale health timestamp, never a
+// missing line and never a hook error. The caller is expected to ignore the
+// returned error for exactly that reason and is told so at the call site.
+func Claim(root, sessionID, promptID string, now time.Time, wantSpeak bool) (speak bool, err error) {
+	return ClaimShown(root, sessionID, promptID, now, wantSpeak, "", Owed{})
+}
+
+// ClaimShown is Claim for a line that carried an AutoSteer clause: shown is
+// that clause's Impact.Fingerprint, kept for the session when the line is
+// printed, so the next Stop prints a clause only if the counts differ
+// (ImpactShown). "" claims no clause, and a line that was not printed
+// remembers nothing: the clause was not seen. owed is what this turn end
+// leaves the session's next prompt, kept whether or not the line printed
+// (the prompt's note is the agent's, not the line's), and the zero Owed
+// clears what an earlier turn end left.
+func ClaimShown(root, sessionID, promptID string, now time.Time, wantSpeak bool, shown string, owed Owed) (speak bool, err error) {
+	return ClaimTurn(root, sessionID, promptID, now, wantSpeak, shown, owed, false)
+}
+
+// ClaimTurn is ClaimShown for a Stop that also says whether its done flag
+// fired: unverified keeps promptID as the session's flagged Stop, whether or
+// not a line printed, for the next prompt's note (TakeUnverified). It is
+// ClaimStop with each flagged Stop taken as evidence of its own (its prompt
+// id for the digest), the rule before digests.
+func ClaimTurn(root, sessionID, promptID string, now time.Time, wantSpeak bool, shown string, owed Owed, unverified bool) (speak bool, err error) {
+	var done DoneMarks
+	if unverified {
+		done.Flagged = promptID
+	}
+	return ClaimStop(root, sessionID, promptID, now, wantSpeak, shown, owed, done, true)
+}
+
+// ClaimStop is ClaimShown for a Stop that also carries its done flag's
+// digests: done.Flagged, the digest of a Stop whose flag fired, "" for
+// none, keeps promptID as the session's flagged Stop for the next prompt's
+// note (TakeUnverified) unless that digest's note already reached the agent
+// (NoteDelivered), whether or not a line printed; done.Shown, the digest of
+// a flag the line printed, is kept only when the line printed. Both are
+// written with the claim, so a Stop adds no write of its own. done.Backed,
+// a Stop whose done claim was read and backed, clears the session's flagged
+// Stop where that is this prompt's: the claim it flagged is now met, and the
+// note would tell the agent otherwise. The marks of the evidence stay.
+//
+// declared is whether promptID's turn holds a declaration. Only such a turn
+// is checked: the catch-up selects only a prompt that holds one, so a turn
+// with none, checked, could never match a selection (Turn), and every later
+// catch-up would read the turn before it as unreached and run it again.
+func ClaimStop(root, sessionID, promptID string, now time.Time, wantSpeak bool, shown string, owed Owed, done DoneMarks, declared bool) (speak bool, err error) {
+	if !storeExists(root) {
+		return wantSpeak, nil
+	}
+	path := statePath(root)
+	s, rerr := readState(path)
+	if rerr != nil {
+		// A corrupt bookkeeping file must not block a real finding, and must
+		// not stop this run from re-establishing a clean one either.
+		s = newState()
+	}
+
+	speak = wantSpeak
+	if wantSpeak && sessionID != "" && promptID != "" && s.Spoken[sessionID] == promptID {
+		speak = false
+	}
+	s.LastEvaluatedAtUnixMS = now.UnixMilli()
+	s.Healthy = true
+	if speak && sessionID != "" && promptID != "" {
+		s.Spoken[sessionID] = promptID
+	}
+	if declared && sessionID != "" && promptID != "" {
+		s.Checked[sessionID] = promptID
+	}
+	if speak && sessionID != "" && shown != "" {
+		s.Shown[sessionID] = shown
+	}
+	if done.Flagged != "" && sessionID != "" && promptID != "" && done.Flagged != s.DoneEvidence[sessionID].Delivered {
+		if s.Unverified == nil {
+			s.Unverified = map[string]string{}
+		}
+		s.Unverified[sessionID] = promptID
+	}
+	if done.Backed && sessionID != "" && promptID != "" && s.Unverified[sessionID] == promptID {
+		delete(s.Unverified, sessionID)
+	}
+	if sessionID != "" && (done.Flagged != "" || speak && done.Shown != "") {
+		if s.DoneEvidence == nil {
+			s.DoneEvidence = map[string]DoneMarks{}
+		}
+		m := s.DoneEvidence[sessionID]
+		if done.Flagged != "" {
+			m.Flagged = done.Flagged
+		}
+		if speak && done.Shown != "" {
+			m.Shown = done.Shown
+		}
+		s.DoneEvidence[sessionID] = m
+	}
+	switch {
+	case sessionID == "":
+	case owed.Seq > 0:
+		// Made here, the one write, so the prompt's read allocates no map.
+		if s.Owed == nil {
+			s.Owed = map[string]Owed{}
+		}
+		s.Owed[sessionID] = owed
+	default:
+		delete(s.Owed, sessionID)
+	}
+	return speak, writeState(path, s, sessionID)
+}
+
+// TakeUnverified reports whether sessionID's last flagged Stop has not been
+// taken, and takes it: the prompt path calls it where Turn's read saw one to
+// take, the take reads again and checks again before it writes, and the
+// answer is true once per flagged Stop, whatever the prompt then does with it
+// (a switch that withholds the note consumes it, so turning steering on later
+// does not deliver a stale one). A missing or unreadable file, a write that
+// fails, or no flagged Stop answers false: a note lost costs one sentence, a
+// note repeated costs the agent's trust, so the take is written before it is
+// answered.
+func TakeUnverified(root, sessionID string) bool {
+	if sessionID == "" || !storeExists(root) {
+		return false
+	}
+	path := statePath(root)
+	s, err := readState(path)
+	if err != nil {
+		return false
+	}
+	flagged := s.Unverified[sessionID]
+	if flagged == "" || flagged == s.Noted[sessionID] {
+		return false
+	}
+	if s.Noted == nil {
+		s.Noted = map[string]string{}
+	}
+	s.Noted[sessionID] = flagged
+	return writeState(path, s, sessionID) == nil
+}
+
+// NoteDelivered marks the session's flagged done evidence delivered: the
+// prompt calls it only when the note it printed is the done note, so a
+// prompt another note won leaves the evidence owed to the next flagged Stop.
+func NoteDelivered(root, sessionID string) {
+	path := statePath(root)
+	s, err := readState(path)
+	if m, ok := s.DoneEvidence[sessionID]; err == nil && ok && m.Flagged != m.Delivered {
+		m.Delivered = m.Flagged
+		s.DoneEvidence[sessionID] = m
+		_ = writeState(path, s, sessionID)
+	}
+}
+
+// RecordFailure marks this evaluation as unhealthy, for the one path where
+// cmdRecap gave up before it could even build a decision: a digest read that
+// itself errored. It is best-effort in the same sense Claim is -- see its
+// doc -- and is a no-op where no store exists yet, for the same reason. A
+// write that fails is returned, not dropped here: what happens to it is the
+// caller's rule (H-93 for cmdRecap), stated once where it applies.
+func RecordFailure(root string, now time.Time) error {
+	if !storeExists(root) {
+		return nil
+	}
+	path := statePath(root)
+	s, err := readState(path)
+	if err != nil {
+		s = newState()
+	}
+	s.LastEvaluatedAtUnixMS = now.UnixMilli()
+	s.Healthy = false
+	return writeState(path, s, "")
+}
+
+// Status reports recap's own evaluation history for `status` to render
+// (H-92): whether a Stop has ever been evaluated here, when the last one
+// was, and whether it completed cleanly. Silence on Stop is a notification
+// policy and never a claim that the turn was clean -- see the package doc --
+// so this is the fact silence itself cannot carry, read the same read-only
+// way RecordingState reads pause's marker: a plain stat and ReadFile,
+// nothing that opens or creates anything.
+func Status(root string) (evaluated bool, lastAt time.Time, healthy bool, err error) {
+	b, err := os.ReadFile(statePath(root))
+	if errors.Is(err, fs.ErrNotExist) {
+		return false, time.Time{}, false, nil
+	}
+	if err != nil {
+		return false, time.Time{}, false, err
+	}
+	var s state
+	if err := json.Unmarshal(b, &s); err != nil {
+		return false, time.Time{}, false, err
+	}
+	if s.LastEvaluatedAtUnixMS == 0 {
+		return false, time.Time{}, false, nil
+	}
+	return true, time.UnixMilli(s.LastEvaluatedAtUnixMS), s.Healthy, nil
+}
+
+// Turn reads the file once for the catch-up. pending reports whether
+// promptID is a turn in sessionID that no recap has checked yet -- the turn a
+// refused permission prompt interrupted before its Stop could fire. owed is
+// what the session's last turn end owes its next prompt (Owed). flagged
+// reports whether the session's last flagged Stop is not yet taken, so the
+// prompt calls TakeUnverified, which writes, only where there is one to take
+// and pays no second read where there is none. A missing or unreadable
+// bookkeeping file answers false, none and false: with nothing to say which
+// turns were checked, catching up could only repeat a line Stop already
+// printed, and a duplicate is the failure this file exists to prevent.
+func Turn(root, sessionID, promptID string) (pending bool, owed Owed, flagged bool) {
+	if sessionID == "" || !storeExists(root) {
+		return false, Owed{}, false
+	}
+	s, err := readState(statePath(root))
+	if err != nil {
+		return false, Owed{}, false
+	}
+	u := s.Unverified[sessionID]
+	return promptID != "" && s.Checked[sessionID] != promptID, s.Owed[sessionID], u != "" && u != s.Noted[sessionID]
+}
+
+// ImpactShown is the fingerprint of the counts the last printed clause of
+// sessionID carried, "" when none was printed or the file does not read:
+// nothing known shown, so the clause prints.
+func ImpactShown(root, sessionID string) string {
+	impact, _ := StopShown(root, sessionID)
+	return impact
+}
+
+// StopShown is ImpactShown and the digest of the done flag the person's line
+// last printed for sessionID, in one read: "" for either when none was
+// printed or the file does not read, so the line prints.
+func StopShown(root, sessionID string) (impact, done string) {
+	if sessionID == "" || !storeExists(root) {
+		return "", ""
+	}
+	s, err := readState(statePath(root))
+	if err != nil {
+		return "", ""
+	}
+	return s.Shown[sessionID], s.DoneEvidence[sessionID].Shown
+}
+
+// Owed is what a turn end leaves the session's next prompt (card
+// GATE-INFER1, W5): the record seq of the Stop point that judged the
+// project's inferred test command not run after the turn's last edit,
+// whether it had run before that edit (stale) or not at all, the runner's
+// name the Stop's line gives it, and the project-relative file it was read
+// from. Packages is the project-relative directories of the changed Go
+// packages the Stop's platform read owed a go test (OwedPackages), which the
+// next prompt's note gives the model with the gate's, or alone where no gate
+// is owed (PW1b-ON-230 step 3, #218); Gate is then "". The zero Owed is
+// none.
+type Owed struct {
+	Seq      int64    `json:"seq"`
+	Stale    bool     `json:"stale,omitempty"`
+	Gate     string   `json:"gate"`
+	From     string   `json:"from"`
+	Packages []string `json:"packages,omitempty"`
+}
