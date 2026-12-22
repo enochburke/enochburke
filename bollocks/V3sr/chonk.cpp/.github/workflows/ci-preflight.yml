@@ -1,0 +1,55 @@
+name: CI Preflight
+
+on:
+  push:
+    branches:
+      - main
+      - '**'
+    tags:
+      - '**'
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    name: Preflight Tests (Linux)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout chonk.cpp
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build and run standalone C++ tests
+        shell: bash
+        run: |
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror csrc/chonk_selftest.cpp -o /tmp/chonk_selftest && /tmp/chonk_selftest
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch pinned llama.cpp base for patch apply tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init llama_src
+          git -C llama_src remote add origin https://github.com/ggml-org/llama.cpp.git
+          git -C llama_src fetch --depth 1 origin 80ca635e13fe0baadbb82861e5937b0400ce7ba2
+          git -C llama_src checkout --detach FETCH_HEAD
+
+      - name: Run CPU-only test suite
+        shell: bash
+        env:
+          CHONK_LLAMA_SRC: ${{ github.workspace }}/llama_src
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends fonts-dejavu-core
+          git show-ref --verify --quiet refs/heads/main || git branch main origin/main
+          python -m pip install --quiet pytest pyyaml pillow
+          python -m pytest tests/ -v
