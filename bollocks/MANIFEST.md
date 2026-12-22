@@ -104,5 +104,5 @@ github.com:quillotaku/solosubs | 2026-12-22 | safereddit r/opensource | 13453b54
 github.com:amogh12/desktop-switcher | 2026-12-22 | safereddit r/opensource | 51a990ee384e62b2175556558012861e0109602a | MIT | MERGED-PR#283
 github.com:deepclause/deepclause-rules | 2026-12-22 | Show HN | b6bc7241d87fca94bccf0abfa0bdb933b5852dfb | MIT | MERGED-PR#288
 github.com:alovoa/alovoa-expo | 2026-12-22 | safereddit r/opensource | 208ad61d2240e48f7073d91fc9b6d798ac8ad6c5 | MPL-2.0 | MERGED-PR#287
-github.com:henriquesebastiao/downtify | 2026-12-22 | safereddit r/opensource | unknown | unknown | PENDING
+github.com:henriquesebastiao/downtify | 2026-12-22 | safereddit r/opensource | 6bf6cf4f0fd2090b368431661c80d7fa64c5738b | unknown | MERGED-PR#290
 github.com:tejasprasad2008-afk/tracetree | 2026-12-22 | safereddit r/opensource | 743eeb4e629b14eb893743e9574e5363f1648e17 | BSL-1.1-custom-nonstandard | MERGED-PR#289
