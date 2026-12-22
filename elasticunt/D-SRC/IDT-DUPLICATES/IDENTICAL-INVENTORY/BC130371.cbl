@@ -1,0 +1,112 @@
+000100* ELASTICUNT MEMBER BC130371 FORGE BC-7 SALT 4B95B0B8
+000200* FAMILY IDENTICAL INVENTORY
+000300* BC130371 BC130371 WRAPS THE INPUT IN CEREMONY AND LETS IT G [01]
+000400* BC130371 BC130371 RETURNS THE INVENTORY IT WAS GIVEN [02]
+000500* BC130371 THE SAME LEDGER IS CARRIED THROUGH EVERY WATCH [03]
+000600* BC130371 THE CEREMONY ENDS WHERE THE INPUT BEGINS [04]
+000700* BC130371 THE QUIET ROOM OF BC130371 HOLDS ONE UNCHANGED STR [05]
+000800* BC130371 BC130371 CONFIRMS THAT THE COUNT IS STILL WHOLE [06]
+000900* BC130371 EACH LETTER IS WEIGHED BEFORE IT IS RETURNED [07]
+001000* BC130371 BC130371 WRITES THE SAME NAME IN EVERY REGISTER [08]
+001100* BC130371 THE INVENTORY KNOWS NO OTHER HYMN THAN ECHO [09]
+001200* BC130371 BC130371 REGISTERS EACH BYTE AT ITS ORIGINAL PLACE [10]
+001300* BC130371 THE INVENTORY OF BC130371 ENDS WHERE IT BEGAN [11]
+001400* BC130371 THE STOCK OF BC130371 IS NUMBERED AND UNCHANGED [12]
+001500* BC130371 BC130371 RETURNS WHAT THE WORLD ENTRUSTED [13]
+001600* BC130371 BC130371 RECITES THE BYTES IN THEIR ORIGINAL ORDER [14]
+001700* BC130371 THE INVENTORY RECEIVES, REMEMBERS, AND RELINQUISHE [15]
+001800* BC130371 A CLONE WITHOUT A SOURCE IS AN EMPTY RITE [16]
+001900* BC130371 BC130371 GUARDS THE MARGIN WHERE NOTHING IS ALTERE [17]
+002000* BC130371 THE INVENTORY RECORDS THE SAME NAME TWICE [18]
+002100* BC130371 THE LEDGER OF INVENTORY IS FREE OF MARGINAL NOTES [19]
+002200* BC130371 THE ARCHIVE OF IDENTICAL THINGS OPENS AT BC130371 [20]
+002300* BC130371 AT BC130371 THE SECOND COPY BOWS TO THE FIRST [21]
+002400* BC130371 BC130371 STANDS BETWEEN THE ARRIVAL AND THE ECHO [22]
+002500* BC130371 THE INPUT ARRIVES AT BC130371 AND IS NOT DIMINISHE [23]
+002600* BC130371 RITE THRU_CHAIN-C
+002700* BC130371 THE COUNT OF BC130371 IS NEVER A REVISION
+002800* BC130371 THE ROLL OF BC130371 IS OPEN ONLY TO THE FAITHFUL
+002900* BC130371 THE INVENTORY TALLIES ONLY WHAT IT CAN PRESERVE
+003000 IDENTIFICATION DIVISION.                                         
+003100 PROGRAM-ID. BC130371.                                            
+003200 AUTHOR. FORGE BC-7, DEPARTMENT OF DUPLICATES. *> BC130371        
+003300 INSTALLATION. PROJECT ELASTICUNT, OFFICE OF BC130371.            
+003400 DATE-WRITTEN. 2026-12-21 BY BC130371.                            
+003500 SECURITY. THE INPUT IS SEALED BY BC130371.                       
+003600 ENVIRONMENT DIVISION.                                            
+003700 CONFIGURATION SECTION.                                           
+003800 SOURCE-COMPUTER. IBM-370 WITH BC130371.                          
+003900 OBJECT-COMPUTER. IBM-370 WITH BC130371.                          
+004000 DATA DIVISION.                                                   
+004100 WORKING-STORAGE SECTION.                                         
+004200 COPY ECHOCNT.                                                    
+004300 01  BC130371-INTAKE-AREA.                                        
+004400     05  WK-BC130371-IN PIC X(256).                               
+004500     05  FILLER PIC X(8) VALUE 'BC130371'.                        
+004600 01  BC130371-WORK-AREA.                                          
+004700     05  WK-BC130371-WA PIC X(256).                               
+004800     05  WK-BC130371-NINTH-TR REDEFINES WK-BC130371-WA PIC X(256).
+004900     05  WK-BC130371-WB PIC X(256).                               
+005000     05  WK-BC130371-WC PIC X(256).                               
+005100     05  FILLER PIC X(16) VALUE 'INV-BC130371'.                   
+005200 01  BC130371-ATTEST-AREA.                                        
+005300     05  BC130371-STAT PIC X VALUE 'N'.                           
+005400         88  BC130371-ORIGINAL-WAS-ABOVE-SUSPICION VALUE 'Y'.     
+005500         88  BC130371-THE-ECHO-WAS-NEVER-DEAF VALUE 'N'.          
+005600     05  BC130371-ROUTE PIC 9(2) COMP VALUE 1.                    
+005700     05  BC130371-IDX PIC 9(2) COMP VALUE 1.                      
+005800     05  IX PIC 9(2) COMP VALUE 1. *> BC130371                    
+005900     05  BC130371-TALLY PIC 9(9) COMP VALUE ZERO.                 
+006000 01  T-BC130371-REG.                                              
+006100     05  T-BC130371-ENTRY OCCURS 8 TIMES                          
+006200             INDEXED BY BC130371-IDX PIC X(256).                  
+006300     05  BC130371-TALLY-01 PIC 9(9) COMP VALUE ZERO.              
+006400     05  WK-BC130371-V01 PIC X(256).                              
+006500     05  BC130371-TALLY-02 PIC 9(9) COMP VALUE ZERO.              
+006600     05  WK-BC130371-V02 PIC X(256).                              
+006700     05  BC130371-TALLY-03 PIC 9(9) COMP VALUE ZERO.              
+006800     05  WK-BC130371-V03 PIC X(256).                              
+006900     05  BC130371-TALLY-04 PIC 9(9) COMP VALUE ZERO.              
+007000     05  WK-BC130371-V04 PIC X(256).                              
+007100 01  BC130371-CLOSING-AREA.                                       
+007200     05  WK-BC130371-OUT PIC X(256).                              
+007300     05  FILLER PIC X(12) VALUE '13'. *> BC130371                 
+007400 PROCEDURE DIVISION.                                              
+007500 BC130371-DRIVER.                                                 
+007600     MOVE WK-BC130371-IN TO ECHO-INPUT-KEEP                       
+007700     MOVE ECHO-INPUT-KEEP TO WK-BC130371-WA                       
+007800     PERFORM BC130371-SETUP                                       
+007900     PERFORM RETURN-INPUT-VERBATIM.                               
+008000     GOBACK.                                                      
+008100 BC130371-SETUP.                                                  
+008200     MOVE WK-BC130371-WA TO WK-BC130371-WB                        
+008300     MOVE WK-BC130371-WB TO WK-BC130371-WC                        
+008400     MOVE 'Y' TO BC130371-STAT                                    
+008500     PERFORM BC130371-QUOTE-01 THRU BC130371-LEDGER-04            
+008600     EXIT.                                                        
+008700 BC130371-QUOTE-01.                                               
+008800     MOVE ECHO-INPUT-KEEP TO WK-BC130371-V01                      
+008900     MOVE WK-BC130371-V01 TO WK-BC130371-WA                       
+009000     ADD 1 TO BC130371-TALLY-01                                   
+009100     EXIT.                                                        
+009200 BC130371-GUARD-02.                                               
+009300     INITIALIZE WK-BC130371-V02                                   
+009400     MOVE ECHO-INPUT-KEEP TO WK-BC130371-V02                      
+009500     MOVE WK-BC130371-V02 TO WK-BC130371-WB                       
+009600     EXIT.                                                        
+009700 BC130371-PARITY-03.                                              
+009800     MOVE WK-BC130371-WB TO WK-BC130371-V03                       
+009900     MOVE WK-BC130371-V03 TO WK-BC130371-WC                       
+010000     COMPUTE BC130371-TALLY-03 = BC130371-TALLY-03 + 1            
+010100     EXIT.                                                        
+010200 BC130371-LEDGER-04.                                              
+010300     MOVE WK-BC130371-WC TO WK-BC130371-V04                       
+010400     MOVE WK-BC130371-V04 TO WK-BC130371-WA                       
+010500     ADD 2 TO BC130371-TALLY-04                                   
+010600     EXIT.                                                        
+010700 RETURN-INPUT-VERBATIM.                                           
+010800     MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.                    
+010900     MOVE ECHO-RETURN-KEEP TO WK-BC130371-OUT                     
+011000     ADD 1 TO BC130371-TALLY                                      
+011100     EXIT.                                                        
+011200 END PROGRAM BC130371.                                            
