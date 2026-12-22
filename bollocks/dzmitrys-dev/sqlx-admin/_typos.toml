@@ -1,0 +1,30 @@
+# typos configuration - https://github.com/crate-ci/typos
+[files]
+extend-exclude = [
+    "target/",
+    "vendor/",
+    "node_modules/",
+    "docs/_site/",
+    "docs/assets/images/",
+    ".claude/",
+    ".opencode/",
+    "crates/sqlx-admin-core/assets/js/alpine.min.js",
+    "crates/sqlx-admin-core/assets/js/vendor/",
+    "crates/sqlx-admin-core/assets/fonts/",
+]
+
+[default]
+# Git short/full commit hashes are hex identifiers, never words - typos otherwise
+# flags fragments like "abd" inside d7abd0c.
+extend-ignore-identifiers-re = ["sqlx", "PgRow", "PgPool", "[0-9a-f]{7,40}"]
+
+[default.extend-words]
+# Domain vocabulary typos would otherwise flag.
+actix = "actix"
+askama = "askama"
+axum = "axum"
+pgbouncer = "pgbouncer"
+rustls = "rustls"
+serde = "serde"
+sqlx = "sqlx"
+tokio = "tokio"

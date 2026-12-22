@@ -1,0 +1,1 @@
+Geist/Geist Mono - source: https://github.com/vercel/geist-font (woff2 via @fontsource 5.x)
