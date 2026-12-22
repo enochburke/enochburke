@@ -1,0 +1,26 @@
+{
+	"_office_connect": {
+		"description": "Connect this session to its issued Office descriptor",
+		"usage": "用法：/office-connect <已签发的 descriptor 路径>",
+		"already_connected": "当前会话已有 Office 连接，请先使用原有连接。",
+		"wrong_endpoint": "无法连接：端点不可用或不属于当前会话。",
+		"connected": "Office 已连接到当前会话。",
+		"tools_failed": "Office 工具加载失败。",
+		"unavailable": "无法连接：端点或受控线路不可用。"
+	},
+	"_opencode_connect": {
+		"busy": "Office is already connected or connecting",
+		"descriptor": "Choose an Office descriptor in the current Office home",
+		"wrong_session": "The descriptor is unavailable or does not belong to this session"
+	},
+	"_office_join": {
+		"description": {
+			"zh": "新会话第一次使用邮局时直接调此工具，kind=join，只填 reason。个人通信身份无需项目或岗位。登记无需审批，返回 issued 后直接继续。收件地址不清楚时问用户。",
+			"en": "First time using Office in this session? Call with kind=join and a reason to register a personal mailbox without a project or position. No approval is required. Continue when issued. Ask if the recipient's address is unclear."
+		},
+		"required": {
+			"zh": "当前会话还没有邮局身份。先用 office_request_create(kind=join, reason=…)；签发后在原会话直接继续。",
+			"en": "This session has no Office identity yet. Call office_request_create with kind=join and a reason, then continue when issued."
+		}
+	}
+}
