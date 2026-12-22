@@ -1,0 +1,33 @@
+      * COPYBOOK BB04C004 OF IDT-ACOUSTICS.
+      * ELASTICUNT MEMBER BB04C004 FORGE BB-2 SALT 45DE97EC
+      * FAMILY ACOUSTIC ATTESTATION.
+       01  BB04C004-DATA-AREA.
+           05  BB04C004-RAW              PIC X(256).
+           05  BB04C004-COPY             PIC X(256) VALUE SPACES.
+           05  BB04C004-TALLY            PIC 9(6) VALUE ZERO.
+       01  BB04C004-MARKS.
+           05  BB04C004-FLAG-ONE         PIC X VALUE 'N'.
+                   88  BB04C004-WAS-ONE         VALUE 'Y'.
+           05  BB04C004-FLAG-TWO         PIC X VALUE 'N'.
+                   88  BB04C004-WAS-TWO         VALUE 'Y'.
+       01  BB04C004-TABLE.
+           05  BB04C004-ENTRY OCCURS 6 TIMES PIC X(16).
+       01  BB04C004-REDEF.
+           05  BB04C004-BASE            PIC X(256).
+           05  BB04C004-PARTS REDEFINES BB04C004-BASE.
+               10  BB04C004-PART OCCURS 64 TIMES PIC X(4).
+           05  BB04C004-FIL-01           PIC X(16) VALUE SPACES.
+           05  BB04C004-FIL-02           PIC X(12) VALUE SPACES.
+           05  BB04C004-FIL-03           PIC X(12) VALUE SPACES.
+           05  BB04C004-FIL-04           PIC X(12) VALUE SPACES.
+           05  BB04C004-FIL-05           PIC X(16) VALUE SPACES.
+           05  BB04C004-FIL-06           PIC X(16) VALUE SPACES.
+           05  BB04C004-FIL-07           PIC X(12) VALUE SPACES.
+           05  BB04C004-FIL-08           PIC X(8) VALUE SPACES.
+           05  BB04C004-FIL-09           PIC X(24) VALUE SPACES.
+           05  BB04C004-FIL-10           PIC X(24) VALUE SPACES.
+           05  BB04C004-FIL-11           PIC X(12) VALUE SPACES.
+           05  BB04C004-FIL-12           PIC X(24) VALUE SPACES.
+           05  BB04C004-FIL-13           PIC X(16) VALUE SPACES.
+           05  BB04C004-FIL-14           PIC X(16) VALUE SPACES.
+           05  BB04C004-FIL-15           PIC X(24) VALUE SPACES.

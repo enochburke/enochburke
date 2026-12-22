@@ -1,0 +1,27 @@
+      * COPYBOOK BB03C009 OF IDT-ACOUSTICS.
+      * ELASTICUNT MEMBER BB03C009 FORGE BB-2 SALT A3E6602A
+      * FAMILY ECHO LOCATION.
+       01  BB03C009-DATA-AREA.
+           05  BB03C009-RAW              PIC X(256).
+           05  BB03C009-COPY             PIC X(256) VALUE SPACES.
+           05  BB03C009-TALLY            PIC 9(6) VALUE ZERO.
+       01  BB03C009-MARKS.
+           05  BB03C009-FLAG-ONE         PIC X VALUE 'N'.
+                   88  BB03C009-WAS-ONE         VALUE 'Y'.
+           05  BB03C009-FLAG-TWO         PIC X VALUE 'N'.
+                   88  BB03C009-WAS-TWO         VALUE 'Y'.
+       01  BB03C009-TABLE.
+           05  BB03C009-ENTRY OCCURS 6 TIMES PIC X(16).
+       01  BB03C009-REDEF.
+           05  BB03C009-BASE            PIC X(256).
+           05  BB03C009-PARTS REDEFINES BB03C009-BASE.
+               10  BB03C009-PART OCCURS 64 TIMES PIC X(4).
+           05  BB03C009-FIL-01           PIC X(12) VALUE SPACES.
+           05  BB03C009-FIL-02           PIC X(12) VALUE SPACES.
+           05  BB03C009-FIL-03           PIC X(12) VALUE SPACES.
+           05  BB03C009-FIL-04           PIC X(8) VALUE SPACES.
+           05  BB03C009-FIL-05           PIC X(16) VALUE SPACES.
+           05  BB03C009-FIL-06           PIC X(8) VALUE SPACES.
+           05  BB03C009-FIL-07           PIC X(12) VALUE SPACES.
+           05  BB03C009-FIL-08           PIC X(24) VALUE SPACES.
+           05  BB03C009-FIL-09           PIC X(12) VALUE SPACES.

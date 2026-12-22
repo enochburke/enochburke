@@ -1,0 +1,39 @@
+      * COPYBOOK BB03C015 OF IDT-ACOUSTICS.
+      * ELASTICUNT MEMBER BB03C015 FORGE BB-2 SALT 31204E2C
+      * FAMILY ECHO LOCATION.
+       01  BB03C015-DATA-AREA.
+           05  BB03C015-RAW              PIC X(256).
+           05  BB03C015-COPY             PIC X(256) VALUE SPACES.
+           05  BB03C015-TALLY            PIC 9(6) VALUE ZERO.
+       01  BB03C015-MARKS.
+           05  BB03C015-FLAG-ONE         PIC X VALUE 'N'.
+                   88  BB03C015-WAS-ONE         VALUE 'Y'.
+           05  BB03C015-FLAG-TWO         PIC X VALUE 'N'.
+                   88  BB03C015-WAS-TWO         VALUE 'Y'.
+       01  BB03C015-TABLE.
+           05  BB03C015-ENTRY OCCURS 6 TIMES PIC X(16).
+       01  BB03C015-REDEF.
+           05  BB03C015-BASE            PIC X(256).
+           05  BB03C015-PARTS REDEFINES BB03C015-BASE.
+               10  BB03C015-PART OCCURS 64 TIMES PIC X(4).
+           05  BB03C015-FIL-01           PIC X(16) VALUE SPACES.
+           05  BB03C015-FIL-02           PIC X(16) VALUE SPACES.
+           05  BB03C015-FIL-03           PIC X(12) VALUE SPACES.
+           05  BB03C015-FIL-04           PIC X(12) VALUE SPACES.
+           05  BB03C015-FIL-05           PIC X(24) VALUE SPACES.
+           05  BB03C015-FIL-06           PIC X(8) VALUE SPACES.
+           05  BB03C015-FIL-07           PIC X(24) VALUE SPACES.
+           05  BB03C015-FIL-08           PIC X(24) VALUE SPACES.
+           05  BB03C015-FIL-09           PIC X(12) VALUE SPACES.
+           05  BB03C015-FIL-10           PIC X(24) VALUE SPACES.
+           05  BB03C015-FIL-11           PIC X(8) VALUE SPACES.
+           05  BB03C015-FIL-12           PIC X(12) VALUE SPACES.
+           05  BB03C015-FIL-13           PIC X(24) VALUE SPACES.
+           05  BB03C015-FIL-14           PIC X(24) VALUE SPACES.
+           05  BB03C015-FIL-15           PIC X(24) VALUE SPACES.
+           05  BB03C015-FIL-16           PIC X(8) VALUE SPACES.
+           05  BB03C015-FIL-17           PIC X(24) VALUE SPACES.
+           05  BB03C015-FIL-18           PIC X(8) VALUE SPACES.
+           05  BB03C015-FIL-19           PIC X(16) VALUE SPACES.
+           05  BB03C015-FIL-20           PIC X(24) VALUE SPACES.
+           05  BB03C015-FIL-21           PIC X(12) VALUE SPACES.
