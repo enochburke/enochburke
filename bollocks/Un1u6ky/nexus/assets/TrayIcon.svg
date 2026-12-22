@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#151C55"/>
+      <stop offset="1" stop-color="#2E2790"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="220" fill="url(#bg)"/>
+
+  <!-- links -->
+  <g stroke="#4FF3E8" stroke-width="72" stroke-linecap="round" fill="none">
+    <line x1="395" y1="496" x2="356" y2="570"/>
+    <line x1="629" y1="496" x2="668" y2="570"/>
+    <line x1="414" y1="775" x2="572" y2="775"/>
+  </g>
+
+  <g fill="#FFFFFF">
+    <!-- laptop, top center -->
+    <rect x="332" y="130" width="360" height="226" rx="46"/>
+    <rect x="272" y="366" width="480" height="62" rx="31"/>
+    <!-- phone, bottom left -->
+    <rect x="150" y="640" width="190" height="270" rx="52"/>
+    <!-- tablet, bottom right -->
+    <rect x="644" y="640" width="240" height="270" rx="52"/>
+  </g>
+</svg>

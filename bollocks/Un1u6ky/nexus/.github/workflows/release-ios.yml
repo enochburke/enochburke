@@ -1,0 +1,30 @@
+# The unsigned iPhone app as an .ipa, for people to install with their own Apple ID (AltStore, Sideloadly).
+# Runs only by hand (Actions › iPhone .ipa › Run workflow) and keeps Nexus-<version>.ipa as a build artifact.
+# A release does not start it: the .ipa for a release is built here or with nexus-ios/Scripts/build-ipa.sh
+# on a Mac and uploaded with the other files.
+name: iPhone .ipa
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+      - uses: Swatinem/rust-cache@v2
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Build the .ipa
+        run: nexus-ios/Scripts/build-ipa.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Nexus-ipa
+          path: nexus-ios/build/Nexus-*.ipa
