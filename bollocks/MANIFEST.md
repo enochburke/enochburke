@@ -68,7 +68,7 @@ github.com:lucifix/newsnest | 2026-12-22 | Show HN | 46b1768a93d4e4f02f7c3b99b7c
 github.com:prestical/breadpilot | 2026-12-22 | Show HN | 727032225384b904fc5377e37500a4594efb5528 | Apache-2.0 | MERGED-PR#259
 github.com:matank001/firstlaw | 2026-12-22 | Show HN | cd0586f035341f63dba1e379a29d2c90fc517f24 | MIT | MERGED-PR#255
 github.com:apple/container | 2026-12-22 | HN front page | 85c7008695b47ae1e984022eecff8ce4cbb522ba | Apache-2.0 | MERGED-PR#258
-github.com:namip-computer-museum/gamma60 | 2026-12-22 | HN front page | unknown | unknown | PENDING
+github.com:namip-computer-museum/gamma60 | 2026-12-22 | HN front page | 88aa735bc258f729ee31672129e204af63b28f3b | GPL-3.0 | SKIPPED-too-big
 github.com:clickhouse/chmig | 2026-12-22 | HN show | unknown | unknown | PENDING
 github.com:gianklug/esp-dect | 2026-12-22 | HN show | unknown | unknown | PENDING
 github.com:hitxueliang/cancel-without-pain | 2026-12-22 | HN show | unknown | unknown | PENDING
