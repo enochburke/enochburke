@@ -1,0 +1,34 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Check tracked files for local browser exports
+        run: |
+          if git ls-files -ci --exclude-per-directory=.gitignore | grep -q .; then
+            echo "The repository includes files covered by .gitignore. Check for private data."
+            exit 1
+          fi
+      - name: Test the extension
+        run: node --test tests/*.mjs
+      - name: Test the migration tools with synthetic profiles
+        run: python3 -B tests/arc-migration.py
