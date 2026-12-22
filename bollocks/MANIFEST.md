@@ -102,3 +102,7 @@ github.com:gumko/airpods-native-win | 2026-12-22 | safereddit r/opensource | 390
 github.com:aegion-dynamic/recon-stack | 2026-12-22 | safereddit r/opensource | 9b596bcf649f2271ca3e9a6eac750df8f660420c | MIT | MERGED-PR#281
 github.com:quillotaku/solosubs | 2026-12-22 | safereddit r/opensource | 13453b54eb56ca4c1511a493cd5f17f167cc4c38 | GPL-3.0-only | MERGED-PR#284
 github.com:amogh12/desktop-switcher | 2026-12-22 | safereddit r/opensource | 51a990ee384e62b2175556558012861e0109602a | MIT | MERGED-PR#283
+github.com:deepclause/deepclause-rules | 2026-12-22 | Show HN | unknown | unknown | PENDING
+github.com:alovoa/alovoa-expo | 2026-12-22 | safereddit r/opensource | unknown | unknown | PENDING
+github.com:henriquesebastiao/downtify | 2026-12-22 | safereddit r/opensource | unknown | unknown | PENDING
+github.com:tejasprasad2008-afk/tracetree | 2026-12-22 | safereddit r/opensource | unknown | unknown | PENDING
