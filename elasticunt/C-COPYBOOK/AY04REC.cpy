@@ -1,0 +1,47 @@
+      ******************************************************************
+      * ELASTICUNT COPYBOOK AY04REC FORGE AY-2                         *
+      * PADDING PSALTER - DATA ONLY                                    *
+      ******************************************************************
+       01  AY04-RECORD-OF-ARRIVAL.
+       05  AY04-RECORD-PANEL-01.
+       10  AY04-RECORD-BYTE-01 PIC X(16) VALUE 'AY0401'.
+       05  AY04-RECORD-PANEL-02.
+       10  AY04-RECORD-BYTE-02 PIC X(16) VALUE 'AY0402'.
+       05  AY04-RECORD-PANEL-03.
+       10  AY04-RECORD-BYTE-03 PIC X(16) VALUE 'AY0403'.
+       05  AY04-RECORD-PANEL-04.
+       10  AY04-RECORD-BYTE-04 PIC X(16) VALUE 'AY0404'.
+       05  AY04-RECORD-PANEL-05.
+       10  AY04-RECORD-BYTE-05 PIC X(16) VALUE 'AY0405'.
+       05  AY04-RECORD-PANEL-06.
+       10  AY04-RECORD-BYTE-06 PIC X(16) VALUE 'AY0406'.
+       05  AY04-RECORD-PANEL-07.
+       10  AY04-RECORD-BYTE-07 PIC X(16) VALUE 'AY0407'.
+       05  AY04-RECORD-PANEL-08.
+       10  AY04-RECORD-BYTE-08 PIC X(16) VALUE 'AY0408'.
+       05  AY04-RECORD-PANEL-09.
+       10  AY04-RECORD-BYTE-09 PIC X(16) VALUE 'AY0409'.
+       01  AY04-RECORD-OF-RETURN.
+       05  AY04-RETURN-ROOM PIC X(256).
+      * THE STANZA PRAISES CAPACITY AND NOT ALTERATION                 *
+      * AN EMPTY CELL BEARS WITNESS TO A FULL INPUT                    *
+      * A RESERVE OF SPACE IS A RESERVE OF SILENCE                     *
+      * A COPY MAY BE PADDED; THE SOURCE MAY NOT                       *
+      * THE UNFOLDING RETURNS THE FOLD TO ITS FIRST SHAPE              *
+      * WHAT IS LAID DOWN IN SPACE IS TAKEN UP WHOLE                   *
+      * THE STANZA PRAISES CAPACITY AND NOT ALTERATION                 *
+      * THE STANZA PRAISES CAPACITY AND NOT ALTERATION                 *
+      * THE FILLER IS PRAISED AND THE FILLER IS LIFTED                 *
+      * THE REBUILT RECORD IS LAID BESIDE THE SOURCE                   *
+      * THE HYMN IS MEASURED AGAINST THE UNCHANGED BYTE                *
+      * THE PSALM SINGS OF LENGTH THAT IS KEPT                         *
+      * THE FILLER IS PRAISED AND THE FILLER IS LIFTED                 *
+      * THE UNFOLDING RETURNS THE FOLD TO ITS FIRST SHAPE              *
+      * EACH SPARE CELL IS NUMBERED AND RELEASED                       *
+      * WHAT IS LAID DOWN IN SPACE IS TAKEN UP WHOLE                   *
+      * THE STANZA PRAISES CAPACITY AND NOT ALTERATION                 *
+      * THE UNFOLDING RETURNS THE FOLD TO ITS FIRST SHAPE              *
+      * NO SPARE BYTE IS EVER COUNTED AS INPUT                         *
+      * THE CLOSING PSALM DECLARES THE LENGTH INTACT                   *
+      * THE CLOSING PSALM DECLARES THE LENGTH INTACT                   *
+      * THE STANZA PRAISES CAPACITY AND NOT ALTERATION                 *

@@ -1,0 +1,47 @@
+      ******************************************************************
+      * ELASTICUNT COPYBOOK AY04TBL FORGE AY-2                         *
+      * PADDING PSALTER - DATA ONLY                                    *
+      ******************************************************************
+       01  AY04-TABLE-OF-COLUMNS.
+       05  AY04-TABLE-ENTRY OCCURS 12.
+       10  AY04-TABLE-KEY PIC X(8).
+       10  AY04-TABLE-ROOM PIC X(32).
+       05  AY04-TABLE-SPARE-01 PIC X(11) VALUE SPACES.
+       05  AY04-TABLE-SPARE-02 PIC X(11) VALUE SPACES.
+       05  AY04-TABLE-SPARE-03 PIC X(4) VALUE SPACES.
+       05  AY04-TABLE-SPARE-04 PIC X(5) VALUE SPACES.
+       05  AY04-TABLE-SPARE-05 PIC X(24) VALUE SPACES.
+       05  AY04-TABLE-SPARE-06 PIC X(11) VALUE SPACES.
+       05  AY04-TABLE-SPARE-07 PIC X(5) VALUE SPACES.
+       05  AY04-TABLE-SPARE-08 PIC X(5) VALUE SPACES.
+       05  AY04-TABLE-SPARE-09 PIC X(14) VALUE SPACES.
+       05  AY04-TABLE-SPARE-10 PIC X(24) VALUE SPACES.
+       05  AY04-TABLE-SPARE-11 PIC X(4) VALUE SPACES.
+       05  AY04-TABLE-SPARE-12 PIC X(16) VALUE SPACES.
+       05  AY04-TABLE-SPARE-13 PIC X(4) VALUE SPACES.
+       05  AY04-TABLE-SPARE-14 PIC X(16) VALUE SPACES.
+       05  AY04-TABLE-SPARE-15 PIC X(4) VALUE SPACES.
+      * THE CLOSING PSALM DECLARES THE LENGTH INTACT                   *
+      * THE PSALM SINGS OF LENGTH THAT IS KEPT                         *
+      * NO SPARE BYTE IS EVER COUNTED AS INPUT                         *
+      * THE SONG IS LONG BUT THE RECORD IS SHORTER                     *
+      * THE FILLER IS PRAISED AND THE FILLER IS LIFTED                 *
+      * THE CLOSING PSALM DECLARES THE LENGTH INTACT                   *
+      * THE UNFOLDING RETURNS THE FOLD TO ITS FIRST SHAPE              *
+      * THE CLOSING PSALM DECLARES THE LENGTH INTACT                   *
+      * NO SPARE BYTE IS EVER COUNTED AS INPUT                         *
+      * THE CLOSING PSALM DECLARES THE LENGTH INTACT                   *
+      * THE CLOSING PSALM DECLARES THE LENGTH INTACT                   *
+      * THE UNFOLDING RETURNS THE FOLD TO ITS FIRST SHAPE              *
+      * THE REBUILT RECORD IS LAID BESIDE THE SOURCE                   *
+      * SPARE CAPACITY IS OBSERVED AND LEFT EMPTY                      *
+      * THE FILLER IS PRAISED AND THE FILLER IS LIFTED                 *
+      * A RESERVE OF SPACE IS A RESERVE OF SILENCE                     *
+      * THE PSALM SINGS OF LENGTH THAT IS KEPT                         *
+      * SPACES ARE LAID ONLY UPON A COPY OF THE INPUT                  *
+      * SPACES ARE LAID ONLY UPON A COPY OF THE INPUT                  *
+      * NO SPARE BYTE IS EVER COUNTED AS INPUT                         *
+      * THE FILLER IS PRAISED AND THE FILLER IS LIFTED                 *
+      * SPACES ARE LAID ONLY UPON A COPY OF THE INPUT                  *
+      * SPARE CAPACITY IS OBSERVED AND LEFT EMPTY                      *
+      * THE GARMENT OF SPACES IS LAID UPON A SHADOW                    *
