@@ -1,0 +1,360 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      force_full_ci:
+        description: "Force the full 5-runner matrix even for docs-only commits"
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  classify:
+    name: Classify change scope (docs-only fast lane vs full matrix)
+    runs-on: ubuntu-latest
+    outputs:
+      docs_only: ${{ steps.scope.outputs.docs_only }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Classify changed files (fail-closed to full CI)
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          FORCE_FULL: ${{ inputs.force_full_ci }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import subprocess
+
+          out_path = pathlib.Path(os.environ["GITHUB_OUTPUT"])
+
+          def emit(val: bool, reason: str) -> None:
+              flag = "true" if val else "false"
+              print(f"CI scope decision: docs_only={flag} ({reason})")
+              with out_path.open("a", encoding="utf-8") as fh:
+                  fh.write(f"docs_only={flag}\n")
+
+          event = os.environ.get("EVENT_NAME", "")
+          if os.environ.get("FORCE_FULL", "").lower() == "true":
+              emit(False, "force_full_ci=true")
+              raise SystemExit(0)
+          if "[full-ci]" in (
+              os.environ.get("COMMIT_MSG", "") + "\n" + os.environ.get("PR_TITLE", "")
+          ).lower():
+              emit(False, "commit message or PR title requests [full-ci]")
+              raise SystemExit(0)
+
+          base = ""
+          head = os.environ.get("HEAD_SHA", "HEAD") or "HEAD"
+          if event == "pull_request":
+              base = os.environ.get("PR_BASE_SHA", "")
+              head = os.environ.get("PR_HEAD_SHA", head) or head
+          elif event == "push":
+              before = os.environ.get("BEFORE_SHA", "")
+              if before and set(before) != {"0"}:
+                  chk = subprocess.run(["git", "cat-file", "-e", f"{before}^{{commit}}"], capture_output=True)
+                  if chk.returncode == 0:
+                      base = before
+              if not base:
+                  chk = subprocess.run(["git", "rev-parse", "--verify", "HEAD~1"], capture_output=True, text=True)
+                  if chk.returncode == 0:
+                      base = chk.stdout.strip()
+          else:
+              emit(False, f"event={event} defaults to full matrix")
+              raise SystemExit(0)
+
+          if not base:
+              emit(False, "no base commit available")
+              raise SystemExit(0)
+
+          log_chk = subprocess.run(
+              ["git", "log", "--format=%B", f"{base}..{head}"],
+              capture_output=True,
+              text=True,
+          )
+          if log_chk.returncode == 0 and "[full-ci]" in log_chk.stdout.lower():
+              emit(False, "commit range requests [full-ci]")
+              raise SystemExit(0)
+
+          diff = subprocess.run(
+              ["git", "diff", "--name-only", base, head],
+              capture_output=True,
+              text=True,
+          )
+          if diff.returncode != 0:
+              emit(False, f"git diff failed rc={diff.returncode}")
+              raise SystemExit(0)
+
+          changed = [line.strip().replace("\\", "/") for line in diff.stdout.splitlines() if line.strip()]
+          if not changed:
+              emit(False, "empty diff fails closed to full matrix")
+              raise SystemExit(0)
+
+          allowed_root_docs = {
+              "README.md",
+              "QUICKSTART.md",
+              "CHANGELOG.md",
+              "CONTRIBUTING.md",
+              "CLA.md",
+              "SECURITY.md",
+              "PROVENANCE.md",
+              "CODE_OF_CONDUCT.md",
+              "llms.txt",
+          }
+          allowed_doc_exts = (".md", ".txt", ".png", ".jpg", ".jpeg", ".svg", ".webp", ".gif")
+
+          def is_docs_only_path(rel: str) -> bool:
+              if rel in allowed_root_docs:
+                  return True
+              if rel.startswith("docs/") and rel.lower().endswith(allowed_doc_exts):
+                  return True
+              return False
+
+          non_doc = [p for p in changed if not is_docs_only_path(p)]
+          if non_doc:
+              emit(False, f"non-doc path(s) touched: {', '.join(non_doc[:5])}")
+          else:
+              emit(True, f"{len(changed)} docs-only file(s): {', '.join(changed[:5])}")
+          PY
+
+  docs-fast-lane:
+    name: Docs Fast Lane (invariants + README/i18n + strict validation)
+    needs: classify
+    if: needs.classify.outputs.docs_only == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Run SwarmCNS AST, privacy, i18n, and hygiene invariant ratchets
+        run: python scripts/check_cns_invariants.py
+
+      - name: Run docs, front-door i18n, and brand hygiene tests
+        run: python -m pytest -q tests/test_readme_and_quickstart.py tests/test_cns_rebrand_v200.py tests/test_ap2_killswitch_and_docs.py
+
+      - name: Validate reference example, stale evidence, and rules (strict)
+        run: |
+          python framework/epic.py validate --strict --epic examples/EPIC_001_DEM
+          python framework/epic.py stale --strict
+          python framework/epic.py check-rules --strict
+
+  test:
+    name: ${{ matrix.os }} / Python ${{ matrix.python-version }}${{ matrix.shard_total > 1 && format(' (shard {0}/{1})', matrix.shard_index, matrix.shard_total) || '' }}
+    needs: classify
+    if: needs.classify.outputs.docs_only != 'true'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python-version: "3.10"
+            shard_index: 1
+            shard_total: 1
+          - os: ubuntu-latest
+            python-version: "3.11"
+            shard_index: 1
+            shard_total: 1
+          - os: ubuntu-latest
+            python-version: "3.12"
+            shard_index: 1
+            shard_total: 1
+          - os: ubuntu-latest
+            python-version: "3.13"
+            shard_index: 1
+            shard_total: 1
+          - os: macos-latest
+            python-version: "3.12"
+            shard_index: 1
+            shard_total: 3
+          - os: macos-latest
+            python-version: "3.12"
+            shard_index: 2
+            shard_total: 3
+          - os: macos-latest
+            python-version: "3.12"
+            shard_index: 3
+            shard_total: 3
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Run unit and integration test suite
+        env:
+          SHARD_INDEX: ${{ matrix.shard_index }}
+          SHARD_TOTAL: ${{ matrix.shard_total }}
+        run: |
+          if [ "${SHARD_TOTAL}" = "1" ]; then
+            python -m pytest -q -n auto --dist worksteal
+          else
+            python - <<'PY'
+          import os
+          import pathlib
+          import subprocess
+          import sys
+
+          shard_idx = int(os.environ["SHARD_INDEX"])
+          shard_total = int(os.environ["SHARD_TOTAL"])
+          assert 1 <= shard_idx <= shard_total, (shard_idx, shard_total)
+
+          # Deterministic LPT greedy bin-packing by line count so parallel
+          # macOS shards finish in balanced wall-clock time (~12-18 min vs ~52 min)
+          # with 100% coverage and zero third-party shard plugins.
+          files = sorted(pathlib.Path("tests").glob("test_*.py"))
+          weighted = sorted(
+              ((sum(1 for _ in p.open("rb")), str(p)) for p in files),
+              key=lambda item: (-item[0], item[1]),
+          )
+          bins: list[list[str]] = [[] for _ in range(shard_total)]
+          loads = [0] * shard_total
+          for weight, rel in weighted:
+              target = min(range(shard_total), key=lambda idx: (loads[idx], idx))
+              bins[target].append(rel)
+              loads[target] += weight
+
+          selected = sorted(bins[shard_idx - 1])
+          print(
+              f"Running shard {shard_idx}/{shard_total}: "
+              f"{len(selected)}/{len(files)} test files ({loads[shard_idx - 1]} LOC)"
+          )
+          assert selected, f"Empty shard {shard_idx}/{shard_total}"
+          rc = subprocess.call(
+              [sys.executable, "-m", "pytest", "-q", "-n", "auto", "--dist", "worksteal", *selected]
+          )
+          raise SystemExit(rc)
+          PY
+          fi
+
+      - name: Validate reference example (strict)
+        if: matrix.shard_index == 1
+        run: python framework/epic.py validate --strict --epic examples/EPIC_001_DEM
+
+      - name: Check stale evidence across epics (strict)
+        if: matrix.shard_index == 1
+        run: python framework/epic.py stale --strict
+
+      - name: Smoke-test static Dashboard build
+        if: matrix.shard_index == 1
+        run: |
+          python framework/epic.py site build --out .cns-site --exclude-private
+          test -s .cns-site/index.html
+
+      - name: Run SwarmCNS AST, security, and hygiene invariant ratchets
+        if: matrix.shard_index == 1
+        run: python scripts/check_cns_invariants.py
+
+      - name: Verify zero-dep imports, Unicode tag hygiene, and core rule boundaries
+        if: matrix.shard_index == 1
+        run: |
+          python - <<'PY'
+          import ast
+          import pathlib
+          import sys
+
+          # 1. Verify framework/ uses only Python stdlib, PyYAML, and sibling SwarmCNS modules
+          #    (plus optional disabled/legacy worktree and reconciliation hooks).
+          #    Include tomllib (Python 3.11+ stdlib) for Python 3.10 fallback guards.
+          stdlib = set(sys.stdlib_module_names) | {"tomllib"}
+          framework_dir = pathlib.Path("framework")
+          allowed_local = (
+              {p.stem for p in framework_dir.rglob("*.py")}
+              | {"_atomic", "epic_plugins", "worktree_cap_check", "worktree_common", "paper_reconcile"}
+          )
+          bad_imports = []
+          for py_file in sorted(framework_dir.rglob("*.py")):
+              tree = ast.parse(py_file.read_text(encoding="utf-8"), str(py_file))
+              for node in ast.walk(tree):
+                  if isinstance(node, ast.Import):
+                      for alias in node.names:
+                          top = alias.name.split(".")[0]
+                          if top not in stdlib and top != "yaml" and top not in allowed_local:
+                              bad_imports.append((str(py_file), top))
+                  elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                      top = node.module.split(".")[0]
+                      if top not in stdlib and top != "yaml" and top not in allowed_local:
+                          bad_imports.append((str(py_file), top))
+          assert not bad_imports, f"Disallowed non-stdlib/non-PyYAML imports in framework/: {bad_imports}"
+
+          # 2. Verify zero invisible Unicode tag characters (U+E0000..U+E007F) in tracked text files
+          tag_hits = []
+          skip_dirs = {
+              ".git",
+              ".cns-site",
+              ".cns-board",
+              ".cns-chat",
+              ".cns-local",
+              ".eos-site",
+              ".eos-board",
+              ".eos-chat",
+              ".eos-local",
+              ".pytest_cache",
+              "__pycache__",
+          }
+          for path in sorted(pathlib.Path(".").rglob("*")):
+              if not path.is_file() or any(part in skip_dirs for part in path.parts):
+                  continue
+              try:
+                  text = path.read_text(encoding="utf-8")
+              except UnicodeDecodeError:
+                  continue
+              if any(0xE0000 <= ord(ch) <= 0xE007F for ch in text):
+                  tag_hits.append(str(path))
+          assert not tag_hits, f"Invisible Unicode tag characters (U+E0000..U+E007F) found in: {tag_hits}"
+
+          # 3. Verify core instruction templates remain free of optional theory-module keywords
+          theory_keywords = ("hypothes", "refut", "supersession", "derives_from", "contradicts")
+          for rel in ("instructions/AGENTS.example.md", "instructions/CNS_AGENT_RULES.md"):
+              lowered = pathlib.Path(rel).read_text(encoding="utf-8").lower()
+              hits = [kw for kw in theory_keywords if kw in lowered]
+              assert not hits, f"Optional theory keywords {hits} leaked into {rel}"
+
+          print("OK: zero-dep imports, Unicode tag hygiene, and core instruction boundary checks passed.")
+          PY
