@@ -1,0 +1,20 @@
+[package]
+name = "nexus-discovery"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[features]
+# Opens the packet readers to `fuzz/`. Never on in an app build.
+fuzz = []
+
+[dependencies]
+if-addrs = "0.15"
+mdns-sd.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+
+[target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
+libc = "0.2"

@@ -1,0 +1,339 @@
+import CoreBluetooth
+import Foundation
+import OSLog
+#if os(macOS)
+import NexusFFI
+#endif
+
+/// The Apple device publishes the GATT service. Windows or Android hosts Wi-Fi.
+/// All callbacks run on the main queue. Only the selected central reads a reply.
+public final class DirectClient: NSObject, CBPeripheralManagerDelegate {
+    private static let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "local.nexus", category: "Bluetooth")
+    public static let service = CBUUID(string: "E7584E58-5553-426C-4500-4E6578757305")
+    public static let exchange = CBUUID(string: "E7584E58-5553-426C-4500-4E6578757306")
+    public enum Failure: Error { case radioUnavailable, timeout, cancelled, rejected }
+    public typealias Credentials = (ssid: String, password: String)
+
+    private let core: NexusClient
+    private let testPeer: UUID?
+    private var manager: CBPeripheralManager?
+    private var central: UUID?
+    private var peer: UUID?
+    private var pair: UUID?
+    private var attempt: UUID?
+    private var reply = Data()
+    private var expires = Date.distantPast
+    private var manual = false
+    private var apple = false
+    public var confirmIncoming: ((UUID, @escaping (Bool) -> Void) -> Void)?
+    public var appleApprove: ((UUID, @escaping (Bool) -> Void) -> Void)?
+    public var appleAccepted: ((UUID) -> Void)?
+    private var completion: ((Result<Credentials, Error>) -> Void)?
+    public var onAdvertising: (() -> Void)?
+    var requested: UUID?
+    var canJoin: ((UUID, Bool) -> Bool)?
+    var approve: ((UUID, Bool) -> Bool)?
+    var join: ((UUID, Credentials, [UInt8]) -> Void)?
+    var failed: (() -> Void)?
+
+    public init(core: NexusClient, peer: UUID? = nil) {
+        self.core = core
+        testPeer = peer
+    }
+
+    deinit { reset() }
+
+    public func start(_ done: @escaping (Result<Credentials, Error>) -> Void) {
+        precondition(testPeer != nil)
+        completion = done
+        listen()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 60) { [weak self] in
+            self?.finish(.failure(Failure.timeout))
+        }
+    }
+
+    func listen() {
+        manager = CBPeripheralManager(delegate: self, queue: .main)
+    }
+
+    public func cancel() {
+        reset()
+        if manager?.state == .poweredOn {
+            manager?.stopAdvertising()
+            manager?.removeAllServices()
+        }
+        manager?.delegate = nil
+        manager = nil
+        finish(.failure(Failure.cancelled))
+    }
+
+    func reset() {
+        if let pair { core.cancelDirect(pair) }
+        if let attempt { core.cancelDirect(attempt) }
+        pair = nil
+        attempt = nil
+        central = nil
+        peer = nil
+        reply = Data()
+        manual = false
+        apple = false
+    }
+
+    private func finish(_ result: Result<Credentials, Error>) {
+        guard let done = completion else { return }
+        completion = nil
+        cancel()
+        done(result)
+    }
+
+    public func peripheralManagerDidUpdateState(_ peripheral: CBPeripheralManager) {
+        if peripheral.state == .unknown { return }
+        guard peripheral.state == .poweredOn else {
+            reset()
+            return finish(.failure(Failure.radioUnavailable))
+        }
+        addService(to: peripheral)
+    }
+
+    public func addService(to peripheral: CBPeripheralManager) {
+        let service = CBMutableService(type: Self.service, primary: true)
+        service.characteristics = [
+            CBMutableCharacteristic(type: Self.exchange, properties: [.read, .write], value: nil, permissions: [.readable, .writeable])
+        ]
+        peripheral.add(service)
+    }
+
+    public func peripheralManager(_ peripheral: CBPeripheralManager, didAdd service: CBService, error: Error?) {
+        if let error { return finish(.failure(error)) }
+        peripheral.startAdvertising([CBAdvertisementDataServiceUUIDsKey: [Self.service]])
+    }
+
+    public func peripheralManagerDidStartAdvertising(_ peripheral: CBPeripheralManager, error: Error?) {
+        if let error { return finish(.failure(error)) }
+        onAdvertising?()
+    }
+
+    private func probe(_ value: Data) throws {
+        guard (17...65).contains(value.count), pair == nil, attempt == nil else { throw Failure.rejected }
+        let seen = value.dropFirst().prefix(16).withUnsafeBytes { UUID(uuid: $0.loadUnaligned(as: uuid_t.self)) }
+        let id = core.resolvePresence(seen)
+        reply = Data([0])
+        apple = value.first == 0x16
+        if apple {
+            guard id != seen, try core.trusted().contains(where: {
+                $0.id == id && $0.state == .trusted && ($0.platform == "macos" || $0.platform == "ios")
+            }), appleApprove != nil else { throw Failure.rejected }
+            peer = id
+            reply = Data([1])
+            return
+        }
+        manual = requested == id || value.first == 0x11 || value.first == 0x13 || value.first == 0x15
+        if let testPeer {
+            guard id == testPeer else { return }
+        } else {
+            let android = value.first == 0x13 || value.first == 0x14
+            let platform = value.first == 0x15 ? "linux" : (android ? "android" : "windows")
+            if value.first == 0x14 && requested != id { throw Failure.rejected }
+            #if os(iOS)
+            guard id != seen, manual, try core.trusted().contains(where: {
+                $0.id == id && $0.state == .trusted && $0.platform == platform
+            }) else { return }
+            #endif
+            let name: String
+            if android || platform == "linux" {
+                guard id != seen, let record = try core.trusted().first(where: {
+                    $0.id == id && $0.state == .trusted && $0.platform == platform
+                }) else { throw Failure.rejected }
+                name = record.name
+            } else {
+                if id != seen {
+                    guard let record = try core.trusted().first(where: {
+                        $0.id == id && $0.state == .trusted && $0.platform == "windows"
+                    }) else { throw Failure.rejected }
+                    name = record.name
+                } else {
+                    name = String(data: value.dropFirst(17), encoding: .utf8) ?? "Windows"
+                }
+            }
+            Self.log.info("Received Direct presence over GATT (requested: \(self.manual))")
+            try core.noteNearby(id: seen, name: name, platform: platform, fingerprint: "")
+            guard let target = try core.devices().first(where: { $0.id == id }), !target.lan,
+                  target.trust != .blocked, requested == nil || requested == id else { return }
+            if target.trust == .unknown {
+                guard manual, id == seen else { return }
+                let outgoing = value.first != 0x11
+                pair = try core.beginDirectPair(seen, outgoing: outgoing)
+                reply = Data([outgoing ? 3 : 2])
+                return
+            }
+            guard manual, canJoin?(id, manual) == true else { return }
+        }
+        peer = id
+        reply = Data([1])
+    }
+
+    private func handle(_ value: Data) throws -> (() -> Void)? {
+        guard let kind = value.first else { throw Failure.rejected }
+        switch kind {
+        case 0x10, 0x11, 0x13, 0x14, 0x15, 0x16:
+            try probe(value)
+        case 0x20:
+            guard value.count <= 129 else { throw Failure.rejected }
+            if let pair {
+                let (output, done) = try core.pairDirect(pair, input: Data(value.dropFirst()))
+                if let done {
+                    self.pair = nil
+                    peer = done
+                    reply = Data([0x21])
+                } else {
+                    reply = Data([0x20]) + output
+                }
+            } else if reply != Data([0x21]) || value.count != 1 { throw Failure.rejected }
+        case 1, 3, 5:
+            guard let peer, value.count == (kind == 5 && !apple ? 21 : 17) else { throw Failure.rejected }
+            if attempt == nil {
+                #if os(iOS)
+                attempt = try core.beginDirectClient(peer, saved: !apple && !HotspotDirect.enabled)
+                #else
+                attempt = try core.beginDirectClient(peer)
+                #endif
+            }
+            guard let attempt else { throw Failure.rejected }
+            if kind == 5 && reply == Data([0x12]) { throw Failure.rejected }
+            let result = try core.directStep(attempt, packet: Data(value.prefix(17)))
+            if kind == 3 && testPeer == nil {
+                // Return the ATT write immediately, even if consent takes several seconds.
+                reply = Data([0x12])
+                return { [weak self] in
+                    guard let self, self.attempt == attempt else { return }
+                    if self.apple {
+                        self.appleApprove?(peer) { [weak self] allowed in
+                            guard let self, self.attempt == attempt else { return }
+                            if allowed { self.reply = result }
+                            else { self.reset() }
+                        }
+                        return
+                    }
+                    let decide: (Bool) -> Void = { [weak self] allow in
+                        guard let self, self.attempt == attempt else { return }
+                        let allowed = allow && self.approve?(peer, self.manual) == true
+                        guard self.attempt == attempt else { return }
+                        if allowed { self.reply = result }
+                        else { self.reset(); self.failed?() }
+                    }
+                    if self.requested != peer, let confirm = self.confirmIncoming { confirm(peer, decide) }
+                    else { decide(true) }
+                }
+            }
+            reply = result
+            if kind == 5 {
+                if apple {
+                    reset()
+                    appleAccepted?(peer)
+                    return nil
+                }
+                let credentials = try core.directCredentials(attempt)
+                if testPeer != nil { return { self.finish(.success(credentials)) } }
+                self.attempt = nil
+                reset()
+                join?(attempt, credentials, Array(value.suffix(4)))
+            }
+        default: throw Failure.rejected
+        }
+        return nil
+    }
+
+    public func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveWrite requests: [CBATTRequest]) {
+        guard let first = requests.first else { return }
+        if expires < Date() { reset() }
+        guard first.characteristic.uuid == Self.exchange, central == nil || central == first.central.identifier else {
+            return peripheral.respond(to: first, withResult: .requestNotSupported)
+        }
+        // CoreBluetooth delivers an ATT long write as a batch of fragments.
+        // Treat it as one message and answer the batch through its first request.
+        guard let value = DirectWrite.assemble(requests.map {
+            guard $0.characteristic.uuid == Self.exchange, $0.central.identifier == first.central.identifier,
+                  let bytes = $0.value else { return nil }
+            return (offset: $0.offset, bytes: bytes)
+        }) else {
+            Self.log.error("Rejected malformed Direct GATT write")
+            return peripheral.respond(to: first, withResult: .invalidOffset)
+        }
+        do {
+            central = first.central.identifier
+            expires = Date().addingTimeInterval(10)
+            let action = try handle(value)
+            if reply == Data([0x12]) { expires = Date().addingTimeInterval(30) }
+            peripheral.respond(to: first, withResult: .success)
+            if let action { DispatchQueue.main.async(execute: action) }
+        } catch {
+            Self.log.error("Direct GATT message \(value.first ?? 0) failed: \(String(describing: error), privacy: .private)")
+            peripheral.respond(to: first, withResult: .insufficientAuthentication)
+            let notify = manual
+            reset()
+            if notify { failed?() }
+            finish(.failure(error))
+        }
+    }
+
+    public func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveRead request: CBATTRequest) {
+        guard request.characteristic.uuid == Self.exchange else {
+            return peripheral.respond(to: request, withResult: .requestNotSupported)
+        }
+        if expires < Date() { reset() }
+        let data: Data
+        if central == nil, let id = core.presenceID() {
+            data = withUnsafeBytes(of: id.uuid) { Data($0) }
+        } else if request.central.identifier == central && !reply.isEmpty {
+            data = reply
+        } else {
+            return peripheral.respond(to: request, withResult: .requestNotSupported)
+        }
+        guard request.offset <= data.count else { return peripheral.respond(to: request, withResult: .invalidOffset) }
+        request.value = Data(data.dropFirst(request.offset))
+        peripheral.respond(to: request, withResult: .success)
+        if reply == Data([0]) { reset() }
+    }
+}
+
+/// One outgoing BLE exchange, hosted by the ordinary nearby radio.
+public final class DirectRequest {
+    private let core: NexusClient
+    public let peer: UUID
+    private let apple: Bool
+    private var stage = 0
+    private var attempt: UUID?
+    public init(core: NexusClient, peer: UUID, apple: Bool) {
+        self.core = core
+        self.peer = peer
+        self.apple = apple
+    }
+
+    public func next(_ value: Data) throws -> Data? {
+        if value == Data([0x12]) { return nil }
+        let sent: Data
+        switch stage {
+        case 0:
+            guard value.count == 16, let own = core.presenceID(),
+                  core.resolvePresence(value.withUnsafeBytes { UUID(uuid: $0.loadUnaligned(as: uuid_t.self)) }) == peer else {
+                throw DirectClient.Failure.rejected
+            }
+            sent = Data([apple ? 0x16 : 0x14]) + withUnsafeBytes(of: own.uuid) { Data($0) }
+        case 1:
+            guard value == Data([1]) else { throw DirectClient.Failure.rejected }
+            let (key, packet) = try core.beginDirectHost(peer)
+            attempt = key
+            sent = packet
+        case 2, 3:
+            guard let attempt else { throw DirectClient.Failure.rejected }
+            sent = try core.directStep(attempt, packet: value)
+        default: throw DirectClient.Failure.rejected
+        }
+        stage += 1
+        return sent
+    }
+
+    public var finished: Bool { apple ? stage == 4 : stage == 1 }
+    public func cancel() { if let attempt { core.cancelDirect(attempt) }; attempt = nil }
+    deinit { cancel() }
+}
