@@ -61,4 +61,4 @@ github.com:nivox/chrominal | 2026-12-22 | Show HN | 5f625a88220048e5d8e3076852a6
 github.com:janbjorge/tx | 2026-12-22 | Show HN | 6816a145412e63771caa8dd7d59605384dc5bf33 | MIT | MERGED-PR#253
 github.com:a-alexander-k/lattice-dram | 2026-12-22 | Show HN | 4e73e133a4d8703573f8577568b072f432d25736 | unknown | SKIPPED-unlicensed
 github.com:skyhook-io/redact | 2026-12-22 | Show HN | b1373320c29c21301b131855827e5693e7364f64 | Apache-2.0 | SKIPPED-failed-push-protection
-github.com:nhestrompia/tiny-grounder | 2026-12-22 | Show HN | unknown | unknown | PENDING
+github.com:nhestrompia/tiny-grounder | 2026-12-22 | Show HN | 9fa749b94dcd5d3807fd19058c665f0eb3950165 | MIT | MERGED-PR#254
