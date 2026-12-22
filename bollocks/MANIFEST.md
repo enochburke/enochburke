@@ -110,3 +110,4 @@ github.com:frostydied/astra | 2026-12-22 | safereddit r/sideproject | bc7e690a6a
 github.com:yzsind/wodenbase | 2026-12-22 | Show HN | a13f8e8dd8edada067732f28c99cee09622031c1 | Apache-2.0 | SKIPPED-too-big
 github.com:day50-dev/unrefuse | 2026-12-22 | Show HN | ab5d5b7c2573dd85f6715446b0ae8431391315ef | MIT | MERGED-PR#354
 github.com:dzmitrys-dev/sqlx-admin | 2026-12-22 | Show HN | c73177805c9b63a6f52944e802c3ccef739c4152 | unknown | MERGED-PR#355
+github.com:wes-zheng/ai_institutions | 2026-12-22 | Show HN | unknown | unknown | PENDING
