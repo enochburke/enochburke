@@ -89,5 +89,5 @@ github.com:vjeux/slean | 2026-12-22 | HN front page | unknown | unknown | PENDIN
 github.com:bakedsoups/steamtagseverywhere | 2026-12-22 | safereddit r/sideprojects | 40ca7fae97d2bf0f65a4483cf132bf2c467b884a | unknown | SKIPPED-unlicensed
 github.com:mohitagarwal17/caninesense | 2026-12-22 | safereddit r/sideprojects | 4d0ea00ba7116e9ac05c30cd62fdd947364fbe3e | unknown | MERGED-PR#274
 github.com:tcb13/tbcombine | 2026-12-22 | safereddit r/opensource | 36dba07ae92ccb36ba87c8f1d48f975566210425 | GPL-3.0-only | MERGED-PR#273
-github.com:un1u6ky/nexus | 2026-12-22 | safereddit r/opensource | unknown | unknown | PENDING
+github.com:un1u6ky/nexus | 2026-12-22 | safereddit r/opensource | 4d1a339840496739e8e5b0608600515aa347ddc5 | GPL-3.0-or-later | MERGED-PR#275
 github.com:juberd22/sagedial | 2026-12-22 | safereddit r/opensource | 1bb0b45259c074cac27d33f1680793aaae59ff95 | MIT | MERGED-PR#272
