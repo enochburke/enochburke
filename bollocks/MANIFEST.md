@@ -108,3 +108,5 @@ github.com:henriquesebastiao/downtify | 2026-12-22 | safereddit r/opensource | 6
 github.com:tejasprasad2008-afk/tracetree | 2026-12-22 | safereddit r/opensource | 743eeb4e629b14eb893743e9574e5363f1648e17 | BSL-1.1-custom-nonstandard | MERGED-PR#289
 github.com:frostydied/astra | 2026-12-22 | safereddit r/sideproject | bc7e690a6a4dd6e29a7a7938054dd7b36693875f | MIT | MERGED-PR#353
 github.com:yzsind/wodenbase | 2026-12-22 | Show HN | a13f8e8dd8edada067732f28c99cee09622031c1 | Apache-2.0 | SKIPPED-too-big
+github.com:day50-dev/unrefuse | 2026-12-22 | Show HN | unknown | unknown | PENDING
+github.com:dzmitrys-dev/sqlx-admin | 2026-12-22 | Show HN | unknown | unknown | PENDING
