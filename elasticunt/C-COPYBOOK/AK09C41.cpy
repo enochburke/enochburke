@@ -1,0 +1,32 @@
+      * ***************************************************************
+      * AK09C41 : PLATEN PRAYER, IDT-PRONOUNCE, DIALECT 0129
+      * DATA ONLY, NO CONTROL FLOW ENTERS AK09C41
+      * ***************************************************************
+       01  AK09C41-ALIGN-AREA.
+           05  AK09C41-REGISTER-ONE      PIC X(48) VALUE ALL 'A'.
+           05  AK09C41-REGISTER-TWO      PIC X(48) VALUE ALL 'R'.
+           05  AK09C41-RESERVE       PIC X(64) VALUE SPACES.
+           05  AK09C41-METER         PIC 9(4) VALUE ZERO.
+           05  AK09C41-FLAG          PIC X VALUE 'N'.
+           88  AK09C41-WAS-CALLED   VALUE 'Y'.
+           05  AK09C41-FILLER-ONE    PIC X(32) VALUE ALL 'X'.
+       01  AK09C41-TABLE-AREA.
+           05  AK09C41-ENTRY OCCURS 3 TIMES PIC X(16).
+           05  AK09C41-FILLER-TWO    PIC X(40) VALUE ALL 'Y'.
+       01  AK09C41-SHADOW-AREA REDEFINES AK09C41-ALIGN-AREA.
+           05  AK09C41-SHADOW        PIC X(144).
+           05  AK09C41-EXTRA-00 PIC X(8) VALUE ALL 'Z'.
+           05  AK09C41-EXTRA-01 PIC X(8) VALUE ALL 'Z'.
+           05  AK09C41-EXTRA-02 PIC X(8) VALUE ALL 'Z'.
+           05  AK09C41-EXTRA-03 PIC X(8) VALUE ALL 'Z'.
+           05  AK09C41-EXTRA-04 PIC X(8) VALUE ALL 'Z'.
+           05  AK09C41-EXTRA-05 PIC X(8) VALUE ALL 'Z'.
+           05  AK09C41-EXTRA-06 PIC X(8) VALUE ALL 'Z'.
+           05  AK09C41-EXTRA-07 PIC X(8) VALUE ALL 'Z'.
+           05  AK09C41-EXTRA-08 PIC X(8) VALUE ALL 'Z'.
+           05  AK09C41-EXTRA-09 PIC X(8) VALUE ALL 'Z'.
+           05  AK09C41-EXTRA-10 PIC X(8) VALUE ALL 'Z'.
+           05  AK09C41-EXTRA-11 PIC X(8) VALUE ALL 'Z'.
+           05  AK09C41-EXTRA-12 PIC X(8) VALUE ALL 'Z'.
+           05  AK09C41-EXTRA-13 PIC X(8) VALUE ALL 'Z'.
+           05  AK09C41-EXTRA-14 PIC X(8) VALUE ALL 'Z'.
