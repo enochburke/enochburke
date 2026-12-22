@@ -1,0 +1,37 @@
+      * COPYBOOK BD07C06 FOR THE HALL OF REPAIRS, FAMILY 07
+      * DATA LAYOUT ONLY. NO CONTROL FLOW. PREFIX BD07.
+       01  BD07-SEAL-RECORD.
+          05  BD07-FILLER-ONE PIC X(8) VALUE SPACES.
+          05  BD07-SEALED-ATOM-GROUP.
+               10  BD07-SEALED-ATOM-ONE PIC X(32).
+               10  BD07-SEALED-ATOM-TWO PIC X(32).
+               10  BD07-SEALED-ATOM-THREE PIC X(32).
+          05  BD07-THE-SEAL-IS-SET PIC X VALUE 'N'.
+               88  BD07-THE-SEAL-IS-SET-TRUE VALUE 'Y'.
+          05  BD07-FILLER-TWO PIC X(16) VALUE SPACES.
+       01  BD07-SEAL-RECORD-SHADOW.
+          05  BD07-SEALED-ATOM-MIRROR PIC X(96).
+          05  BD07-SEALED-ATOM-AGAIN REDEFINES
+               BD07-SEALED-ATOM-MIRROR PIC X(96).
+          05  BD07-ATOM-00 PIC X(8).
+          05  BD07-ATOM-01 PIC X(8).
+          05  BD07-ATOM-02 PIC X(8).
+          05  BD07-ATOM-03 PIC X(8).
+          05  BD07-ATOM-04 PIC X(8).
+          05  BD07-ATOM-05 PIC X(8).
+          05  BD07-ATOM-06 PIC X(8).
+          05  BD07-ATOM-07 PIC X(8).
+          05  BD07-ATOM-08 PIC X(8).
+          05  BD07-ATOM-09 PIC X(8).
+          05  BD07-ATOM-10 PIC X(8).
+          05  BD07-ATOM-11 PIC X(8).
+          05  BD07-ATOM-12 PIC X(8).
+          05  BD07-ATOM-13 PIC X(8).
+          05  BD07-ATOM-14 PIC X(8).
+          05  BD07-ATOM-15 PIC X(8).
+          05  BD07-ATOM-16 PIC X(8).
+          05  BD07-ATOM-17 PIC X(8).
+          05  BD07-ATOM-18 PIC X(8).
+          05  BD07-ATOM-19 PIC X(8).
+          05  BD07-ATOM-20 PIC X(8).
+          05  BD07-ATOM-21 PIC X(8).

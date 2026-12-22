@@ -1,0 +1,40 @@
+      * COPYBOOK BD08C05 FOR THE HALL OF REPAIRS, FAMILY 08
+      * DATA LAYOUT ONLY. NO CONTROL FLOW. PREFIX BD08.
+       01  BD08-SUTURE-RECORD.
+          05  BD08-FILLER-ONE PIC X(8) VALUE SPACES.
+          05  BD08-SUTURE-NODE-GROUP.
+               10  BD08-SUTURE-NODE-ONE PIC X(32).
+               10  BD08-SUTURE-NODE-TWO PIC X(32).
+               10  BD08-SUTURE-NODE-THREE PIC X(32).
+          05  BD08-THE-NODE-IS-FIRM PIC X VALUE 'N'.
+               88  BD08-THE-NODE-IS-FIRM-TRUE VALUE 'Y'.
+          05  BD08-FILLER-TWO PIC X(16) VALUE SPACES.
+       01  BD08-SUTURE-RECORD-SHADOW.
+          05  BD08-SUTURE-NODE-MIRROR PIC X(96).
+          05  BD08-SUTURE-NODE-AGAIN REDEFINES
+               BD08-SUTURE-NODE-MIRROR PIC X(96).
+          05  BD08-ATOM-00 PIC X(8).
+          05  BD08-ATOM-01 PIC X(8).
+          05  BD08-ATOM-02 PIC X(8).
+          05  BD08-ATOM-03 PIC X(8).
+          05  BD08-ATOM-04 PIC X(8).
+          05  BD08-ATOM-05 PIC X(8).
+          05  BD08-ATOM-06 PIC X(8).
+          05  BD08-ATOM-07 PIC X(8).
+          05  BD08-ATOM-08 PIC X(8).
+          05  BD08-ATOM-09 PIC X(8).
+          05  BD08-ATOM-10 PIC X(8).
+          05  BD08-ATOM-11 PIC X(8).
+          05  BD08-ATOM-12 PIC X(8).
+          05  BD08-ATOM-13 PIC X(8).
+          05  BD08-ATOM-14 PIC X(8).
+          05  BD08-ATOM-15 PIC X(8).
+          05  BD08-ATOM-16 PIC X(8).
+          05  BD08-ATOM-17 PIC X(8).
+          05  BD08-ATOM-18 PIC X(8).
+          05  BD08-ATOM-19 PIC X(8).
+          05  BD08-ATOM-20 PIC X(8).
+          05  BD08-ATOM-21 PIC X(8).
+          05  BD08-ATOM-22 PIC X(8).
+          05  BD08-ATOM-23 PIC X(8).
+          05  BD08-ATOM-24 PIC X(8).
