@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MartinaCraft</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #17191d; color: #b9bcc4; font: 13px/1.5 system-ui, sans-serif;
+         display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+  .frame { margin-top: 24px; border-radius: 10px; overflow: hidden; box-shadow: 0 10px 40px #0009; }
+  .titlebar { background: #26282e; color: #d8dade; font: 600 12px system-ui, sans-serif;
+              padding: 7px 12px; display: flex; gap: 8px; align-items: center; }
+  .titlebar .dot { width: 10px; height: 10px; border-radius: 50%; background: #3f9d9d; }
+  canvas { display: block; image-rendering: pixelated; background: #000; }
+  .caption { margin: 14px 0 24px; max-width: 856px; color: #7c808a; text-align: center; }
+  .caption code { color: #9aa0ab; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="titlebar"><span class="dot"></span><span>MartinaCraft</span></div>
+    <canvas id="game" width="856" height="480"></canvas>
+  </div>
+  <p class="caption">Standalone review mock of the MartinaCraft UI &amp; content module (no engine).
+  <code>WASD</code> move, <code>arrows</code> look, <code>T</code> chat, <code>M</code> map, <code>J</code> fire rocket, <code>Esc</code> pause, <code>1-9</code> hotbar.
+  Review states: <code>?state=game|chat|pause|death|map</code>, landmark preview: <code>&amp;landmark=1</code>. Silent by design — audio is a separate module.</p>
+<script>
+"use strict";
+/*__ASSETS__*/
+
+// ---- The one-line content rule --------------------------------------------
+const LINE = "How's your day, Enoch?";
+function assertLine(txt) {
+  if (txt !== LINE) throw new Error("content rule violated: only the one line may ever be drawn");
+}
+
+// ---- Canvas / GUI constants (mirror the Java UiHook layout) ----------------
+const S = 2, W = 428, H = 240;               // GUI pixels; canvas = 2x
+const cvs = document.getElementById("game");
+const ctx = cvs.getContext("2d");
+ctx.imageSmoothingEnabled = false;
+
+function tex(key) {
+  const img = new Image();
+  img.src = ASSETS[key];
+  return img;
+}
+const T = {};
+for (const k of Object.keys(ASSETS)) T[k] = tex(k);
+
+// Text chokepoint: every visible string in the mock goes through here.
+function drawText(txt, x, y, color, scale, align) {
+  assertLine(txt);
+  ctx.fillStyle = color;
+  ctx.font = "bold " + Math.round(8 * scale * S) + "px ui-monospace, Menlo, monospace";
+  ctx.textAlign = align || "left";
+  ctx.textBaseline = "top";
+  ctx.fillText(txt, x * S, y * S);
+}
+function textWidth(txt, scale) {
+  assertLine(txt);
+  ctx.font = "bold " + Math.round(8 * scale * S) + "px ui-monospace, Menlo, monospace";
+  return ctx.measureText(txt).width / S;
+}
+function rect(x, y, w, h, argb) {
+  const a = (argb >>> 24) / 255, r = (argb >>> 16) & 255, g = (argb >>> 8) & 255, b = argb & 255;
+  ctx.fillStyle = "rgba(" + r + "," + g + "," + b + "," + a + ")";
+  ctx.fillRect(x * S, y * S, w * S, h * S);
+}
+function sprite(img, x, y, w, h, alpha) {
+  if (img && img.complete && img.naturalWidth) {
+    ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    ctx.drawImage(img, Math.round(x * S), Math.round(y * S), Math.round(w * S), Math.round(h * S));
+    ctx.globalAlpha = 1;
+  }
+}
+
+// ---- World (stands in for the engine's terrain) ----------------------------
+const MAP = [
+  "111111111111111111111111",
+  "1........2.......6......1",
+  "1..4.....2..3....6..V...1",
+  "1........2.......6......1",
+  "1...22...2..333..6666...1",
+  "1...22.......3..........1",
+  "1........5...3....77....1",
+  "1..V.....5........77....1",
+  "1........5........7.....1",
+  "1..888............VVV...1",
+  "1..888....2222..........1",
+  "1.........2222....444...1",
+  "1................4444...1",
+  "1..66...........3.......1",
+  "1..66....5......3...2...1",
+  "1........5......3...2...1",
+  "1...777.........V.......1",
+  "1...777.................1",
+  "1..........4............1",
+  "1..2......444......5....1",
+  "1..2.......4......555...1",
+  "1.................555...1",
+  "1........8..............1",
+  "111111111111111111111111",
+];
+const MAPW = MAP[0].length, MAPH = MAP.length;
+function cell(x, z) {
+  if (x < 0 || z < 0 || x >= MAPW || z >= MAPH) return "1";
+  return MAP[z][x];
+}
+function isWallAt(x, z) { const c = cell(x, z); return c >= "1" && c <= "8"; }
+function variantOf(c) { return Math.max(0, Math.min(7, c.charCodeAt(0) - 49)); }
+
+// ---- Player ----------------------------------------------------------------
+const player = { x: 3.5, y: 64, z: 3.5, yaw: 35, health: 1, hunger: 1, hotbar: 0, dead: false };
+
+// ---- Martina NPCs (mirrors MartinaEntity) ----------------------------------
+const npcSprite = [makeMartina(0), makeMartina(1)];
+function makeMartina(frame) {
+  const c = document.createElement("canvas"); c.width = 24 * 2; c.height = 40 * 2;
+  const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
+  g.drawImage(T.face16, 4 * 2, 0, 16 * 2, 16 * 2);                       // head
+  g.fillStyle = "#3f9d9d"; g.fillRect(4 * 2, 16 * 2, 16 * 2, 12 * 2);    // cardigan
+  g.fillStyle = "#f0ece2"; g.fillRect(4 * 2, 26 * 2, 16 * 2, 2 * 2);    // collar hem
+  g.fillStyle = "#3f9d9d"; g.fillRect(1 * 2, 16 * 2, 3 * 2, 14 * 2);    // arms
+  g.fillRect(20 * 2, 16 * 2, 3 * 2, 14 * 2);
+  g.fillStyle = "#e8b48c"; g.fillRect(1 * 2, 28 * 2, 3 * 2, 2 * 2);     // hands
+  g.fillRect(20 * 2, 28 * 2, 3 * 2, 2 * 2);
+  g.fillStyle = "#343a56";                                              // legs (walk frame)
+  if (frame === 0) { g.fillRect(4 * 2, 28 * 2, 5 * 2, 12 * 2); g.fillRect(11 * 2, 30 * 2, 5 * 2, 10 * 2); }
+  else { g.fillRect(4 * 2, 30 * 2, 5 * 2, 10 * 2); g.fillRect(11 * 2, 28 * 2, 5 * 2, 12 * 2); }
+  g.fillStyle = "#282a32"; g.fillRect(4 * 2, 38 * 2, 5 * 2, 2 * 2); g.fillRect(11 * 2, 38 * 2, 5 * 2, 2 * 2);
+  return c;
+}
+
+const npcs = [];
+function spawnNpc() {
+  for (let a = 0; a < 8; a++) {
+    const ang = Math.random() * Math.PI * 2;
+    const d = 6 + Math.random() * 14;
+    const x = Math.floor(player.x + Math.cos(ang) * d), z = Math.floor(player.z + Math.sin(ang) * d);
+    if (!isWallAt(x, z) && cell(x, z) !== "V") {
+      npcs.push({ x: x + 0.5, y: 64, z: z + 0.5, yaw: Math.random() * 360, wanderTimer: 1,
+                  idleTimer: 0, speakCd: 240 + Math.random() * 660, phase: Math.random() * 6 });
+      return;
+    }
+  }
+}
+for (let i = 0; i < 8; i++) spawnNpc();
+
+// ---- Floating speech + chat (mirrors ChatState) -----------------------------
+const floatings = [];   // {x, y, z, age}
+const chatLog = [];     // every entry is LINE
+function say(x, y, z) {
+  floatings.push({ x, y, z, age: 0 });
+  chatLog.push(LINE);
+  if (chatLog.length > 20) chatLog.shift();
+}
+
+// ---- Rocket launcher (mirrors RocketSystem) ---------------------------------
+const rockets = [], parts = [];
+let rocketCd = 0, shake = 0;
+function fire() {
+  if (rocketCd > 0 || player.dead) return;
+  const yaw = player.yaw * Math.PI / 180;
+  rockets.push({ x: player.x, y: player.y + 1.6, z: player.z,
+                 vx: -Math.sin(yaw) * 0.4, vy: 0, vz: Math.cos(yaw) * 0.4, age: 0 });
+  rocketCd = 30;
+}
+function explode(x, y, z) {
+  const cx = Math.floor(x), cz = Math.floor(z);
+  for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) {
+    if (dx * dx + dz * dz <= 5 && isWallAt(cx + dx, cz + dz) && cell(cx + dx, cz + dz) !== "1") {
+      MAP[cz + dz] = MAP[cz + dz].substring(0, cx + dx) + "." + MAP[cz + dz].substring(cx + dx + 1);
+    }
+  }
+  for (let i = 0; i < 40; i++) {
+    const a = Math.random() * Math.PI * 2, sp = 0.12 + Math.random() * 0.1;
+    parts.push({ kind: "confetti", tex: "block" + Math.floor(Math.random() * 8), x, y: y + 0.5, z,
+                 vx: Math.cos(a) * sp, vy: 0.15 + Math.random() * 0.12, vz: Math.sin(a) * sp, age: 0, ttl: 40 + Math.random() * 40 });
+  }
+  for (let i = 0; i < 14; i++) {
+    parts.push({ kind: "smoke", x: x + (Math.random() - 0.5), y: y + Math.random(), z: z + (Math.random() - 0.5),
+                 vx: 0, vy: 0.02, vz: 0, age: 0, ttl: 30 });
+  }
+  shake = 10;
+}
+
+// ---- Input ------------------------------------------------------------------
+const keys = {};
+addEventListener("keydown", (e) => {
+  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
+  keys[e.code] = true;
+  onKeyPress(e.code);
+});
+addEventListener("keyup", (e) => { keys[e.code] = false; });
+cvs.addEventListener("contextmenu", (e) => e.preventDefault());
+cvs.addEventListener("mousedown", (e) => {
+  mouse.clicked = true;
+  if (e.button === 2 && player.hotbar === 8 && !ui.menu && !ui.paused && !ui.chat && !player.dead) fire();
+});
+cvs.addEventListener("mousemove", (e) => {
+  const r = cvs.getBoundingClientRect();
+  mouse.x = (e.clientX - r.left) / S; mouse.y = (e.clientY - r.top) / S;
+});
+cvs.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  player.hotbar = (player.hotbar + (e.deltaY > 0 ? 1 : 8)) % 9;
+}, { passive: false });
+const mouse = { x: -1, y: -1 };
+
+// ---- UI state (mirrors UiManager) -------------------------------------------
+let ui = { menu: true, paused: false, chat: false, chatTicks: 0, largeMap: false };
+function startGame() { ui.menu = false; }
+
+function onKeyPress(code) {
+  if (ui.menu) return;
+  if (code === "Escape") {
+    if (ui.chat) ui.chat = false;
+    else if (ui.largeMap) ui.largeMap = false;
+    else ui.paused = !ui.paused;
+    return;
+  }
+  if (ui.paused || player.dead) return;
+  if (code === "KeyT" && !ui.chat) { ui.chat = true; ui.chatTicks = 0; return; }
+  if (ui.chat) {
+    if (code === "Enter") {
+      if (ui.chatTicks / 2 >= LINE.length) say(player.x, player.y + 2, player.z);
+      ui.chat = false;
+    }
+    return;
+  }
+  if (code === "KeyM") ui.largeMap = !ui.largeMap;
+  if (code === "KeyJ") fire();
+  if (/^Digit[1-9]$/.test(code)) player.hotbar = Number(code.slice(5)) - 1;
+}
+
+// ---- Simulation tick (mirrors MartinaContent.tick at 20 Hz) ------------------
+function tick() {
+  if (ui.menu) { player.yaw = (player.yaw + 0.04) % 360; }
+  if (ui.menu || ui.paused || player.dead) return;
+  rocketCd = Math.max(0, rocketCd - 1);
+  for (const n of npcs) {
+    const dx = player.x - n.x, dz = player.z - n.z, dist = Math.hypot(dx, dz);
+    if (dist < 6) {   // face the player
+      const target = Math.toDeg(Math.atan2(-dx, dz));
+      let d = ((target - n.yaw + 540) % 360) - 180;
+      n.yaw = (n.yaw + d * 0.4 + 360) % 360;
+    }
+    if (n.idleTimer > 0) n.idleTimer--;
+    else if (dist >= 1.2) {
+      if (--n.wanderTimer <= 0) {
+        n.yaw = Math.random() * 360; n.wanderTimer = 120 + Math.random() * 280;
+        if (Math.random() < 0.25) n.idleTimer = 40 + Math.random() * 80;
+      }
+      const sp = (dist < 6 ? 0.024 : 0.08);
+      const rad = n.yaw * Math.PI / 180;
+      const nx = n.x - Math.sin(rad) * sp, nz = n.z + Math.cos(rad) * sp;
+      if (!isWallAt(Math.floor(nx), Math.floor(nz)) && cell(Math.floor(nx), Math.floor(nz)) !== "V") {
+        n.x = nx; n.z = nz; n.phase += 0.35;
+      } else { n.yaw = (n.yaw + 90 + Math.random() * 180) % 360; }
+    }
+    if (dist < 8 && --n.speakCd <= 0) { say(n.x, n.y + 2.2, n.z); n.speakCd = 300 + Math.random() * 600; }
+  }
+  // rockets
+  for (let i = rockets.length - 1; i >= 0; i--) {
+    const r = rockets[i];
+    r.x += r.vx; r.y += r.vy; r.vy -= 0.01; r.z += r.vz; r.age++;
+    parts.push({ kind: "smoke", x: r.x, y: r.y, z: r.z, vx: 0, vy: 0.02, vz: 0, age: 0, ttl: 25 });
+    const hit = r.age > 150 || isWallAt(Math.floor(r.x), Math.floor(r.z)) || r.y <= 64.02;
+    if (hit) { explode(r.x, r.y, r.z); rockets.splice(i, 1); }
+  }
+  // particles
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i];
+    p.x += p.vx; p.y += p.vy; p.z += p.vz; p.vy -= p.kind === "confetti" ? 0.02 : 0; p.age++;
+    if (p.age > p.ttl) parts.splice(i, 1);
+  }
+  // floating speech
+  for (let i = floatings.length - 1; i >= 0; i--) {
+    if (++floatings[i].age > 80) floatings.splice(i, 1);
+  }
+  // player movement
+  const my = player.yaw * Math.PI / 180;
+  const fwd = { x: -Math.sin(my), z: Math.cos(my) };
+  const str = { x: Math.cos(my), z: Math.sin(my) };
+  let mvx = 0, mvz = 0;
+  if (keys.KeyW) { mvx += fwd.x; mvz += fwd.z; }
+  if (keys.KeyS) { mvx -= fwd.x; mvz -= fwd.z; }
+  if (keys.KeyA) { mvx -= str.x; mvz -= str.z; }
+  if (keys.KeyD) { mvx += str.x; mvz += str.z; }
+  if (keys.ArrowLeft) player.yaw = (player.yaw - 2.2 + 360) % 360;
+  if (keys.ArrowRight) player.yaw = (player.yaw + 2.2) % 360;
+  const mlen = Math.hypot(mvx, mvz);
+  if (mlen > 0) {
+    const nx = player.x + mvx / mlen * 0.09, nz = player.z + mvz / mlen * 0.09;
+    if (!blocked(nx, player.z)) player.x = nx;
+    if (!blocked(player.x, nz)) player.z = nz;
+    if (cell(Math.floor(player.x), Math.floor(player.z)) === "V") {
+      player.dead = true;   // stepped into the void
+    }
+  }
+}
+Math.toDeg = (r) => r * 180 / Math.PI;
+function blocked(x, z) {
+  for (let dx = -0.2; dx <= 0.2; dx += 0.2) for (let dz = -0.2; dz <= 0.2; dz += 0.2) {
+    if (isWallAt(Math.floor(x + dx), Math.floor(z + dz))) return true;
+  }
+  return false;
+}
+
+// ---- Renderer ----------------------------------------------------------------
+const zbuf = new Float32Array(Math.ceil(W / 2));
+function render() {
+  ctx.save();
+  if (shake > 0) {
+    ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6);
+    shake--;
+  }
+  // sky + floor
+  const g = ctx.createLinearGradient(0, 0, 0, H * S);
+  g.addColorStop(0, "#2b3f66"); g.addColorStop(1, "#7ea1c4");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W * S, H * S);
+  ctx.fillStyle = "#4c6b3c"; ctx.fillRect(0, H * S / 2, W * S, H * S / 2);
+  ctx.fillStyle = "#42592f"; ctx.fillRect(0, H * S / 2, W * S, 2);
+
+  const yaw = player.yaw * Math.PI / 180;
+  const dir = { x: -Math.sin(yaw), z: Math.cos(yaw) };
+  const plane = { x: Math.cos(yaw) * 0.66, z: Math.sin(yaw) * 0.66 };
+  for (let col = 0; col < W; col += 2) {
+    const camX = 2 * col / W - 1;
+    const rd = { x: dir.x + plane.x * camX, z: dir.z + plane.z * camX };
+    let mapX = Math.floor(player.x), mapZ = Math.floor(player.z);
+    const ddx = Math.abs(1 / (rd.x || 1e-9)), ddz = Math.abs(1 / (rd.z || 1e-9));
+    let stepX, stepZ, sdx, sdz;
+    if (rd.x < 0) { stepX = -1; sdx = (player.x - mapX) * ddx; } else { stepX = 1; sdx = (mapX + 1 - player.x) * ddx; }
+    if (rd.z < 0) { stepZ = -1; sdz = (player.z - mapZ) * ddz; } else { stepZ = 1; sdz = (mapZ + 1 - player.z) * ddz; }
+    let hit = null, side = 0;
+    for (let i = 0; i < 64; i++) {
+      if (sdx < sdz) { sdx += ddx; mapX += stepX; side = 0; } else { sdz += ddz; mapZ += stepZ; side = 1; }
+      if (isWallAt(mapX, mapZ)) { hit = cell(mapX, mapZ); break; }
+    }
+    if (!hit) { zbuf[col / 2] = 64; continue; }
+    const dist = side === 0 ? sdx - ddx : sdz - ddz;
+    zbuf[col / 2] = dist;
+    const proj = H / dist;
+    const wallTop = H / 2 - proj * 0.5;
+    const wallH = proj;
+    const img = T["block" + variantOf(hit)];
+    if (!img || !img.complete) continue;
+    let wallX = side === 0 ? player.z + dist * rd.z : player.x + dist * rd.x;
+    wallX -= Math.floor(wallX);
+    let texX = Math.floor(wallX * 16);
+    if ((side === 0 && rd.x > 0) || (side === 1 && rd.z < 0)) texX = 15 - texX;
+    ctx.drawImage(img, texX, 0, 1, 16, col * S, Math.round(wallTop * S), 2 * S, Math.round(wallH * S));
+    ctx.fillStyle = "rgba(10,12,16," + Math.min(0.62, dist / 18) + ")";
+    ctx.fillRect(col * S, Math.round(wallTop * S), 2 * S, Math.round(wallH * S));
+  }
+  drawBillboards();
+  ctx.restore();
+  drawHud();
+  if (!ui.menu) drawMinimap(ui.largeMap);
+  if (ui.chat) drawChat();
+  if (ui.paused && !ui.menu) drawPause();
+  if (player.dead) drawDeath();
+  if (ui.menu) drawMenu();
+}
+
+// Billboards: Martianas, rockets, particles, floating speech.
+function drawBillboards() {
+  const yaw = player.yaw * Math.PI / 180;
+  const dir = { x: -Math.sin(yaw), z: Math.cos(yaw) };
+  const plane = { x: Math.cos(yaw) * 0.66, z: Math.sin(yaw) * 0.66 };
+  const invDet = 1 / (plane.x * dir.z - dir.x * plane.z);
+  const items = [];
+  for (const n of npcs) items.push({ kind: "npc", o: n, d: (n.x - player.x) ** 2 + (n.z - player.z) ** 2 });
+  for (const r of rockets) items.push({ kind: "rocket", o: r, d: (r.x - player.x) ** 2 + (r.z - player.z) ** 2 });
+  for (const p of parts) items.push({ kind: "part", o: p, d: (p.x - player.x) ** 2 + (p.z - player.z) ** 2 });
+  items.sort((a, b) => b.d - a.d);
+  for (const it of items) {
+    const o = it.o;
+    const sx = o.x - player.x, sz = o.z - player.z;
+    const tx = invDet * (dir.z * sx - dir.x * sz);
+    const tz = invDet * (-plane.z * sx + plane.x * sz);
+    if (tz <= 0.1) continue;
+    const scrX = (W / 2) * (1 + tx / tz);
+    const proj = H / tz;
+    const floorY = H / 2 + proj * 0.5;
+    if (it.kind === "npc") {
+      const h = 1.9 * proj, w = h * (24 / 40);
+      const frame = Math.floor(o.phase) % 2;
+      const bob = Math.sin(o.phase * 2) * proj * 0.02;
+      const top = floorY - h + bob;
+      const col0 = Math.floor((scrX - w / 2) / 2), col1 = Math.ceil((scrX + w / 2) / 2);
+      for (let c = Math.max(0, col0); c < Math.min(zbuf.length, col1); c++) {
+        if (zbuf[c] < tz) continue;
+        const sx0 = c * 2, sx1 = (c + 1) * 2;
+        const u0 = (sx0 - (scrX - w / 2)) / w, u1 = (sx1 - (scrX - w / 2)) / w;
+        ctx.drawImage(npcSprite[frame], u0 * 48, 0, (u1 - u0) * 48, 80, sx0 * S, top * S, (sx1 - sx0) * S, h * S);
+      }
+      // floating speech above her head
+      if (Math.floor(scrX / 2) >= 0 && Math.floor(scrX / 2) < zbuf.length && zbuf[Math.floor(scrX / 2)] >= tz) {
+        for (const fl of floatings) {
+          if (Math.abs(fl.x - o.x) < 0.1 && Math.abs(fl.z - o.z) < 0.1) {
+            const alpha = Math.max(0.25, 1 - fl.age / 80);
+            const tw = textWidth(LINE, 0.5);
+            rect(scrX - tw / 2 - 1, floorY - h - 8, tw + 2, 7, 0x55000000);
+            drawText(LINE, scrX - tw / 2, floorY - h - 8, "rgba(255,255,255," + alpha + ")", 0.5);
+          }
+        }
+      }
+    } else if (it.kind === "rocket") {
+      const size = 0.35 * proj;
+      ctx.fillStyle = "#3f9d9d";
+      ctx.fillRect((scrX - size / 2) * S, (floorY - proj * (o.y - 64) - size / 2) * S, size * S, size * S);
+      ctx.fillStyle = "#ff7a52";
+      ctx.fillRect((scrX - size / 2) * S, (floorY - proj * (o.y - 64) - size / 2) * S, size * S, size * S * 0.3);
+    } else {
+      const p = it.o;
+      const size = (p.kind === "confetti" ? 0.12 : 0.25) * proj;
+      const alpha = p.kind === "confetti" ? Math.min(1, 2 - p.age / p.ttl * 2) : Math.min(1, 2 - p.age / p.ttl * 2);
+      sprite(T[p.kind === "confetti" ? p.tex : "smoke"],
+             scrX - size / 2, floorY - proj * (p.y - 64) - size / 2, size, size, Math.max(0, alpha));
+    }
+  }
+}
+
+// ---- HUD + screens (mirror the Java screens 1:1) -----------------------------
+function drawHud() {
+  if (ui.menu) return;
+  // crosshair
+  rect(W / 2 - 5.5, H / 2 - 1.5, 11, 3, 0x66000000);
+  rect(W / 2 - 1.5, H / 2 - 5.5, 3, 11, 0x66000000);
+  rect(W / 2 - 4.5, H / 2 - 0.5, 9, 1, 0xCCFFFFFF);
+  rect(W / 2 - 0.5, H / 2 - 4.5, 1, 9, 0xCCFFFFFF);
+  // hotbar: 8 Martina blocks + rocket launcher in slot 9
+  const SLOT = 20, barW = 9 * SLOT + 2, bx = (W - barW) / 2, by = H - SLOT - 2;
+  rect(bx, by, barW, SLOT + 2, 0x88000000);
+  for (let i = 0; i < 9; i++) {
+    const key = i === 8 ? "launcher" : "block" + i;
+    sprite(T[key], bx + 3 + i * SLOT, by + 3, 16, 16);
+  }
+  const selX = bx + 2 + player.hotbar * SLOT;
+  rect(selX - 1, by, SLOT + 2, 1, 0xFFFFFFFF);
+  rect(selX - 1, by + SLOT + 1, SLOT + 2, 1, 0xFFFFFFFF);
+  rect(selX - 1, by, 1, SLOT + 2, 0xFFFFFFFF);
+  rect(selX + SLOT, by, 1, SLOT + 2, 0xFFFFFFFF);
+  // hearts + teacups
+  const rowY = by - 12;
+  for (let i = 0; i < 10; i++) {
+    sprite(T.heartM, bx + 1 + i * 8, rowY, 9, 9);
+    sprite(T.hungerM, W - bx - 10 - i * 8, rowY, 9, 9);
+  }
+  // first-person hand: a mini Martina block (or the launcher in slot 9)
+  ctx.save();
+  ctx.translate(W * 0.80 * S, H * 0.74 * S);
+  ctx.rotate(-30 * Math.PI / 180);
+  const held = player.hotbar === 8 ? T.launcher : T.block0;
+  if (held.complete) ctx.drawImage(held, -13 * S, -13 * S, 26 * S, 26 * S);
+  ctx.restore();
+}
+
+function drawButton(cx, y) {
+  const BW = 200, BH = 24, x = cx - BW / 2;
+  const hover = mouse.x >= x && mouse.x < x + BW && mouse.y >= y && mouse.y < y + BH;
+  rect(x, y, BW, BH, 0xFF2A1F1A);
+  rect(x + 1, y + 1, BW - 2, BH - 2, hover ? 0xFF6FB3AA : 0xFF3F9D9D);
+  rect(x + 1, y + 1, BW - 2, 2, 0xFF63C2B8);
+  const tw = textWidth(LINE, 1);
+  drawText(LINE, cx - tw / 2, y + 8, hover ? "#fff" : "#f5efe4", 1);
+  if (hover && mouse.clicked) { mouse.clicked = false; return true; }
+  return false;
+}
+cvs.addEventListener("mousedown", () => { mouse.clicked = true; });
+
+function drawMenu() {
+  sprite(T.logo, W / 2 - 64, 18, 128, 128);
+  if (drawButton(W / 2, H / 2 + 28)) startGame();
+}
+
+function drawPause() {
+  rect(0, 0, W, H, 0xA0000000);
+  const tw = textWidth(LINE, 2);
+  drawText(LINE, W / 2 - tw / 2, H / 2 - 46, "#fff", 2);
+  if (drawButton(W / 2, H / 2 - 8)) ui.paused = false;
+  if (drawButton(W / 2, H / 2 + 24)) { ui.paused = false; ui.chat = false; ui.largeMap = false; ui.menu = true; }
+}
+
+function drawChat() {
+  ui.chatTicks++;
+  const shown = Math.min(8, chatLog.length);
+  for (let i = 0; i < shown; i++) {
+    const y = H - 34 - (shown - 1 - i) * 10;
+    const tw = textWidth(chatLog[chatLog.length - shown + i], 1);
+    rect(2, y - 1, tw + 4, 9, 0x44000000);
+    drawText(chatLog[chatLog.length - shown + i], 4, y, "#f1efe6", 1);
+  }
+  const typed = LINE.substring(0, Math.min(LINE.length, Math.floor(ui.chatTicks / 2)));
+  const tw = textWidth(typed, 1);
+  rect(2, H - 22, W - 4, 12, 0x99121418);
+  drawText(typed, 4, H - 20, "#fff", 1);
+  if (Math.floor(ui.chatTicks / 3) % 2 === 0) rect(5 + tw, H - 20, 6, 9, 0xFFF1EFE6);
+}
+
+function drawDeath() {
+  rect(0, 0, W, H, 0x648B0F00);
+  const tw = textWidth(LINE, 2);
+  drawText(LINE, W / 2 - tw / 2, H / 2 - 34, "#fff", 2);
+  if (drawButton(W / 2, H / 2 + 16)) { player.dead = false; player.x = 3.5; player.z = 3.5; }
+}
+
+// ---- Minimap ------------------------------------------------------------------
+// Landmark pins: Wilson's Hospital School (front/south face centre) and the
+// gate-lodge cottage (footprint centre) — coordinates from the block-pack
+// handoff (PR #187). The mock's fake world is much smaller, so pins clamp to
+// the edges.
+const LANDMARKS = [ { x: 24, z: -36 }, { x: 74.5, z: 22.5 } ];
+
+function drawMinimap(large) {
+  const size = large ? 128 : 64;
+  if (large) rect(0, 0, W, H, 0x90000000);
+  const x = large ? (W - size) / 2 : W - size - 4;
+  const y = large ? (H - size) / 2 : 4;
+  rect(x - 1, y - 1, size + 2, size + 2, 0xFF2A1F1A);
+  rect(x, y, size, size, 0xFF0E1216);
+  const px = size / MAPW, pz = size / MAPH;
+  for (let mz = 0; mz < MAPH; mz++) for (let mx = 0; mx < MAPW; mx++) {
+    const c = cell(mx, mz);
+    if (c === "V") rect(x + mx * px, y + mz * pz, px, pz, 0xFF1A1026);
+    else if (isWallAt(mx, mz)) rect(x + mx * px, y + mz * pz, px, pz, 0xFF8A5230 + variantOf(c) * 0x040404);
+    else rect(x + mx * px, y + mz * pz, px, pz, 0xFF4C6B3C);
+  }
+  const enabled = true;
+  if (enabled) for (const L of LANDMARKS) {
+    const mxp = Math.max(x + 2, Math.min(x + size - 2, x + L.x * px + px / 2));
+    const myp = Math.max(y + 2, Math.min(y + size - 2, y + L.z * pz + pz / 2));
+    sprite(T.pin, mxp - 4, myp - 4, 8, 8);
+  }
+  const cx = x + player.x / MAPW * size, cy = y + player.z / MAPH * size;
+  rect(cx - 1.5, cy - 1.5, 3, 3, 0xFFFFFFFF);
+  const q = Math.floor(((player.yaw + 22.5) / 45)) % 8;
+  const NX = [0, -0.7, -1, -0.7, 0, 0.7, 1, 0.7], NY = [1, 0.7, 0, -0.7, -1, -0.7, 0, 0.7];
+  rect(cx + NX[q] * 4 - 1, cy + NY[q] * 4 - 1, 2, 2, 0xFFFFD75E);
+}
+
+// ---- Boot + review-state parameters -------------------------------------------
+const params = new URLSearchParams(location.search);
+const state = params.get("state");
+if (state && state !== "menu") {
+  ui.menu = false;
+  if (state === "chat") { ui.chat = true; ui.chatTicks = LINE.length * 2; }
+  if (state === "pause") ui.paused = true;
+  if (state === "death") player.dead = true;
+  if (state === "map") ui.largeMap = true;
+}
+// Warm the review scene: pre-say the line in chat states so history shows.
+if (state === "chat") { say(player.x, player.y + 2, player.z); }
+
+let frames = 0, last = 0;
+function loop(ts) {
+  frames++;
+  if (ts - last >= 50) { last = ts; tick(); tick(); }
+  render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
