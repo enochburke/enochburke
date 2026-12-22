@@ -1,0 +1,41 @@
+# Changelog
+
+## 0.2.0 - 2026-12-21
+
+- Windows UIA: smaller per-turn output (post-state deltas, deduplicated control examples, compact receipts and errors, a 600-element snapshot budget) and live-tested app workflows in Explorer, Notepad, Paint, Registry Editor, Services, Event Viewer, 7-Zip, VLC and LibreOffice. On the 21-task Windows benchmark it matches Windows-MCP on success with 27% less time and 11% lower cost.
+- macOS AX and web output are unchanged by the Windows work; UIA-only compaction is gated to UIA surfaces.
+- README: macOS and Windows app benchmark results against popular desktop MCP servers.
+- Windows UIA: bulk-cached extraction, stable window/control resolution, native state exposure and modal-safe actions make Notepad, Explorer, Settings and WinForms automation pass live checks with sub-second typical latency.
+- Expose web and native desktop control through one default server. Refs infer their platform, ambiguous calls accept `platform: "web"|"desktop"`, `--default-platform` sets the startup tie-breaker after active and recent surfaces, and `context` can change the session tie-breaker. `--no-desktop` remains the byte-identical web-only benchmark mode; `--desktop-only` remains benchmark-only, and `--desktop` is a compatibility no-op. Desktop calls report a concrete permission/dependency remedy when AX or UIA is unavailable.
+- Simplify `tiny-grounder setup` to installation guidance, a read-only desktop permission probe, and one MCP command with client snippets.
+- Clicking a link or submitting a form on a slow site now waits up to 20 seconds for the new page instead of returning a blank or old one after 3.
+- Make linked detail-page checks resumable and honest: row links prefer detail targets over action columns, matched rows carry their source values, partial coverage names unchecked rows, and partial catalog reads give copyable continuation guidance.
+- Keep linked scans retryable on session-serialized sites by bounding fetches to the remaining read budget, pipelining serialized sessions, preserving cursor row identity across live and static extraction, estimating continuation reads, and reporting capped read budgets.
+
+## 0.1.0b2 - 2026-12-11
+
+- Chromium downloads itself on first use, so adding the MCP server is the only install step. A slow download returns a retryable `browser_downloading` error; `TINY_GROUNDER_SKIP_BROWSER_DOWNLOAD=1` turns it off.
+- `act` takes `action` (one op object) or `actions` (an ordered batch of 1 to 16); passing both or neither returns a no-dispatch error with copyable retry calls. Tool schemas are flattened so OpenAPI-style clients (Gemini) accept them.
+- `done` requires a tagged `result` (`answered`, `completed`, `blocked` or `not_found`); the legacy `answer` argument remains only in the v1 compatibility profile.
+- `screenshot` returns MCP image content (resized and compressed, `max_side` default 1280) for web viewports and desktop windows. Web screenshots are visual reads only: coordinate `click_at` is removed on web and stays desktop-only, policy-gated and one-shot per full-window capture.
+- Snapshots are 15-36% smaller on recorded fixtures: controls omit `operations` when click is the only default action, and empty sections are dropped. Packing is incremental and byte-identical to the previous packer.
+- `read_rows` returns a compact result by default (`detail="full"` keeps diagnostics); omitting `max_pages` now uses full static indexing within the time budget.
+- macOS: batched attribute reads and a validated element cache make snapshots about 2.8x faster (52 ms vs 146 ms p50 on the fixture) and one full action about 2.5x faster (162 ms vs 409 ms); dumps stay byte-identical to the previous `axdump`.
+- macOS: `AXManualAccessibility` is enabled once per process launch by default so Electron and Chromium apps expose their accessibility trees (`--no-manual-accessibility` opts out).
+- Serve macOS accessibility extraction and actions through one persistent `axdump` helper process; transport failures never replay an action whose outcome is uncertain.
+- Accept an ordered list of 1 to 16 actions per `act` call on one surface, with strict ref identity, per-step receipts and one final record diff.
+- Add desktop window and element-crop screenshot reads on macOS AX and Windows UIA surfaces, scoped to one already-identified window.
+- Add macOS OCR reads of captured windows through the bundled Vision `ocrlines` helper.
+- Add policy-gated coordinate clicks (`--allow-desktop-click-at`) bound to a fresh full-window capture, with covered-pixel, focus and blocked-label refusals.
+- Add Windows UIA keyboard input with validated key chords and focus-theft protection.
+
+## 0.1.0b1 - 2026-12-07
+
+First public beta of `tiny-grounder`.
+
+- Package the MCP server as the slim `tiny-grounder` distribution with only runtime dependencies in the default install.
+- Add the snapshot-first MCP tool surface: `snapshot`, `context`, `open`, `find`, `act`, `read_rows`, `run` and `done`.
+- Enable goal context and deterministic answer-format hints by default; keep the evidence binder off by default.
+- Add the `tiny-grounder install-browser` helper for first-run Playwright Chromium installation.
+- Document client setup, tool contracts, defaults, limitations and the security model.
+- Add offline continuous integration for the test suite.
