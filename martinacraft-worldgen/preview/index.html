@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MartinaCraft — Texture Atlas Preview</title>
+<style>
+  :root { color-scheme: dark; }
+  body {
+    margin: 0; padding: 24px 32px; background: #1b1d22; color: #e8e6e0;
+    font: 15px/1.5 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 32px 0 12px; color: #cfc9bd; }
+  .sub { color: #8d8a82; margin: 0 0 24px; }
+  canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+  .atlas-wrap { position: relative; display: inline-block; }
+  #atlas { border: 1px solid #3a3d45; }
+  .grid-overlay { position: absolute; inset: 0; pointer-events: none; }
+  .blocks { display: flex; flex-wrap: wrap; gap: 20px; }
+  .card {
+    background: #23262d; border: 1px solid #33363f; border-radius: 10px;
+    padding: 14px; width: 214px; text-align: center;
+  }
+  .card .row { display: flex; justify-content: center; gap: 14px; align-items: center; }
+  .card .name { font-weight: 600; margin-top: 8px; }
+  .card .meta { color: #8d8a82; font-size: 12px; }
+  .cube { background: #1b1d22; border-radius: 6px; }
+  .tilebig { border-radius: 6px; }
+  .wall {
+    background: repeating-conic-gradient(#2a2d34 0% 25%, #23262d 0% 50%) 0 0/16px 16px;
+    border-radius: 6px; padding: 2px;
+  }
+  label { font-size: 13px; color: #8d8a82; }
+  select {
+    background: #23262d; color: #e8e6e0; border: 1px solid #3a3d45;
+    border-radius: 6px; padding: 4px 8px; margin-left: 8px;
+  }
+  .err { color: #ff9d7a; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>MartinaCraft texture atlas</h1>
+<p class="sub">16 blocks · 16×16 px · one face, sixteen material treatments · generated art, no engine dependency</p>
+
+<h2>Atlas (8×2 grid, 128×32)</h2>
+<div class="atlas-wrap">
+  <canvas id="atlas" width="1024" height="256"></canvas>
+</div>
+<p><label>Zoom</label>
+  <select id="zoom">
+    <option value="4">4×</option>
+    <option value="8" selected>8×</option>
+    <option value="12">12×</option>
+    <option value="16">16×</option>
+  </select>
+</p>
+
+<h2>Block cards — tile, isometric cube, 3×3 tiling wall</h2>
+<div class="blocks" id="cards"></div>
+
+<div class="err" id="err"></div>
+
+<script>
+"use strict";
+const ATLAS_PNG = "../src/main/resources/assets/atlas/martinacraft_atlas.png";
+const ATLAS_JSON = "../src/main/resources/assets/atlas/martinacraft_atlas.json";
+const T = 16, COLS = 8, ROWS = 2;
+
+function fail(msg) { document.getElementById("err").textContent = "Failed to load: " + msg; }
+
+async function main() {
+  let manifest;
+  try {
+    const res = await fetch(ATLAS_JSON);
+    if (!res.ok) throw new Error(ATLAS_JSON + " -> HTTP " + res.status);
+    manifest = await res.json();
+  } catch (e) { return fail(e.message || e); }
+
+  const atlas = new Image();
+  atlas.src = ATLAS_PNG + "?v=" + Date.now(); // always fresh while reviewing
+  atlas.decoding = "sync";
+  await atlas.decode().catch(() => fail("could not decode atlas PNG"));
+  if (!atlas.naturalWidth) return;
+
+  // --- atlas view ---
+  function drawAtlas(scale) {
+    const c = document.getElementById("atlas");
+    c.width = atlas.naturalWidth * scale;
+    c.height = atlas.naturalHeight * scale;
+    const ctx = c.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.drawImage(atlas, 0, 0, c.width, c.height);
+    // grid + labels
+    ctx.strokeStyle = "rgba(255,255,255,0.18)";
+    ctx.font = "11px ui-monospace, monospace";
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    manifest.blocks.forEach((b, i) => {
+      const x = b.atlas_x * scale, y = b.atlas_y * scale;
+      ctx.strokeRect(x + 0.5, y + 0.5, T * scale - 1, T * scale - 1);
+      ctx.fillText(String(i).padStart(2, "0"), x + 3, y + 13);
+    });
+  }
+  drawAtlas(8);
+  document.getElementById("zoom").addEventListener("change", (e) => drawAtlas(+e.target.value));
+
+  // --- per-block cards ---
+  const cards = document.getElementById("cards");
+  manifest.blocks.forEach((b) => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    // tile at 8x
+    const tile = document.createElement("canvas");
+    tile.className = "tilebig";
+    tile.width = T * 8; tile.height = T * 8;
+    const tctx = tile.getContext("2d");
+    tctx.imageSmoothingEnabled = false;
+    tctx.drawImage(atlas, b.atlas_x, b.atlas_y, T, T, 0, 0, T * 8, T * 8);
+
+    // isometric cube: top face lit, left face mid, right face dark
+    const W = 20, H = 20; // rhombus half-width, side height
+    const cube = document.createElement("canvas");
+    cube.className = "cube";
+    cube.width = 2 * W + 8; cube.height = W + H + 8;
+    const g = cube.getContext("2d");
+    g.imageSmoothingEnabled = false;
+    const ccx = W + 4, ccy = 4;
+
+    // render the tile (optionally shaded) into a scratch canvas, then map it
+    const scratch = document.createElement("canvas");
+    scratch.width = T; scratch.height = T;
+    const sctx = scratch.getContext("2d");
+    const face = (m, shade) => {
+      sctx.clearRect(0, 0, T, T);
+      sctx.imageSmoothingEnabled = false;
+      sctx.drawImage(atlas, b.atlas_x, b.atlas_y, T, T, 0, 0, T, T);
+      if (shade > 0) {
+        sctx.globalCompositeOperation = "source-atop";
+        sctx.fillStyle = `rgba(8,10,18,${shade})`;
+        sctx.fillRect(0, 0, T, T);
+        sctx.globalCompositeOperation = "source-over";
+      }
+      g.save();
+      g.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]);
+      g.drawImage(scratch, 0, 0);
+      g.restore();
+    };
+    // top: (0,0)->(ccx,ccy) (16,0)->right corner (0,16)->left corner
+    face([W / T, (W / 2) / T, -W / T, (W / 2) / T, ccx, ccy], 0);
+    // left: top edge from left corner to bottom corner, hanging down H
+    face([W / T, (W / 2) / T, 0, H / T, ccx - W, ccy + W / 2], 0.28);
+    // right: top edge from bottom corner to right corner, hanging down H
+    face([W / T, -(W / 2) / T, 0, H / T, ccx, ccy + W], 0.45);
+
+    // 3x3 tiling wall (checks UV seams)
+    const wall = document.createElement("canvas");
+    wall.className = "wall";
+    wall.width = T * 3 * 3; wall.height = T * 3 * 3;
+    const wctx = wall.getContext("2d");
+    wctx.imageSmoothingEnabled = false;
+    for (let ty = 0; ty < 3; ty++) {
+      for (let tx = 0; tx < 3; tx++) {
+        wctx.drawImage(atlas, b.atlas_x, b.atlas_y, T, T,
+                       tx * T * 3 + 2, ty * T * 3 + 2, T * 3, T * 3);
+      }
+    }
+
+    const row = document.createElement("div");
+    row.className = "row";
+    row.append(tile, cube);
+    const name = document.createElement("div");
+    name.className = "name";
+    name.textContent = b.name;
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.textContent = `atlas (${b.atlas_x}, ${b.atlas_y}) · 16×16 · opaque RGB`;
+    card.append(row, name, meta, wall);
+    cards.append(card);
+  });
+}
+
+main().catch((e) => fail(e && e.message || e));
+</script>
+</body>
+</html>
