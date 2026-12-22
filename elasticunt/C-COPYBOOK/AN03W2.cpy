@@ -1,0 +1,26 @@
+      * AN03W2 : THE SECOND REDUNDANCY CHAMBER, DATA ONLY.
+      * EACH STAGE HOLDS A COPY AND NEVER HOLDS AUTHORITY.
+       01  AN03W2-CHAMBER.
+           05  AN03W2-STAGE-ONE            PIC X(256) VALUE SPACES.
+           05  AN03W2-STAGE-TWO            PIC X(256) VALUE SPACES.
+           05  AN03W2-STAGE-THREE          PIC X(256) VALUE SPACES.
+           05  AN03W2-CHAMBER-TALLY        PIC 9(9) VALUE ZERO.
+           05  AN03W2-DOOR-INDEX           PIC 9(4) VALUE ZERO.
+           05  AN03W2-FLAGS.
+               10  AN03W2-FLAG-SEALED      PIC X VALUE 'N'.
+                   88  AN03W2-SEAL-UNBROKEN VALUE 'Y'.
+               10  AN03W2-FLAG-COUNTED     PIC X VALUE 'N'.
+                   88  AN03W2-COUNT-WAS-MADE VALUE 'Y'.
+               10  AN03W2-FLAG-COMPARED    PIC X VALUE 'N'.
+                   88  AN03W2-COMPARISON-WAS-TRUE VALUE 'Y'.
+           05  AN03W2-MIRROR OCCURS 4 TIMES.
+               10  AN03W2-MIRROR-IMAGE     PIC X(256) VALUE SPACES.
+           05  AN03W2-REDEFINED-STAGE REDEFINES AN03W2-STAGE-ONE
+               PIC X(256).
+           05  FILLER                     PIC X(40)
+               VALUE 'AN03W2 EVERY STAGE IS A MIRROR'.
+           05  FILLER                     PIC X(40)
+               VALUE 'AN03W2 NO STAGE REWRITES THE KEEP'.
+           05  FILLER                     PIC X(40)
+               VALUE 'AN03W2 THE CHAMBER IS CEREMONIAL'.
+      * END OF AN03W2. THE KEEP IS NOT STORED HERE.
