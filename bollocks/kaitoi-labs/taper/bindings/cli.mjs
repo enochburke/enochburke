@@ -1,0 +1,183 @@
+#!/usr/bin/env node
+import { cp, lstat, readFile, readdir, mkdir, rename, unlink, writeFile } from 'node:fs/promises'
+import { createHash, randomUUID } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
+import { join, parse, resolve } from 'node:path'
+import { homedir } from 'node:os'
+import { createEngine } from './index.mjs'
+const root = fileURLToPath(new URL('.', import.meta.url))
+const { name, version, bin } = JSON.parse(await readFile(join(root, 'package.json')))
+const args = process.argv.slice(2)
+let atlas
+if (args[0] === 'deliver' && args.length >= 5 && args.at(-2) === '--atlas') {
+  atlas = Number(args.pop())
+  args.pop()
+}
+const [cmd, arg, dest, quality = 'auto', layout = 'assembly', view = 'iso', stepLayout = 'auto'] = args
+const id = Object.keys(bin)[0]
+const help = `${name} ${version}
+  ${id} doctor [--json]
+  ${id} tools install [--vision]
+  ${id} replay REPORT|SCRIPT --output NEW.mp4 [--help]
+  ${id} skill
+  ${id} skills install [DIRECTORY|--global]
+  ${id} spec [brief]
+  ${id} example [name]
+  ${id} check INPUT [--set name=value ...] [--against BASE] [--expect kind=path ...] [--checks RULES]
+  ${id} inspect INPUT [--set name=value ...]
+  ${id} view INPUT.step NEW.html
+  ${id} deliver INPUT NEW_DIRECTORY [auto|1-1000] [assembly|lightweight|compact|rings|shared] [iso|front|back|left|right|top] [auto|separate|grouped] [--atlas SIZE]`
+// Check every destination before copying any skill. A repeat installation
+// can reuse identical files, but must never replace an agent's local edits.
+async function installSkills(target) {
+  const global = target === '--global'
+  const rootDir = global ? homedir() : process.cwd()
+  const directories = target && !global ? [resolve(target)]
+    : ['.agents', '.claude', '.kaitoi'].map(dir => join(rootDir, dir, 'skills'))
+  const source = join(root, 'skills')
+  const pending = []
+  const updates = []
+  const names = (await readdir(source)).sort()
+  for (const slug of names) {
+    const from = join(source, slug)
+    await readFile(join(from, 'SKILL.md'))
+    for (const directory of directories) {
+      const to = join(directory, slug)
+      const existing = await lstat(to).catch(error => {
+        if (error.code !== 'ENOENT') throw error
+      })
+      if (!existing) pending.push({ from, to, directory })
+      else await checkInstalled(from, to, existing, updates)
+    }
+  }
+  for (const { from, to, directory } of pending) {
+    await mkdir(directory, { recursive: true })
+    await cp(from, to, { recursive: true, force: false, errorOnExist: true })
+  }
+  for (const { file, bytes, installed, conflict } of updates) {
+    if (installed === undefined) {
+      await writeFile(file, bytes, { flag: 'wx' })
+      continue
+    }
+    const temp = file + '.' + randomUUID()
+    await writeFile(temp, bytes, { flag: 'wx' })
+    try {
+      if (!(await lstat(file)).isFile() || !(await readFile(file)).equals(installed)) throw conflict
+      await rename(temp, file)
+    } catch (error) {
+      await unlink(temp)
+      throw error
+    }
+  }
+  for (const directory of directories) console.log(names.join(', ') + ' in ' + directory)
+}
+
+// Only replace byte-for-byte known versions. Preserve local instructions.
+const previousFiles = new Map([
+  [join('scripts', 'assembly.py'), ['031f41c620b9cd4810bd4e0fb11f3dd07f3bfd439cf3c9f0173338c21475c5c1']],
+  [join('references', 'preview.md'), ['72182bf3a9783f6df9e6395478be220c725f277c16ec2b2ddd029e067eb30082']],
+  [join('references', 'delivery.md'), [
+    '97ec3d241197962ed1c43e7725f95202c65d7c1fb98c3d1bc385632fa4af7475',
+    'b3d292df462473dc536f8ef3670e4a22ec3e434c3ff0d96f605fc5e1ad0f8652']],
+  [join('references', 'shapes.md'), [
+    '15bb7152d5ca9110242bf9ca5b64bd09cf1d9b44f5054a70d2688fcd3889c44e',
+    'd5b4673e530bafd3b3468157eb8411e7972c950ff9129ba93bae9524c409bd1b']],
+  [join('scripts', 'report.mjs'), ['adc8c468d7b988cc23c695cd5c4fe5cafc4c215db274c3f855b28481a55db37e', '27c7caea115408d134aea65444c4a52e243045db55b61582d3cdbabb889834a8']],
+  [join('scripts', 'depth.py'), ['da0fd3fc6c449980effd0fe8b3bae01da0c6c3018c8a9b2b4b6909752870f7d9']],
+  ['USAGE.md', ['e7411cb9899ba4dc33e0c4a0bc29cda1810e9a51003ea756be37246cbcc09633', '67362b63d1dcfeb2ffa7c1d72bdadff059af4b9950a061ae6c34f9f02062411a']],
+  ['SKILL.md', [
+    '0b82dd2c3a74fbfc4400b4caccd1bfdaaaa3064461eb7f78e6cff2246b823a22',
+    '4aaffb62ae7a82036dfd3ece4f87b015f7de777993615d0e5244c4c25ea42b98','5b5924ba799a5fb466cb06d0d53ecbf501c0ff0e8b9196f5e11f13a587a253bb',
+    '5a12d610a2d33b21f39622a42c6fd12b4683e4dfc5bd4ae6f934e79a06145c58',
+    'ece9673844bda4b52c99a80b7ac188b8769f1b3f796714f43207d7bebf8129c2',
+    '85b68f639df523f478c4a5f77a6859dba5c930c572ecda1ef2b616226fd3fa14'
+  ]]
+])
+
+async function checkInstalled(from, to, existing, updates) {
+  const conflict = new Error('Move the existing skill aside before installing: ' + to)
+  if (!existing.isDirectory()) throw conflict
+  const files = new Set(await readdir(from, { recursive: true }))
+  for (const file of files) {
+    const a = join(from, file), b = join(to, file)
+    const local = await lstat(b).catch(error => {
+      if (error.code !== 'ENOENT') throw conflict
+      // Add new bundled files without silently restoring arbitrary deleted files.
+      if ([join('scripts', 'replay.py'), join('scripts', 'replay_film.py'), join('scripts', 'replay_views.py'),
+        join('scripts', 'replay_step.py'),
+        join('references', 'replay.md'), join('scripts', 'report.mjs'), join('scripts', 'recover.py'), join('scripts', 'trace_mark.py'),
+        join('references', 'photo-fit.md'), join('examples', 'parting.' + id),
+        join('examples', 'sculpt.' + id)].includes(file)) return
+      const { dir, name, ext } = parse(file)
+      if (dir !== 'examples' || !['.md', '.' + id].includes(ext)
+        || !files.has(join(dir, name + (ext === '.md' ? '.' + id : '.md')))) throw conflict
+    })
+    if (!local) {
+      updates.push({ file: b, bytes: await readFile(a) })
+      continue
+    }
+    if ((await lstat(a)).isDirectory()) {
+      if (!local.isDirectory()) throw conflict
+    } else {
+      if (!local.isFile()) throw conflict
+      const bytes = await readFile(a)
+      const installed = await readFile(b)
+      if (bytes.equals(installed)) continue
+      if (!previousFiles.get(file)?.includes(createHash('sha256').update(installed).digest('hex'))) throw conflict
+      updates.push({ file: b, bytes, installed, conflict })
+    }
+  }
+}
+
+try {
+  if (cmd === undefined || cmd === '--help') console.log(help)
+  else if (cmd === '--version') console.log(version)
+  else if (cmd === 'doctor' || cmd === 'tools' || cmd === 'replay') {
+    const { tools } = await import('./src/cli/tools.mjs')
+    await tools(id, process.argv.slice(2), [process.execPath, process.argv[1]], join(root, 'skills'))
+  } else if (cmd === 'skill' && !arg) console.log(join(root, 'skills', 'model-solids', 'SKILL.md'))
+  else if ((cmd === 'skills' || cmd === 'skill') && arg === 'install' && process.argv.length <= 5
+    && (!dest?.startsWith('-') || dest === '--global')) await installSkills(dest)
+  else if (cmd === 'spec' && (!arg || arg === 'brief') && !dest)
+    process.stdout.write(await readFile(join(root, arg ? 'brief.txt' : 'spec.txt')))
+  else if (cmd === 'example' && !dest) {
+    const examples = join(root, 'examples')
+    const list = (await readdir(examples, { withFileTypes: true }))
+      .filter(f => f.isFile() && parse(f.name).ext === '.' + id)
+      .map(f => f.name).sort()
+    if (!arg) console.log(list.map(f => parse(f).name).join('\n'))
+    else if (list.includes(`${arg}.${id}`)) process.stdout.write(await readFile(join(examples, `${arg}.${id}`)))
+    else throw Error('Unknown example')
+  } else if ((cmd === 'check' || cmd === 'inspect') && arg) {
+    const load = async file => new TextDecoder('utf-8', {fatal: true}).decode(await readFile(file))
+    const opts = {set: [], expect: []}
+    for (let i = 4; i < process.argv.length; i += 2) {
+      const flag = process.argv[i], value = process.argv[i+1]
+      if (!value) throw Error('Missing value for ' + flag)
+      if (flag === '--set') opts.set.push(value)
+      else if (cmd === 'check' && flag === '--expect') opts.expect.push(value)
+      else if (cmd === 'check' && (flag === '--against' || flag === '--checks') && !(flag.slice(2) in opts))
+        opts[flag.slice(2)] = await load(value)
+      else throw Error('Invalid or duplicate option ' + flag)
+    }
+    const engine = await createEngine()
+    const report = engine[cmd](await load(arg), opts)
+    console.log(JSON.stringify(report))
+    if (cmd === 'check' && !report.ok) process.exitCode = 1
+  } else if (cmd === 'view' && arg && dest && process.argv.length === 5) {
+    const { viewStep } = await import('./view.mjs')
+    await viewStep(arg, dest, id[0].toUpperCase() + id.slice(1) + ' ' + version)
+    console.log(resolve(dest))
+  } else if (cmd === 'deliver' && arg && dest && args.length <= 7) {
+    const source = new TextDecoder('utf-8', {fatal: true}).decode(await readFile(arg))
+    const build = await createEngine()
+    const data = build(source, { atlas, chord: quality === 'auto' ? quality : Number(quality), layout, view, stepLayout })
+    await mkdir(dest)
+    for (const [key, file] of Object.entries({glb:'view.glb', step:'solid.step', stl:'print.stl', ppm:'preview.ppm'}))
+      await writeFile(join(dest, file), data[key], {flag: 'wx'})
+    console.log(data.message)
+  } else throw Error(help)
+} catch (error) {
+  console.error(error.message)
+  process.exitCode = 1
+}

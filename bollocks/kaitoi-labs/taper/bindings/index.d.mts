@@ -1,0 +1,44 @@
+export interface Options {
+  /** Target in whole micrometres from 1 to 1000. Defaults to auto. */
+  chord?: number | 'auto'
+  /** Optional UV atlas side in texels. Power of two from 256 to 16384. */
+  atlas?: number
+  layout?: 'compact' | 'shared' | 'rings' | 'assembly' | 'lightweight'
+  /** Defaults to auto, independently of mesh quality. */
+  stepLayout?: 'auto' | 'separate' | 'grouped'
+  view?: 'iso' | 'front' | 'back' | 'left' | 'right' | 'top'
+}
+export interface Delivery {
+  message: string
+  glb: Uint8Array
+  step: Uint8Array
+  stl: Uint8Array
+  ppm: Uint8Array
+}
+export interface CheckOptions {
+  set?: string[]
+  expect?: string[]
+  /** Baseline script text, independent of the proposed edits. */
+  against?: string
+  /** Rules text. */
+  checks?: string
+}
+export interface CheckResult {
+  ok: boolean
+  parts: number
+  changes: string[]
+  missing: string[]
+  unexpected: string[]
+}
+export interface Build {
+  (source: string, options?: Options): Delivery
+  check(source: string, options?: CheckOptions): CheckResult
+  inspect(source: string, options?: Pick<CheckOptions, 'set'>): {
+    design: string
+    parts: Record<string, unknown>[]
+    groups: Record<string, unknown>[]
+    changes: Record<string, string[]>
+    [field: string]: unknown
+  }
+}
+export function createEngine(bytes?: ArrayBuffer | Uint8Array): Promise<Build>
