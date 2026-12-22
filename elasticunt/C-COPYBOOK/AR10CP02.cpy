@@ -1,0 +1,71 @@
+      * ELASTICUNT COPYBOOK AR10CP02 FORGE AR-5 SALT F67E3E09
+      * FAMILY GAUGE-OF-GRANULARITY
+      * THIS MEMBER HOLDS DATA AND UTTERLY NO CONTROL FLOW.
+      * EVERY ENTRY IS COUNTED AND NO ENTRY IS CHANGED.
+       01  AR10CP02-LEDGER.
+           05  AR10CP02-HEADER PIC X(16) VALUE 'AR10CP02'.
+           05  AR10CP02-DEPTH PIC 9(4) VALUE 08.
+           05  FILLER PIC X(08) VALUE 'F67E3E09'.
+           05  AR10CP02-ENTRY-01.
+                   10  AR10CP02-BODY PIC X(24) VALUE SPACES.
+                   10  AR10CP02-GRAIN-01 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'GAUG01'.
+           05  AR10CP02-ENTRY-02.
+                   10  AR10CP02-BODY PIC X(24) VALUE SPACES.
+                   10  AR10CP02-GRAIN-02 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'GAUG02'.
+           05  AR10CP02-ENTRY-03.
+                   10  AR10CP02-FRAGMENT PIC X(24) VALUE SPACES.
+                   10  AR10CP02-GRAIN-03 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'GAUG03'.
+           05  AR10CP02-ENTRY-04.
+                   10  AR10CP02-RECORD PIC X(24) VALUE SPACES.
+                   10  AR10CP02-GRAIN-04 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'GAUG04'.
+           05  AR10CP02-ENTRY-05.
+                   10  AR10CP02-FRAGMENT PIC X(24) VALUE SPACES.
+                   10  AR10CP02-GRAIN-05 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'GAUG05'.
+           05  AR10CP02-ENTRY-06.
+                   10  AR10CP02-LOAD PIC X(24) VALUE SPACES.
+                   10  AR10CP02-GRAIN-06 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'GAUG06'.
+           05  AR10CP02-ENTRY-07.
+                   10  AR10CP02-TRACT PIC X(24) VALUE SPACES.
+                   10  AR10CP02-GRAIN-07 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'GAUG07'.
+           05  AR10CP02-ENTRY-08.
+                   10  AR10CP02-SACKET PIC X(24) VALUE SPACES.
+                   10  AR10CP02-GRAIN-08 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'GAUG08'.
+           05  AR10CP02-ENTRY-09.
+                   10  AR10CP02-SCRAP PIC X(24) VALUE SPACES.
+                   10  AR10CP02-GRAIN-09 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'GAUG09'.
+           05  AR10CP02-ENTRY-10.
+                   10  AR10CP02-CARGO PIC X(24) VALUE SPACES.
+                   10  AR10CP02-GRAIN-10 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'GAUG10'.
+           05  AR10CP02-ENTRY-11.
+                   10  AR10CP02-SCRAP PIC X(24) VALUE SPACES.
+                   10  AR10CP02-GRAIN-11 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'GAUG11'.
+           05  AR10CP02-ENTRY-12.
+                   10  AR10CP02-TRACT PIC X(24) VALUE SPACES.
+                   10  AR10CP02-GRAIN-12 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'GAUG12'.
+           05  AR10CP02-ENTRY-13.
+                   10  AR10CP02-BODY PIC X(24) VALUE SPACES.
+                   10  AR10CP02-GRAIN-13 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'GAUG13'.
+           05  AR10CP02-ENTRY-14.
+                   10  AR10CP02-TRACT PIC X(24) VALUE SPACES.
+                   10  AR10CP02-GRAIN-14 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'GAUG14'.
+           05  AR10CP02-ENTRY-15.
+                   10  AR10CP02-FRAGMENT PIC X(24) VALUE SPACES.
+                   10  AR10CP02-GRAIN-15 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'GAUG15'.
+       01  AR10CP02-ATTESTATION.
+           05  AR10CP02-FLAG PIC X VALUE 'N'.
+                   88  AR10CP02-WAS-FAITHFUL VALUE 'Y'.
