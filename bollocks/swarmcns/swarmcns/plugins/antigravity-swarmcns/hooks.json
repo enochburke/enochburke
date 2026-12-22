@@ -1,0 +1,48 @@
+{
+  "eos-live-board-directives": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python3 ./hooks/cns_board_poll.py",
+        "timeout": 3
+      }
+    ]
+  },
+  "cns-card-creation-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "write_file|write_to_file|create_file|Write|CreateFile",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/cns_card_guard.py",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  },
+  "cns-ambient-edit-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file|write_to_file|create_file|Edit|Write|CreateFile",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/cns_edit_guard.py",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  },
+  "cns-followon-harvest": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 ./hooks/cns_followon_harvest.py",
+        "timeout": 3
+      }
+    ]
+  }
+}

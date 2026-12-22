@@ -1,0 +1,819 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish (e.g. v2.0.0)"
+        required: true
+        type: string
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Create GitHub Release & Announce
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      discussions: write
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      GH_EVENT_NAME: ${{ github.event_name }}
+      GH_REF_NAME: ${{ github.ref_name }}
+      GH_INPUT_TAG: ${{ inputs.tag }}
+      GH_REPOSITORY: ${{ github.repository }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_DISCUSSION_TOKEN: ${{ secrets.CNS_DISCUSSION_PAT || secrets.EOS_DISCUSSION_PAT || github.token }}
+    steps:
+      - name: Validate release tag format
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          import sys
+
+          event_name = os.environ.get("GH_EVENT_NAME", "").strip()
+          raw_tag = (
+              os.environ.get("GH_INPUT_TAG", "").strip()
+              if event_name == "workflow_dispatch"
+              else os.environ.get("GH_REF_NAME", "").strip()
+          )
+          if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", raw_tag):
+              print(
+                  f"Invalid release tag {raw_tag!r}: expected strict semver tag matching ^v[0-9]+\\.[0-9]+\\.[0-9]+$",
+                  file=sys.stderr,
+              )
+              sys.exit(1)
+          print(f"Validated release tag: {raw_tag}")
+          PY
+
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+
+      - name: Publish GitHub Release and post Discussion #8 announcement
+        run: |
+          python3 - <<'PY'
+          from __future__ import annotations
+
+          import json
+          import os
+          import pathlib
+          import re
+          import subprocess
+          import sys
+          import urllib.error
+          import urllib.request
+          from typing import Any, Callable
+
+          TAG_RE = re.compile(r"^v[0-9]+\.[0-9]+\.[0-9]+$")
+          DISCUSSION_NUMBER = 8
+          DISCUSSION_RELEASE_START = "<!-- cns-latest-release:start -->"
+          DISCUSSION_RELEASE_END = "<!-- cns-latest-release:end -->"
+          LEGACY_DISCUSSION_RELEASE_START = "<!-- eos-latest-release:start -->"
+          LEGACY_DISCUSSION_RELEASE_END = "<!-- eos-latest-release:end -->"
+          MAX_DISCUSSION_BODY_CHARS = 60000
+          VERIFIED_BADGE_MD = (
+              "[![Verified by SwarmCNS](https://img.shields.io/badge/Verified_by-SwarmCNS-6366f1?style=flat-square)]"
+              "(https://github.com/swarmcns/swarmcns)"
+          )
+          UPGRADE_BLOCK = (
+              "### Sync Your Fork & Upgrade\n\n"
+              "```sh\n"
+              "pip install -U swarmcns\n"
+              "git fetch upstream && git merge upstream/main\n"
+              "python3 /path/to/cns/scripts/install.py --destination /path/to/your-repo --upgrade\n"
+              "python3 /path/to/cns/scripts/install_global.py --upgrade --upgrade-plugins\n"
+              "```"
+          )
+
+
+          def validate_release_tag(raw_tag: str) -> str:
+              tag = str(raw_tag or "").strip()
+              if not TAG_RE.fullmatch(tag):
+                  raise ValueError(
+                      f"Invalid release tag {tag!r}: must match ^v[0-9]+\\.[0-9]+\\.[0-9]+$"
+                  )
+              return tag
+
+
+          def resolve_release_tag(event_name: str, ref_name: str, input_tag: str) -> str:
+              raw = input_tag if str(event_name or "").strip() == "workflow_dispatch" else ref_name
+              return validate_release_tag(raw)
+
+
+          def changelog_anchor(heading_text: str) -> str:
+              slug = heading_text.strip().lower()
+              slug = re.sub(r"[^a-z0-9 -]", "", slug)
+              return slug.replace(" ", "-")
+
+
+          def extract_changelog_section(changelog_text: str, version: str) -> tuple[str, str]:
+              ver = str(version or "").strip().lstrip("v")
+              if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", ver):
+                  raise ValueError(f"Invalid version {version!r}")
+              heading_pat = re.compile(rf"^##\s+({re.escape(ver)}(?:\s+.*)?)$")
+              next_heading_pat = re.compile(r"^##\s+\S")
+
+              lines = changelog_text.splitlines()
+              start_idx: int | None = None
+              heading_text = ""
+              for idx, line in enumerate(lines):
+                  m = heading_pat.match(line)
+                  if m:
+                      start_idx = idx
+                      heading_text = m.group(1).strip()
+                      break
+
+              if start_idx is None:
+                  raise ValueError(f"Could not find '## {ver} — YYYY-MM-DD' section in CHANGELOG.md")
+
+              body_lines: list[str] = []
+              for line in lines[start_idx + 1 :]:
+                  if next_heading_pat.match(line):
+                      break
+                  body_lines.append(line)
+
+              section_body = "\n".join(body_lines).strip()
+              if not section_body:
+                  raise ValueError(f"CHANGELOG.md section for {ver} is empty")
+              return heading_text, section_body
+
+
+          MD_TOKEN_RE = re.compile(
+              r"(!?\[(?:[^\[\]\r\n`]|`[^`\r\n]*`)*\]\((?:[^()\r\n]|\([^()\r\n]*\))+\)|`+[^`\r\n]*?`+)"
+          )
+          MD_LINK_RE = re.compile(
+              r"^(!?\[(?:[^\[\]\r\n`]|`[^`\r\n]*`)*\])\(((?:[^()\r\n]|\([^()\r\n]*\))+)\)$"
+          )
+          URI_SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
+          FENCE_LINE_RE = re.compile(r"^\s*(`{3,}|~{3,})")
+          TITLE_RANGE_RE = re.compile(
+              r"(v[0-9]+\.[0-9]+\.[0-9]+)(\s*[–—-]\s*)(v[0-9]+\.[0-9]+\.[0-9]+)"
+          )
+          TITLE_SINGLE_RE = re.compile(
+              r"(?<![0-9A-Za-z._-])(v[0-9]+\.[0-9]+\.[0-9]+)(?![0-9A-Za-z._-])"
+          )
+
+
+          def _parse_semver(tag: str) -> tuple[int, int, int]:
+              clean = validate_release_tag(tag)
+              major, minor, patch = clean[1:].split(".")
+              return int(major), int(minor), int(patch)
+
+
+          def bump_discussion_title(current_title: str, tag: str) -> str:
+              clean_tag = validate_release_tag(tag)
+              title = str(current_title or "")
+              if not title:
+                  return title
+              target_ver = _parse_semver(clean_tag)
+
+              range_match = TITLE_RANGE_RE.search(title)
+              if range_match:
+                  lower, sep, upper = range_match.group(1), range_match.group(2), range_match.group(3)
+                  if target_ver > _parse_semver(upper):
+                      return title[: range_match.start()] + f"{lower}{sep}{clean_tag}" + title[range_match.end() :]
+                  return title
+
+              single_match = TITLE_SINGLE_RE.search(title)
+              if single_match:
+                  single = single_match.group(1)
+                  if target_ver > _parse_semver(single):
+                      return (
+                          title[: single_match.start()]
+                          + f"{single} – {clean_tag}"
+                          + title[single_match.end() :]
+                      )
+                  return title
+
+              return title
+
+
+          def build_discussion_latest_release_block(
+              tag: str,
+              repo: str,
+              *,
+              release_url: str | None = None,
+              changelog_url: str | None = None,
+          ) -> str:
+              clean_tag = validate_release_tag(tag)
+              rel_url = release_url or f"https://github.com/{repo}/releases/tag/{clean_tag}"
+              chg_url = changelog_url or f"https://github.com/{repo}/blob/main/CHANGELOG.md"
+              return (
+                  f"{DISCUSSION_RELEASE_START}\n"
+                  f"**Latest Release:** [`SwarmCNS {clean_tag}`]({rel_url}) · [`CHANGELOG.md`]({chg_url})\n\n"
+                  f"{UPGRADE_BLOCK}\n"
+                  f"{DISCUSSION_RELEASE_END}"
+              )
+
+
+          def refresh_discussion_body(
+              current_body: str,
+              tag: str,
+              repo: str,
+              *,
+              release_url: str | None = None,
+              changelog_url: str | None = None,
+          ) -> str:
+              body = str(current_body or "")
+              block = build_discussion_latest_release_block(
+                  tag,
+                  repo,
+                  release_url=release_url,
+                  changelog_url=changelog_url,
+              )
+              for s_tok, e_tok in (
+                  (DISCUSSION_RELEASE_START, DISCUSSION_RELEASE_END),
+                  (LEGACY_DISCUSSION_RELEASE_START, LEGACY_DISCUSSION_RELEASE_END),
+              ):
+                  start_idx = body.find(s_tok)
+                  if start_idx != -1:
+                      end_idx = body.find(e_tok, start_idx + len(s_tok))
+                      if end_idx != -1:
+                          return body[:start_idx] + block + body[end_idx + len(e_tok) :]
+              trimmed = body.lstrip()
+              return f"{block}\n\n{trimmed}" if trimmed else block
+
+
+          def rewrite_relative_repo_links(
+              markdown_text: str,
+              repo: str,
+              *,
+              ref: str = "main",
+          ) -> str:
+              clean_repo = str(repo or "").strip().strip("/")
+              if not clean_repo or "/" not in clean_repo:
+                  return markdown_text
+
+              def _rewrite_segment(segment: str) -> str:
+                  def _repl(token_match: re.Match[str]) -> str:
+                      token = token_match.group(0)
+                      if token.startswith("`"):
+                          return token
+                      match = MD_LINK_RE.match(token)
+                      if not match:
+                          return token
+                      prefix = match.group(1)
+                      inner = match.group(2)
+                      stripped = inner.lstrip()
+                      leading_ws = inner[: len(inner) - len(stripped)]
+                      if not stripped:
+                          return token
+
+                      wrapped = False
+                      if stripped.startswith("<"):
+                          close_idx = stripped.find(">")
+                          if close_idx == -1:
+                              return token
+                          target = stripped[1:close_idx].strip()
+                          rest = stripped[close_idx + 1 :]
+                          wrapped = True
+                      else:
+                          parts = re.split(r"(\s+.*)", stripped, maxsplit=1)
+                          target = parts[0]
+                          rest = parts[1] if len(parts) > 1 else ""
+
+                      if (
+                          not target
+                          or target.startswith("#")
+                          or target.startswith("//")
+                          or URI_SCHEME_RE.match(target)
+                      ):
+                          return token
+
+                      split_frag = re.split(r"([#?].*)", target, maxsplit=1)
+                      raw_path = split_frag[0]
+                      frag_or_query = split_frag[1] if len(split_frag) > 1 else ""
+
+                      clean_path = raw_path
+                      while clean_path.startswith("./"):
+                          clean_path = clean_path[2:]
+                      clean_path = clean_path.lstrip("/")
+                      if not clean_path or ".." in clean_path.split("/"):
+                          return token
+
+                      if prefix.startswith("!"):
+                          absolute_url = (
+                              f"https://raw.githubusercontent.com/{clean_repo}/{ref}/{clean_path}{frag_or_query}"
+                          )
+                      else:
+                          absolute_url = (
+                              f"https://github.com/{clean_repo}/blob/{ref}/{clean_path}{frag_or_query}"
+                          )
+                      rebuilt_target = f"<{absolute_url}>" if wrapped else absolute_url
+                      return f"{prefix}({leading_ws}{rebuilt_target}{rest})"
+
+                  return MD_TOKEN_RE.sub(_repl, segment)
+
+              out_lines: list[str] = []
+              in_fence = False
+              fence_char = ""
+              fence_len = 0
+              for line in markdown_text.splitlines(keepends=True):
+                  fence_match = FENCE_LINE_RE.match(line)
+                  if fence_match:
+                      marker = fence_match.group(1)
+                      if not in_fence:
+                          in_fence = True
+                          fence_char = marker[0]
+                          fence_len = len(marker)
+                      elif marker[0] == fence_char and len(marker) >= fence_len:
+                          in_fence = False
+                          fence_char = ""
+                          fence_len = 0
+                      out_lines.append(line)
+                      continue
+                  if in_fence:
+                      out_lines.append(line)
+                      continue
+                  out_lines.append(_rewrite_segment(line))
+              return "".join(out_lines)
+
+
+          def build_release_body(changelog_text: str, version: str, repo: str) -> str:
+              heading_text, section_body = extract_changelog_section(changelog_text, version)
+              section_body = rewrite_relative_repo_links(section_body, repo)
+              anchor = changelog_anchor(heading_text)
+              changelog_url = f"https://github.com/{repo}/blob/main/CHANGELOG.md#{anchor}"
+              ver = str(version or "").strip().lstrip("v")
+              intro = (
+                  "SwarmCNS is the agentic nervous system — a breakthrough cross-platform, Git-native coordination layer "
+                  "for AI agents and swarms: a shared board, atomic card claims and file locks, and tamper-evident "
+                  "verify receipts, so Claude Code, Codex, Antigravity, Cursor, OpenClaw and other agents can work "
+                  "in parallel without colliding. Core is Fair Source (`FSL-1.1-Apache-2.0`, converting to `Apache-2.0` "
+                  "after 2 years; Edge CI actions, plugins, skills, and CI templates are `Apache-2.0`), local, and needs "
+                  "no cloud server, database, or API keys.\n\n"
+              )
+              return (
+                  f"{VERIFIED_BADGE_MD}\n\n"
+                  f"{intro}"
+                  f"## {heading_text}\n\n"
+                  f"{section_body}\n\n"
+                  f"Full changelog entry: [`CHANGELOG.md#{anchor}`]({changelog_url})\n\n"
+                  f"{UPGRADE_BLOCK}\n\n"
+                  f"---\n"
+                  f"<sub>Verified by [SwarmCNS](https://github.com/swarmcns/swarmcns) · Release `v{ver}` published after passing CI & verification gates.</sub>\n"
+              )
+
+
+          def build_discussion_comment(
+              tag: str,
+              repo: str,
+              release_url: str,
+              heading_text: str,
+              section_body: str,
+          ) -> str:
+              anchor = changelog_anchor(heading_text)
+              changelog_url = f"https://github.com/{repo}/blob/main/CHANGELOG.md#{anchor}"
+              header = (
+                  f"## SwarmCNS {tag} Released\n\n"
+                  f"**Release:** {release_url}\n"
+                  f"**Changelog:** [`CHANGELOG.md#{anchor}`]({changelog_url})\n\n"
+              )
+              footer = f"\n\n{UPGRADE_BLOCK}\n"
+              budget = MAX_DISCUSSION_BODY_CHARS - len(header) - len(footer)
+              trimmed_body = rewrite_relative_repo_links(section_body.strip(), repo)
+              if budget > 0 and len(trimmed_body) > budget:
+                  suffix = "\n\n_(Truncated; see full release notes on the release page.)_"
+                  trimmed_body = trimmed_body[: max(0, budget - len(suffix))].rstrip() + suffix
+              return f"{header}{trimmed_body}{footer}"
+
+
+          def has_release_comment(comments: list[dict[str, Any]], tag: str) -> bool:
+              pat = re.compile(rf"releases/tag/{re.escape(tag)}(?![0-9A-Za-z._-])")
+              return any(pat.search(str(c.get("body") or "")) for c in comments if isinstance(c, dict))
+
+
+          def _api_json(
+              url: str,
+              token: str,
+              *,
+              method: str = "GET",
+              payload: dict[str, Any] | None = None,
+              timeout: int = 20,
+          ) -> dict[str, Any]:
+              headers = {
+                  "Authorization": f"Bearer {token}",
+                  "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+                  "User-Agent": "cns-release-workflow",
+              }
+              data: bytes | None = None
+              if payload is not None:
+                  data = json.dumps(payload).encode("utf-8")
+                  headers["Content-Type"] = "application/json"
+              req = urllib.request.Request(url, data=data, headers=headers, method=method)
+              with urllib.request.urlopen(req, timeout=timeout) as resp:
+                  raw = resp.read().decode("utf-8")
+              return json.loads(raw) if raw else {}
+
+
+          def upsert_github_release(
+              repo: str,
+              tag: str,
+              body: str,
+              token: str,
+              *,
+              request_fn: Callable[..., dict[str, Any]] = _api_json,
+          ) -> dict[str, Any]:
+              api_base = f"https://api.github.com/repos/{repo}"
+              payload = {
+                  "tag_name": tag,
+                  "name": f"SwarmCNS {tag}",
+                  "body": body,
+                  "draft": False,
+                  "prerelease": False,
+                  "make_latest": "true",
+              }
+              existing_id: int | None = None
+              try:
+                  existing = request_fn(f"{api_base}/releases/tags/{tag}", token, method="GET")
+                  if isinstance(existing, dict) and existing.get("id") is not None:
+                      existing_id = int(existing["id"])
+              except urllib.error.HTTPError as exc:
+                  if exc.code != 404:
+                      detail = exc.read().decode("utf-8", errors="replace")
+                      raise RuntimeError(
+                          f"GitHub Release lookup failed ({exc.code}): {detail}"
+                      ) from exc
+
+              if existing_id is not None:
+                  return request_fn(
+                      f"{api_base}/releases/{existing_id}",
+                      token,
+                      method="PATCH",
+                      payload=payload,
+                  )
+              return request_fn(
+                  f"{api_base}/releases",
+                  token,
+                  method="POST",
+                  payload=payload,
+              )
+
+
+          def sync_floating_major_tag(
+              repo: str,
+              tag: str,
+              target_sha: str,
+              token: str,
+              *,
+              request_fn: Callable[..., dict[str, Any]] = _api_json,
+          ) -> dict[str, Any]:
+              clean_tag = validate_release_tag(tag)
+              clean_sha = str(target_sha or "").strip()
+              if not re.fullmatch(r"[0-9a-fA-F]{40}", clean_sha):
+                  raise ValueError(f"Invalid target commit SHA {clean_sha!r}")
+              major_tag = f"v{clean_tag[1:].split('.')[0]}"
+              api_base = f"https://api.github.com/repos/{repo}"
+              exists = False
+              try:
+                  existing = request_fn(f"{api_base}/git/ref/tags/{major_tag}", token, method="GET")
+                  if isinstance(existing, dict) and existing.get("ref"):
+                      exists = True
+              except urllib.error.HTTPError as exc:
+                  if exc.code != 404:
+                      detail = exc.read().decode("utf-8", errors="replace")
+                      raise RuntimeError(
+                          f"GitHub Git Ref lookup failed ({exc.code}): {detail}"
+                      ) from exc
+
+              if exists:
+                  return request_fn(
+                      f"{api_base}/git/refs/tags/{major_tag}",
+                      token,
+                      method="PATCH",
+                      payload={"sha": clean_sha, "force": True},
+                  )
+              return request_fn(
+                  f"{api_base}/git/refs",
+                  token,
+                  method="POST",
+                  payload={"ref": f"refs/tags/{major_tag}", "sha": clean_sha},
+              )
+
+
+          def _graphql(
+              query: str,
+              variables: dict[str, Any],
+              token: str,
+              *,
+              request_fn: Callable[..., dict[str, Any]] = _api_json,
+          ) -> dict[str, Any]:
+              resp = request_fn(
+                  "https://api.github.com/graphql",
+                  token,
+                  method="POST",
+                  payload={"query": query, "variables": variables},
+              )
+              if resp.get("errors"):
+                  raise RuntimeError(f"GitHub GraphQL error: {resp['errors']}")
+              return resp.get("data") or {}
+
+
+          def _is_discussion_permission_error(exc: BaseException) -> bool:
+              if isinstance(exc, urllib.error.HTTPError) and exc.code == 403:
+                  return True
+              msg = str(exc).upper()
+              return any(
+                  tok in msg
+                  for tok in (
+                      "FORBIDDEN",
+                      "RESOURCE NOT ACCESSIBLE BY INTEGRATION",
+                      "RESOURCE NOT ACCESSIBLE BY PERSONAL ACCESS TOKEN",
+                      "INSUFFICIENT_SCOPES",
+                      "DOES NOT HAVE PERMISSION",
+                      "PERMISSION",
+                      "NOT AUTHORIZED",
+                  )
+              )
+
+
+          def post_discussion_announcement(
+              repo: str,
+              tag: str,
+              comment_body: str,
+              token: str,
+              *,
+              fallback_token: str | None = None,
+              discussion_number: int = DISCUSSION_NUMBER,
+              request_fn: Callable[..., dict[str, Any]] = _api_json,
+          ) -> dict[str, Any] | None:
+              owner, name = repo.split("/", 1)
+              fetch_query = """
+              query($owner: String!, $name: String!, $number: Int!, $after: String) {
+                repository(owner: $owner, name: $name) {
+                  discussion(number: $number) {
+                    id
+                    title
+                    body
+                    url
+                    comments(first: 100, after: $after) {
+                      pageInfo {
+                        hasNextPage
+                        endCursor
+                      }
+                      nodes {
+                        id
+                        body
+                      }
+                    }
+                  }
+                }
+              }
+              """
+              active_token = token
+              alt_token = (fallback_token or "").strip()
+              discussion_id: str | None = None
+              discussion_title = ""
+              discussion_body: str | None = None
+              all_comments: list[dict[str, Any]] = []
+              after: str | None = None
+              while True:
+                  try:
+                      data = _graphql(
+                          fetch_query,
+                          {"owner": owner, "name": name, "number": discussion_number, "after": after},
+                          active_token,
+                          request_fn=request_fn,
+                      )
+                  except Exception as exc:  # noqa: BLE001
+                      if not _is_discussion_permission_error(exc):
+                          raise
+                      if alt_token and alt_token != active_token:
+                          print(
+                              f"::warning::Discussion #{discussion_number} fetch failed with GH_DISCUSSION_TOKEN permission error ({exc}); retrying with GH_TOKEN.",
+                              file=sys.stderr,
+                          )
+                          active_token = alt_token
+                          discussion_id = None
+                          discussion_title = ""
+                          discussion_body = None
+                          all_comments = []
+                          after = None
+                          continue
+                      print(
+                          f"::warning::Non-fatal: Discussion #{discussion_number} fetch failed with permission error ({exc}). Skipping announcement.",
+                          file=sys.stderr,
+                      )
+                      return None
+                  disc = ((data.get("repository") or {}).get("discussion"))
+                  if not isinstance(disc, dict) or not disc.get("id"):
+                      raise RuntimeError(
+                          f"Discussion #{discussion_number} not found in repository {repo}"
+                      )
+                  discussion_id = str(disc["id"])
+                  if not discussion_title and disc.get("title"):
+                      discussion_title = str(disc["title"])
+                  if discussion_body is None and isinstance(disc.get("body"), str):
+                      discussion_body = str(disc["body"])
+                  comments_conn = disc.get("comments") or {}
+                  nodes = comments_conn.get("nodes") or []
+                  all_comments.extend(n for n in nodes if isinstance(n, dict))
+                  page_info = comments_conn.get("pageInfo") or {}
+                  if not page_info.get("hasNextPage"):
+                      break
+                  after = page_info.get("endCursor")
+                  if not after:
+                      break
+
+              comment_obj: dict[str, Any] | None = None
+              if has_release_comment(all_comments, tag):
+                  print(
+                      f"Discussion #{discussion_number} already contains announcement for {tag}; skipping duplicate post."
+                  )
+              else:
+                  add_mutation = """
+                  mutation($discussionId: ID!, $body: String!) {
+                    addDiscussionComment(input: {discussionId: $discussionId, body: $body}) {
+                      comment {
+                        id
+                        url
+                      }
+                    }
+                  }
+                  """
+                  try:
+                      mut_data = _graphql(
+                          add_mutation,
+                          {"discussionId": discussion_id, "body": comment_body},
+                          active_token,
+                          request_fn=request_fn,
+                      )
+                      comment_obj = ((mut_data.get("addDiscussionComment") or {}).get("comment")) or {}
+                  except Exception as exc:  # noqa: BLE001
+                      if not _is_discussion_permission_error(exc):
+                          raise
+                      if alt_token and alt_token != active_token:
+                          print(
+                              f"::warning::Discussion #{discussion_number} addDiscussionComment failed with GH_DISCUSSION_TOKEN permission error ({exc}); retrying with GH_TOKEN.",
+                              file=sys.stderr,
+                          )
+                          try:
+                              mut_data = _graphql(
+                                  add_mutation,
+                                  {"discussionId": discussion_id, "body": comment_body},
+                                  alt_token,
+                                  request_fn=request_fn,
+                              )
+                              comment_obj = ((mut_data.get("addDiscussionComment") or {}).get("comment")) or {}
+                              active_token = alt_token
+                          except Exception as fallback_exc:  # noqa: BLE001
+                              if not _is_discussion_permission_error(fallback_exc):
+                                  raise
+                              print(
+                                  f"::warning::Non-fatal: Discussion #{discussion_number} addDiscussionComment failed on both GH_DISCUSSION_TOKEN and GH_TOKEN ({fallback_exc}).",
+                                  file=sys.stderr,
+                              )
+                      else:
+                          print(
+                              f"::warning::Non-fatal: Discussion #{discussion_number} addDiscussionComment failed with permission error ({exc}).",
+                              file=sys.stderr,
+                          )
+
+              updated_title = bump_discussion_title(discussion_title, tag)
+              title_changed = bool(discussion_title and updated_title != discussion_title)
+
+              changelog_match = re.search(r"\*\*Changelog:\*\*\s*\[[^\]]+\]\(([^)]+)\)", comment_body)
+              changelog_url = changelog_match.group(1) if changelog_match else None
+              updated_body = (
+                  refresh_discussion_body(
+                      discussion_body,
+                      tag,
+                      repo,
+                      changelog_url=changelog_url,
+                  )
+                  if discussion_body is not None
+                  else None
+              )
+              body_changed = bool(updated_body is not None and updated_body != discussion_body)
+
+              if title_changed or body_changed:
+                  mut_params = ["$discussionId: ID!"]
+                  mut_input = ["discussionId: $discussionId"]
+                  mut_fields = ["id", "url"]
+                  mut_vars: dict[str, Any] = {"discussionId": discussion_id}
+                  if title_changed:
+                      mut_params.append("$title: String!")
+                      mut_input.append("title: $title")
+                      mut_fields.append("title")
+                      mut_vars["title"] = updated_title
+                  if body_changed:
+                      mut_params.append("$body: String!")
+                      mut_input.append("body: $body")
+                      mut_fields.append("body")
+                      mut_vars["body"] = updated_body
+                  update_mutation = (
+                      f"mutation({', '.join(mut_params)}) {{\n"
+                      f"  updateDiscussion(input: {{{', '.join(mut_input)}}}) {{\n"
+                      f"    discussion {{\n"
+                      f"      {' '.join(mut_fields)}\n"
+                      f"    }}\n"
+                      f"  }}\n"
+                      f"}}"
+                  )
+                  try:
+                      try:
+                          _graphql(
+                              update_mutation,
+                              mut_vars,
+                              active_token,
+                              request_fn=request_fn,
+                          )
+                      except Exception as upd_exc:  # noqa: BLE001
+                          if not _is_discussion_permission_error(upd_exc) or not (alt_token and alt_token != active_token):
+                              raise
+                          _graphql(
+                              update_mutation,
+                              mut_vars,
+                              alt_token,
+                              request_fn=request_fn,
+                          )
+                      if title_changed:
+                          print(
+                              f"Updated Discussion #{discussion_number} title: {discussion_title!r} -> {updated_title!r}"
+                          )
+                      if body_changed:
+                          print(
+                              f"Refreshed Discussion #{discussion_number} latest-release summary block for {tag}"
+                          )
+                  except Exception as exc:  # noqa: BLE001
+                      if not _is_discussion_permission_error(exc):
+                          raise
+                      print(
+                          f"::warning::Non-fatal: Discussion #{discussion_number} updateDiscussion failed with permission error ({exc}). "
+                          f"Set optional repository secret CNS_DISCUSSION_PAT for auto-title/body/pin updates, or update manually to {updated_title!r}.",
+                          file=sys.stderr,
+                      )
+
+              return comment_obj
+
+
+          def main() -> int:
+              event_name = os.environ.get("GH_EVENT_NAME", "")
+              ref_name = os.environ.get("GH_REF_NAME", "")
+              input_tag = os.environ.get("GH_INPUT_TAG", "")
+              repo = os.environ.get("GH_REPOSITORY", "").strip()
+              token = os.environ.get("GH_TOKEN", "").strip()
+              discussion_token = (os.environ.get("GH_DISCUSSION_TOKEN") or "").strip() or token
+
+              if not repo or "/" not in repo or not token:
+                  print("Missing GH_REPOSITORY or GH_TOKEN", file=sys.stderr)
+                  return 1
+
+              tag = resolve_release_tag(event_name, ref_name, input_tag)
+              version = tag[1:]
+              changelog_text = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
+              heading_text, section_body = extract_changelog_section(changelog_text, version)
+              release_body = build_release_body(changelog_text, version, repo)
+
+              release_obj = upsert_github_release(repo, tag, release_body, token)
+              release_url = str(
+                  release_obj.get("html_url") or f"https://github.com/{repo}/releases/tag/{tag}"
+              )
+              print(f"Published GitHub Release {tag}: {release_url}")
+
+              target_sha = subprocess.check_output(
+                  ["git", "rev-parse", "HEAD^{commit}"],
+                  text=True,
+              ).strip()
+              major_tag = f"v{tag[1:].split('.')[0]}"
+              sync_floating_major_tag(repo, tag, target_sha, token)
+              print(f"Synced floating major tag {major_tag} -> {target_sha}")
+
+              comment_body = build_discussion_comment(
+                  tag=tag,
+                  repo=repo,
+                  release_url=release_url,
+                  heading_text=heading_text,
+                  section_body=section_body,
+              )
+              comment_obj = post_discussion_announcement(
+                  repo, tag, comment_body, discussion_token, fallback_token=token
+              )
+              if comment_obj is not None:
+                  print(
+                      f"Posted Discussion #{DISCUSSION_NUMBER} comment: {comment_obj.get('url', '')}"
+                  )
+              return 0
+
+
+          if __name__ == "__main__":
+              sys.exit(main())
+          PY
