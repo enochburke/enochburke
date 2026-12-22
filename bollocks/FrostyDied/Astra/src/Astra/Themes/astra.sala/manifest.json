@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "kind": "theme",
+  "apiVersion": 1,
+  "id": "astra.sala",
+  "name": "Astra · Sala",
+  "version": "1.0.0",
+  "theme": "theme.json",
+  "author": "Astra",
+  "description": "Carrossel superior, arte de fundo e ações de jogo na base da tela."
+}

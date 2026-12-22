@@ -1,0 +1,169 @@
+{
+  "surface": "home",
+  "variants": {
+    "default": {
+      "type": "layer",
+      "focus": {
+        "start": "row",
+        "enter": {
+          "down": [
+            "row"
+          ],
+          "back": [
+            {
+              "id": "buttons",
+              "when": {
+                "feed": "home.hero"
+              }
+            },
+            "row"
+          ]
+        }
+      },
+      "children": [
+        {
+          "type": "part",
+          "name": "home.quickResume.dock",
+          "id": "dock",
+          "align": "topRight",
+          "margin": [
+            0,
+            310,
+            56,
+            0
+          ],
+          "width": 360,
+          "left": "buttons",
+          "down": "buttons",
+          "back": "row",
+          "up": "row"
+        },
+        {
+          "type": "stack",
+          "id": "hero",
+          "align": "bottomLeft",
+          "margin": [
+            68,
+            0,
+            0,
+            85
+          ],
+          "width": 780,
+          "spacing": 10,
+          "children": [
+            {
+              "type": "part",
+              "name": "home.hero.source",
+              "alignX": "left"
+            },
+            {
+              "type": "part",
+              "name": "home.hero.title",
+              "alignX": "left"
+            },
+            {
+              "type": "part",
+              "name": "home.hero.meta"
+            },
+            {
+              "type": "part",
+              "name": "home.hero.friends"
+            },
+            {
+              "type": "stack",
+              "orientation": "horizontal",
+              "spacing": 12,
+              "margin": [
+                0,
+                6,
+                0,
+                0
+              ],
+              "children": [
+                {
+                  "type": "part",
+                  "name": "home.hero.buttons",
+                  "id": "buttons",
+                  "right": "dock",
+                  "back": "row",
+                  "up": [
+                    "strip",
+                    "row"
+                  ]
+                },
+                {
+                  "type": "part",
+                  "name": "home.hero.stats",
+                  "alignY": "center",
+                  "margin": [
+                    6,
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "stack",
+          "alignY": "top",
+          "margin": [
+            0,
+            77,
+            0,
+            0
+          ],
+          "spacing": 4,
+          "children": [
+            {
+              "type": "carousel",
+              "id": "row",
+              "height": 155,
+              "items": "home.games",
+              "selected": "home.selected",
+              "previous": "home.previous",
+              "next": "home.next",
+              "activate": "home.open",
+              "x": "home.close",
+              "y": "home.suspend",
+              "tile": "home-tile",
+              "tileScale": 0.51,
+              "focusScale": 1.13,
+              "tileAlign": "top",
+              "down": [
+                "strip",
+                {
+                  "id": "buttons",
+                  "when": {
+                    "feed": "home.on-game"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "part",
+              "name": "home.quickResume.strip",
+              "id": "strip",
+              "margin": [
+                64,
+                0,
+                0,
+                6
+              ],
+              "up": "row",
+              "down": "buttons",
+              "back": "row"
+            }
+          ]
+        },
+        {
+          "type": "part",
+          "name": "home.empty",
+          "align": "center"
+        }
+      ]
+    }
+  }
+}

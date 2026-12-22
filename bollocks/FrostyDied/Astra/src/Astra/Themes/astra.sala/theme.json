@@ -1,0 +1,46 @@
+{
+  "apiVersion": 1,
+  "base": "astra.default",
+  "colors": {
+    "background": "#060B17",
+    "backgroundPlain": "#0B1426",
+    "artWash": "#101931",
+    "surfaceSunken": "#0D1524",
+    "surface": "#132039",
+    "surfaceRaised": "#1A2B45",
+    "surfaceFocused": "#314765",
+    "divider": "#283851",
+    "border": "#516484",
+    "textSecondary": "#CAD7E9",
+    "focusFill": "#33BFE2FF",
+    "buttonPrimary": "#F5FAFF",
+    "selection": "#EAF6FF",
+    "xboxGreen": "#2570CC",
+    "textOnAccent": "#FFFFFF"
+  },
+  "radii": {
+    "radiusSmall": 10,
+    "radiusMedium": 14,
+    "radiusLarge": 16,
+    "radiusXL": 20,
+    "radiusXXL": 24
+  },
+  "layouts": {
+    "home": "layouts/home.json",
+    "shell": "layouts/shell.json"
+  },
+  "durations": {
+    "durationQuick": 100,
+    "durationFast": 128,
+    "durationNormal": 255,
+    "durationSlow": 480
+  },
+  "measures": {
+    "tileSpeed": 17,
+    "ringSpeed": 21,
+    "scrollSpeed": 15,
+    "ringGap": 4,
+    "focusRingWidth": 2,
+    "focusRingWidthLarge": 3
+  }
+}
