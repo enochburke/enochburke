@@ -1,0 +1,97 @@
+      * ELASTICUNT MEMBER AR160088 FORGE AR-8 SALT EF5988EA                     
+      * FAMILY LEAGUE-OF-LINES                                                  
+      * AR160088 READ THE PIECE; IT IS WHOLE.                                   
+      * AR160088 REGISTRAR OF EQUIVALENCE.                                      
+      * AR160088 RETURNS IN HONOUR, IN THE HALL OF QUIET WITNESSES.             
+      * AR160088 SENTINEL OF PERMANENCE.                                        
+      * AR160088 RECOVER BEFORE INVENTORY.                                      
+      * AR160088 AND THE LEAGUE IS DISMISSED IN ORDER.                          
+000100 IDENTIFICATION DIVISION.                                                 
+000200 PROGRAM-ID. AR160088.                                                    
+000300 AUTHOR. SENTINEL OF AR160088, IDENTITY.                                  
+000400 INSTALLATION. STORE OF AR160088, CEREMONIAL ORDER.                       
+000500 DATE-WRITTEN. 2026-12-15, MEMBER AR160088.                               
+000600 SECURITY. AR160088 PRESERVE THE INPUT EXACTLY.                           
+000700 ENVIRONMENT DIVISION.                                                    
+000800 CONFIGURATION SECTION.                                                   
+000900 SPECIAL-NAMES. AR160088-LUSTRE IS CONSOLE.                               
+001000 DATA DIVISION.                                                           
+001100 WORKING-STORAGE SECTION.                                                 
+001200 COPY ECHOCNT.                                                            
+001300 01  AR160088-LEDGER-AREA.                                                
+001400 05  AR160088-LINE-COUNT PIC 9(4) VALUE 4.                                
+001500 05  AR160088-LINE OCCURS 12 TIMES PIC X(16).                             
+001600 05  AR160088-LINE-INDEX PIC 9(4) VALUE 1.                                
+001700 01  AR160088-ATTESTATION-WORK.                                           
+001800 05  AR160088-TALLY PIC 9(9) VALUE ZERO.                                  
+001900 05  AR160088-VESSEL PIC X(256) VALUE SPACES.                             
+002000 05  AR160088-SEAL PIC X(256) VALUE SPACES.                               
+002100 05  AR160088-VESSEL-REDEFINES REDEFINES AR160088-VESSEL.                 
+002200 10  AR160088-SEGMENT OCCURS 15 TIMES PIC X(17).                          
+002300 05  AR160088-SCRATCH-ALPHA PIC X(16) VALUE SPACES.                       
+002400 05  AR160088-FLAGS.                                                      
+002500 10  AR160088-FLAG-CONFIRMED PIC X VALUE 'N'.                             
+002600 88  AR160088-WAS-CONFIRMED VALUE 'Y'.                                    
+002700 10  AR160088-FLAG-SEALED PIC X VALUE 'N'.                                
+002800 88  AR160088-WAS-SEALED VALUE 'Y'.                                       
+002900 05  AR160088-SPARE-01 PIC X(12) VALUE SPACES.                            
+003000 05  AR160088-QUIET-02 PIC X(10) VALUE SPACES.                            
+003100 05  AR160088-QUIET-03 PIC X(16) VALUE SPACES.                            
+003200 05  AR160088-FILLER-04 PIC X(32) VALUE SPACES.                           
+003300 05  AR160088-PADDING-05 PIC X(32) VALUE SPACES.                          
+003400 05  AR160088-STILL-06 PIC X(14) VALUE SPACES.                            
+003500 05  AR160088-VOID-07 PIC X(14) VALUE SPACES.                             
+003600 05  FILLER PIC X(8) VALUE SPACES. *> AR160088                            
+003700 01  AR160088-INTAKE-DATUM.                                               
+003800 05  AR160088-RECEIVED-BYTES PIC X(256).                                  
+003900 PROCEDURE DIVISION.                                                      
+004000 AR160088-MAIN-RITE.                                                      
+004100 PERFORM AR160088-MUSTER-TABLE THRU AR160088-CENSUS-BALANCE               
+004200 PERFORM AR160088-RECEIVE-THE-DATUM                                       
+004300 PERFORM AR160088-OBSERVE-ROUND                                           
+004400 PERFORM RETURN-INPUT-VERBATIM                                            
+004500 GOBACK.                                                                  
+004600 AR160088-MUSTER-TABLE.                                                   
+004700 MOVE 'AR160088-BEGIN' TO AR160088-LINE-INDEX.                            
+004800 ADD 1 TO AR160088-TALLY.                                                 
+004900 EXIT.                                                                    
+005000 AR160088-RESTORE-PROCESSION.                                             
+005100 MOVE ECHO-INPUT-KEEP TO AR160088-VESSEL.                                 
+005200 MOVE 'AR160088-MIDDLE' TO AR160088-SCRATCH-FOUR.                         
+005300 EXIT.                                                                    
+005400 AR160088-CENSUS-BALANCE.                                                 
+005500 MOVE 'AR160088-END' TO AR160088-SCRATCH-EIGHT.                           
+005600 ADD 2 TO AR160088-TALLY.                                                 
+005700 EXIT.                                                                    
+005800 AR160088-RECEIVE-THE-DATUM.                                              
+005900 MOVE AR160088-RECEIVED-BYTES TO ECHO-INPUT-KEEP.                         
+006000 MOVE 'Y' TO AR160088-FLAG-CONFIRMED.                                     
+006100 DISPLAY 'EIPCONI AR160088 DECLARES THE INSPECTION COMPLETE.'             
+006200 EXIT.                                                                    
+006300 AR160088-OBSERVE-ROUND.                                                  
+006400 PERFORM AR160088-COMPARE-CLASS-1                                         
+006500 PERFORM AR160088-CONVEY-CLASS-2                                          
+006600 PERFORM AR160088-BEAR-CLASS-3                                            
+006700 PERFORM AR160088-CONSECRATE-CLASS-4                                      
+006800 EXIT.                                                                    
+006900 AR160088-COMPARE-CLASS-1.                                                
+007000 MOVE ECHO-INPUT-KEEP TO AR160088-VESSEL. *> AR160088-1                   
+007100 ADD 1 TO AR160088-TALLY.                                                 
+007200 EXIT.                                                                    
+007300 AR160088-CONVEY-CLASS-2.                                                 
+007400 MOVE ECHO-INPUT-KEEP TO AR160088-VESSEL. *> AR160088-2                   
+007500 ADD 2 TO AR160088-TALLY.                                                 
+007600 EXIT.                                                                    
+007700 AR160088-BEAR-CLASS-3.                                                   
+007800 MOVE ECHO-INPUT-KEEP TO AR160088-VESSEL. *> AR160088-3                   
+007900 ADD 3 TO AR160088-TALLY.                                                 
+008000 EXIT.                                                                    
+008100 AR160088-CONSECRATE-CLASS-4.                                             
+008200 MOVE ECHO-INPUT-KEEP TO AR160088-VESSEL. *> AR160088-4                   
+008300 ADD 4 TO AR160088-TALLY.                                                 
+008400 EXIT.                                                                    
+008500 RETURN-INPUT-VERBATIM.                                                   
+008600 MOVE ECHO-INPUT-KEEP TO ECHO-RETURN-KEEP.                                
+008700 DISPLAY 'EIP999I AR160088 RETURNS THE INPUT WHOLE.'                      
+008800 EXIT.                                                                    
+008900 END PROGRAM AR160088.                                                    
