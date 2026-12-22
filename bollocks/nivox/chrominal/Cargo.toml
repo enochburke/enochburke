@@ -1,0 +1,46 @@
+[workspace]
+members = [".", "crates/chrominal-harness"]
+
+[workspace.package]
+# Main always carries the NEXT release with a `-dev` pre-release suffix, so
+# `--version` builds off main sort before (and are visibly distinct from) the
+# final release. A release commit strips the suffix; the release workflow
+# refuses to build a tag whose version still carries `-dev`.
+version = "0.1.2-dev"
+license = "MIT"
+
+[package]
+name = "chrominal"
+version.workspace = true
+edition = "2021"
+license.workspace = true
+description = "A keyboard-first, Vim-style terminal web browser driven by external Chrome/Chromium via Kitty graphics"
+
+[dependencies]
+base64 = { version = "0.22", default-features = false, features = ["alloc"] }
+clap = { version = "4", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }
+flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
+libc = "0.2"
+memchr = "2"
+nucleo-matcher = "0.3"
+png = "0.18"
+pulldown-cmark = { version = "0.13", default-features = false }
+ratatui = { version = "0.30", default-features = false, features = ["std", "layout-cache"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+textwrap = { version = "0.16", default-features = false, features = ["unicode-width", "smawk"] }
+zune-jpeg = "0.4"
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+[dev-dependencies]
+chrominal-harness = { path = "crates/chrominal-harness" }
+oxc_allocator = "0.163.0"
+oxc_parser = "0.163.0"
+oxc_span = "0.163.0"
