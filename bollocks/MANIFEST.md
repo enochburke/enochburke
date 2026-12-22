@@ -85,3 +85,9 @@ github.com:werter08/content-feeling-archive | 2026-12-22 | safereddit r/sideproj
 github.com:donoage/better-robinhood | 2026-12-22 | safereddit r/sideproject | df026e47fc46d1056c10f54ec09caf212e4e34eb | MIT | MERGED-PR#271
 github.com:matt-washere/homestand | 2026-12-22 | safereddit r/sideproject | 73f048f7c84509417bb0899a7ce6842b7a2329c9 | MIT | MERGED-PR#269
 github.com:mmccaff/placestopostyourstartup | 2026-12-22 | safereddit r/sideproject | 1941a95f344d90ea5ffe2e0b4c25ffa92dfd3d73 | CC0-1.0 | MERGED-PR#268
+github.com:vjeux/slean | 2026-12-22 | HN front page | unknown | unknown | PENDING
+github.com:bakedsoups/steamtagseverywhere | 2026-12-22 | safereddit r/sideprojects | unknown | unknown | PENDING
+github.com:mohitagarwal17/caninesense | 2026-12-22 | safereddit r/sideprojects | unknown | unknown | PENDING
+github.com:tcb13/tbcombine | 2026-12-22 | safereddit r/opensource | unknown | unknown | PENDING
+github.com:un1u6ky/nexus | 2026-12-22 | safereddit r/opensource | unknown | unknown | PENDING
+github.com:juberd22/sagedial | 2026-12-22 | safereddit r/opensource | unknown | unknown | PENDING
