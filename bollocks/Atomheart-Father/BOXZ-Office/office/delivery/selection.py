@@ -1,0 +1,268 @@
+"""Which letters leave a mailbox now: the delivery rule, read from the record instead of the disk."""
+from __future__ import annotations
+
+import json
+import time
+
+def letter_meta(raw):
+    """What a letter records about itself; unreadable counts as nothing."""
+    try:
+        value = json.loads(raw) if raw else {}
+    except (TypeError, ValueError):
+        return {}
+    return value if isinstance(value, dict) else {}
+
+
+def _epoch(value):
+    """`letters.created_at` → epoch 秒；两种形状都认，**认不出就是 None，不是 0**。"""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str) and value:
+        try:
+            return time.mktime(time.strptime(value, "%Y-%m-%d %H:%M:%S"))
+        except ValueError:
+            pass
+        # 列一旦是 TEXT 亲和，写进来的**数值**会被 SQLite 转成 `"1795075967.55"` —— 第三种形状。
+        # 认它不是因为"大概对"，而是因为它就是同一个瞬间的另一种写法；认不出才答 None。
+        try:
+            return float(value)
+        except ValueError:
+            return None
+    return None
+
+
+def _item(row, origins, *, formal_only=False):
+    from lib.mail import letter_fields, letter_wakes
+
+    ref = row["letter_id"]
+    wakes = letter_wakes(row, row)
+    if formal_only and not wakes:
+        return None
+    return {"ref": ref, "wakes": wakes, "created_at": _epoch(row["created_at"]),
+            "subject": letter_fields(row, row, ("subject",))["subject"], "logical_address": row["logical_address"],
+            "meta": letter_meta(row["meta_json"]), "alert_origin": origins.get(ref)}
+
+
+def candidates(conn, box, *, only=None, own_round=None, include_reserved=False, now=None,
+               formal_only=False, _seen_alerts=()):
+    """This box's deliverable letters, oldest first, as plain dicts."""
+    keep = set(only) if only is not None else None
+    if keep == set():
+        return []
+    rows = conn.execute(
+        "SELECT l.letter_id, l.from_actor, l.created_at, l.subject, l.need, l.meta_json, s.state, s.state_reason,"
+        " s.accepted_at, s.category, s.logical_address, s.content_override_json"
+        " FROM letter_states s JOIN letters l ON l.letter_id=s.letter_id"
+        " WHERE s.box=? AND s.state='delivered' AND s.accepted_at IS NULL"
+        " AND COALESCE(s.category,'to')<>'cc'" +
+        (" AND s.letter_id IN (SELECT value FROM json_each(?))" if keep is not None else "") +
+        # Sorted in Python: `created_at` holds both text and epoch rows, which SQLite orders apart.
+        " ORDER BY l.rowid", (box,) if keep is None else (box, json.dumps(sorted(keep)))).fetchall()
+    drop = set() if include_reserved else set(_reserved_refs(conn, box, own_round))
+    rows = [row for row in rows if row["letter_id"] not in drop]
+    if formal_only:
+        prepared = {item["ref"]: item for row in rows
+                    if (item := _item(row, {}, formal_only=True)) is not None}
+        rows = [row for row in rows if row["letter_id"] in prepared]
+    if not rows:
+        return []
+    from office_core import Core
+    facts = Core._mail_facts(conn, rows, box=box, now_ts=now, _seen_alerts=_seen_alerts)
+    out = []
+    for row in rows:
+        life = Core._letter_lifecycle(row, row, facts=facts, box=box)
+        if life["terminal"] and (life["letter_class"] == "work_notice"
+                or life["terminal_reason"] in ("alert_obsolete", "request_handled")):
+            continue
+        origins = facts["_alert_origins"]
+        if formal_only:
+            item = prepared[row["letter_id"]]
+            item["alert_origin"] = origins.get(item["ref"])
+        else:
+            item = _item(row, origins)
+        out.append(item)
+    if not formal_only:
+        # Unparseable rows last, then oldest first. Letters of one second stay in the order they were written.
+        out.sort(key=lambda item: (item["created_at"] is None,
+                                   item["created_at"] if item["created_at"] is not None else 0.0))
+    return out
+
+
+
+def _formal_and_passive(conn, box, items):
+    formal = [item for item in items if item["wakes"]]
+    if not any(item["alert_origin"] for item in formal):
+        return formal, set()
+    sessions = {row[0] for row in conn.execute(
+        "SELECT host_session_ref FROM bindings WHERE actor=? AND state='active'"
+        " AND revoked_at IS NULL AND host_session_ref<>''", (box,))}
+    primary, peer, passive = [], [], set()
+    for item in formal:
+        origin = item["alert_origin"]
+        if origin not in sessions:
+            primary.append(item)
+        elif len(sessions) == 1:
+            passive.add(item["ref"])
+        else:
+            # A peer can be woken for an alert about another session. Leave room for independent
+            # business in the shared batch so the affected session can receive its own real mail.
+            peer.append(item)
+    return primary + peer, passive
+
+
+def automatic_pending_count(conn, box):
+    """Current formal mail that can still be selected by the normal scheduler."""
+    from delivery import due
+    batch = due.get(conn, due.due_key("batch", box))
+    if not batch or batch["state"] != "armed":
+        return 0
+    formal, _ = _formal_and_passive(conn, box, candidates(conn, box, formal_only=True))
+    return sum(item["created_at"] is not None for item in formal)
+
+
+def pending_delivery_count(conn, box):
+    """Existing waiting and in-flight count; retained for existing consumers."""
+    return delivery_projection(conn, box)["pending"]
+
+
+def unresolved_refs(conn, box, *, only=None):
+    """Reserved sends without acceptance, including authorized but still in-flight."""
+    sql = (
+        "SELECT rr.ref FROM round_ref rr JOIN round r ON r.token=rr.token"
+        " JOIN letter_states s ON (s.box,s.letter_id)=(rr.box,rr.ref)"
+        " WHERE rr.box=? AND rr.ref_state='active' AND s.state='delivered' AND s.accepted_at IS NULL"
+        " AND (r.state='unknown' OR (r.state='begun' AND r.send_id<>'-'))")
+    if only is not None:
+        refs = tuple(only)
+        if not refs:
+            return set()
+        return {row[0] for row in conn.execute(
+            sql + " AND rr.ref IN (SELECT value FROM json_each(?))", (box, json.dumps(refs)))}
+    return {row[0] for row in conn.execute(sql, (box,))}
+
+
+def delivery_projection(conn, box):
+    """Keep the existing count while separating selectable work from uncertain sends."""
+    automatic = automatic_pending_count(conn, box)
+    normal, unresolved = set(_reserved_refs(conn, box, include_unknown=False)), unresolved_refs(conn, box)
+    # A notice overtaken by events no longer waits for anyone.
+    current = {item["ref"] for item in candidates(conn, box, only=normal | unresolved, include_reserved=True)}
+    normal, unresolved = normal & current, unresolved & current
+    letters = sorted(unresolved)
+    return {"pending": automatic + len(normal), "automatic": automatic,
+            "in_flight": len(normal - unresolved),
+            "unresolved": {"count": len(letters), "letters": letters[:20], "has_more": len(letters) > 20}}
+
+
+def own_alert_only(conn, session, refs, box, *, items=None):
+    """A session may read its own alert, but that alert alone must not start it."""
+    refs = refs or []
+    if not refs or not session:
+        return False
+    if items is None:
+        from office_core import Core
+
+        rows = conn.execute("SELECT l.*,s.category,s.content_override_json,s.logical_address"
+                            " FROM letters l JOIN letter_states s ON s.letter_id=l.letter_id"
+                            " WHERE s.box=? AND s.letter_id IN (SELECT value FROM json_each(?))",
+                            (box, json.dumps(sorted(set(refs))))).fetchall()
+        if len(rows) != len(set(refs)):
+            return False
+        origins = Core._mail_facts(conn, rows, box=box)["_alert_origins"]
+        items = [_item(row, origins) for row in rows]
+    formal = [item for item in items if item["wakes"]]
+    return bool(formal and all(item["alert_origin"] == session for item in formal))
+
+
+
+def _has_cc(conn, box, *, only=None):
+    """Whether a CC copy exists for the cc_wait answer, without loading the long CC history."""
+    sql = ("SELECT 1 FROM letter_states s WHERE s.box=? AND s.state='delivered'"
+           " AND s.accepted_at IS NULL AND s.category='cc'")
+    args = [box]
+    if only is not None:
+        values = [ref for ref in only if isinstance(ref, str) and ref]
+        if not values:
+            return False
+        sql += " AND s.letter_id IN (SELECT value FROM json_each(?))"
+        args.append(json.dumps(sorted(values)))
+    return conn.execute(sql + " LIMIT 1", args).fetchone() is not None
+
+
+def select(conn, box, *, window, batch, now=None, only=None):
+    """`{deliver, carry, hold_until, reason, unread}` — the one selection answer."""
+    at = time.time() if now is None else float(now)
+    window = max(0.0, float(window))
+    batch = max(0, int(batch))
+    items = candidates(conn, box, only=only, now=at)
+    # A row whose `created_at` cannot be read as a time cannot be given a window, so it must not be
+    # sent on a guess. It is named in `bad_created_at` — visible in the log and to whoever fixes the
+    # row — instead of being sorted to 1970 and pushed to the front of the queue.
+    bad = [item["ref"] for item in items if item["created_at"] is None]
+    items = [item for item in items if item["created_at"] is not None]
+    formal, passive = _formal_and_passive(conn, box, items)
+    ride = [item for item in items if not item["wakes"]]
+    ride.extend(item for item in items if item["ref"] in passive)
+
+    due = [item for item in formal if at - item["created_at"] >= window]
+    if due:
+        depart = [item["ref"] for item in formal][:batch]
+        if not depart:
+            # `batch=0` means "no formal letter in this pass" (the policy's own words); the letters
+            # keep their window and the next pass with a real batch takes them.
+            return {"deliver": [], "carry": [], "hold_until": min(i["created_at"] for i in formal) + window,
+                    "reason": "window", "unread": False}
+        # Letters beyond this batch are ready now, so they are named as `rest` instead of held by the window.
+        return _with_bad({"deliver": depart, "carry": [item["ref"] for item in ride][:batch],
+                          "hold_until": None, "reason": "window_elapsed", "unread": False,
+                          "rest": [item["ref"] for item in formal][batch:]}, bad)
+    if formal:
+        return {"deliver": [], "carry": [], "reason": "window", "unread": False,
+                "hold_until": min(item["created_at"] for item in formal) + window}
+    # A letter in an active round is not a candidate; say so instead of naming a wait that is not the cause.
+    in_round = _reserved_refs(conn, box)
+    if in_round:
+        return {"deliver": [], "carry": [], "hold_until": None, "reason": "unread_reminder",
+                "unread": True, "in_round": in_round}
+    if _has_cc(conn, box, only=only):
+        return _with_bad({"deliver": [], "carry": [], "hold_until": None, "reason": "cc_wait",
+                          "unread": False}, bad)
+    return _with_bad({"deliver": [], "carry": [], "hold_until": None, "reason": "receipts_wait",
+                      "unread": False}, bad)
+
+
+def _reserved_refs(conn, box, own_round=None, *, include_unknown=True):
+    """Unaccepted handoffs that still reserve the original letter."""
+    rows = conn.execute(
+        "SELECT rr.ref FROM round_ref rr JOIN round r ON r.token=rr.token"
+        " JOIN letter_states s ON (s.box,s.letter_id)=(rr.box,rr.ref)"
+        " WHERE rr.box=? AND rr.token IS NOT ? AND s.state='delivered' AND s.accepted_at IS NULL"
+        " AND (? OR r.state<>'unknown')"
+        " AND rr.ref_state='active'"
+        " ORDER BY rr.rowid", (box, own_round, include_unknown))
+    return list(dict.fromkeys(row[0] for row in rows))
+
+
+def formal_refs(conn, box, refs, *, now=None, _seen_alerts=()):
+    """Return actionable refs for supervision, including uncertain handoffs."""
+    return [item["ref"] for item in candidates(conn, box, only=refs, include_reserved=True,
+                                               now=now, _seen_alerts=_seen_alerts)
+            if item["wakes"]]
+
+
+def nothing_to_send(plan):
+    """Only mail that waits for a ride is left, so the schedule can rest until the next letter."""
+    return plan.get("reason") in ("cc_wait", "receipts_wait") and not plan.get("bad_created_at")
+
+
+def _with_bad(answer, bad):
+    """Attach `bad_created_at` only when there is something to report.
+
+    An always-present empty list trains readers to ignore it; a key that appears only when a row is
+    broken is a fact a log line can carry without a "0" that means nothing.
+    """
+    if bad:
+        answer["bad_created_at"] = bad
+    return answer

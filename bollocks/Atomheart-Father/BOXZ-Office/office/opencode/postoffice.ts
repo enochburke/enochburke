@@ -1,0 +1,429 @@
+import { readdir } from 'node:fs/promises';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { join } from 'node:path';
+import { openControlledEndpoint, createOfficeSocket, endpointHint, isReconnectRefusal, nativeDescriptor, officeHome, requestJoin, resolveLocale, sameEndpoint, temporaryWorker } from '../ext/office_socket.mjs';
+import { createOfficeTools, validateArgs } from '../ext/office_tools.mjs';
+import { toolSpecs } from '../ext/office_tool_spec.mjs';
+import { renderToolResult } from '../ext/office_result.mjs';
+import { createRoundClient, releaseVersion } from '../ext/office_round.mjs';
+import { createWakeLoop, hostMonitorStore } from '../ext/office_wake_loop.mjs';
+import { hostError, httpStatus, managerGuide, receiptRef, usageEntry } from '../ext/office_host.mjs';
+import TOOL_TEXT from '../ext/office_tool_text.json' with { type: 'json' };
+
+export async function receiptPages(storage: any, prefix: string) {
+  const entries: any[] = []; let after: string | undefined;
+  do { const page = await storage.scan({prefix, ...(after ? {after} : {})}); entries.push(...page.entries); after = page.next; } while (after);
+  return entries;
+}
+async function joinedSessions(home: string) {
+  const sock = join(home, 'sock');
+  const names = await readdir(sock).catch(error => {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  });
+  return names.flatMap(name => {
+    if (!name.startsWith('opencode-') && !name.startsWith('~')) return [];
+    const file = endpointHint(home, name);
+    const id = file && openControlledEndpoint({descriptor: file, envDescriptor: ''}).endpoint?.hostSessionRef;
+    return id && nativeDescriptor(home, 'opencode', id) === file ? [id] : [];
+  });
+}
+async function bind(ctx: any, home: string, endpoint: any, expectedSession?: string, signal?: AbortSignal) {
+    if (!endpoint.ok || !endpoint.endpoint.hostSessionRef) return;
+    const sessionID = endpoint.endpoint.hostSessionRef;
+    if (expectedSession && sessionID !== expectedSession) return;
+    const directory = ctx.location?.directory;
+    const ownsSession = async () => typeof directory === "string" && Boolean(directory)
+      && (await ctx.session.get({sessionID}))?.location?.directory === directory;
+    if (!await ownsSession() || signal?.aborted) return;
+    const client = createRoundClient({socketPath: endpoint.socketPath, tokenFile: endpoint.tokenFile});
+    let who: any;
+    try { who = await client.context(); } finally { client.close(); }
+    if (who?.unknown) throw new Error('endpoint temporarily unavailable');
+    if (!who || who.ok === false || who.actor !== endpoint.endpoint.actor || signal?.aborted) return;
+    const socket = createOfficeSocket({socketPath: endpoint.socketPath, tokenFile: endpoint.tokenFile});
+    const office = createOfficeTools({endpoint: endpoint.endpoint, core: socket});
+    let pending: any = null;
+    let closed = false;
+    let officeRunning = false, officeStep = '', officeStarted = 0, stepStarted = 0;
+    let nativeTurn = '';
+    const lateClaims = new Map<string, {id:string; turn:string; created:number; retry:boolean; matched?:boolean; aborted?:boolean}>();
+    const controller = new AbortController();
+    const diagFailure = (message: string) => console.error('OpenCode Office:', message);
+    const loop = createWakeLoop({client, box: endpoint.endpoint.actor, diagFailure, host: {
+      sessionRef: () => sessionID,
+      monitor: hostMonitorStore(endpoint, diagFailure),
+      receiptEntries: async () => {
+        const entries = await receiptPages(ctx.storage, `office.receipt.${sessionID}.`);
+        return entries.length && await ownsSession() ? entries.map(e => ({type:'custom', customType:'office.receipt', data:e.value})) : [];
+      },
+      receiptFromCore: true,
+      recoverLateReceipts: async () => {
+        for (const claim of lateClaims.values()) if (claim.retry) await recoverClaim(claim);
+        return [...lateClaims.values()].some(claim => claim.retry);
+      },
+      saveReceipt: async (receipt: any) => {
+        const key = `office.receipt.${sessionID}.${receipt.token}`;
+        if (receipt.done) await ctx.storage.remove(key); else await ctx.storage.set(key, receipt);
+      },
+      instanceId: () => `oc2:${endpoint.endpoint.instance}@${sessionID}`,
+      acceptWhileBusy: true,
+      conditionalOwner: true,
+      beforeBegin: async () => {
+        if (closed || !await ownsSession()) throw new Error('Office session is unavailable or belongs to another OpenCode location');
+      },
+      triggerTurn: async (text: string, details: any) => {
+        const owned = await ownsSession().catch(() => false);
+        if (closed || signal?.aborted || !owned) throw Object.assign(new Error('Office session is unavailable or belongs to another OpenCode location'), {notSent:true});
+        const current = pending = {text, details, messageID: '', events: [], ready: false, delivered: () => {}};
+        const deliveredMarker = Symbol('delivered');
+        const deliveredFirst = new Promise<symbol>(resolve => { current.delivered = () => resolve(deliveredMarker); });
+        let admitted: any;
+        try { admitted = await Promise.race([ctx.session.prompt({sessionID, text, delivery: 'steer'}), deliveredFirst]); }
+        catch (error) { if (pending === current) pending = null; throw error; }
+        if (admitted === deliveredMarker) return;
+        if (!admitted?.id || admitted.id !== current.messageID || admitted.sessionID !== sessionID || admitted.payload?.text !== text)
+          { pending = null; throw new Error('OpenCode prompt admission did not match the submitted batch'); }
+        current.ready = true;
+        void drain(current).catch(console.error);
+      },
+    }});
+    const hook = await ctx.session.hook('prompt', async (event: any) => {
+      if (pending && event.sessionID === sessionID && event.prompt?.text === pending.text) {
+        if (!event.messageID || !await loop.submittedExact(pending.text, {}, event.messageID)) throw new Error('Office admission refused before enqueue');
+        pending.messageID = event.messageID;
+      }
+    });
+    if (signal?.aborted) { await hook.dispose(); await socket.close(); await client.close(); return; }
+    const guide = managerGuide(() => resolveLocale(home));
+    void guide.ask(socket);
+    const guideHook = await ctx.session.hook('context', async (event: any) => {
+      if (event.sessionID !== sessionID || closed) return;
+      const text = guide.text();
+      if (text) event.system.push({type: 'text', text});
+    });
+    if (signal?.aborted) { await hook.dispose(); await guideHook.dispose(); await socket.close(); await client.close(); return; }
+    const terminal = (event: any) => ['session.execution.succeeded', 'session.execution.failed', 'session.execution.interrupted'].includes(event.type);
+    async function recoverClaim(claim: NonNullable<ReturnType<typeof lateClaims.get>>) {
+      claim.retry = false;
+      const ended = claim.aborted !== undefined;
+      claim.matched = await loop.lateNativeStart(claim.id, {}, {ended: ended || !claim.turn || claim.turn !== nativeTurn,
+        exactEnd:true, onRetry:() => { claim.retry = true; }});
+      if (claim.matched) {
+        if (claim.aborted !== undefined) await finishClaim(claim);
+        else if (claim.turn && claim.turn === nativeTurn) {
+          officeRunning = Number.isFinite(claim.created); officeStarted = claim.created; officeStep = '';
+        }
+      }
+      if (!claim.retry && (!claim.matched || !claim.turn)) lateClaims.delete(claim.id);
+      return claim.matched;
+    }
+    async function finishClaim(claim: NonNullable<ReturnType<typeof lateClaims.get>>) {
+      lateClaims.delete(claim.id);
+      await loop.agentSettled({nativeId:claim.id, aborted:claim.aborted}, {});
+    }
+    async function reportEnd(event: any, endedTurn = nativeTurn) {
+      officeRunning = false; officeStep = '';
+      const closed = loop.turnClosed('');
+      for (const claim of lateClaims.values()) if (endedTurn && claim.turn === endedTurn) {
+        claim.aborted = event.type !== 'session.execution.succeeded';
+        if (claim.matched) await finishClaim(claim);
+      }
+      await loop.agentSettled({aborted: event.type !== 'session.execution.succeeded'}, {});
+      const error = event.data?.error;
+      const outcome = event.type === 'session.execution.succeeded' ? 'completed'
+        : event.type === 'session.execution.failed' ? 'failed'
+        : event.data?.reason === 'user' ? 'cancelled' : 'interrupted';
+      const reason = outcome === 'failed' ? error?.type
+        : outcome === 'interrupted' && event.data?.reason === 'superseded' ? 'superseded' : undefined;
+      await loop.reportMonitor(['turn_end', event.created / 1000, {
+        act_key: `oc2:turn_end:${event.id}`, ...(closed?.attempt_id ? {attempt_id: closed.attempt_id} : {}),
+        ...(endedTurn ? {turn_id:endedTurn} : {}), ...(outcome ? {outcome} : {}),
+        ...(typeof reason === 'string' ? {reason} : {}), ...httpStatus(error?.status),
+        ...(outcome === 'failed' ? hostError(error?.type, error?.message) : {}),
+      }]);
+      if (nativeTurn === endedTurn) nativeTurn = '';
+      const session = await ctx.session.get({sessionID});
+      const idle = session?.time?.idle, busy = session?.time?.busy;
+      if (endedTurn && session?.id === sessionID && session?.location?.directory === directory
+          && Number.isFinite(idle) && Number.isFinite(busy) && idle >= busy && idle >= event.created) {
+        await loop.reportMonitor(['session_idle', idle / 1000, {native_id:endedTurn, process_pid:process.pid,
+          act_key:`oc2:idle:${sessionID}:${idle}`}]);
+      }
+    }
+    const toolsInFlight = new Map<string, {revision: number; seen: Set<string>; turn: string; skill?: string; name?: string}>();
+    const toolNames = new Map<string, string>();
+    const stepUsage = new Map<string, {refs: Set<string>, model?: string, started?: number, startId?: string, turn?: string, progress?: boolean}>();
+    const fingerprint = (value: any): string => JSON.stringify(value, (_key, item) =>
+      item && typeof item === 'object' && !Array.isArray(item)
+        ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b))) : item);
+    async function reportTool(event: any) {
+      const kinds: Record<string, string> = {'session.tool.called': 'tool_start',
+        'session.tool.progress': 'tool_progress', 'session.tool.success': 'tool_end', 'session.tool.failed': 'tool_end'};
+      const kind = kinds[event.type], data = event.data;
+      if (event.type === 'session.tool.input.started' && data?.sessionID === sessionID
+          && data.assistantMessageID && data.id && typeof data.name === 'string' && await ownsSession()) {
+        toolNames.set(JSON.stringify([data.assistantMessageID, data.id]), data.name);
+      }
+      if (!kind || data?.sessionID !== sessionID || !event.id || !Number.isFinite(event.created)
+          || !data.assistantMessageID || !data.id || !await ownsSession()) return;
+      const key = JSON.stringify([data.assistantMessageID, data.id]);
+      let state = toolsInFlight.get(key);
+      if (kind === 'tool_start') {
+        if (state) return;
+        const name = toolNames.get(key);
+        const skill = name === 'skill' ? data.input?.id : undefined;
+        toolNames.delete(key);
+        state = {revision: 0, seen: new Set(), turn: nativeTurn || data.assistantMessageID, skill, name};
+        toolsInFlight.set(key, state);
+      } else if (!state) return;
+      if (kind === 'tool_progress') {
+        if (!data.metadata || typeof data.metadata !== 'object' || !Object.keys(data.metadata).length) return;
+        const signature = fingerprint(data.metadata);
+        if (state.seen.has(signature)) return;
+        state.seen.add(signature);
+        state.revision += 1;
+      }
+      const fields = {
+        act_key: `oc2:tool:${event.id}`, turn_id: state.turn, native_id: data.id,
+        ...(kind === 'tool_start' ? {process_pid:process.pid, ...(state.name ? {tool_name:state.name} : {})} : {}),
+        ...(kind === 'tool_progress' ? {version: String(state.revision)} : {}),
+        ...(kind === 'tool_end' ? {outcome: event.type === 'session.tool.success'
+          && !(Number.isInteger(data.metadata?.exit) && data.metadata.exit !== 0) ? 'ok' : 'error'} : {}),
+      };
+      if (kind === 'tool_end') await loop.reportMonitor([kind, event.created / 1000, fields]);
+      else {
+        const result = await client.hostEvent(kind, event.created / 1000, fields);
+        if (result?.ok === false) throw new Error(`OpenCode ${kind}: ${result.code || 'unknown'}`);
+      }
+      if (kind === 'tool_end') {
+        toolsInFlight.delete(key);
+        const ref = event.type === 'session.tool.success'
+          && receiptRef(state.name, data.content?.find((part: any) => part.type === 'text')?.text);
+        if (ref) {
+          const usage = stepUsage.get(data.assistantMessageID) || {refs: new Set<string>()};
+          usage.refs.add(ref); stepUsage.set(data.assistantMessageID, usage);
+        }
+      }
+    }
+    async function reportUsage(event: any) {
+      const data = event.data, id = data?.assistantMessageID;
+      if (data?.sessionID !== sessionID || !id) return;
+      if (event.type === 'session.step.started') {
+        stepUsage.set(id, {refs: new Set(), model: typeof data.model?.id === 'string' ? data.model.id : undefined,
+          started: event.created, startId: event.id, turn: nativeTurn || id});
+      }
+      if (event.type !== 'session.step.ended'
+          || !event.id || !Number.isFinite(event.created) || !await ownsSession()) return;
+      const usage = stepUsage.get(id); stepUsage.delete(id);
+      const {input, output, reasoning, cache} = data.tokens || {};
+      const entry = usageEntry({id, at:event.created / 1000, model:usage?.model, refs:usage?.refs,
+        input, cacheWrite:cache?.write, output, reasoning, cache:cache?.read});
+      if (!entry) return;
+      const result = await client.usageRecord([entry], `oc2:usage:${event.id}`);
+      if (result?.ok === false) throw new Error(`OpenCode usage: ${result.code || 'unknown'}`);
+    }
+    async function reportProgress(event: any, ownsDelta?: boolean) {
+      const data = event.data;
+      if (data?.sessionID !== sessionID) return;
+      if (event.type === 'session.inbox.delivered') { officeRunning = false; officeStep = ''; }
+      if (event.type === 'session.step.started' && officeRunning && Number.isFinite(event.created) && event.created >= officeStarted
+          && typeof data.assistantMessageID === 'string' && data.assistantMessageID) {
+        officeStep = data.assistantMessageID; stepStarted = event.created;
+      }
+      if (event.type === 'session.step.ended' && data.assistantMessageID === officeStep) officeStep = '';
+      if (event.type === 'session.text.delta' && officeRunning && officeStep && data.assistantMessageID === officeStep
+          && typeof event.id === 'string' && event.id && Number.isFinite(event.created) && event.created >= stepStarted
+          && typeof data.delta === 'string' && data.delta && (ownsDelta ?? await ownsSession()))
+        await loop.modelProgress({turnId:officeStep});
+    }
+    async function drain(current: any) {
+      if (pending !== current || !current.ready || current.processing) return;
+      current.processing = true;
+      try {
+        while (current.events.length) {
+          const {event, turn} = current.events.shift();
+          if (event.type === 'session.inbox.delivered' && event.data?.inboxID === current.messageID) {
+            if (await loop.agentStart({})) {
+              officeRunning = Number.isFinite(event.created); officeStarted = event.created; officeStep = '';
+              if (pending === current) pending = null;
+            }
+          } else if (terminal(event)) {
+            const late = loop.lateNativeRunning();
+            try { await reportEnd(event, turn); }
+            finally { if (!late && pending === current) pending = null; }
+          } else await reportProgress(event);
+        }
+      } finally { current.processing = false; }
+    }
+    void (async () => {
+      for await (const event of ctx.event.subscribe({signal: controller.signal})) {
+        try {
+          if (event.data?.sessionID === sessionID && Number.isFinite(event.created) && event.id
+              && event.type === 'session.execution.started' && await ownsSession()) {
+            const turn = event.id;
+            if (typeof turn === 'string' && turn) {
+              nativeTurn = turn;
+              await loop.reportMonitor(['turn_start', event.created / 1000,
+                {turn_id:turn, process_pid:process.pid, act_key:`oc2:turn_start:${event.id}`}]);
+            }
+          }
+          const step = stepUsage.get(event.data?.assistantMessageID);
+          let ownsDelta: boolean | undefined;
+          if (event.type === 'session.text.delta' && event.data?.sessionID === sessionID
+              && event.id && step?.startId && !step.progress && Number.isFinite(step.started)
+              && Number.isFinite(event.created) && event.created >= step.started!
+              && typeof event.data.delta === 'string' && event.data.delta.trim() && (ownsDelta = await ownsSession())) {
+            const result = await client.hostEvent('model_progress', step.started! / 1000, {
+              act_key: `oc2:progress:${step.startId}`, native_id: step.startId, turn_id: step.turn,
+            });
+            if (result?.ok !== false && !result?.unknown) step.progress = true;
+          }
+          await reportTool(event);
+          await reportUsage(event);
+          if (event.data?.sessionID === sessionID && terminal(event)) { stepUsage.clear(); toolNames.clear(); }
+          if (event.type === 'session.inbox.delivered' && event.data?.sessionID === sessionID
+              && event.data.inboxID && event.data.inboxID !== pending?.messageID) {
+            if (lateClaims.has(event.data.inboxID)) continue;
+            const claim = {id:event.data.inboxID, turn:nativeTurn, created:event.created, retry:false};
+            lateClaims.set(claim.id, claim);
+            if (await recoverClaim(claim)) continue;
+            if (claim.retry) loop.retryReceipts();
+          }
+          if (pending && event.data?.sessionID === sessionID) {
+            pending.events.push({event, turn:nativeTurn});
+            if (event.type === 'session.inbox.delivered' && pending.messageID
+                && event.data.inboxID === pending.messageID) {
+              pending.ready = true;
+              pending.delivered();
+            }
+            await drain(pending);
+          } else if (event.data?.sessionID === sessionID && terminal(event)) {
+            await reportEnd(event);
+          } else await reportProgress(event, ownsDelta);
+        } catch (error) { console.error('OpenCode Office event:', error); }
+      }
+    })().catch(() => {});
+    loop.start({});
+    const version = releaseVersion(import.meta.url)?.version ?? null;
+    void client.hostEvent('loaded', Math.floor(Date.now() / 1000), {version});
+    return {office, endpoint: endpoint.endpoint, learn: () => guide.ask(socket), canRetire: () => !pending && loop.canRetire(),
+      close: async () => { closed = true; controller.abort(); loop.stop(); await hook.dispose(); await guideHook.dispose(); socket.close({final:true}); }};
+}
+export function createOfficePlugin(configuredHome?: string) { return {
+  id: 'postoffice-delivery',
+  async setup(ctx: any) {
+    if (temporaryWorker()) return;
+    const home = officeHome(configuredHome);
+    const sessions = new Map<string, Promise<Awaited<ReturnType<typeof bind>>>>();
+    const configured = !configuredHome && process.env.OFFICE_ENDPOINT_FILE;
+    let remembered = '';
+    const recovery = new AbortController();
+    const directory = ctx.location?.directory;
+    const owns = async (id: string) => typeof directory === 'string' && Boolean(directory)
+      && /^ses_[A-Za-z0-9]+$/.test(id)
+      && (await ctx.session.get({sessionID: id}))?.location?.directory === directory;
+    async function attached(id: string, supplied = '') {
+      const cached = sessions.get(id);
+      if (cached) {
+        const current = await cached;
+        if (sessions.get(id) !== cached) return attached(id, supplied);
+        if (!current) return;
+        const observed = openControlledEndpoint({descriptor: nativeDescriptor(home, 'opencode', id)});
+        const next = observed.ok && observed.endpoint;
+        if (!next || next.hostSessionRef !== id || sameEndpoint(current.endpoint, next) || !current.canRetire()) return current;
+        sessions.delete(id);
+        await current.close();
+      }
+      if (!sessions.has(id)) {
+        const opening = (async () => {
+          const native = nativeDescriptor(home, 'opencode', id);
+          let pending = false, refused = false;
+          for (const file of new Set([supplied, native, configured, remembered])) {
+            if (!file) continue;
+            const observed = openControlledEndpoint({descriptor: file});
+            try {
+              const session = await bind(ctx, home, observed, id, recovery.signal);
+              if (session) { if (recovery.signal.aborted) { await session.close(); return; } return session; }
+              if (observed.ok && observed.endpoint.hostSessionRef === id || file === native && observed.error === 'endpoint_untrusted') refused = true;
+            } catch { pending = true; }
+          }
+          if (pending && !refused) throw new Error('Office endpoint temporarily unavailable');
+        })();
+        sessions.set(id, opening);
+        void opening.then(session => { if (!session) sessions.delete(id); }, () => sessions.delete(id));
+      }
+      return sessions.get(id);
+    }
+    const command = await ctx.command.transform((commands: any) => commands.add({
+      name: 'office-connect', description: TOOL_TEXT._office_connect.description,
+      execute: async ({sessionID, prompt}: any) => {
+        const file = String(prompt?.text || '').trim();
+        const name = file.split('/').pop();
+        const selected = file && endpointHint(home, name) === file && openControlledEndpoint({descriptor: file});
+        if (!selected || !selected.ok || selected.endpoint.hostSessionRef !== sessionID
+            || !await owns(sessionID) || !await attached(sessionID, file).catch(() => undefined))
+          throw new Error(TOOL_TEXT._opencode_connect.wrong_session);
+        await ctx.storage.set('office.endpoint', name);
+        await ctx.session.synthetic({sessionID, text: TOOL_TEXT._office_connect.connected, resume: false});
+      },
+    }));
+    const prompt = await ctx.session.hook('prompt', async ({sessionID}: any) => {
+      if (await owns(sessionID)) await (await attached(sessionID).catch(() => undefined))?.learn();
+    });
+    const locale = () => resolveLocale(home);
+    const registration = await ctx.tool.transform((tools: any) => {
+      for (const spec of toolSpecs(locale())) tools.add({
+        name: spec.name, description: spec.description,
+        input: spec.parameters, options: {codemode: false},
+        execute: async (args: any, {sessionID}: any) => {
+          if (!await owns(sessionID)) throw new Error(TOOL_TEXT._opencode_connect.wrong_session);
+          let down = false, result;
+          let linked = await attached(sessionID).catch(() => { down = true; return undefined; });
+          if (linked) {
+            result = await linked.office.callTool(spec.name, args);
+            if (spec.name === 'office_request_create' && args?.kind === 'join' && isReconnectRefusal(result)) {
+              sessions.delete(sessionID);
+              await linked.close().catch(() => {});
+              linked = undefined;
+            }
+          }
+          if (!linked) {
+            const joining = spec.name === 'office_request_create' && args?.kind === 'join';
+            if (!joining && !down) return {content: TOOL_TEXT._office_join.required[locale()]};
+            // This session has a seat; Office is what cannot be reached.
+            result = !joining ? {ok: false, error: 'socket_error', message: 'ENOENT', sent: false} : validateArgs(spec, args) || await requestJoin(home, {surface: 'opencode', ref: sessionID}, args.reason);
+            if (result?.ok) await attached(sessionID).catch(() => undefined);
+          }
+          return {content: renderToolResult(result, locale()).content.map((part: any) => part.text || '').join('\n')};
+        },
+      });
+    });
+    const retry = async (action: () => Promise<any>) => {
+      let delay = 250;
+      while (!recovery.signal.aborted) {
+        try { return await action(); }
+        catch (error) { console.error('OpenCode Office restore:', error); }
+        try { await sleep(delay, undefined, {signal: recovery.signal, ref: false}); }
+        catch { return; }
+        delay = Math.min(delay * 2, 4000);
+      }
+    };
+    void retry(() => joinedSessions(home)).then(ids => {
+      // A session OpenCode no longer has is not worth retrying; an Office that is down is.
+      for (const id of ids || []) void owns(id).catch(() => false).then(own => own && retry(() => attached(id)));
+    });
+    void (async () => {
+      remembered = endpointHint(home, await retry(() => ctx.storage.get('office.endpoint')));
+      if (recovery.signal.aborted) return;
+      const initial = openControlledEndpoint({descriptor: configured || remembered});
+      if (initial.ok && initial.endpoint.hostSessionRef) void retry(() => attached(initial.endpoint.hostSessionRef));
+    })();
+    return async () => {
+      recovery.abort();
+      await prompt.dispose(); await registration.dispose(); await command.dispose();
+      for (const session of sessions.values()) void session.then(value => value?.close()).catch(() => {});
+    };
+  },
+}; }
+export default createOfficePlugin();
