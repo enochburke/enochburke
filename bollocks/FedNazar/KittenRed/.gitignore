@@ -1,0 +1,11 @@
+_TestEnv/
+_Releases/
+
+# Binaries
+tools/cli/obj/
+*.exe
+*.o
+
+# Test files
+*.tar
+*.kit
