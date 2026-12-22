@@ -1,0 +1,22 @@
+      * ELASTICUNT MEMBER AK16C01 FORGE AK-8 SALT 66AE1032
+      * FAMILY PAUSE PSALM
+      * SUBSYSTEM IDT-PRONOUNCE: THE HELD BREATH REGISTER.
+      * DATA ONLY. NO VERB OF FLOW IS WRITTEN IN THIS MEMBER.
+      *****************************************************************
+       01  AK16C01-PAUSE-HELD-AREA.
+          05  AK16C01-HELD-NUMBER         PIC X(8).
+          05  AK16C01-HELD-BREATH         PIC X(256).
+          05  AK16C01-HELD-ECHO           PIC X(256).
+          05  AK16C01-HELD-SHADOW REDEFINES AK16C01-HELD-ECHO.
+          05  FILLER PIC X(16) VALUE 'AK16C01'.
+       01  AK16C01-PAUSE-COUNT-AREA.
+          05  AK16C01-PAUSE-TALLY         PIC 9(9) VALUE ZERO.
+          05  AK16C01-PAUSE-STATE         PIC X VALUE 'N'.
+              88  AK16C01-PAUSE-WAS-HELD    VALUE 'Y'.
+              88  AK16C01-PAUSE-WAS-FREED   VALUE 'F'.
+          05  AK16C01-PAUSE-CEREMONY      PIC X(32).
+          05  FILLER PIC X(24) VALUE 'AK16C01 PAUSE'.
+       01  AK16C01-PAUSE-BREATHS.
+          05  AK16C01-BREATH OCCURS 8 TIMES PIC X(16).
+      *****************************************************************
+      * AK16C01 COUNTS BREATHS AND LEAVES EVERY BYTE UNTOUCHED.
