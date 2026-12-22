@@ -1,0 +1,431 @@
+'use strict';
+const test = require('node:test'); const assert = require('node:assert'); const Module = require('module');
+const path = require('node:path'); const fs = require('node:fs'); const os = require('node:os'); const load = Module._load; Module._load = (r, ...a) => (r === 'electron' ? { app: { getPath: () => require('os').tmpdir() + '/homestand-unit' }, safeStorage: { isEncryptionAvailable: () => false } } : load(r, ...a));
+const pl = require('../src/main/playlist'); const epg = require('../src/main/epg'); const sports = require('../src/main/sports'); const media = require('../src/main/media');
+
+test('titles keep commas and quoted commas', () => {
+  assert.equal(pl.parseExtinf('#EXTINF:-1 tvg-id="a" group-title="X, Y",Crouching Tiger, Hidden Dragon').name, 'Crouching Tiger, Hidden Dragon');
+  assert.equal(pl.parseExtinf('#EXTINF:-1 group-title="X, Y",A').group, 'X, Y');
+});
+test('years come off only when marked as years', () => {
+  assert.deepEqual(pl.splitYear('Heat (1995)'), { title: 'Heat', year: '1995' });
+  assert.deepEqual(pl.splitYear('Wonder Woman 1984'), { title: 'Wonder Woman 1984', year: '' });
+  assert.deepEqual(pl.splitYear('1917'), { title: '1917', year: '' });
+});
+test('sorts entries into sections', () => {
+  const c = (name, url, kind = 'auto', list = 'http://x/all') => pl.classify({ name, url }, kind, list);
+  assert.equal(c('ESPN', 'http://x/live/a/b/1.ts'), 'live'); assert.equal(c('ESPN', 'http://x/a/b/1'), 'live');
+  assert.equal(c('Heat', 'http://x/movie/a/b/1.mkv?t=1'), 'movie'); assert.equal(c('Lost S01 E02', 'http://x/series/a/b/1.mp4'), 'series');
+  assert.equal(c('Lost S01E02', 'http://x/1.m3u8', 'auto', 'http://x/tvshows'), 'series'); assert.equal(c('Anything', 'http://x/1', 'movie'), 'movie');
+});
+test('logins never appear in errors', () => {
+  assert.ok(!/secret/.test(pl.redact('http://h/player_api.php?username=bob&password=secret'))); assert.ok(!/secret/.test(pl.redact('http://h:80/live/bob/secret/1.ts: 403')));
+});
+test('guide times respect offsets', () => { assert.equal(epg.xmlTime('20260101120000 -0500'), Date.UTC(2026, 0, 1, 17)); assert.equal(epg.xmlTime('202601011200'), Date.UTC(2026, 0, 1, 12)); });
+test('team matching avoids lookalikes', () => {
+  const uga = { name: 'Georgia', full: 'Georgia Bulldogs', loc: 'Georgia', nick: 'Bulldogs' }; const n = sports.norm;
+  assert.ok(sports.teamIn(n('NCAAF: Georgia vs Alabama'), uga, 'ncaaf')); assert.ok(!sports.teamIn(n('NCAAF: Georgia Tech vs Duke'), uga, 'ncaaf'));
+  assert.ok(sports.teamIn(n('Georgia Tech at Georgia'), uga, 'ncaaf'));
+  assert.ok(sports.teamIn(n('NFL | Eagles @ Cowboys'), { name: 'Eagles', full: 'Philadelphia Eagles', loc: 'Philadelphia', nick: 'Eagles' }, 'nfl'));
+});
+test('subtitle cues parse across chunk boundaries', () => {
+  const got = []; let rest = media.readCues('WEBVTT\n\n00:01.000 --> 00:02.500\nHel', (c) => got.push(...c)); rest = media.readCues(rest + 'lo\n\n', (c) => got.push(...c));
+  assert.deepEqual(got, [{ s: 1, e: 2.5, t: 'Hello' }]);
+});
+
+test('paged lists load fully, and shows are not each their own category', async () => {
+  const hits = [];
+  const srv = require('http').createServer((q, s) => {
+    hits.push(q.url); const n = +(q.url.match(/\/(\d+)$/) || [0, 1])[1];
+    if (n > 3) { s.writeHead(500); return s.end('<html>'); }
+    const size = n === 3 ? 10 : 1000;
+    s.end('#EXTM3U\n' + Array.from({ length: size }, (_, i) => `#EXTINF:-1 tvg-id="tt${1000000 + n}" tvg-type="tvshows" group-title="Show ${n} (2020)" ,Show ${n} (2020) S01 E${i + 1}\nhttp://h/p${n}/${i}\n`).join(''));
+  }).listen(0, '127.0.0.1');
+  await new Promise((r) => srv.once('listening', r));
+  const c = await pl.loadM3U({ id: 'x', urls: [{ url: `http://127.0.0.1:${srv.address().port}/shows` }] });
+  srv.close();
+  assert.deepEqual(hits, ['/shows', '/shows/2', '/shows/3']); assert.equal(c.series.length, 3); assert.equal(c.movie.length, 0);
+  assert.deepEqual([c.series[0].cat, c.series[0].imdb, c.series[0].eps.length, c.series[0].year], ['TV Shows 2020', 'tt1000001', 1000, '2020']);
+});
+
+test('a channel in two categories appears in both, and year-numbered seasons are episodes', async () => {
+  const srv = require('http').createServer((q, s) => s.end('#EXTM3U\n#EXTINF:-1 group-title="US",A\nhttp://h/1.m3u8\n#EXTINF:-1 group-title="News",A\nhttp://h/1.m3u8\n#EXTINF:-1 tvg-type="tvshows" group-title="P (2009)",P (2009) S2009 E01\nhttp://h/2\n')).listen(0, '127.0.0.1');
+  await new Promise((r) => srv.once('listening', r));
+  const c = await pl.loadM3U({ id: 'x', urls: [{ url: `http://127.0.0.1:${srv.address().port}/all` }] });
+  srv.close();
+  assert.equal(c.live.length, 1); assert.deepEqual(c.live[0].more, ['News']); assert.equal(c.movie.length, 0); assert.equal(c.series[0].eps[0].s, 2009);
+});
+
+test('adaptive menus: one sound version, one entry per quality, subtitles with clock offsets', () => {
+  const hls = require('../src/main/hls');
+  const m = hls.parseMaster('#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="a",NAME="English, main",DEFAULT=YES,LANGUAGE="en",CHANNELS="2",URI="a/i.m3u8"\n#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="s",NAME="English",LANGUAGE="en",URI="s/i.m3u8"\n#EXT-X-STREAM-INF:BANDWIDTH=21000000,RESOLUTION=3840x1600,CODECS="hvc1.2.4.L150.90,mp4a.40.2",VIDEO-RANGE=PQ,AUDIO="a"\nv/i.m3u8\n', 'http://h/x/m.m3u8');
+  assert.deepEqual([m.variants[0].url, m.variants[0].codec, m.variants[0].hdr, m.variants[0].ten], ['http://h/x/v/i.m3u8', 'hevc', true, true]);
+  assert.equal(m.audio[0].title, 'English, main'); assert.equal(m.subs[0].url, 'http://h/x/s/i.m3u8');
+  assert.deepEqual(hls.parseVtt('WEBVTT\nX-TIMESTAMP-MAP=LOCAL:00:00:00.000,MPEGTS:900000\n\n00:01.000 --> 00:02.000 align:left\nHi\n'), [{ s: 11, e: 12, t: 'Hi' }]);
+});
+
+test('stream errors report the provider code, and unrelated numbers are not mistaken for one', () => {
+  assert.match(media.explain('[http @ 1] HTTP error 449 \nhttp://h/live/a/b/1.ts: Server returned 4XX Client Error, but not one of 40{0,1,3,4}'), /too many streams.*449/);
+  assert.ok(media.overLimit('HTTP error 449 Retry With')); assert.ok(!media.overLimit('[hls @ 0000025584290449] failed'));
+  assert.doesNotMatch(media.explain('[hls @ 0000025584290449] Invalid data found'), /provider/);
+  assert.match(media.explain('Server returned 5XX Server Error reply'), /couldn't serve.*5XX/);
+});
+
+test('area filter: country, city stations, and one copy of each cable network', () => {
+  const area = require('../src/main/area');
+  const ch = (name, epg = '', cat = 'TV') => ({ id: name, name, epg, cat, logo: '' });
+  const list = [ch('TNT (West) US', 'tnt.pacific.us'), ch('TNT (East) US', 'tnt.us'), ch('TNT Sports 1 UK', 'tnt1.uk'), ch('ESPN US', 'espn.us'), ch('ABC (KTRK) Houston TX', 'abc.ktrk.houston.tx.us'), ch('NBC (KPRC) Houston, TX', 'x.us'),
+    ch('FOX (KDFW) Dallas TX', 'fox.kdfw.dallas.tx.us'), ch('FOX21 KXRM CO US', 'f.us'), ch('CTV Toronto', 'ctv.ca'), ch('Eagles @ Cowboys', 'e.us', 'NFL (Events)'), ch('Odd Local Thing', 'odd.us')];
+  const names = (a) => area.pick(list, a).map((x) => x.item.name);
+  assert.equal(area.pick(list, { show: 'all' }), null);
+  assert.deepEqual(names({ show: 'cable', place: 'Houston TX' }), ['ABC (KTRK) Houston TX', 'NBC (KPRC) Houston, TX', 'ESPN US', 'TNT (East) US']);
+  assert.deepEqual(names({ show: 'us', place: 'Dallas TX' }), ['FOX (KDFW) Dallas TX', 'TNT (West) US', 'TNT (East) US', 'ESPN US', 'Odd Local Thing']);
+  assert.deepEqual(area.places(list).map((p) => p.name), ['Dallas TX', 'Houston TX']);
+  assert.equal(area.inspect(ch('ABC (WJLA) District of Columbia')).place, 'Washington DC');
+});
+
+test('add-on links: what people paste becomes a manifest address, and requests keep the settings in the link', () => {
+  const a = require('../src/main/addons');
+  assert.equal(a.manifestUrl('stremio://h.com/abc/manifest.json'), 'https://h.com/abc/manifest.json');
+  assert.equal(a.manifestUrl(' https://h.com/x=1%7Cy=2/configure '), 'https://h.com/x=1%7Cy=2/manifest.json');
+  assert.equal(a.manifestUrl('h.com'), 'https://h.com/manifest.json');
+  assert.throws(() => a.manifestUrl('file:///C:/x/manifest.json'), /https/); assert.throws(() => a.manifestUrl('https://h.com/stremio/v1'), /old add-on format/);
+  assert.equal(a.resourceUrl('https://h.com/x=1%7Cy=2/manifest.json', 'stream', 'series', 'tt1:2:3'), 'https://h.com/x=1%7Cy=2/stream/series/tt1%3A2%3A3.json');
+  assert.equal(a.resourceUrl('https://h.com/manifest.json?k=1', 'catalog', 'movie', 'top', { genre: 'Sci-Fi & More', skip: 50, search: '' }), 'https://h.com/catalog/movie/top/genre=Sci-Fi%20%26%20More&skip=50.json?k=1');
+  assert.throws(() => a.checkManifest({ a: 1 }), /isn't an add-on/);
+});
+test('add-ons are only asked for what they offer', () => {
+  const { handles } = require('../src/main/addons');
+  const m = { types: ['movie', 'series'], idPrefixes: ['tt'], resources: ['meta', { name: 'stream', types: ['movie'], idPrefixes: ['tt', 'kitsu:'] }] };
+  assert.ok(handles(m, 'meta', 'series', 'tt1')); assert.ok(!handles(m, 'meta', 'movie', 'kitsu:1')); assert.ok(handles(m, 'stream', 'movie', 'kitsu:1'));
+  assert.ok(!handles(m, 'stream', 'series', 'tt1')); assert.ok(!handles(m, 'subtitles', 'movie', 'tt1'));
+});
+test('carrying on: same file first, then the matching release for another episode, else ask', () => {
+  const vod = require('../src/main/vod');
+  const s = (n, file, group, how = 'play') => { vod.found.set(n, { s: { url: 'http://h/', behaviorHints: { filename: file, bingeGroup: group } } }); return { n, how }; };
+  const raw = [s(-1, 'a.720', 'g720'), s(-2, 'a.1080', 'g1080'), s(-3, 'b.1080', 'g1080')];
+  const pick = { video: 'a|series|x:1:1', file: 'b.1080', group: 'g1080' };
+  assert.equal(vod.match(raw, pick, 'a|series|x:1:1').n, -3); assert.equal(vod.match(raw, pick, 'a|series|x:1:2').n, -2);
+  assert.equal(vod.match(raw, { ...pick, group: 'other' }, 'a|series|x:1:2'), null);
+});
+test('SRT subtitles: commas, styling tags and line endings; specials sort last and future episodes are marked', () => {
+  const vod = require('../src/main/vod');
+  assert.deepEqual(vod.parseSubs('\uFEFF1\r\n00:00:01,500 --> 00:00:02,000\r\n{\\an8}<font color="#fff">Hi, 5,000 of you</font>\r\n\r\n2\r\n01:00:00,000 --> 01:00:01,000\r\n<i>A</i>\r\nB\r\n'),
+    [{ s: 1.5, e: 2, t: 'Hi, 5,000 of you' }, { s: 3600, e: 3601, t: '<i>A</i>\nB' }]);
+  const e = vod.episodesOf({ videos: [{ id: 'x:0:1', season: 0, episode: 1 }, { id: 'x:1:1', season: 1, episode: 1, released: '2090-01-01' }] }, 'series');
+  assert.deepEqual(e.map((x) => [x.id, x.s, x.soon > 0]), [['a|series|x:1:1', 1, true], ['a|series|x:0:1', 0, false]]);
+});
+
+test('imported watched episodes: bits line up, even after episodes were added in front', () => {
+  const { watchedIds, convert } = require('../src/main/importer');
+  const ids = Array.from({ length: 9 }, (_, i) => `tt2934286:1:${i + 1}`);
+  const saved = 'tt2934286:1:5:5:eJyTZwAAAEAAIA=='; // the example from the format's own documentation
+  assert.deepEqual(watchedIds(saved, ids), ids.slice(0, 5));
+  assert.deepEqual(watchedIds(saved, ['new', ...ids]), ids.slice(0, 5));
+  assert.deepEqual(watchedIds(saved, ids.slice(2)), ids.slice(2, 5));
+  assert.deepEqual(watchedIds(saved, ['other']), []); assert.deepEqual(watchedIds('junk', ids), []);
+  const r = convert({ _id: 'tt2934286', type: 'series', name: 'S', state: { watched: saved, video_id: 'tt2934286:1:6', timeOffset: 600000, duration: 1200000, lastWatched: '2025-01-01T00:00:00Z' } }, { videos: ids.map((id, i) => ({ id, season: 1, episode: i + 1 })) });
+  assert.equal(r.progress.length, 6); assert.ok(r.progress.slice(0, 5).every((p) => p.done)); assert.deepEqual([r.progress[5].done, r.progress[5].pos, r.hide], [false, 600, false]);
+  assert.ok(r.progress.every((p, i) => !i || p.ts > r.progress[i - 1].ts));
+});
+test('anime is animation made mainly in Japan', () => {
+  const { isAnime } = require('../src/main/vod');
+  const a = (country, type = 'series', genres = ['Animation']) => isAnime({ id: 'tt1', country, genres }, type);
+  assert.ok(a('Japan')); assert.ok(a('Japan, United States')); assert.ok(!a('United States, Japan')); assert.ok(!a('Japan, United States', 'movie')); assert.ok(!a('Japan', 'series', ['Drama']));
+  assert.ok(isAnime({ id: 'kitsu:1' }, 'series'));
+});
+test('backups: a wiped device gets everything back, ids follow a re-added playlist, and newer records win', () => {
+  const store = require('../src/main/store'); const backup = require('../src/main/backup');
+  const st = store.getState(); const wipe = () => { for (const k of ['progress', 'hidden', 'epCount', 'titles', 'picks', 'use', 'rate']) st[k] = {}; st.fav = { live: [], movie: [], series: [] }; st.recent = []; };
+  wipe();
+  store.save({ sources: [{ id: 'aaaa1111', type: 'm3u', name: 'P', urls: [{ url: 'http://h/SECRET.m3u', kind: 'auto' }], epgUrl: '', userAgent: '' }], addons: [{ id: 'ad1ad1ad', url: 'https://x.test/KEY/manifest.json', manifest: { id: 'x', name: 'X', resources: ['stream'] } }], subSize: 125, zoom: 1.5 });
+  Object.assign(st.fav, { live: ['aaaa1111chan'], movie: ['a|movie|tt1'] });
+  st.titles['a|movie|tt1'] = { id: 'a|movie|tt1', kind: 'movie', name: 'One', logo: '', year: '1999', rating: 7, genres: [], anime: false };
+  st.progress['a|movie|tt1'] = { key: 'a|movie|tt1', ref: { kind: 'movie', id: 'a|movie|tt1' }, title: 'One', pos: 50, dur: 100, ts: 1000, done: false };
+  st.progress.aaaa1111ep = { key: 'aaaa1111ep', ref: { kind: 'episode', id: 'aaaa1111ep', show: 'aaaa1111show', s: 1, e: 2 }, title: 'S', pos: 1, dur: 1, ts: 2000, done: true };
+  st.rate['a|movie|tt1'] = { v: 'love', ts: 5 }; st.picks['a|movie|tt1'] = { addon: 'ad1ad1ad', video: 'a|movie|tt1', file: 'f', group: 'g' };
+  const full = JSON.stringify(backup.make(true)); const bare = JSON.stringify(backup.make(false));
+  assert.ok(!/SECRET|KEY/.test(bare)); assert.ok(/SECRET/.test(full));
+  const all = { history: true, prefs: true, links: true };
+  wipe(); store.save({ sources: [], addons: [], subSize: 100, zoom: 1 });
+  const r = backup.restore(backup.parse(full), all);
+  assert.deepEqual([r.saved, r.watched, r.liked, r.playlists, r.addons], [1, 1, 1, 1, 1]);
+  assert.equal(store.load().subSize, 125); assert.equal(store.load().addons[0].url, 'https://x.test/KEY/manifest.json'); assert.equal(st.picks['a|movie|tt1'].addon, 'ad1ad1ad');
+  const again = backup.restore(backup.parse(full), all); assert.deepEqual([again.saved, again.playlists, again.addons], [0, 0, 0]); // nothing doubles
+  // The same playlist, added by hand on the new device, has another id.
+  wipe(); store.save({ sources: [{ ...store.load().sources[0], id: 'bbbb2222' }] }); st.progress['a|movie|tt1'] = { key: 'a|movie|tt1', ref: { kind: 'movie', id: 'a|movie|tt1' }, pos: 90, dur: 100, ts: 9000, done: false };
+  backup.restore(backup.parse(bare), all);
+  assert.deepEqual(st.fav.live, ['bbbb2222chan']); assert.equal(st.progress.bbbb2222ep.ref.show, 'bbbb2222show'); assert.equal(st.progress['a|movie|tt1'].pos, 90);
+  assert.throws(() => backup.parse('{"a":1}'), /isn't a Homestand backup/); assert.throws(() => backup.parse('nope'), /damaged/);
+  const other = { ...JSON.parse(full), device: 'other', prefs: { zoom: 2, subSize: 'big', subColor: 'red;x:url(y)' } }; store.save({ zoom: 1 }); backup.restore(other, all);
+  assert.equal(store.load().zoom, 1); assert.equal(store.load().subSize, 125); assert.equal(store.load().subColor, '#ffffff');
+  wipe(); store.saveState(true);
+});
+test('games match channels named by city, short code or local station, but not another league', () => {
+  const cat = require('../src/main/catalog'); const was = cat.live;
+  const t = (full, loc, nick, abbr) => ({ name: nick, full, loc, nick, abbr }); const g = { league: 'nhl', name: 'Anaheim Ducks at Toronto Maple Leafs', state: 'in', start: Date.now(), nets: ['KCOP', 'MSG'], teams: [t('Anaheim Ducks', 'Anaheim', 'Ducks', 'ANA'), t('Toronto Maple Leafs', 'Toronto', 'Maple Leafs', 'TOR')] };
+  const names = ['Anaheim @ Toronto', 'NHL: ANA vs. TOR', 'MNT (KCOP) Los Angeles CA', 'MSG US', 'MSG 2 US', 'MLB | Anaheim @ Toronto', 'Toronto News', 'NHL 001'];
+  cat.live = () => names.map((name, i) => ({ id: 'x' + i, name, cat: 'Events' }));
+  try { const r = Object.fromEntries(sports.channelsFor(g).map((c) => [c.name, c.why])); assert.deepEqual(r, { 'NHL: ANA vs. TOR': 'This game', 'MNT (KCOP) Los Angeles CA': 'KCOP', 'Anaheim @ Toronto': 'Same cities', 'MSG US': 'MSG' }); } finally { cat.live = was; }
+});
+
+test('a guide update that drops channels keeps what was known, and other guides only fill holes', () => {
+  const H = 3600e3; const t0 = Math.floor(Date.now() / H) * H; const p = (a, b, t) => ({ s: t0 + a * H, e: t0 + b * H, t, d: '' });
+  const before = new Map([['tbs.us', [p(0, 1, 'Old A'), p(1, 2, 'Old B'), p(2, 4, 'Old C')]], ['hln.us', [p(0, 2, 'Files')]], ['gone.us', [p(-9, -8, 'Yesterday')]]]);
+  const fresh = new Map([['tbs.us', [p(0, 1, 'New A'), p(2, 3, 'New C')]]]);
+  const m = epg.merge([fresh, before]);
+  assert.deepEqual(m.get('tbs.us').map((x) => [x.t, (x.s - t0) / H, (x.e - t0) / H]), [['New A', 0, 1], ['Old B', 1, 2], ['New C', 2, 3], ['Old C', 3, 4]]);
+  assert.equal(m.get('hln.us')[0].t, 'Files'); assert.equal(m.has('gone.us'), false);
+  assert.equal(epg.merge([m]).get('tbs.us').length, 4);
+});
+test('channels are found in a guide that names them differently', () => {
+  const ch = (name, id) => ({ id: name, name, epg: id, cat: 'TV', logo: '' });
+  const net = epg.otherLookup([ch('TBS', 'tbs.east.us'), ch('TBS West', 'tbs.west.us'), ch('OWN (East) US', 'own.us'), ch('CNN CA', 'cnn.ca'), ch('ABC (KTRK) Houston TX', 'abc.ktrk.houston.tx.us')]);
+  const find = (l, n) => [...(l.names.get(l.name(n)) || [])];
+  assert.deepEqual(find(net, 'TBS HD'), ['tbs.east.us']); assert.deepEqual(find(net, 'TBS HD (Pacific)'), ['tbs.west.us']);
+  assert.deepEqual(find(net, 'Oprah Winfrey Network HD'), ['own.us']); assert.deepEqual(find(net, 'CNN HD'), []);
+  const local = epg.otherLookup([ch('ABC (KTRK) Houston TX', 'abc.ktrk.houston.tx.us'), ch('TBS', 'tbs.east.us')], true);
+  assert.deepEqual(find(local, 'KTRK-DT'), ['abc.ktrk.houston.tx.us']); assert.deepEqual(find(local, 'KTRK-DT2'), []); assert.equal(local.names.size, 1);
+});
+
+test('the Sports page lists only channels for the sports chosen', () => {
+  const list = (want) => sports.networks(want); const ch = ['NFL Network US', 'NHL Network US', 'ESPN US', 'Golf Channel US', 'NFL RedZone US'].map((name, i) => ({ id: 'n' + i, name, epg: '', cat: 'TV', logo: '' }));
+  const catalog = require('../src/main/catalog'); const was = [catalog.live, catalog.card]; catalog.live = () => ch; catalog.card = (c) => ({ ...c });
+  try {
+    const nfl = list(['nfl', 'ncaaf']); assert.deepEqual(nfl.networks.map((n) => n.label), ['NFL Network', 'ESPN']); assert.equal(nfl.redzone.length, 0);
+    const nhl = list(['nhl', 'redzone', 'golf']); assert.deepEqual(nhl.networks.map((n) => n.label), ['ESPN', 'NHL Network', 'Golf Channel']); assert.equal(nhl.redzone.length, 1);
+    for (const k of Object.values(sports.NETWORKS).flatMap((v) => v.split(' '))) assert.ok(sports.LEAGUES[k] || sports.EXTRAS[k], k);
+  } finally { [catalog.live, catalog.card] = was; }
+});
+test('Multiview tiles: big pictures and interlaced ones are made smaller, sound is stereo, menus pick a picture no bigger than 1080p', () => {
+  const base = { live: true, url: 'http://h/1.ts', userAgent: 'x', info: { hls: false, subs: [], audio: [{ index: 1, ch: 6 }] } };
+  const o = { start: 0, audio: -1, sub: -1, quality: -1 };
+  const vid = (x) => ({ codec: 'h264', pix: 'yuv420p', w: 1920, h: 1080, index: 0, interlaced: false, ...x });
+  const args = (s) => media.buildArgs(s, o).args.join(' ');
+  const hd = args({ ...base, tile: true, info: { ...base.info, video: vid() } });
+  assert.match(hd, /-c:v copy/); assert.match(hd, /-ac 2 .*-b:a 128k/);
+  assert.match(args({ ...base, info: { ...base.info, video: vid() } }), /-b:a 224k/); // the single player is unchanged
+  const uhd = args({ ...base, tile: true, cpu: true, info: { ...base.info, video: vid({ w: 3840, h: 2160 }) } });
+  assert.doesNotMatch(uhd, /-c:v copy/); assert.match(uhd, /scale=-2:'min\(720,ih\)'/);
+  const i = args({ ...base, tile: true, cpu: true, info: { ...base.info, video: vid({ interlaced: true }) } });
+  assert.match(i, /bwdif=mode=send_frame/); assert.match(i, /libx264/);
+  const v = [{ w: 3840, h: 2160, bandwidth: 20e6 }, { w: 1920, h: 1080, bandwidth: 8e6 }, { w: 1920, h: 1080, bandwidth: 9e6, hdr: true }, { w: 1280, h: 720, bandwidth: 4e6 }];
+  assert.equal(media.tilePick(v), v[1]);
+  assert.equal(media.tilePick([v[0]]), v[0]); // nothing small enough: the smallest there is
+  assert.match(media.explain('HTTP error 458', false, true), /not allow this many at once/);
+});
+test('a download that goes quiet is given up on, and one that is only slow is not', async () => {
+  const body = '#EXTM3U\n#EXTINF:-1 group-title="US",One\nhttp://x/live/a/b/1.ts\n';
+  const srv = require('http').createServer((req, res) => {
+    res.write(body);
+    if (req.url === '/stall') return; // never says another word
+    let n = 0; const t = setInterval(() => { if (++n > 4) { clearInterval(t); res.end(); } else res.write(`#EXTINF:-1 group-title="US",Ch ${n}\nhttp://x/live/a/b/${n + 1}.ts\n`); }, 120);
+  });
+  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+  const at = (p) => ({ id: 's', type: 'm3u', name: 't', urls: [{ url: `http://127.0.0.1:${srv.address().port}${p}`, kind: 'live' }] });
+  pl.setQuiet(300);
+  try {
+    assert.equal((await pl.loadSource(at('/slow'), () => {})).live.length, 5);
+    const r = await pl.loadSource(at('/stall'), () => {}).then((c) => c.warning || 'no error', (e) => e.message);
+    assert.match(r, /stopped sending/);
+  } finally { pl.setQuiet(45000); srv.closeAllConnections(); srv.close(); }
+});
+
+// ---- downloads and casting ----
+test('download file names are safe on Windows', () => {
+  const { fileName, kindOf } = require('../src/main/downloads');
+  assert.equal(fileName('Who? What: "A/B"', 'S1 E2 · Go'), 'Who What A B - S1 E2 · Go');
+  assert.equal(fileName('CON', ''), 'Video CON');
+  assert.equal(fileName('..\\..\\x', ''), '.. .. x');
+  assert.equal(fileName('Wait...', ''), 'Wait');
+  assert.equal(kindOf('http://x/a?b', 'Film.1080p.MKV'), 'mkv');
+  assert.equal(kindOf('http://x/evil.exe'), '');
+});
+test('cast messages survive being packed and unpacked', () => {
+  const { pack, unpack } = require('../src/main/cast');
+  const body = { type: 'LOAD', title: 'Pokémon', long: 'x'.repeat(5000) };
+  const b = pack('sender-0', 'receiver-0', 'urn:x', body);
+  assert.equal(b.readUInt32BE(0), b.length - 4);
+  assert.deepEqual(unpack(b.subarray(4)), { from: 'sender-0', to: 'receiver-0', ns: 'urn:x', body });
+});
+test('cast devices are read from an mDNS answer, speakers left out', () => {
+  const { records, devicesIn, SERVICE } = require('../src/main/cast');
+  const name = (n) => Buffer.concat([...n.split('.').map((p) => Buffer.concat([Buffer.from([Buffer.byteLength(p)]), Buffer.from(p)])), Buffer.from([0])]);
+  const rec = (n, type, data) => { const h = Buffer.alloc(10); h.writeUInt16BE(type, 0); h.writeUInt16BE(1, 2); h.writeUInt16BE(data.length, 8); return Buffer.concat([name(n), h, data]); };
+  const txt = (o) => Buffer.concat(Object.entries(o).map(([k, v]) => { const s = Buffer.from(`${k}=${v}`); return Buffer.concat([Buffer.from([s.length]), s]); }));
+  const answer = (o) => { const n = 'abc.' + SERVICE; const h = Buffer.alloc(12); h.writeUInt16BE(4, 6); return Buffer.concat([h, rec(SERVICE, 12, name(n)), rec(n, 33, Buffer.concat([Buffer.from([0, 0, 0, 0, 0x1f, 0x49]), name('tv.local')])), rec(n, 16, txt(o)), rec('tv.local', 1, Buffer.from([10, 0, 0, 7]))]); };
+  assert.deepEqual(devicesIn(records(answer({ id: 'z', fn: 'Living Room', md: 'SHIELD', ca: 5 })), '1.1.1.1'), [{ id: 'z', name: 'Living Room', model: 'SHIELD', host: '10.0.0.7', port: 8009 }]);
+  assert.deepEqual(devicesIn(records(answer({ id: 'z', fn: 'Speaker', ca: 4 })), '1.1.1.1'), []);
+  assert.throws(() => records(answer({ id: 'z' }).subarray(0, 60)));
+});
+test('cast subtitles are shifted to where the video starts', () => {
+  const { vtt } = require('../src/main/cast');
+  assert.equal(vtt([{ s: 1, e: 2, t: 'gone' }, { s: 99, e: 101.5, t: 'a --> b\n\nc' }, { s: 3700, e: 3701, t: 'late' }], 100), 'WEBVTT\n\n00:00:00.000 --> 00:00:01.500\na → b\nc\n\n01:00:00.000 --> 01:00:01.000\nlate\n');
+});
+test('black bars are found, and dark pictures say nothing', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../src/renderer/picture.js'), 'utf8');
+  const blackEdges = new Function(src + ';return blackEdges')();
+  const pic = (w, h, lit) => { const p = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (lit(x, y)) p.fill(200, (y * w + x) * 4, (y * w + x) * 4 + 3); return p; };
+  assert.deepEqual(blackEdges(pic(160, 90, (x) => x >= 20 && x < 140), 160, 90), { l: 20, t: 0, r: 20, b: 0 });
+  assert.deepEqual(blackEdges(pic(160, 90, () => true), 160, 90), { l: 0, t: 0, r: 0, b: 0 });
+  assert.equal(blackEdges(pic(160, 90, (x, y) => x < 10 && y < 10), 160, 90), null);
+});
+
+test('learning an intro ahead of time only takes small copies that are ready', () => {
+  const { smallest, neighbours, sizeIn } = require('../src/main/ahead');
+  assert.equal(sizeIn('👤 88 💾 7.61 GB ⚙️'), 7.61e9);
+  assert.equal(sizeIn('151.75 MB'), 151.75e6);
+  const o = (n, name, text, more) => ({ n, how: 'play', name, text, file: '', size: 0, ...more });
+  const pick = smallest([
+    o(1, '[TB+] Torrentio 4k', '7.61 GB'), o(2, '[TB download] Torrentio', '150 MB'), o(3, '[TB+] Torrentio', 'Show - [1x02]\n151.75 MB'),
+    o(4, '[TB⚡] Comet 720p', '', { size: 400e6, file: 'Show.S01E02.mkv' }), o(5, '[TB⚡] Comet', '', { size: 160e6, file: 'Show.S01E03.mkv' }),
+    o(6, 'Direct', '200 MB'), o(7, '[TB⚡] Sample', '20 MB'), o(8, '[TB⏳] Comet', '170 MB'), o(9, '[TB⚡] Comet', 'whole season, no size'), o(10, '[TB+] P2P', '180 MB', { how: '' })
+  ], { s: 1, e: 2, minutes: 45 });
+  assert.deepEqual(pick.map((x) => x.n), [3, 4]);
+  const two = [o(1, '[TB+]', '', { size: 150e6, file: 'Talking.Bad.S01E02.mp4' }), o(2, '[TB+]', '', { size: 160e6, file: "Breaking.Bad.S01E02.mkv" })];
+  assert.deepEqual(smallest(two, { title: 'Breaking Bad', s: 1, e: 2, minutes: 45 }).map((x) => x.n), [2, 1]); // the right show first
+  const eps = [[1, 1], [1, 2], [1, 3], [2, 1], [2, 2]].map(([s, e]) => ({ id: s + ':' + e, s, e }));
+  assert.deepEqual(neighbours(eps, '1:1', 2).map((x) => x.id), ['1:2', '1:3']);
+  assert.deepEqual(neighbours(eps, '1:2', 2).map((x) => x.id), ['1:3', '1:1']);
+  assert.deepEqual(neighbours(eps, '2:2', 2).map((x) => x.id), ['2:1']);
+});
+
+test('Trakt: watching is reported, and the sign-in is renewed once and survives an outage', async () => {
+  const seen = []; let down = true;
+  const srv = require('http').createServer((q, r) => { let b = ''; q.on('data', (d) => { b += d; }).on('end', () => {
+    seen.push([q.url, q.headers.authorization, b && JSON.parse(b)]); r.setHeader('content-type', 'application/json');
+    if (q.url === '/oauth/token') { if (down) { r.writeHead(503); return r.end('{}'); } return setTimeout(() => r.end(JSON.stringify({ access_token: 'new', refresh_token: 'r2', expires_in: 86400 })), 50); }
+    return r.end(q.url.includes('activities') ? '{"movies":{},"episodes":{}}' : '[]');
+  }); });
+  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+  process.env.HOMESTAND_TRAKT_API = 'http://127.0.0.1:' + srv.address().port;
+  const store = require('../src/main/store'); const file = require.resolve('../src/main/trakt'); delete require.cache[file]; const trakt = require(file);
+  const was = store.load().trakt;
+  try {
+    store.save({ trakt: { id: 'x'.repeat(30), token: { access: 'old', refresh: 'r1', expires: Date.now() - 1000 } } });
+    await assert.rejects(trakt.sync(true)); assert.ok(trakt.status().on, 'still signed in after an outage');
+    down = false; seen.length = 0;
+    await Promise.all([trakt.sync(true), trakt.sync(true)]);
+    assert.equal(seen.filter(([u]) => u === '/oauth/token').length, 1); assert.equal(trakt.status().error, '');
+    seen.length = 0;
+    const ref = { kind: 'episode', id: 'a|series|tt0903747:2:4', show: 'a|series|tt0903747', s: 2, e: 4 };
+    trakt.progress({ ref, pos: 10, dur: 100 }); trakt.progress({ ref, pos: 95, dur: 100 }); trakt.stopped();
+    for (let i = 0; i < 50 && seen.length < 2; i++) await new Promise((ok) => setTimeout(ok, 20));
+    assert.deepEqual(seen.map(([u, a, b]) => [u, a, b.show.ids.imdb, b.episode, b.progress]), [['/scrobble/start', 'Bearer new', 'tt0903747', { season: 2, number: 4 }, 10], ['/scrobble/stop', 'Bearer new', 'tt0903747', { season: 2, number: 4 }, 95]]);
+  } finally { store.save({ trakt: was }); delete process.env.HOMESTAND_TRAKT_API; srv.close(); }
+});
+
+test('live TV kept for rewinding: reads back what was fed, forgets the oldest, and cleans up', async () => {
+  const { spawnSync } = require('child_process'); const fs = require('fs'); const path = require('path');
+  const rw = require('../src/main/rewind'); const { initLength } = require('../src/renderer/boxes');
+  const r = spawnSync(path.join(__dirname, '..', 'vendor', 'ffmpeg', 'ffmpeg.exe'), ['-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=320x180:r=25', '-f', 'lavfi', '-i', 'sine=440', '-t', '40', '-c:v', 'libx264', '-preset', 'ultrafast', '-g', '50', '-pix_fmt', 'yuv420p', '-c:a', 'aac',
+    '-movflags', '+empty_moov+default_base_moof+frag_discont+negative_cts_offsets+frag_keyframe', '-frag_duration', '400000', '-f', 'mp4', 'pipe:1'], { maxBuffer: 1e9 });
+  const all = r.stdout; const head = initLength(all); assert.ok(head > 0, String(r.stderr));
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'homestand-rewind-')); rw.setFolder(path.join(dir, 'live')); assert.ok(rw.room() > 0);
+  const k = new rw.Rewind({ most: 1e9, seconds: 20, fileSize: 1e5 }); assert.equal(k.begin(), 0);
+  for (let i = 0; i < all.length; i += 7919) k.feed(all.subarray(i, i + 7919));
+  await k.writing;
+  assert.ok(k.to > 38 && k.to - k.from <= 20.5, `${k.from} to ${k.to}`);
+  assert.ok(k.pieces.every((p) => !p.data), 'on disk, not in memory');
+  assert.ok(fs.readdirSync(path.join(dir, 'live')).length <= k.files.length, 'old files are gone');
+  const n = k.find(30); const p = k.pieces.find((x) => x.n === n); assert.ok(p.key && p.t <= 30 && p.t > 27, `starts at ${p.t}`);
+  k.end('');
+  const got = []; for await (const d of k.read(n, () => false)) got.push(d);
+  assert.ok(got[0].equals(all.subarray(0, head)), 'the header comes first');
+  const body = Buffer.concat(got.slice(1)); assert.ok(all.includes(body), 'the same bytes, in order');
+  assert.ok(k.begin() >= k.to + 0.5, 'a new run carries on after what is there');
+  const slow = k.read(0, () => false); await slow.next(); const next = await slow.next(); assert.ok(next.value.length, 'reading from a part that is gone starts at the oldest there is'); await slow.return();
+  await k.close(); assert.deepEqual(fs.readdirSync(path.join(dir, 'live')), []);
+  rw.clear(); fs.rmSync(dir, { recursive: true });
+});
+
+test('an intro is recognised from fingerprints the TV sends a bit at a time', () => {
+  const heard = require('../src/main/heard');
+  let q = 11;
+  const r = () => (q = (q * 48271) % 2147483647);
+  const noise = (n) => Array.from({ length: n }, () => (r() * 2) >>> 0);
+  const at = (s) => Math.round(s / heard.STEP);
+  const theme = noise(at(40));
+  const episode = (s) => [...noise(at(s)), ...theme, ...noise(at(200))];
+  const file = path.join(os.tmpdir(), 'homestand-heard-test.json'); fs.rmSync(file, { force: true }); heard.setFile(file); // what an earlier run learned would give it away
+  heard.learn('tt1|any', [{ id: 'e2', fp: episode(60), intro: { s: 60, e: 100 } }]);
+  let found = null;
+  heard.start({ sid: 'x', key: 'tt1|any', id: 'e1', tell: (i) => { found = i; } });
+  const all = episode(95);
+  const piece = { from: 0, fp: [] };
+  heard.hand('other', { from: 0, fp: all }); // someone else's
+  assert.equal(found, null);
+  while (!found && piece.fp.length < all.length) { piece.fp.push(...all.slice(piece.fp.length, piece.fp.length + 32)); heard.hand('x', piece); }
+  assert.ok(Math.abs(found.s - 95) < 0.5 && Math.abs(found.e - 135) < 0.5, JSON.stringify(found));
+  assert.ok(piece.fp.length * heard.STEP < 95 + 12, 'a few seconds of the theme are enough');
+  heard.stop();
+});
+
+test('shared code only uses patterns the TV can load', () => {
+  // Node on Android has no language data. One \p{...} pattern in a file and the app can't start.
+  const dir = path.join(__dirname, '..', 'src', 'main');
+  for (const f of fs.readdirSync(dir)) if (f !== 'mine.js') assert.ok(!/\/[^/\n]*\\p\{\w[^/\n]*\/\w*u/.test(fs.readFileSync(path.join(dir, f), 'utf8')), f);
+});
+
+test('the Windows app only takes an update that is newer and has a fingerprint', () => {
+  const { read, newer } = require('../src/main/update');
+  assert.ok(newer('v1.10.0', '1.9.9') && newer('2.0.0', '1.9.9') && !newer('1.7.0', '1.7.0') && !newer('v1.6.9', '1.7.0') && !newer('nightly', '1.7.0'));
+  const url = 'https://github.com/Matt-washere/homestand/releases/download/v1.8.0/Homestand-Setup-1.8.0.exe';
+  const rel = (asset, more) => ({ tag_name: 'v1.8.0', body: '- One **new** thing\n- Another\n\nDownload it below.', assets: [{ name: 'Homestand-Shield.apk' }, { name: 'Homestand-Setup-1.8.0.exe', size: 2e8, digest: 'sha256:' + 'a'.repeat(64), browser_download_url: url, ...asset }], ...more });
+  assert.deepEqual(read(rel(), '1.7.0'), { version: '1.8.0', size: 2e8, sha256: 'a'.repeat(64), url, notes: ['One new thing', 'Another'] });
+  assert.equal(read(rel(), '1.8.0'), null); assert.equal(read(rel({ digest: null }), '1.7.0'), null); assert.equal(read(rel({}, { draft: true }), '1.7.0'), null);
+  assert.equal(read(rel({ browser_download_url: 'https://example.test/Homestand-Setup-1.8.0.exe' }), '1.7.0'), null); assert.equal(read(null, '1.7.0'), null);
+});
+
+test('subtitles come on by themselves only when asked to', () => {
+  const code = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'dom.js'), 'utf8');
+  const langName = (l) => ({ en: 'English', eng: 'English', ja: 'Japanese', jpn: 'Japanese', es: 'Spanish' }[l] || l);
+  const { wantSubs } = new Function('langName', code.slice(code.indexOf('function wantSubs'), code.indexOf('function h(tag')) + 'return { wantSubs };')(langName);
+  const au = (...l) => l.map((lang, index) => ({ index, lang, title: '' })); const s = { subLang: 'en', subLang2: '', subWhen: 'foreign' };
+  assert.equal(wantSubs({ audio: au('eng') }, s, -1), false); assert.equal(wantSubs({ audio: au('jpn'), anime: true }, s, -1), true);
+  assert.equal(wantSubs({ audio: au('jpn', 'eng'), anime: true }, s, 1), false); assert.equal(wantSubs({ audio: au('jpn', 'eng') }, s, 0), true);
+  assert.equal(wantSubs({ audio: au('') }, s, -1), false); assert.equal(wantSubs({ audio: au('und'), anime: true }, s, -1), true); assert.equal(wantSubs({ audio: au(''), anime: true, dub: true }, s, -1), false);
+  assert.equal(wantSubs({ audio: au('eng') }, { ...s, subWhen: '' }, -1), true); assert.equal(wantSubs({ audio: au('jpn') }, { ...s, subWhen: 'off' }, -1), false);
+});
+test('release schedule: dates from two lists become one', () => {
+  const { merge, ended } = require('../src/main/schedule'); const now = Date.UTC(2026, 11, 21); const d = 864e5; const ep = (s, e, at, title = '', more) => ({ s, e, at, title, ...more });
+  const own = [ep(0, 1, 0, 'Old special'), ep(1, 1, now - 9 * d), ep(1, 2, now - 2 * d), ep(1, 3, now + 5 * d, 'Real name'), ep(1, 4, 0, 'Episode 4'), ep(2, 1, 0, 'TBA')];
+  const r = merge(own, [ep(1, 2, now + d, 'late'), ep(1, 3, now + 5 * d - 3 * 36e5, 'TBA', { timed: true }), ep(1, 4, now + 12 * d, 'Four'), ep(1, 5, now + 19 * d)], now);
+  assert.deepEqual(r.next.map((e) => [e.s, e.e, e.title]), [[1, 3, 'Real name'], [1, 4, 'Four'], [1, 5, '']]); assert.equal(r.next[0].timed, true); assert.equal(r.next[0].at, now + 5 * d - 3 * 36e5);
+  assert.deepEqual(r.later.map((e) => [e.s, e.e, e.title]), [[2, 1, '']]); assert.equal(r.last.e, 2);
+  // Numbered by year elsewhere: the same day isn't listed twice, and a new day has no made-up season.
+  const y = merge([ep(23, 1, now - d), ep(23, 2, now + 6 * d)], [ep(2026, 9, now + 6 * d + 36e5, 'Episode 1181'), ep(2027, 1, now + 13 * d, 'Episode 1182')], now).next;
+  assert.deepEqual(y.map((e) => [e.s, e.e, e.title]), [[23, 2, ''], [0, 0, 'Episode 1182']]);
+  // Shown an hour ago according to the exact list: not upcoming, whatever the rough date says.
+  assert.equal(merge([ep(1, 1, now + 2 * 36e5)], [ep(1, 1, now - 36e5)], now).next.length, 0);
+  assert.ok(ended('Ended') && ended('Canceled') && !ended('Continuing') && !ended(''));
+});
+test('continue watching: caught-up shows wait for the next episode, and new ones come first', () => {
+  const { after, sort } = require('../src/main/upnext'); const now = Date.UTC(2026, 11, 21); const d = 864e5;
+  const ep = (n, off, x) => ({ id: 'e' + n, s: 1, e: n, at: off === null ? 0 : now + off * d, soon: off > 0 ? now + off * d : 0, tba: off === null, ...x });
+  const eps = [ep(1, -21), ep(2, -14), ep(3, -7), ep(4, 2), ep(5, 9)];
+  assert.deepEqual((({ wait, next, due }) => [wait, next.id, due])(after({ eps, id: 'e3', ts: now - d, now })), [true, 'e4', now + 2 * d]);
+  const two = after({ eps, id: 'e1', ts: now - 20 * d, now }); assert.deepEqual([two.next.id, two.plus, two.at], ['e2', 2, now - 7 * d]); // finished 1 before 2 and 3 came out
+  assert.equal(after({ eps, id: 'e1', ts: now - d, now }).plus, 0); // working through old ones: nothing is new
+  assert.equal(after({ eps: [ep(1, -9), ep(2, null)], id: 'e1', ts: now - 400 * d, now }).next.id, 'e2');
+  assert.equal(after({ eps: [ep(1, -9)], id: 'e1', ts: now - d, now }).wait, true); assert.equal(after({ eps: [ep(1, -900)], id: 'e1', ts: now - 400 * d, now }), null);
+  assert.equal(after({ eps: [ep(1, -9)], id: 'e1', ts: now - d, ended: true, now }), null); assert.equal(after({ eps, id: 'gone', ts: now, now }), null);
+  assert.equal(after({ eps: [ep(1, -9), ep(2, -3, { s: 0 })], id: 'e1', ts: now - d, ended: true, now }), null); // a finished show's specials aren't next
+  assert.deepEqual(sort([{ id: 'late', wait: true, due: now + 9 * d, ts: 1 }, { id: 'tba', wait: true, due: 0, ts: 9 }, { id: 'half', ts: now - d }, { id: 'soon', wait: true, due: now + d, ts: 1 }, { id: 'new', plus: 1, at: now - 2 * d, ts: 1 }, { id: 'old', plus: 1, at: now - 40 * d, ts: 1 }], now).map((x) => x.id), ['new', 'half', 'old', 'soon', 'late', 'tba']);
+});
+test('episodes with no date after the last one out are announced, not out', () => {
+  const l = require('../src/main/vod').episodesOf({ videos: [{ id: 'a', season: 1, episode: 1, released: '2020-01-01' }, { id: 'b', season: 1, episode: 2 }, { id: 'c', season: 1, episode: 3, released: '2020-02-01' }, { id: 'd', season: 2, episode: 1 }, { id: 'x', season: 0, episode: 1, released: '2020-03-01' }] }, 'series');
+  assert.deepEqual(l.map((e) => !!e.tba), [false, false, false, true, false]);
+  assert.ok(require('../src/main/vod').episodesOf({ videos: [{ id: 'a', season: 1, episode: 1 }, { id: 'b', season: 1, episode: 2 }] }, 'series').every((e) => !e.tba)); // a list without dates says nothing
+});
+
+test('anime trailers: dubbed ones are told apart by their titles', () => {
+  const { score } = require('../src/main/dubs');
+  const s = (title, by = 'Crunchyroll') => score({ title, by });
+  assert.ok(s('Solo Leveling | DUB TRAILER') > s('Solo Leveling | OFFICIAL TRAILER'));
+  assert.ok(s('Black Clover – SimulDub™ Trailer') > s('Black Clover CONTINUES | OFFICIAL PREVIEW'));
+  assert.ok(s('Official English Dub Trailer') >= s('Official English Trailer 2'));
+  assert.ok(s('OFFICIAL English Subtitled Trailer 3', 'Crunchyroll Dubs') < s('Official Trailer'));
+  assert.ok(s('2022年10月新番《鏈鋸人》30秒預告') < s('MAIN TRAILER'));
+  assert.equal(s('Dublin Nights | Trailer'), 0);
+});
