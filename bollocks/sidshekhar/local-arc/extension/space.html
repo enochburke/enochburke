@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local Arc Spaces</title>
+  <link rel="icon" href="icons/icon-32.png">
+  <link rel="stylesheet" href="space.css">
+  <script src="space-key.js" defer></script>
+  <script src="site-icon.js" defer></script>
+  <script src="space.js" defer></script>
+</head>
+<body>
+  <main>
+    <p id="error" role="alert" hidden></p>
+    <section id="recovery" hidden>
+      <div class="eyebrow">Restore pin</div>
+      <h1 id="recovery-name"></h1>
+      <p>This tab is outside the saved Container. Your favorites stay saved.</p>
+      <p>Go to an existing website in the correct Container, open Local Arc and choose <strong>Restore pin</strong>. Your website stays open.</p>
+      <p>If the pairing was cleared, use a fresh tab in that Container instead. Enter <strong>&gt;space</strong>, select the existing slot and confirm the move.</p>
+    </section>
+    <form id="setup" hidden>
+      <div class="eyebrow">Local Arc Spaces</div>
+      <h1>Pin this Container</h1>
+      <p>Use a fresh tab in a Brave Container or your default session. Check the Container color before pairing.</p>
+      <label>Space<select id="slot"></select></label>
+      <label>Name<input id="name" required maxlength="40" placeholder="Personal" autocomplete="off"></label>
+      <label id="warning" hidden><input type="checkbox" id="reconnect"> Move this Space and its favorites to this Container</label>
+      <button class="primary">Pin Space</button>
+    </form>
+    <section id="dashboard" hidden>
+      <header>
+        <img width="44" height="44" alt="" id="symbol">
+        <h1 id="title"></h1>
+        <button id="rename" title="Edit Space" aria-label="Edit Space">•••</button>
+      </header>
+      <div class="tools">
+        <input type="search" id="filter" aria-label="Filter favorites" placeholder="Filter favorites" autocomplete="off">
+        <button id="new-section">+ Section</button>
+        <button id="add" class="primary">+ Add favorite</button>
+      </div>
+      <div class="eyebrow" id="count">Favorites</div>
+      <div id="favorites"></div>
+      <p id="empty"></p>
+      <footer>
+        <div><button id="import">Import favorites</button> <button id="prepare">Prepare update</button></div>
+        <input type="file" id="file" accept=".json" hidden>
+        <span>Local Arc &nbsp; / &nbsp; Spaces</span>
+      </footer>
+    </section>
+  </main>
+  <dialog>
+    <form id="editor">
+      <h2 id="edit-title"></h2>
+      <label>Name<input id="label" maxlength="1024" required autocomplete="off"></label>
+      <label id="address-field">Address<input id="url" type="url" maxlength="4096" placeholder="https://example.com" required autocomplete="off"></label>
+      <label id="section-field">Section<select id="section"></select></label>
+      <p role="alert" id="edit-error" hidden></p>
+      <div class="actions">
+        <button type="button" id="remove">Remove</button>
+        <button type="button" id="cancel">Cancel</button>
+        <button class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

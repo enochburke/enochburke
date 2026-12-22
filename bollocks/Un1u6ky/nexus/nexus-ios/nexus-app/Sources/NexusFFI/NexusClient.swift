@@ -1,0 +1,984 @@
+import Foundation
+
+public enum NexusTrust: String, Sendable, Equatable {
+    case unknown
+    case trusted
+    case blocked
+}
+
+public struct NexusDevice: Identifiable, Equatable, Sendable {
+    public var id: UUID
+    public var name: String
+    public var platform: String
+    public var host: String
+    public var port: UInt16
+    public var fingerprint: String
+    public var capabilities: [String]
+    public var trust: NexusTrust
+    public var online: Bool
+    public var bluetooth: Bool
+    public var lan: Bool
+
+    public init(id: UUID, name: String, platform: String, host: String, port: UInt16, fingerprint: String, capabilities: [String], trust: NexusTrust, online: Bool, bluetooth: Bool = false, lan: Bool = false) {
+        self.id = id
+        self.name = name
+        self.platform = platform
+        self.host = host
+        self.port = port
+        self.fingerprint = fingerprint
+        self.capabilities = capabilities
+        self.trust = trust
+        self.online = online
+        self.bluetooth = bluetooth
+        self.lan = lan
+    }
+}
+
+public enum NearbySource: Int32, Sendable {
+    case lan = 1
+    case bluetooth = 2
+}
+
+public enum NexusTransferState: String, Sendable, Equatable {
+    case requested
+    case transferring
+    case completed
+    case failed
+    case cancelled
+}
+
+public struct NexusTransfer: Equatable, Sendable {
+    public var id: UUID
+    public var peerID: UUID
+    public var peerName: String
+    public var fileName: String
+    public var bytesDone: UInt64
+    public var bytesTotal: UInt64
+    public var speedBytesPerSecond: UInt64
+    public var etaMilliseconds: Int64
+    public var state: NexusTransferState
+}
+
+public enum NexusEventModel: Sendable, Equatable {
+    case deviceFound(UUID, String, String)
+    case deviceLost(UUID)
+    /// Another device asks to pair: its id, name, platform, key fingerprint, and the code both screens show.
+    case pairingRequested(UUID, String, String, String, String)
+    /// This device asked to pair: the other device, its name, platform, and the code to compare with its screen.
+    case pairingCode(UUID, String, String, String)
+    case pairingCompleted(UUID)
+    /// A pairing ended without trust. Hide the code.
+    case pairingRejected(UUID)
+    case trustChanged(UUID, String)
+    /// The device, the transfer, the file name, the size, and the sender's own name.
+    case transferRequested(UUID, UUID, String, UInt64, String)
+    case transferProgress(NexusTransfer)
+    /// The transfer, its seal, and where a received transfer was saved (empty for a sent one).
+    case transferCompleted(UUID, String, [String])
+    case transferFailed(UUID, String)
+    case transferCancelled(UUID)
+    case error(String)
+    case clipboard(UUID, String)
+    case clipboardImage(UUID, String)
+    /// A Find device packet came over the LAN. Open it like one from Bluetooth.
+    case find(UUID, Data)
+    case deviceStatusRequested(UUID)
+    case deviceStatus(UUID, String, String, String, UInt64)
+    /// A feature message from a trusted device: the device, the feature, and its JSON (protocol.md).
+    case feature(UUID, String, String)
+    case other
+}
+
+public enum NexusError: Error, Equatable, Sendable {
+    case notImplemented
+    case unsupported
+    case permissionRequired(String)
+    case invalidArgument(String)
+    case io(String)
+    case protocolError(String)
+
+    /// The other device is closed or off the network: worth a log line, not a red error during background sync.
+    public var isUnreachable: Bool {
+        switch self {
+        case .io(let message), .invalidArgument(let message):
+            return networkMessage(message.lowercased()) != nil || message.lowercased().contains("not on this network")
+        default:
+            return false
+        }
+    }
+
+    public var userMessage: String {
+        switch self {
+        case .notImplemented:
+            return String(localized: "This feature is not available yet.")
+        case .unsupported:
+            return String(localized: "This device cannot do that.")
+        case .permissionRequired:
+            return String(localized: "Permission is required.")
+        case .invalidArgument(let message):
+            return sanitized(message, fallback: String(localized: "That request was not valid."))
+        case .io(let message):
+            return sanitized(message, fallback: String(localized: "The transfer could not be completed."))
+        case .protocolError:
+            return String(localized: "The other device stopped the transfer.")
+        }
+    }
+}
+
+private func sanitized(_ message: String, fallback: String) -> String {
+    var message = message
+    let prefix = "invalid argument: "
+    if message.lowercased().hasPrefix(prefix) {
+        message.removeFirst(prefix.count)
+    }
+    let lower = message.lowercased()
+    if lower.contains("panic") || lower.contains("rust") || message.contains("/") {
+        return fallback
+    }
+    if let network = networkMessage(lower) {
+        return network
+    }
+    // The core writes English. A message the Russian table knows is shown in Russian; any other stays as it is.
+    return message.isEmpty ? fallback : String(localized: String.LocalizationValue(message))
+}
+
+/// Socket errors in words a person can act on. The other app is closed, or the device is off the network.
+public func networkMessage(_ lower: String) -> String? {
+    if lower.contains("connection refused") || lower.contains("os error 61") || lower.contains("os error 111") || lower.contains("os error 10061") {
+        return String(localized: "The other device is not answering. Open Nexus on it and try again.")
+    }
+    if lower.contains("timed out") || lower.contains("os error 60") || lower.contains("os error 110") || lower == "timeout" {
+        return String(localized: "The other device did not answer in time.")
+    }
+    if lower.contains("host is down") || lower.contains("no route to host") || lower.contains("network is unreachable") || lower.contains("os error 64") || lower.contains("os error 65") || lower.contains("os error 51") {
+        return String(localized: "The other device is not on this network.")
+    }
+    if lower.contains("connection reset") || lower.contains("broken pipe") || lower.contains("os error 54") || lower.contains("os error 32") {
+        return String(localized: "The connection to the other device dropped.")
+    }
+    return nil
+}
+
+public enum NexusMediaEvent: Sendable {
+    case opened(device: UUID?, video: Bool, audio: Bool, maxWidth: UInt32, maxHeight: UInt32, maxFps: UInt32)
+    case ready(width: UInt32, height: UInt32, fps: UInt32, sampleRate: UInt32, channels: UInt32)
+    case video(timestampUs: UInt64, keyframe: Bool, bytes: Data)
+    case audio(timestampUs: UInt64, bytes: Data)
+    case stopped(reason: String)
+    /// Media streaming: a computer started playing its sound here, then its PCM blocks, then the end.
+    case streamOpened(device: UUID?, sampleRate: UInt32, channels: UInt32)
+    case streamAudio(timestampUs: UInt64, bytes: Data)
+    case streamStopped(reason: String)
+    /// The core dropped stale video and needs a keyframe from the camera encoder.
+    case keyframeWanted
+}
+
+/// Where the core's callback threads hand their events: the handlers and how to call them, apart from the
+/// client. The client itself used to be handed over unretained. When its last owner let go, `deinit` waited for
+/// those threads while one of them could be retaining the client that was already being destroyed; and a thread
+/// that held the last reference would run `deinit` on itself and wait for itself. The callback threads now touch
+/// only this object, which the core holds retained until the callbacks are cleared.
+private final class Deliveries: @unchecked Sendable {
+    private let lock = NSLock()
+    private var onEvent: (@Sendable (NexusEventModel) -> Void)?
+    private var onMedia: (@Sendable (NexusMediaEvent) -> Void)?
+    private var onMain = true
+
+    var deliverOnMain: Bool {
+        get { locked { onMain } }
+        set { locked { onMain = newValue } }
+    }
+
+    var eventHandler: (@Sendable (NexusEventModel) -> Void)? {
+        get { locked { onEvent } }
+        set { locked { onEvent = newValue } }
+    }
+
+    var mediaHandler: (@Sendable (NexusMediaEvent) -> Void)? {
+        get { locked { onMedia } }
+        set { locked { onMedia = newValue } }
+    }
+
+    func event(_ event: NexusEventModel) {
+        let (handler, main) = locked { (onEvent, onMain) }
+        deliver(handler, event, onMain: main)
+    }
+
+    func media(_ event: NexusMediaEvent) {
+        let (handler, main) = locked { (onMedia, onMain) }
+        deliver(handler, event, onMain: main)
+    }
+
+    private func deliver<Value: Sendable>(_ handler: (@Sendable (Value) -> Void)?, _ value: Value, onMain: Bool) {
+        guard let handler else { return }
+        if onMain {
+            DispatchQueue.main.async {
+                handler(value)
+            }
+        } else {
+            handler(value)
+        }
+    }
+
+    private func locked<Result>(_ body: () -> Result) -> Result {
+        lock.lock()
+        defer { lock.unlock() }
+        return body()
+    }
+}
+
+public final class NexusClient: @unchecked Sendable {
+    private var core: OpaquePointer?
+    private let deliveries = Deliveries()
+    /// The core's retain on `deliveries` while the callbacks are installed.
+    private var installed: Unmanaged<Deliveries>?
+    public var deliverOnMain: Bool {
+        get { deliveries.deliverOnMain }
+        set { deliveries.deliverOnMain = newValue }
+    }
+    public var onEvent: (@Sendable (NexusEventModel) -> Void)? {
+        get { deliveries.eventHandler }
+        set { deliveries.eventHandler = newValue }
+    }
+    public var onMedia: (@Sendable (NexusMediaEvent) -> Void)? {
+        get { deliveries.mediaHandler }
+        set { deliveries.mediaHandler = newValue }
+    }
+
+    public init(
+        dataDirectory: URL,
+        deviceName: String,
+        saveDirectory: URL,
+        autoAcceptPairing: Bool = false,
+        autoAcceptFiles: Bool = false,
+        loopbackOnly: Bool = false
+    ) throws {
+        try FileManager.default.createDirectory(at: dataDirectory, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: saveDirectory, withIntermediateDirectories: true)
+        let created = dataDirectory.path.withCString { data in
+            deviceName.withCString { name in
+                saveDirectory.path.withCString { save in
+                    nexus_core_create(data, name, save, autoAcceptPairing ? 1 : 0, autoAcceptFiles ? 1 : 0, loopbackOnly ? 1 : 0)
+                }
+            }
+        }
+        guard let created else { throw NexusError.io(String(localized: "Nexus could not open its data.")) }
+        core = created
+    }
+
+    deinit {
+        shutdown()
+    }
+
+    /// The device key goes into this keychain access group, the app group shared with the broadcast
+    /// extension. Call it before the first `NexusClient` of the process.
+    public static func setKeychainGroup(_ group: String?) {
+        if let group {
+            group.withCString { nexus_set_keychain_group($0) }
+        } else {
+            nexus_set_keychain_group(nil)
+        }
+    }
+
+    /// Delivers events and media without starting the listener or discovery: the broadcast extension only
+    /// opens one outgoing sound stream.
+    public func listen() {
+        installCallback()
+    }
+
+    public func start() throws {
+        installCallback()
+        var port: UInt16 = 0
+        try check(nexus_core_start(core, &port))
+    }
+
+    public var listeningPort: UInt16 {
+        nexus_core_listening_port(core)
+    }
+
+    /// Tell the LAN this port. The core keeps accepting on `listeningPort`.
+    public func setServicePort(_ port: UInt16) throws {
+        guard let core else { throw NexusError.io(String(localized: "Nexus is not running.")) }
+        try check(nexus_set_service_port(core, port))
+    }
+
+    /// Rebind discovery after the system closed the sockets in the background.
+    public func refreshDiscovery() {
+        guard let core else { return }
+        var result = nexus_refresh_discovery(core)
+        releaseMessage(&result)
+    }
+
+    public func stop() {
+        guard let core else { return }
+        var result = nexus_core_stop(core)
+        releaseMessage(&result)
+    }
+
+    public func shutdown() {
+        guard let core else { return }
+        self.core = nil
+        var stopped = nexus_core_stop(core)
+        releaseMessage(&stopped)
+        // Clearing a callback waits for its thread, so nothing uses `deliveries` from there after this.
+        nexus_set_event_callback(core, nil, nil)
+        nexus_set_media_callback(core, nil, nil)
+        installed?.release()
+        installed = nil
+        nexus_core_destroy(core)
+    }
+
+    public func devicePublicKey() throws -> Data {
+        guard let core else { throw NexusError.io(String(localized: "Nexus could not read this iPhone.")) }
+        var bytes = [UInt8](repeating: 0, count: 65)
+        let result = bytes.withUnsafeMutableBufferPointer { buffer in
+            nexus_device_public_key(core, buffer.baseAddress)
+        }
+        try check(result)
+        return Data(bytes)
+    }
+
+    public func agree(peer: Data) throws -> Data {
+        guard let core, peer.count == 65 else { throw NexusError.io(String(localized: "Nexus could not read this iPhone.")) }
+        var output = [UInt8](repeating: 0, count: 32)
+        let result = peer.withUnsafeBytes { raw in
+            output.withUnsafeMutableBufferPointer { buffer in
+                nexus_agree(core, raw.bindMemory(to: UInt8.self).baseAddress, peer.count, buffer.baseAddress)
+            }
+        }
+        try check(result)
+        return Data(output)
+    }
+
+    public func sealFind(play: Bool) throws -> Data {
+        guard let core else { throw NexusError.io(String(localized: "Nexus could not read this iPhone.")) }
+        var bytes = [UInt8](repeating: 0, count: Int(NEXUS_FIND_PACKET))
+        let result = bytes.withUnsafeMutableBufferPointer { buffer in
+            nexus_find_seal(core, play ? 1 : 0, buffer.baseAddress, buffer.count)
+        }
+        try check(result)
+        return Data(bytes)
+    }
+
+    /// Sends a sealed Find device packet over the LAN session. Bluetooth sends the same packet on its own.
+    public func sendFind(_ packet: Data, to peer: UUID) throws {
+        guard let core else { throw NexusError.io(String(localized: "Nexus could not read this iPhone.")) }
+        var id = NexusUuid(bytes: peer.uuid)
+        let result = packet.withUnsafeBytes { raw in
+            nexus_find_send(core, &id, raw.bindMemory(to: UInt8.self).baseAddress, packet.count)
+        }
+        try check(result)
+    }
+
+    /// The screen and pointer key with a trusted device, from the public key the core stored for it.
+    public func agreeDevice(_ id: UUID) throws -> Data {
+        guard let core else { throw NexusError.io(String(localized: "Nexus could not read this iPhone.")) }
+        var device = NexusUuid(bytes: id.uuid)
+        var output = [UInt8](repeating: 0, count: 32)
+        try output.withUnsafeMutableBufferPointer { buffer in
+            try check(nexus_agree_device(core, &device, buffer.baseAddress))
+        }
+        return Data(output)
+    }
+
+    /// A 32-byte key for one screen session with a trusted computer: the core's HKDF of the pair key with
+    /// `context` as the salt. A blocked, removed, or unknown device gets none.
+    public func udpKey(_ id: UUID, context: Data) throws -> Data {
+        guard let core, !context.isEmpty else { throw NexusError.io(String(localized: "Nexus could not read this iPhone.")) }
+        var device = NexusUuid(bytes: id.uuid)
+        var output = [UInt8](repeating: 0, count: 32)
+        try context.withUnsafeBytes { raw in
+            try output.withUnsafeMutableBufferPointer { buffer in
+                try check(nexus_udp_key(core, &device, raw.bindMemory(to: UInt8.self).baseAddress, context.count, buffer.baseAddress))
+            }
+        }
+        return Data(output)
+    }
+
+    static func bytes(hex: String) -> Data {
+        var data = Data(capacity: hex.count / 2)
+        var index = hex.startIndex
+        while index < hex.endIndex, let next = hex.index(index, offsetBy: 2, limitedBy: hex.endIndex) {
+            guard let byte = UInt8(hex[index..<next], radix: 16) else { return Data() }
+            data.append(byte)
+            index = next
+        }
+        return data
+    }
+
+    public func openFind(_ packet: Data) throws -> Bool {
+        guard let core else { throw NexusError.io(String(localized: "Nexus could not read this iPhone.")) }
+        var play: Int32 = 0
+        let result = packet.withUnsafeBytes { raw in
+            nexus_find_open(core, raw.bindMemory(to: UInt8.self).baseAddress, packet.count, &play)
+        }
+        try check(result)
+        return play != 0
+    }
+
+    /// Opens a Find packet and gives the trusted device that sealed it as well.
+    public func openFindFrom(_ packet: Data) throws -> (play: Bool, sender: UUID) {
+        guard let core else { throw NexusError.io(String(localized: "Nexus could not read this iPhone.")) }
+        var play: Int32 = 0
+        var sender = NexusUuid()
+        let result = packet.withUnsafeBytes { raw in
+            nexus_find_open_from(core, raw.bindMemory(to: UInt8.self).baseAddress, packet.count, &play, &sender)
+        }
+        try check(result)
+        return (play != 0, UUID(uuid: sender.bytes))
+    }
+
+    public func identity() throws -> (id: UUID, name: String, fingerprint: String) {
+        var text: UnsafeMutablePointer<CChar>?
+        try check(nexus_identity_text(core, &text))
+        let value = take(text)
+        let parts = value.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
+        guard parts.count >= 3, let id = UUID(uuidString: parts[0]) else {
+            throw NexusError.io(String(localized: "Nexus could not read this iPhone."))
+        }
+        return (id, parts[1], parts[2])
+    }
+
+    public func devices() throws -> [NexusDevice] {
+        var list = NexusPeerList(items: nil, count: 0)
+        try check(nexus_discover(core, &list))
+        defer { nexus_peer_list_free(list) }
+        guard let items = list.items else { return [] }
+        return (0..<list.count).map { index in
+            let peer = items[index]
+            return NexusDevice(
+                id: UUID(uuid: peer.device_id.bytes),
+                name: copy(peer.name),
+                platform: copy(peer.platform),
+                host: copy(peer.host),
+                port: peer.port,
+                fingerprint: copy(peer.fingerprint),
+                capabilities: copy(peer.capabilities).split(separator: ",").map { String($0) }.filter { !$0.isEmpty },
+                trust: trust(peer.trust),
+                online: peer.online != 0,
+                bluetooth: peer.bluetooth != 0,
+                lan: peer.lan != 0
+            )
+        }
+    }
+
+    public func trusted() throws -> [(id: UUID, name: String, fingerprint: String, state: NexusTrust, platform: String)] {
+        var text: UnsafeMutablePointer<CChar>?
+        try check(nexus_trusted_text(core, &text))
+        let value = take(text)
+        if value.isEmpty { return [] }
+        return value.split(separator: "\n").compactMap { line in
+            let parts = line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
+            guard parts.count >= 4, let id = UUID(uuidString: parts[0]) else { return nil }
+            let platform = parts.count >= 5 ? parts[4] : ""
+            return (id, parts[1], parts[2], NexusTrust(rawValue: parts[3]) ?? .unknown, platform)
+        }
+    }
+
+    public func noteNearby(id: UUID, name: String, platform: String, fingerprint: String) throws {
+        try noteNearbyAt(id: id, name: name, platform: platform, fingerprint: fingerprint, hosts: "", listenPort: 0, source: .bluetooth)
+    }
+
+    public func noteNearbyAt(id: UUID, name: String, platform: String, fingerprint: String, hosts: String, listenPort: UInt16, source: NearbySource) throws {
+        var device = NexusUuid(bytes: id.uuid)
+        try name.withCString { name in
+            try platform.withCString { platform in
+                try fingerprint.withCString { fingerprint in
+                    try hosts.withCString { hosts in
+                        try check(nexus_note_nearby_at(core, &device, name, platform, fingerprint, hosts, listenPort, source.rawValue))
+                    }
+                }
+            }
+        }
+    }
+
+    /// The rotating id to announce instead of the device id. It changes every 15 minutes and with the
+    /// network, so ask again before each announcement.
+    public func presenceID() -> UUID? {
+        var out = NexusUuid(bytes: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
+        guard (try? check(nexus_presence_id(core, &out))) != nil else { return nil }
+        return UUID(uuid: out.bytes)
+    }
+
+    /// The trusted device behind an announced id. Anyone else's id comes back unchanged.
+    public func resolvePresence(_ id: UUID) -> UUID {
+        var seen = NexusUuid(bytes: id.uuid)
+        var out = NexusUuid(bytes: id.uuid)
+        guard (try? check(nexus_resolve_presence(core, &seen, &out))) != nil else { return id }
+        return UUID(uuid: out.bytes)
+    }
+
+    public func beginDirectPair(_ id: UUID, outgoing: Bool) throws -> UUID {
+        var seen = NexusUuid(bytes: id.uuid)
+        var attempt = NexusUuid()
+        try check(nexus_direct_pair_begin(core, &seen, outgoing ? 1 : 0, &attempt))
+        return UUID(uuid: attempt.bytes)
+    }
+
+    public func pairDirect(_ id: UUID, input: Data) throws -> (Data, UUID?) {
+        var attempt = NexusUuid(bytes: id.uuid)
+        var peer = NexusUuid()
+        var output = [UInt8](repeating: 0, count: 128)
+        var count = 0
+        try input.withUnsafeBytes {
+            try check(nexus_direct_pair_io(core, &attempt, $0.bindMemory(to: UInt8.self).baseAddress, input.count, &output, &count, &peer))
+        }
+        let done = UUID(uuid: peer.bytes)
+        return (Data(output.prefix(count)), done == UUID(uuid: NexusUuid().bytes) ? nil : done)
+    }
+
+    public func openDirect(_ id: UUID, local: [UInt8], host: [UInt8]) throws -> UUID {
+        guard local.count == 4, host.count == 4 else { throw URLError(.badURL) }
+        var attempt = NexusUuid(bytes: id.uuid)
+        var peer = NexusUuid()
+        try check(nexus_direct_open(core, &attempt, local, host, &peer))
+        return UUID(uuid: peer.bytes)
+    }
+
+    public func directActive(_ id: UUID) -> Bool {
+        var peer = NexusUuid(bytes: id.uuid)
+        return nexus_direct_active(core, &peer) == 1
+    }
+
+    public func closeDirect(_ id: UUID) {
+        var peer = NexusUuid(bytes: id.uuid)
+        nexus_direct_close(core, &peer)
+    }
+
+    public func beginDirectHost(_ id: UUID) throws -> (UUID, Data) {
+        var peer = NexusUuid(bytes: id.uuid)
+        var attempt = NexusUuid()
+        var packet = [UInt8](repeating: 0, count: 17)
+        try check(nexus_direct_begin(core, &peer, 1, &attempt, &packet))
+        return (UUID(uuid: attempt.bytes), Data(packet))
+    }
+
+    public func beginDirectClient(_ id: UUID, saved: Bool) throws -> UUID {
+        var peer = NexusUuid(bytes: id.uuid)
+        var attempt = NexusUuid()
+        var packet = [UInt8](repeating: 0, count: 17)
+        try check(nexus_direct_begin(core, &peer, saved ? 2 : 0, &attempt, &packet))
+        return UUID(uuid: attempt.bytes)
+    }
+
+    public func directStep(_ id: UUID, packet: Data) throws -> Data {
+        var attempt = NexusUuid(bytes: id.uuid)
+        var reply = [UInt8](repeating: 0, count: 17)
+        try packet.withUnsafeBytes {
+            try check(nexus_direct_step(core, &attempt, $0.bindMemory(to: UInt8.self).baseAddress, packet.count, &reply))
+        }
+        return reply[0] == 0 ? Data() : Data(reply)
+    }
+
+    public func directCredentials(_ id: UUID) throws -> (ssid: String, password: String) {
+        var attempt = NexusUuid(bytes: id.uuid)
+        var ssid = [UInt8](repeating: 0, count: 33)
+        var password = [UInt8](repeating: 0, count: 33)
+        defer {
+            ssid.withUnsafeMutableBytes { _ = memset_s($0.baseAddress!, $0.count, 0, $0.count) }
+            password.withUnsafeMutableBytes { _ = memset_s($0.baseAddress!, $0.count, 0, $0.count) }
+        }
+        try check(nexus_direct_credentials(core, &attempt, &ssid, &password))
+        return (String(decoding: ssid.prefix { $0 != 0 }, as: UTF8.self), String(decoding: password.prefix(32), as: UTF8.self))
+    }
+
+    public func cancelDirect(_ id: UUID) {
+        var attempt = NexusUuid(bytes: id.uuid)
+        nexus_direct_cancel(core, &attempt)
+    }
+
+    public func connectDevice(_ id: UUID) throws -> UUID {
+        var device = NexusUuid(bytes: id.uuid)
+        var peer = NexusUuid(bytes: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
+        try check(nexus_connect_device(core, &device, &peer))
+        return UUID(uuid: peer.bytes)
+    }
+
+    public func connect(host: String, port: UInt16) throws -> UUID {
+        var id = NexusUuid(bytes: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
+        try host.withCString { host in
+            try check(nexus_connect(core, host, port, &id))
+        }
+        return UUID(uuid: id.bytes)
+    }
+
+    public func setCapabilities(_ names: String) throws {
+        try names.withCString { names in
+            try check(nexus_set_capabilities(core, names))
+        }
+    }
+
+    public func sendClipboard(_ text: String, to peer: UUID) throws {
+        var id = NexusUuid(bytes: peer.uuid)
+        try text.withCString { text in
+            try check(nexus_send_clipboard(core, &id, text))
+        }
+    }
+
+    public func requestDeviceStatus(from peer: UUID) throws {
+        var id = NexusUuid(bytes: peer.uuid)
+        try check(nexus_request_device_status(core, &id))
+    }
+
+    public func replyDeviceStatus(to peer: UUID, model: String, system: String, percent: Int?, state: String) throws {
+        var id = NexusUuid(bytes: peer.uuid)
+        let percent = Int32(percent ?? -1)
+        try model.withCString { model in
+            try system.withCString { system in
+                try state.withCString { state in
+                    try check(nexus_reply_device_status(core, &id, model, system, percent, state))
+                }
+            }
+        }
+    }
+
+    public func sendClipboardImage(_ data: Data, to peer: UUID) throws {
+        var id = NexusUuid(bytes: peer.uuid)
+        try data.withUnsafeBytes { raw in
+            let pointer = raw.bindMemory(to: UInt8.self).baseAddress
+            try check(nexus_send_clipboard_image(core, &id, pointer, data.count))
+        }
+    }
+
+    public func sendFile(path: String, to peer: UUID) throws -> String {
+        var id = NexusUuid(bytes: peer.uuid)
+        var sha: UnsafeMutablePointer<CChar>?
+        try path.withCString { path in
+            try check(nexus_send_file(core, &id, path, &sha))
+        }
+        return take(sha)
+    }
+
+    public func cancelTransfer() {
+        nexus_cancel(core)
+    }
+
+    public func cancelTransfer(_ id: UUID) {
+        var transfer = NexusUuid(bytes: id.uuid)
+        nexus_cancel_transfer(core, &transfer)
+    }
+
+    public func decidePairing(device: UUID, accept: Bool) throws {
+        var id = NexusUuid(bytes: device.uuid)
+        try check(nexus_decide_pairing(core, &id, accept ? 1 : 0))
+    }
+
+    public func decideTransfer(id: UUID, accept: Bool) throws {
+        var transfer = NexusUuid(bytes: id.uuid)
+        try check(nexus_decide_transfer(core, &transfer, accept ? 1 : 0))
+    }
+
+    public func rename(_ name: String) throws {
+        try name.withCString { name in
+            try check(nexus_rename(core, name))
+        }
+    }
+
+    public func setSaveDirectory(_ url: URL) throws {
+        try url.path.withCString { path in
+            try check(nexus_set_save_dir(core, path))
+        }
+    }
+
+    public func removeTrust(_ id: UUID) throws {
+        var device = NexusUuid(bytes: id.uuid)
+        try check(nexus_remove_trust(core, &device))
+    }
+
+    public func block(_ id: UUID) throws {
+        var device = NexusUuid(bytes: id.uuid)
+        try check(nexus_block(core, &device))
+    }
+
+    public func callFeature(_ name: String) throws {
+        try name.withCString { name in
+            try check(nexus_call_feature(core, name))
+        }
+    }
+
+    public func openMedia(host: String, port: UInt16, video: Bool, audio: Bool, maxWidth: UInt16, maxHeight: UInt16, maxFps: UInt16) throws {
+        guard let core else { throw NexusError.io(String(localized: "Nexus is not running.")) }
+        try host.withCString { host in
+            try check(nexus_media_open(core, host, port, video ? 1 : 0, audio ? 1 : 0, maxWidth, maxHeight, maxFps))
+        }
+    }
+
+    public func mediaReady(width: UInt16, height: UInt16, fps: UInt16, sampleRate: UInt32, channels: UInt16) throws {
+        guard let core else { throw NexusError.io(String(localized: "Nexus is not running.")) }
+        try check(nexus_media_ready(core, width, height, fps, sampleRate, channels))
+    }
+
+    public func sendMedia(video: Bool, flags: UInt16, timestampUs: UInt64, bytes: Data) throws {
+        guard let core else { throw NexusError.io(String(localized: "Nexus is not running.")) }
+        let result = bytes.withUnsafeBytes { raw in
+            nexus_media_send(core, video ? 1 : 0, flags, timestampUs, raw.bindMemory(to: UInt8.self).baseAddress, bytes.count)
+        }
+        try check(result)
+    }
+
+    /// Sends one feature message (JSON, see protocol.md). The core checks the schema and the peer.
+    public func sendFeature(_ json: String, to peer: UUID) throws {
+        guard let core else { throw NexusError.io(String(localized: "Nexus is not running.")) }
+        var id = NexusUuid(bytes: peer.uuid)
+        try json.withCString { json in
+            try check(nexus_send_feature(core, &id, json))
+        }
+    }
+
+    public func writeHandoff(_ json: String, to peer: UUID) throws {
+        guard let core else { throw NexusError.io(String(localized: "Nexus is not running.")) }
+        var id = NexusUuid(bytes: peer.uuid)
+        try json.withCString { json in
+            try check(nexus_write_handoff(core, &id, json))
+        }
+    }
+
+    public func writeInput(_ json: String, to peer: UUID) throws {
+        guard let core else { throw NexusError.io(String(localized: "Nexus is not running.")) }
+        var id = NexusUuid(bytes: peer.uuid)
+        try json.withCString { json in
+            try check(nexus_write_input(core, &id, json))
+        }
+    }
+
+    /// Media streaming: play this device's sound on a phone. PCM Int16, interleaved.
+    public func openStream(host: String, port: UInt16, sampleRate: UInt32, channels: UInt16) throws {
+        guard let core else { throw NexusError.io(String(localized: "Nexus is not running.")) }
+        try host.withCString { host in
+            try check(nexus_stream_open(core, host, port, sampleRate, channels))
+        }
+    }
+
+    public func sendStream(timestampUs: UInt64, bytes: Data) throws {
+        guard let core, !bytes.isEmpty else { return }
+        let result = bytes.withUnsafeBytes { raw in
+            nexus_stream_send(core, timestampUs, raw.bindMemory(to: UInt8.self).baseAddress, bytes.count)
+        }
+        try check(result)
+    }
+
+    public func stopStream() {
+        guard let core else { return }
+        nexus_stream_stop(core)
+    }
+
+    public func stopMedia() {
+        guard let core else { return }
+        nexus_media_stop(core)
+    }
+
+    private func installCallback() {
+        guard let core else { return }
+        let retained = Unmanaged.passRetained(deliveries)
+        let user = retained.toOpaque()
+        nexus_set_event_callback(core, { event, user in
+            guard let event, let user else { return }
+            Unmanaged<Deliveries>.fromOpaque(user).takeUnretainedValue().event(NexusClient.copyEvent(event.pointee))
+        }, user)
+        nexus_set_media_callback(core, { event, user in
+            guard let event, let user else { return }
+            Unmanaged<Deliveries>.fromOpaque(user).takeUnretainedValue().media(NexusClient.copyMedia(event.pointee))
+        }, user)
+        // Installing the new callbacks waited for the old threads, so the earlier retain can go.
+        installed?.release()
+        installed = retained
+    }
+
+    private static func mediaDevice(from bytes: Data) -> UUID? {
+        guard bytes.count == MemoryLayout<uuid_t>.size else { return nil }
+        return bytes.withUnsafeBytes { UUID(uuid: $0.loadUnaligned(as: uuid_t.self)) }
+    }
+
+    private static func copyMedia(_ event: NexusMediaC) -> NexusMediaEvent {
+        let bytes = event.len == 0 || event.bytes == nil ? Data() : Data(bytes: event.bytes, count: event.len)
+        switch event.kind {
+        case NEXUS_MEDIA_OPENED:
+            return .opened(
+                device: mediaDevice(from: bytes),
+                video: event.flags & 1 != 0,
+                audio: event.flags & 2 != 0,
+                maxWidth: event.width,
+                maxHeight: event.height,
+                maxFps: event.fps
+            )
+        case NEXUS_MEDIA_READY:
+            return .ready(
+                width: event.width,
+                height: event.height,
+                fps: event.fps,
+                sampleRate: event.sample_rate,
+                channels: event.channels
+            )
+        case NEXUS_MEDIA_VIDEO:
+            return .video(timestampUs: event.timestamp_us, keyframe: event.flags & 1 != 0, bytes: bytes)
+        case NEXUS_MEDIA_AUDIO:
+            return .audio(timestampUs: event.timestamp_us, bytes: bytes)
+        case NEXUS_MEDIA_STREAM_OPENED:
+            return .streamOpened(device: mediaDevice(from: bytes), sampleRate: event.sample_rate, channels: event.channels)
+        case NEXUS_MEDIA_STREAM_AUDIO:
+            return .streamAudio(timestampUs: event.timestamp_us, bytes: bytes)
+        case NEXUS_MEDIA_STREAM_STOPPED:
+            return .streamStopped(reason: String(data: bytes, encoding: .utf8) ?? "")
+        case NEXUS_MEDIA_KEYFRAME:
+            return .keyframeWanted
+        default:
+            let reason = String(data: bytes, encoding: .utf8) ?? ""
+            return .stopped(reason: reason)
+        }
+    }
+
+    private static func copyEvent(_ event: NexusEvent) -> NexusEventModel {
+        let device = UUID(uuid: event.device_id.bytes)
+        let transfer = UUID(uuid: event.transfer_id.bytes)
+        let name = copy(event.name)
+        let platform = copy(event.platform)
+        let fingerprint = copy(event.fingerprint)
+        let sha = copy(event.sha256)
+        let message = copy(event.message)
+        switch event.kind {
+        case NEXUS_EVENT_DEVICE_FOUND:
+            return .deviceFound(device, name, platform)
+        case NEXUS_EVENT_DEVICE_LOST:
+            return .deviceLost(device)
+        case NEXUS_EVENT_PAIRING_REQUESTED:
+            return .pairingRequested(device, name, platform, fingerprint, message)
+        case NEXUS_EVENT_PAIRING_CODE:
+            return .pairingCode(device, name, platform, message)
+        case NEXUS_EVENT_PAIRING_COMPLETED:
+            return .pairingCompleted(device)
+        case NEXUS_EVENT_PAIRING_REJECTED:
+            return .pairingRejected(device)
+        case NEXUS_EVENT_TRUST_CHANGED:
+            return .trustChanged(device, message)
+        case NEXUS_EVENT_TRANSFER_REQUESTED:
+            return .transferRequested(device, transfer, name, event.bytes_total, message)
+        case NEXUS_EVENT_TRANSFER_PROGRESS, NEXUS_EVENT_OTHER:
+            if event.kind == NEXUS_EVENT_TRANSFER_PROGRESS {
+                return .transferProgress(NexusTransfer(
+                    id: transfer,
+                    peerID: device,
+                    peerName: "",
+                    fileName: name,
+                    bytesDone: event.bytes_done,
+                    bytesTotal: event.bytes_total,
+                    speedBytesPerSecond: event.speed_bytes_per_second,
+                    etaMilliseconds: event.eta_ms,
+                    state: .transferring
+                ))
+            }
+            return .other
+        case NEXUS_EVENT_TRANSFER_COMPLETED:
+            return .transferCompleted(transfer, sha, message.split(separator: "\n").map(String.init))
+        case NEXUS_EVENT_TRANSFER_FAILED:
+            return .transferFailed(transfer, sanitized(message, fallback: String(localized: "The transfer failed.")))
+        case NEXUS_EVENT_TRANSFER_CANCELLED:
+            return .transferCancelled(transfer)
+        case NEXUS_EVENT_CLIPBOARD:
+            return .clipboard(device, message)
+        case NEXUS_EVENT_CLIPBOARD_IMAGE:
+            return .clipboardImage(device, message)
+        case NEXUS_EVENT_FIND:
+            return .find(device, Self.bytes(hex: message))
+        case NEXUS_EVENT_DEVICE_STATUS_REQUEST:
+            return .deviceStatusRequested(device)
+        case NEXUS_EVENT_DEVICE_STATUS:
+            let percent = event.battery_percent < 0 ? UInt64.max : UInt64(event.battery_percent)
+            return .deviceStatus(device, copy(event.model), copy(event.system_name), copy(event.battery_state), percent)
+        case NEXUS_EVENT_FEATURE:
+            return .feature(device, name, message)
+        case NEXUS_EVENT_ERROR:
+            return .error(sanitized(message, fallback: String(localized: "Something went wrong.")))
+        default:
+            return .other
+        }
+    }
+
+    private func check(_ result: NexusResult) throws {
+        var result = result
+        if result.status == NEXUS_OK {
+            releaseMessage(&result)
+            return
+        }
+        let text = result.message.map { String(cString: $0) } ?? ""
+        releaseMessage(&result)
+        switch result.status {
+        case NEXUS_NOT_IMPLEMENTED:
+            throw NexusError.notImplemented
+        case NEXUS_UNSUPPORTED:
+            throw NexusError.unsupported
+        case NEXUS_PERMISSION_REQUIRED:
+            throw NexusError.permissionRequired(text)
+        case NEXUS_INVALID_ARGUMENT:
+            throw NexusError.invalidArgument(text)
+        case NEXUS_PROTOCOL:
+            throw NexusError.protocolError(text)
+        default:
+            throw NexusError.io(text)
+        }
+    }
+
+    private func releaseMessage(_ result: inout NexusResult) {
+        if let message = result.message {
+            nexus_string_free(message)
+            result.message = nil
+        }
+    }
+}
+
+private func copy(_ pointer: UnsafePointer<CChar>?) -> String {
+    guard let pointer else { return "" }
+    return String(cString: pointer)
+}
+
+private func copy(_ pointer: UnsafeMutablePointer<CChar>?) -> String {
+    guard let pointer else { return "" }
+    return String(cString: pointer)
+}
+
+private func take(_ pointer: UnsafeMutablePointer<CChar>?) -> String {
+    guard let pointer else { return "" }
+    let value = String(cString: pointer)
+    nexus_string_free(pointer)
+    return value
+}
+
+private func trust(_ code: Int32) -> NexusTrust {
+    switch code {
+    case 1: return .trusted
+    case 2: return .blocked
+    default: return .unknown
+    }
+}
+
+/// Update from Settings › About through the Rust core: the signed latest.json and the version. The iPhone only
+/// shows that a new version is out; see UpdateCheck.
+enum NexusUpdateCore {
+    /// The core's sentence. This file is in the broadcast extension too, which has no UpdateCheck.
+    struct Failure: Error {
+        let message: String
+    }
+
+    static var manifestURL: URL { URL(string: String(cString: nexus_update_manifest_url()))! }
+    static var signatureURL: URL { URL(string: String(cString: nexus_update_signature_url()))! }
+
+    static func check(manifest: Data, signature: Data, current: String, kind: String) throws -> Data {
+        var json: UnsafeMutablePointer<CChar>?
+        let result = manifest.withUnsafeBytes { m in
+            signature.withUnsafeBytes { s in
+                nexus_update_check(
+                    m.bindMemory(to: UInt8.self).baseAddress, m.count,
+                    s.bindMemory(to: UInt8.self).baseAddress, s.count,
+                    current, kind, &json)
+            }
+        }
+        let text = result.message.map { String(cString: $0) } ?? ""
+        if let message = result.message {
+            nexus_string_free(message)
+        }
+        guard result.status == NEXUS_OK, let json else {
+            throw Failure(message: text.isEmpty ? "The update list could not be read." : text)
+        }
+        defer { nexus_string_free(json) }
+        return Data(String(cString: json).utf8)
+    }
+}

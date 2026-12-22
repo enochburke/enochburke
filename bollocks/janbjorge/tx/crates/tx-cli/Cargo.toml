@@ -1,0 +1,25 @@
+[package]
+name = "tx-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "A transactional file editor for coding agents and humans"
+
+[[bin]]
+name = "tx"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive", "env"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt", "time"] }
+tx-app = { path = "../tx-app" }
+tx-local = { path = "../tx-local" }
+tx-domain = { path = "../tx-domain" }
+tx-tui = { path = "../tx-tui" }
+tx-sandbox = { path = "../tx-sandbox" }

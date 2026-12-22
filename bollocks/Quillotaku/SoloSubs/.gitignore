@@ -1,0 +1,39 @@
+node_modules
+
+# Output
+.output
+.vercel
+.netlify
+.wrangler
+.cloudflare
+/.svelte-kit
+/build
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.*
+!.env.example
+!.env.test
+
+# Vite
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+# SQLite
+*.db
+
+# App data
+/data
+local.db*
+
+# Spike state (TV pairing tokens)
+spikes/.tv.json
+
+#Docs
+docs/DECISIONS.md
+docs/RELEASING.md
+docs/ROADMAP.md
+docs/SPIKES.md

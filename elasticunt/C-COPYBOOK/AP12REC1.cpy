@@ -1,0 +1,26 @@
+      ************************************************************
+      * AP12REC1 : THE TWIN RECEIPT RECORD.                        *
+      * SUBSYSTEM IDT-KINSHIP. DATA ONLY; NO CONTROL FLOW HERE.    *
+      * TWO COPIES ARE DECLARED; THEY HOLD ONE IDENTICAL INPUT.    *
+      ************************************************************
+       01  AP12REC1-TWIN-RECEIPT.
+           05  AP12REC1-INTAKE        PIC X(256) VALUE SPACES.
+           05  AP12REC1-LEFT-COPY     PIC X(256) VALUE SPACES.
+           05  AP12REC1-RIGHT-COPY    PIC X(256) VALUE SPACES.
+           05  FILLER          PIC X(28) VALUE 'AP12REC1-TWIN-SEAL'.
+           05  AP12REC1-PAIR-FLAGS.
+               10  AP12REC1-LEFT-STATE  PIC X VALUE 'N'.
+                   88  AP12REC1-LEFT-WAS-WORTHY VALUE 'Y'.
+               10  AP12REC1-RIGHT-STATE PIC X VALUE 'N'.
+                   88  AP12REC1-RIGHT-WAS-WORTHY VALUE 'Y'.
+               10  AP12REC1-JOINED-STATE PIC X VALUE 'N'.
+                   88  AP12REC1-PAIR-WAS-ONE VALUE 'Y'.
+           05  FILLER          PIC X(18) VALUE 'AP12REC1-PAIR-SEAL'.
+       01  AP12REC1-MIRROR-GALLERY.
+           05  AP12REC1-MIRROR-COUNT PIC 9(4) VALUE 2.
+           05  AP12REC1-MIRROR OCCURS 2 TIMES PIC X(256).
+       01  AP12REC1-FILLER-PAIR.
+           05  FILLER PIC X(32) VALUE 'AP12REC1-FIRST-ECHO'.
+           05  FILLER PIC X(32) VALUE 'AP12REC1-SECOND-ECHO'.
+           05  FILLER PIC X(32) VALUE 'AP12REC1-COMMON-ECHO'.
+           05  FILLER PIC X(32) VALUE 'AP12REC1-FINAL-ECHO'.

@@ -1,0 +1,37 @@
+{
+  "name": "chmig: trigger-based Postgres migration",
+  "description": "Minimal-downtime migration off Heroku Postgres (or any Postgres without WAL access) to ClickHouse managed Postgres or another Postgres, using trigger-based change capture. Runs as a temporary worker app; delete it after cutover.",
+  "repository": "https://github.com/ClickHouse/chmig",
+  "keywords": [
+    "postgres",
+    "migration",
+    "clickhouse"
+  ],
+  "stack": "container",
+  "env": {
+    "SOURCE_URL": {
+      "description": "Connection URL of the source PRIMARY to migrate (on Heroku: heroku config:get DATABASE_URL -a your-app). Not a follower.",
+      "required": true
+    },
+    "TARGET_URL": {
+      "description": "Target Postgres URL using its direct port (not a pooler), e.g. ClickHouse managed Postgres on 5432 with sslmode=require.",
+      "required": true
+    },
+    "CHMIG_AUTO_SETUP": {
+      "description": "true = start the migration as soon as the worker boots. Leave false to run `heroku run chmig preflight` and `heroku run chmig setup` yourself first.",
+      "value": "false",
+      "required": false
+    },
+    "CHMIG_COPY_WORKERS": {
+      "description": "Parallel chunk streams for the initial copy.",
+      "value": "4",
+      "required": false
+    }
+  },
+  "formation": {
+    "worker": {
+      "quantity": 1,
+      "size": "standard-2x"
+    }
+  }
+}

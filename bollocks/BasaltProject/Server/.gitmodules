@@ -1,0 +1,12 @@
+[submodule "wire"]
+	path = wire
+	url = https://github.com/BasaltProject/Wire.git
+[submodule "metamorph"]
+	path = metamorph
+	url = https://github.com/BasaltProject/Metamorph.git
+[submodule "shim"]
+	path = shim
+	url = https://github.com/BasaltProject/Shim.git
+[submodule "stratum"]
+	path = stratum
+	url = https://github.com/BasaltProject/Stratum.git

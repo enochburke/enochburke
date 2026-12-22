@@ -1,0 +1,169 @@
+#include <basalt/server/runtime/plugins/PacketNameTable.hpp>
+#include <basalt/server/runtime/plugins/PacketNames.hpp>
+
+#include <algorithm>
+#include <array>
+#include <charconv>
+#include <map>
+#include <unordered_map>
+
+namespace basalt::server::runtime::plugins::packetNames {
+namespace {
+using server::plugins::PacketAddress;
+using server::plugins::PacketPhase;
+using server::plugins::PacketScope;
+
+constexpr std::array<std::string_view, 5> kPhases{"handshake", "status", "login", "configuration", "play"};
+
+struct Names {
+    std::map<std::string, PacketAddress, std::less<>> byName;
+    std::unordered_map<std::int32_t, std::string> canonical;
+};
+
+[[nodiscard]] std::int32_t keyOf(const PacketAddress& address) {
+    return (static_cast<std::int32_t>(address.phase) << 17) | (address.serverbound ? 1 << 16 : 0) | address.id;
+}
+
+[[nodiscard]] std::string_view side(bool serverbound) { return serverbound ? "serverbound" : "clientbound"; }
+
+[[nodiscard]] std::string spelled(bool serverbound, std::string_view middle, std::string_view name) {
+    std::string out{side(serverbound)};
+    out += '.';
+    if (!middle.empty()) {
+        out += middle;
+        out += '.';
+    }
+    out += name;
+    return out;
+}
+
+[[nodiscard]] Names build() {
+    Names names;
+    std::map<std::string, int> uses;
+    for (const Row& row : rows()) {
+        uses[spelled(row.serverbound, "", row.name)]++;
+    }
+    for (const Row& row : rows()) {
+        const PacketAddress address{row.phase, row.serverbound, row.id};
+        const std::string_view phase = kPhases[static_cast<std::size_t>(row.phase)];
+        const std::string shortName = spelled(row.serverbound, "", row.name);
+        const bool unique = uses[shortName] == 1;
+        const std::string longName = spelled(row.serverbound, phase, row.name);
+        if (unique) {
+            names.byName.emplace(shortName, address);
+        }
+        names.byName.emplace(longName, address);
+        names.canonical.emplace(keyOf(address), unique ? shortName : longName);
+    }
+    for (const Row& row : aliases()) {
+        const PacketAddress address{row.phase, row.serverbound, row.id};
+        const std::string_view phase = kPhases[static_cast<std::size_t>(row.phase)];
+        names.byName.emplace(spelled(row.serverbound, phase, row.name), address);
+        if (uses[spelled(row.serverbound, "", row.name)] == 0) {
+            names.byName.emplace(spelled(row.serverbound, "", row.name), address);
+        }
+    }
+    return names;
+}
+
+[[nodiscard]] const Names& names() {
+    static const Names kNames = build();
+    return kNames;
+}
+
+[[nodiscard]] std::optional<std::int32_t> phaseOf(std::string_view word) {
+    for (std::size_t index = 0; index < kPhases.size(); index++) {
+        if (kPhases[index] == word) {
+            return static_cast<std::int32_t>(index);
+        }
+    }
+    return std::nullopt;
+}
+
+[[nodiscard]] std::optional<std::int32_t> hexId(std::string_view word) {
+    if (!word.starts_with("0x") || word.size() < 3) {
+        return std::nullopt;
+    }
+    std::int32_t value = 0;
+    const auto [end, error] = std::from_chars(word.data() + 2, word.data() + word.size(), value, 16);
+    if (error != std::errc{} || end != word.data() + word.size()) {
+        return std::nullopt;
+    }
+    return value;
+}
+} // namespace
+
+std::string of(const PacketAddress& address) {
+    const auto found = names().canonical.find(keyOf(address));
+    if (found != names().canonical.end()) {
+        return found->second;
+    }
+    std::string hex;
+    constexpr std::string_view kDigits = "0123456789abcdef";
+    if (address.id > 0xFF) {
+        hex += kDigits[static_cast<std::size_t>((address.id >> 12) & 0xF)];
+        hex += kDigits[static_cast<std::size_t>((address.id >> 8) & 0xF)];
+    }
+    hex += kDigits[static_cast<std::size_t>((address.id >> 4) & 0xF)];
+    hex += kDigits[static_cast<std::size_t>(address.id & 0xF)];
+    return spelled(address.serverbound, kPhases[static_cast<std::size_t>(address.phase)], "0x" + hex);
+}
+
+std::optional<PacketAddress> resolve(std::string_view name) {
+    const auto found = names().byName.find(name);
+    if (found != names().byName.end()) {
+        return found->second;
+    }
+    // side.phase.0xNN
+    const bool serverbound = name.starts_with("serverbound.");
+    if (!serverbound && !name.starts_with("clientbound.")) {
+        return std::nullopt;
+    }
+    std::string_view rest = name.substr(12);
+    const std::size_t dot = rest.find('.');
+    if (dot == std::string_view::npos) {
+        return std::nullopt;
+    }
+    const std::optional<std::int32_t> phase = phaseOf(rest.substr(0, dot));
+    const std::optional<std::int32_t> id = hexId(rest.substr(dot + 1));
+    if (!phase.has_value() || !id.has_value()) {
+        return std::nullopt;
+    }
+    return PacketAddress{static_cast<PacketPhase>(*phase), serverbound, *id};
+}
+
+std::optional<PacketScope> scopeOf(std::string_view name) {
+    if (name == "*") {
+        return PacketScope{};
+    }
+    if (const std::optional<PacketAddress> exact = resolve(name); exact.has_value()) {
+        return PacketScope{static_cast<std::int32_t>(exact->phase), exact->serverbound ? 1 : 0, exact->id};
+    }
+    if (!name.ends_with(".*")) {
+        return std::nullopt;
+    }
+    name.remove_suffix(2);
+    if (name == "serverbound" || name == "clientbound") {
+        return PacketScope{-1, name == "serverbound" ? 1 : 0, -1};
+    }
+    const bool serverbound = name.starts_with("serverbound.");
+    if (!serverbound && !name.starts_with("clientbound.")) {
+        return std::nullopt;
+    }
+    const std::optional<std::int32_t> phase = phaseOf(name.substr(12));
+    if (!phase.has_value()) {
+        return std::nullopt;
+    }
+    return PacketScope{*phase, serverbound ? 1 : 0, -1};
+}
+
+std::vector<std::string> all() {
+    std::vector<std::string> out;
+    out.reserve(names().canonical.size());
+    for (const auto& [key, name] : names().canonical) {
+        out.push_back(name);
+    }
+    std::ranges::sort(out);
+    return out;
+}
+} // namespace basalt::server::runtime::plugins::packetNames

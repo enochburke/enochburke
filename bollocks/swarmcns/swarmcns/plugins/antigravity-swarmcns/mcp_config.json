@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "cns": {
+      "command": "python3",
+      "args": [
+        "./hooks/cns_mcp_launch.py",
+        "mcp",
+        "serve",
+        "--profile",
+        "cos"
+      ]
+    }
+  }
+}

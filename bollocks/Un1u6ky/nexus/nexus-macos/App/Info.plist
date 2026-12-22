@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>ru</string>
+	</array>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>Nexus</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.nexus.macos</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleName</key>
+	<string>Nexus</string>
+	<key>CFBundleDisplayName</key>
+	<string>Nexus</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.3</string>
+	<key>CFBundleVersion</key>
+	<string>4</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSLocationUsageDescription</key>
+	<string>Nexus needs the current Wi-Fi name to reconnect after a Nexus Direct session.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Nexus needs the current Wi-Fi name to reconnect after a Nexus Direct session.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Nexus finds computers on your local network to send files and view a shared screen.</string>
+	<key>NSScreenCaptureUsageDescription</key>
+	<string>Nexus captures the main screen to show it to a Mac you approve on this network.</string>
+	<key>NSAccessibilityUsageDescription</key>
+	<string>Nexus uses input control so the Mac viewing the screen can move the pointer and type.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_nexus._tcp</string>
+		<string>_nxs-direct._tcp</string>
+		<string>_nexusrd._udp</string>
+	</array>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Nexus uses Bluetooth to detect computers that are close to this Mac.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>Nexus uses Bluetooth to announce this Mac to nearby computers.</string>
+	<key>NSSystemExtensionUsageDescription</key>
+	<string>Nexus installs a camera named Nexus Camera so other apps, including OBS, can use the phone camera.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Nexus sends this Mac's camera to a computer you approved when it asks, so you can use this camera there.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Nexus sends this Mac's microphone to a computer you approved when it asks, so you can use this microphone there.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>Nexus Send</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>nexus-send</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>Call or message from the phone</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>tel</string>
+				<string>sms</string>
+			</array>
+		</dict>
+	</array>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Nexus reads the address of the front browser tab when you send it to another device.</string>
+	<key>NSServices</key>
+	<array>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>Nexus</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>sendViaNexus</string>
+			<key>NSPortName</key>
+			<string>Nexus</string>
+			<key>NSRequiredContext</key>
+			<dict/>
+			<key>NSKeyEquivalent</key>
+			<dict>
+				<key>default</key>
+				<string>^N</string>
+			</dict>
+			<key>NSSendTypes</key>
+			<array>
+				<string>public.content</string>
+				<string>public.url</string>
+				<string>public.file-url</string>
+				<string>public.folder</string>
+				<string>public.directory</string>
+				<string>public.plain-text</string>
+				<string>NSFilenamesPboardType</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>OpenLeads: describe a customer, get the people</title>
+<meta name="description" content="OpenLeads is a free, open-source lead finder and sales workspace. Describe who you want, get named people with every email labeled found, pattern or guessed, then run sequences, tasks and deals from your own machine." />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#131418" media="(prefers-color-scheme: dark)" />
+<link rel="canonical" href="https://samyrrrrrr990.github.io/openleads/" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://samyrrrrrr990.github.io/openleads/" />
+<meta property="og:title" content="OpenLeads: describe a customer, get the people" />
+<meta property="og:description" content="Free, open-source lead finder and sales workspace. Every email is labeled found, pattern or guessed, and the nightly benchmark shows how often we guess." />
+<meta property="og:image" content="https://samyrrrrrr990.github.io/openleads/og.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://samyrrrrrr990.github.io/openleads/og.png" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="styles.css?v=18" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"OpenLeads","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Linux, Windows","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://www.gnu.org/licenses/agpl-3.0.html","url":"https://samyrrrrrr990.github.io/openleads/","downloadUrl":"https://pypi.org/project/openleads/"}
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="gh" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol></svg>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="OpenLeads home"><span class="brand__mark" aria-hidden="true"></span><span class="brand__name">OpenLeads</span></a>
+  <nav class="nav__links" aria-label="Primary">
+    <a href="#customers">From your website</a>
+    <a href="#know">Who you know</a>
+    <a href="#labels">How it labels</a>
+    <a href="#signals">Signals</a>
+    <a href="#workspace">Workspace</a>
+    <a href="#autopilot">Autopilot</a>
+    <a href="docs/index.html">Docs</a>
+    <a href="demo/">Live demo</a>
+  </nav>
+  <div class="nav__cta">
+    <a class="gh-btn" href="https://github.com/Samyrrrrrr990/openleads" rel="noopener" aria-label="OpenLeads on GitHub">
+      <svg class="gh-mark" viewBox="0 0 16 16" aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span><span class="gh-btn__count" data-stars hidden></span>
+    </a>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <canvas class="hero__map" id="hero-map" aria-hidden="true"></canvas>
+  <div class="container">
+    <h1>Describe a customer.<br />Get the people.</h1>
+    <p class="hero__sub">OpenLeads searches free public sources for the businesses and people you describe, finds their email addresses and tells you how it knows each one. Not sure who your customer is? Give it your website and it tells you, quoting your own page. It runs on your machine, with no API keys and nothing to pay.</p>
+    <div class="install">
+      <button class="cmd" type="button" data-copy='pip install "openleads[all]"' aria-label='Copy the install command'>
+        <span class="cmd__prompt" aria-hidden="true">$</span><code>pip install "openleads[all]"</code><span class="cmd__hint">Copy</span>
+      </button>
+      <p class="install__alt"><a href="demo/"><strong>Try the app in your browser</strong></a>, no install. Then start from your site: <code>openleads yoursite.com</code>. <a href="docs/quickstart.html">Quickstart</a></p>
+    </div>
+
+    <figure class="result" id="result" aria-label="Example search results">
+      <div class="result__query"><span class="result__prompt">$ openleads find</span><span class="result__q" id="result-q">"dentists in Austin"</span><span class="result__meta" id="result-meta">10 leads in 41 s</span></div>
+      <div class="result__sources" id="result-sources" aria-hidden="true">
+        <span>OpenStreetMap</span><span>Company websites</span><span>Mail servers</span><span>Learned patterns</span>
+      </div>
+      <table>
+        <tbody>
+          <tr><td><i class="ev ev--found ev--safe" title="Found, deliverable"></i></td><td class="who"><b>Maya Okafor</b> <span>Owner and lead dentist</span></td><td class="org">Northwind Dental</td><td class="addr">maya@northwind-dental.example</td><td class="how">found</td></tr>
+          <tr><td><i class="ev ev--pattern ev--safe" title="Pattern, deliverable"></i></td><td class="who"><b>Daniel Reyes</b> <span>Practice manager</span></td><td class="org">Northwind Dental</td><td class="addr">daniel.reyes@northwind-dental.example</td><td class="how">pattern</td></tr>
+          <tr><td><i class="ev ev--found ev--safe" title="Found, deliverable"></i></td><td class="who"><b>Priya Shah</b> <span>Orthodontist</span></td><td class="org">Lakeline Orthodontics</td><td class="addr">priya@lakeline-ortho.example</td><td class="how">found</td></tr>
+          <tr><td><i class="ev ev--guessed ev--risky" title="Guessed, risky"></i></td><td class="who"><b>Tom Brennan</b> <span>Office manager</span></td><td class="org">Barton Creek Family Dentistry</td><td class="addr">tom@bartoncreekdental.example</td><td class="how">guessed</td></tr>
+          <tr><td><i class="ev ev--found ev--safe" title="Found, deliverable"></i></td><td class="who"><b>Front desk</b> <span>Contact address</span></td><td class="org">South Congress Smiles</td><td class="addr">hello@socosmiles.example</td><td class="how">found</td></tr>
+          <tr><td><i class="ev ev--pattern ev--safe" title="Pattern, deliverable"></i></td><td class="who"><b>Elena Marsh</b> <span>Lead hygienist</span></td><td class="org">Mueller Dental Studio</td><td class="addr">emarsh@muellerdental.example</td><td class="how">pattern</td></tr>
+        </tbody>
+      </table>
+      <figcaption class="result__foot">
+        <span><i class="ev ev--found ev--safe"></i>Found</span>
+        <span><i class="ev ev--pattern ev--safe"></i>Pattern</span>
+        <span><i class="ev ev--guessed ev--safe"></i>Guessed</span>
+        <span><i class="dot dot--safe"></i>Deliverable</span>
+        <span><i class="dot dot--risky"></i>Risky</span>
+        <span class="note">An example. The people and domains are invented.</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section" id="customers">
+  <div class="container section__grid">
+    <h2>Give it your website. It says who buys.</h2>
+    <div class="section__body">
+      <p class="section__lead">Most lead tools start with a filter panel, which assumes you already know your customer. OpenLeads starts with your homepage. It names up to three kinds of buyer, quotes the sentence on your site behind each one, and finds them. With a model connected, any buyer whose quote isn't really on your page is thrown out, so it can't invent a market you never mentioned.</p>
+<pre class="code">$ openleads customers mindbodyonline.com --in Austin
+<span class="c">Who buys it</span>
+  1. gyms
+     <span class="c">“We have everything your studio or gym needs: class check-in,
+     staffing tools, marketing, reporting, and lead management.”</span>
+<span class="c">Plan</span>
+  1. Find  10 gyms in Austin, deliverable emails only
+  2. Save  them to the list "Customers for mindbodyonline.com"</pre>
+      <p class="section__lead">Already have a customer you'd like ten more of? <code>openleads lookalike bestcustomer.com</code> reads their site, says what kind of business it is and where, and finds more like it. <code>openleads customers-of competitor.com</code> lists the customers a competitor names on its own site (logos, case studies, testimonials), each with the page it came from: <a href="demo/#/ask?q=who%20uses%20linear.app">see linear.app's</a>. All of it works from Claude Code too: <code>/plugin marketplace add Samyrrrrrr990/openleads</code>. <a href="docs/customers.html">Start from your website</a> or <a href="demo/">try the app in your browser</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="know">
+  <div class="container section__grid">
+    <h2>Check who you already know first.</h2>
+    <div class="section__body">
+      <p class="section__lead">A warm introduction beats a cold email. OpenLeads reads the From, To, Cc and Date lines of your own mailbox, or your LinkedIn export, and tells you where you already have a way in. Subjects and messages are never read, and none of it leaves your computer.</p>
+<pre class="code">$ openleads know heliopay.example
+<span class="c">You know 1 at heliopay.example</span>
+  Colin Mbeki    7 emails between you, last in Sep 2026
+                 <span class="c">Partnerships, colin@heliopay.example</span></pre>
+      <p class="section__lead">Someone counts only when mail went both ways, so newsletters and unanswered cold emails don't. It also shows next to every email waiting for your approval. (This one is from the invented demo workspace: <a href="demo/#/people/known">see it in the app</a>, or <a href="docs/known.html">read how it works</a>.)</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="labels">
+  <div class="container section__grid">
+    <h2>Every address says how we know it.</h2>
+    <div class="section__body">
+      <p class="section__lead">Most finders give you one confidence score. OpenLeads tells you where each address came from, so you can decide what is worth sending.</p>
+      <div class="marks">
+        <div class="mark-row"><i class="ev ev--found ev--safe"></i><b>Found</b><p>Published on the company's site, in a public commit or a security.txt file, or confirmed by the mail server.</p></div>
+        <div class="mark-row"><i class="ev ev--pattern ev--safe"></i><b>Pattern</b><p>Built from an address format already seen at that company, like first.last or first initial plus last name.</p></div>
+        <div class="mark-row"><i class="ev ev--guessed ev--risky"></i><b>Guessed</b><p>The most common format for that name. Nothing confirms it, and the label says so.</p></div>
+      </div>
+      <p class="section__lead">The color answers a second question: will it deliver? Seven checks decide, and most of them work without port 25, which home internet providers block.</p>
+      <div class="tiers">
+        <span><b class="pill pill--good"><i class="dot dot--safe"></i>Deliverable</b> sent by default</span>
+        <span><b class="pill pill--warn"><i class="dot dot--risky"></i>Risky</b> held for your review</span>
+        <span><b class="pill pill--bad"><i class="dot dot--bad"></i>Will bounce</b> dropped</span>
+      </div>
+      <ul class="checks">
+        <li>Mail servers <span>Two DNS-over-HTTPS resolvers must agree</span></li>
+        <li>SPF, DMARC and provider <span>From the domain's TXT records</span></li>
+        <li>Disposable, role and free mail <span>Checked against lists on your machine</span></li>
+        <li>Gravatar <span>A public profile means a real inbox</span></li>
+        <li>Published addresses <span>Harvested from sites, commits and security.txt</span></li>
+        <li>Learned patterns <span>Each run teaches the next one</span></li>
+        <li>SMTP and catch-all <span>Probed twice when port 25 is open</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="benchmark">
+  <div class="container section__grid">
+    <h2>We publish how often we guess.</h2>
+    <div class="section__body">
+      <p class="section__lead">Every night a GitHub Action runs the same real searches against the live sources, asks for ten leads each, and commits what came back. No cache, no cherry-picking, and the empty nights stay in.</p>
+      <div class="stats">
+        <div class="stat"><div class="stat__label">Searches that returned leads</div><div class="stat__value"><span data-bench="ok">13</span> of <span data-bench="queries">13</span></div><div class="stat__note">last night's run</div></div>
+        <div class="stat"><div class="stat__label">Requested leads that came back</div><div class="stat__value" data-bench="fill">78%</div><div class="stat__note">ten asked for per search</div></div>
+        <div class="stat"><div class="stat__label">Emails found or from a seen pattern</div><div class="stat__value" data-bench="evidence">68%</div><div class="stat__note">the rest are labeled guessed</div></div>
+      </div>
+      <div class="panel">
+      <div class="panel__head">Last night's searches <span>live sources, no cache</span></div>
+      <div class="bench-wrap">
+      <table class="bench" id="bench">
+        <thead><tr><th>Search</th><th>Returned</th><th class="n">Leads</th><th class="n">Found</th><th class="n">Pattern</th><th class="n">Guessed</th><th class="n t">Time</th></tr></thead>
+        <tbody id="bench-rows">
+          <tr><td class="q">dentists in Austin</td><td><span class="strip" aria-label="8 of 10 returned"><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--none"></i><i class="ev ev--none"></i></span></td><td class="n">8</td><td class="n">8</td><td class="n">0</td><td class="n">0</td><td class="n t">48 s</td></tr>
+          <tr><td class="q">marketing agencies in Miami</td><td><span class="strip" aria-label="10 of 10 returned"><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--guessed"></i><i class="ev ev--guessed"></i><i class="ev ev--guessed"></i><i class="ev ev--guessed"></i><i class="ev ev--guessed"></i><i class="ev ev--guessed"></i></span></td><td class="n">10</td><td class="n">4</td><td class="n">0</td><td class="n">6</td><td class="n t">52 s</td></tr>
+          <tr><td class="q">law firms in London</td><td><span class="strip" aria-label="6 of 10 returned"><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--pattern"></i><i class="ev ev--none"></i><i class="ev ev--none"></i><i class="ev ev--none"></i><i class="ev ev--none"></i></span></td><td class="n">6</td><td class="n">5</td><td class="n">1</td><td class="n">0</td><td class="n t">60 s</td></tr>
+          <tr><td class="q">accountants in Toronto</td><td><span class="strip" aria-label="7 of 10 returned"><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--pattern"></i><i class="ev ev--pattern"></i><i class="ev ev--none"></i><i class="ev ev--none"></i><i class="ev ev--none"></i></span></td><td class="n">7</td><td class="n">5</td><td class="n">2</td><td class="n">0</td><td class="n t">42 s</td></tr>
+          <tr><td class="q">software companies in Berlin</td><td><span class="strip" aria-label="10 of 10 returned"><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--guessed"></i></span></td><td class="n">10</td><td class="n">9</td><td class="n">0</td><td class="n">1</td><td class="n t">60 s</td></tr>
+          <tr><td class="q">gyms in Sydney</td><td><span class="strip" aria-label="10 of 10 returned"><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--guessed"></i><i class="ev ev--guessed"></i><i class="ev ev--guessed"></i></span></td><td class="n">10</td><td class="n">7</td><td class="n">0</td><td class="n">3</td><td class="n t">47 s</td></tr>
+          <tr><td class="q">fintech founders</td><td><span class="strip" aria-label="4 of 10 returned"><i class="ev ev--found"></i><i class="ev ev--guessed"></i><i class="ev ev--guessed"></i><i class="ev ev--guessed"></i><i class="ev ev--none"></i><i class="ev ev--none"></i><i class="ev ev--none"></i><i class="ev ev--none"></i><i class="ev ev--none"></i><i class="ev ev--none"></i></span></td><td class="n">4</td><td class="n">1</td><td class="n">0</td><td class="n">3</td><td class="n t">38 s</td></tr>
+          <tr><td class="q">AI startup founders</td><td><span class="strip" aria-label="10 of 10 returned"><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--guessed"></i><i class="ev ev--guessed"></i><i class="ev ev--guessed"></i><i class="ev ev--guessed"></i></span></td><td class="n">10</td><td class="n">6</td><td class="n">0</td><td class="n">4</td><td class="n t">29 s</td></tr>
+          <tr><td class="q">rust developers in Berlin</td><td><span class="strip" aria-label="10 of 10 returned"><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--guessed"></i><i class="ev ev--guessed"></i></span></td><td class="n">10</td><td class="n">8</td><td class="n">0</td><td class="n">2</td><td class="n t">52 s</td></tr>
+          <tr><td class="q">machine learning researchers</td><td><span class="strip" aria-label="10 of 10 returned"><i class="ev ev--guessed"></i><i class="ev ev--guessed"></i><i class="ev ev--guessed"></i><i class="ev ev--guessed"></i><i class="ev ev--guessed"></i><i class="ev ev--guessed"></i><i class="ev ev--guessed"></i><i class="ev ev--guessed"></i><i class="ev ev--guessed"></i><i class="ev ev--guessed"></i></span></td><td class="n">10</td><td class="n">0</td><td class="n">0</td><td class="n">10</td><td class="n t">55 s</td></tr>
+          <tr><td class="q">emails at stripe.com</td><td><span class="strip" aria-label="3 of 10 returned"><i class="ev ev--found"></i><i class="ev ev--pattern"></i><i class="ev ev--pattern"></i><i class="ev ev--none"></i><i class="ev ev--none"></i><i class="ev ev--none"></i><i class="ev ev--none"></i><i class="ev ev--none"></i><i class="ev ev--none"></i><i class="ev ev--none"></i></span></td><td class="n">3</td><td class="n">1</td><td class="n">2</td><td class="n">0</td><td class="n t">5 s</td></tr>
+          <tr><td class="q">real estate agents in Chicago</td><td><span class="strip" aria-label="5 of 10 returned"><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--none"></i><i class="ev ev--none"></i><i class="ev ev--none"></i><i class="ev ev--none"></i><i class="ev ev--none"></i></span></td><td class="n">5</td><td class="n">5</td><td class="n">0</td><td class="n">0</td><td class="n t">53 s</td></tr>
+          <tr><td class="q">plumbers in Denver</td><td><span class="strip" aria-label="8 of 10 returned"><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--found"></i><i class="ev ev--guessed"></i><i class="ev ev--guessed"></i><i class="ev ev--guessed"></i><i class="ev ev--none"></i><i class="ev ev--none"></i></span></td><td class="n">8</td><td class="n">5</td><td class="n">0</td><td class="n">3</td><td class="n t">60 s</td></tr>
+        </tbody>
+      </table>
+      </div>
+      </div>
+      <p class="bench__sum" id="bench-sum">Run of <b data-bench="date">1 Nov 2026</b> on version <span data-bench="version">5.1.1</span>: <b data-bench="ok">13</b> of <span data-bench="queries">13</span> searches returned leads, <b data-bench="fill">78%</b> of the requested leads came back, and <b data-bench="evidence">68%</b> of the emails were found or built from a seen pattern. <a href="https://github.com/Samyrrrrrr990/openleads/blob/main/BENCHMARK.md">Every night's results</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="outreach-txt">
+  <div class="container section__grid">
+    <h2>Companies can say no. OpenLeads listens.</h2>
+    <div class="section__body">
+      <p class="section__lead">A company can publish an <b>outreach.txt</b>: one text file that says whether it takes cold email, where cold email should go, and what it's shopping for. OpenLeads reads it for every company it finds and follows it for every email it sends. There's no setting to turn that off.</p>
+<pre class="code"><span class="c"># acme.com/.well-known/outreach.txt</span>
+Policy: ask-first
+Contact: mailto:vendors@acme.com
+Wanted: payroll software
+Unwanted: SEO
+
+<span class="c"># what OpenLeads does when it sends to both</span>
+jane@acme.com      held, it asks for vendors@acme.com
+vendors@acme.com   sent</pre>
+      <p class="section__lead">When a company's <b>Wanted</b> list matches what you sell, it ranks higher and your draft may say so. It's a proposed open standard any tool can follow. <a href="outreach-txt/">Write one for your company</a> or <a href="docs/outreach-txt.html">read the spec</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="glass-box">
+  <div class="container section__grid">
+    <h2>Every email says how you found them.</h2>
+    <div class="section__body">
+      <p class="section__lead">The person on the other end can't see where their address came from. OpenLeads knows, so every cold email ends with it, in plain words. It's what GDPR Article 14 asks of you, and it's the most honest line in the email.</p>
+<pre class="code code--prose"><span class="c">-- </span>
+Why you're getting this: you're VP of Finance at Acme, and your address is published on acme.com/team. Reply "stop" and I won't write again, or "erase" and I'll delete everything I have about you.</pre>
+      <p class="section__lead">"Erase" means erase: the person leaves every table, and only a hash stays so no search can add them back. "Where did you get my email?" gets their receipt as a ready answer. And with <b>One Unsubscribe</b>, a team shares one opt-out list that's checked by hash prefix, so the list never learns who you were about to email. <a href="docs/glass-box.html">How Glass Box works</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="signals">
+  <div class="container section__grid">
+    <h2>See who just changed.</h2>
+    <div class="section__body">
+      <p class="section__lead">A list tells you who exists. Signals tell you who just changed, and link to the record that shows it: a company in your workspace changes the tools on its website, posts new roles, sets up a new site or publishes a repo, or a business appears on the map in your city. Vendors sell this as "intent data" and don't show how it's made.</p>
+      <div class="panel">
+      <div class="panel__head">New on the map: cafes in Berlin <span>a real run, 2 Dec 2026</span></div>
+      <div class="bench-wrap">
+      <table class="bench signals">
+        <thead><tr><th>Place</th><th>Address</th><th class="n">Added</th><th class="n">Record</th></tr></thead>
+        <tbody>
+          <tr><td class="q">Café KuchenZeit</td><td>9 Carl-Herz-Ufer</td><td class="n">13 Nov</td><td class="n"><a href="https://www.openstreetmap.org/node/14372641401">OSM</a></td></tr>
+          <tr><td class="q">Casa C</td><td>3 Josef-Nawrocki-Straße</td><td class="n">15 Nov</td><td class="n"><a href="https://www.openstreetmap.org/node/14379729233">OSM</a></td></tr>
+          <tr><td class="q">Haferkater</td><td>37 Sonntagstraße</td><td class="n">16 Nov</td><td class="n"><a href="https://www.openstreetmap.org/way/1580215084">OSM</a></td></tr>
+          <tr><td class="q">Mondhuegel</td><td>112 Friedrichstraße</td><td class="n">23 Nov</td><td class="n"><a href="https://www.openstreetmap.org/node/14410171170">OSM</a></td></tr>
+          <tr><td class="q">Marvie's</td><td>228 Sonnenallee</td><td class="n">30 Nov</td><td class="n"><a href="https://www.openstreetmap.org/node/14433434639">OSM</a></td></tr>
+        </tbody>
+      </table>
+      </div>
+      </div>
+<pre class="code"><span class="c">$</span> openleads signals openings "cafes in Berlin" --days 30
+<span class="c">$</span> openleads signals stack        <span class="c note"># added Crisp, removed Intercom</span>
+<span class="c">$</span> openleads signals hiring       <span class="c note"># PostHog: Technical CSMs, SRE...</span>
+<span class="c">$</span> openleads signals new-sites    <span class="c note"># set up careers.acme.com</span>
+<span class="c">$</span> openleads signals draft 12     <span class="c note"># 3 emails, waiting for you</span></pre>
+      <p class="section__lead">New on the map often means just opened; the record's history shows when it doesn't. Signals land on Today with a Source link and a Draft emails button on each one, and with scheduled runs on, the companies you already work with are re-checked every week. Hiring reads their public job boards and Hacker News, new sites come from the public certificate logs, and new repos from the GitHub organization their homepage links to. <a href="docs/signals.html">How Signals work</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="workspace">
+  <div class="container">
+    <div class="section__grid">
+      <h2>Say what you want. Approve what it wrote.</h2>
+      <div class="section__body">
+        <p class="section__lead">Run <code>openleads web</code> and you get a workspace on your own machine. Today shows the replies to answer, the emails waiting for your approval and how the last month went. Ask takes a sentence, shows you the plan, and waits for your yes. Nothing sends until you approve it.</p>
+        <p class="section__lead">Bring your own model, or none. OpenLeads works with the built-in rules, and it can use your Claude or ChatGPT subscription, an API key from Anthropic, OpenAI, Google or OpenRouter, or a local model in Ollama. It is a single SQLite file in <code>~/.openleads</code>, and it never leaves your machine. Want to look first? <code>openleads demo</code> opens it on an invented workspace.</p>
+      </div>
+    </div>
+    <figure class="shot" style="margin-top:48px">
+      <picture>
+        <source srcset="assets/app-today-dark.webp" media="(prefers-color-scheme: dark)" />
+        <img src="assets/app-today.webp" width="2560" height="1530" loading="lazy" decoding="async"
+             alt="The Today page of OpenLeads: replies to answer, emails waiting for approval and tasks due on the left; the month at a glance, pipeline by stage and connections on the right." />
+      </picture>
+    </figure>
+    <p class="shot-cap">Today, on the demo workspace. The people and emails are invented.</p>
+    <div class="shots">
+      <figure><div class="shot">
+      <picture>
+        <source srcset="assets/app-ask-dark.webp" media="(prefers-color-scheme: dark)" />
+        <img src="assets/app-ask.webp" width="2560" height="1530" loading="lazy" decoding="async"
+             alt="The Ask page: a request to email 15 agencies in Miami, answered with a four step plan and a button to find them and write drafts." />
+      </picture>
+      </div><figcaption><b>Ask</b> One sentence in, a plan back. It runs only on your yes.</figcaption></figure>
+      <figure><div class="shot">
+      <picture>
+        <source srcset="assets/app-analytics-dark.webp" media="(prefers-color-scheme: dark)" />
+        <img src="assets/app-analytics.webp" width="2560" height="1530" loading="lazy" decoding="async"
+             alt="The Analytics page: people, emails sent, reply rate and bounce rate, a chart of emails and replies per day, and who replies by seniority." />
+      </picture>
+      </div><figcaption><b>Analytics</b> Emails, replies and who answers, with small samples flagged.</figcaption></figure>
+      <figure><div class="shot">
+      <picture>
+        <source srcset="assets/app-connections-dark.webp" media="(prefers-color-scheme: dark)" />
+        <img src="assets/app-connections.webp" width="2560" height="1530" loading="lazy" decoding="async"
+             alt="The Connections page: AI models including Claude, ChatGPT, Gemini, OpenRouter and Ollama, mailboxes including Gmail and Outlook, and export tools." />
+      </picture>
+      </div><figcaption><b>Connections</b> Your model and your mailbox, one click or one key each.</figcaption></figure>
+    </div>
+    <div class="panel connects">
+      <div class="panel__head">Connects to what you already use <span>your keys stay on your machine</span></div>
+      <ul class="connects__grid">
+        <li><span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:#D97757"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg></span>Claude</li>
+        <li><span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg></span>ChatGPT</li>
+        <li><span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.3041 3.541h-3.6718l6.696 16.918H24Zm-10.6082 0L0 20.459h3.7442l1.3693-3.5527h7.0052l1.3693 3.5528h3.7442L10.5363 3.5409Zm-.3712 10.2232 2.2914-5.9456 2.2914 5.9456Z"/></svg></span>Anthropic API</li>
+        <li><span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:#8E75B2"><path d="M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81"/></svg></span>Gemini</li>
+        <li><span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:#94A3B8"><path d="M16.778 1.844v1.919q-.569-.026-1.138-.032-.708-.008-1.415.037c-1.93.126-4.023.728-6.149 2.237-2.911 2.066-2.731 1.95-4.14 2.75-.396.223-1.342.574-2.185.798-.841.225-1.753.333-1.751.333v4.229s.768.108 1.61.333c.842.224 1.789.575 2.185.799 1.41.798 1.228.683 4.14 2.75 2.126 1.509 4.22 2.11 6.148 2.236.88.058 1.716.041 2.555.005v1.918l7.222-4.168-7.222-4.17v2.176c-.86.038-1.611.065-2.278.021-1.364-.09-2.417-.357-3.979-1.465-2.244-1.593-2.866-2.027-3.68-2.508.889-.518 1.449-.906 3.822-2.59 1.56-1.109 2.614-1.377 3.978-1.466.667-.044 1.418-.017 2.278.02v2.176L24 6.014Z"/></svg></span>OpenRouter</li>
+        <li><span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.361 10.26a.894.894 0 0 0-.558.47l-.072.148.001.207c0 .193.004.217.059.353.076.193.152.312.291.448.24.238.51.3.872.205a.86.86 0 0 0 .517-.436.752.752 0 0 0 .08-.498c-.064-.453-.33-.782-.724-.897a1.06 1.06 0 0 0-.466 0zm-9.203.005c-.305.096-.533.32-.65.639a1.187 1.187 0 0 0-.06.52c.057.309.31.59.598.667.362.095.632.033.872-.205.14-.136.215-.255.291-.448.055-.136.059-.16.059-.353l.001-.207-.072-.148a.894.894 0 0 0-.565-.472 1.02 1.02 0 0 0-.474.007Zm4.184 2c-.131.071-.223.25-.195.383.031.143.157.288.353.407.105.063.112.072.117.136.004.038-.01.146-.029.243-.02.094-.036.194-.036.222.002.074.07.195.143.253.064.052.076.054.255.059.164.005.198.001.264-.03.169-.082.212-.234.15-.525-.052-.243-.042-.28.087-.355.137-.08.281-.219.324-.314a.365.365 0 0 0-.175-.48.394.394 0 0 0-.181-.033c-.126 0-.207.03-.355.124l-.085.053-.053-.032c-.219-.13-.259-.145-.391-.143a.396.396 0 0 0-.193.032zm.39-2.195c-.373.036-.475.05-.654.086-.291.06-.68.195-.951.328-.94.46-1.589 1.226-1.787 2.114-.04.176-.045.234-.045.53 0 .294.005.357.043.524.264 1.16 1.332 2.017 2.714 2.173.3.033 1.596.033 1.896 0 1.11-.125 2.064-.727 2.493-1.571.114-.226.169-.372.22-.602.039-.167.044-.23.044-.523 0-.297-.005-.355-.045-.531-.288-1.29-1.539-2.304-3.072-2.497a6.873 6.873 0 0 0-.855-.031zm.645.937a3.283 3.283 0 0 1 1.44.514c.223.148.537.458.671.662.166.251.26.508.303.82.02.143.01.251-.043.482-.08.345-.332.705-.672.957a3.115 3.115 0 0 1-.689.348c-.382.122-.632.144-1.525.138-.582-.006-.686-.01-.853-.042-.57-.107-1.022-.334-1.35-.68-.264-.28-.385-.535-.45-.946-.03-.192.025-.509.137-.776.136-.326.488-.73.836-.963.403-.269.934-.46 1.422-.512.187-.02.586-.02.773-.002zm-5.503-11a1.653 1.653 0 0 0-.683.298C5.617.74 5.173 1.666 4.985 2.819c-.07.436-.119 1.04-.119 1.503 0 .544.064 1.24.155 1.721.02.107.031.202.023.208a8.12 8.12 0 0 1-.187.152 5.324 5.324 0 0 0-.949 1.02 5.49 5.49 0 0 0-.94 2.339 6.625 6.625 0 0 0-.023 1.357c.091.78.325 1.438.727 2.04l.13.195-.037.064c-.269.452-.498 1.105-.605 1.732-.084.496-.095.629-.095 1.294 0 .67.009.803.088 1.266.095.555.288 1.143.503 1.534.071.128.243.393.264.407.007.003-.014.067-.046.141a7.405 7.405 0 0 0-.548 1.873c-.062.417-.071.552-.071.991 0 .56.031.832.148 1.279L3.42 24h1.478l-.05-.091c-.297-.552-.325-1.575-.068-2.597.117-.472.25-.819.498-1.296l.148-.29v-.177c0-.165-.003-.184-.057-.293a.915.915 0 0 0-.194-.25 1.74 1.74 0 0 1-.385-.543c-.424-.92-.506-2.286-.208-3.451.124-.486.329-.918.544-1.154a.787.787 0 0 0 .223-.531c0-.195-.07-.355-.224-.522a3.136 3.136 0 0 1-.817-1.729c-.14-.96.114-2.005.69-2.834.563-.814 1.353-1.336 2.237-1.475.199-.033.57-.028.776.01.226.04.367.028.512-.041.179-.085.268-.19.374-.431.093-.215.165-.333.36-.576.234-.29.46-.489.822-.729.413-.27.884-.467 1.352-.561.17-.035.25-.04.569-.04.319 0 .398.005.569.04a4.07 4.07 0 0 1 1.914.997c.117.109.398.457.488.602.034.057.095.177.132.267.105.241.195.346.374.43.14.068.286.082.503.045.343-.058.607-.053.943.016 1.144.23 2.14 1.173 2.581 2.437.385 1.108.276 2.267-.296 3.153-.097.15-.193.27-.333.419-.301.322-.301.722-.001 1.053.493.539.801 1.866.708 3.036-.062.772-.26 1.463-.533 1.854a2.096 2.096 0 0 1-.224.258.916.916 0 0 0-.194.25c-.054.109-.057.128-.057.293v.178l.148.29c.248.476.38.823.498 1.295.253 1.008.231 2.01-.059 2.581a.845.845 0 0 0-.044.098c0 .006.329.009.732.009h.73l.02-.074.036-.134c.019-.076.057-.3.088-.516.029-.217.029-1.016 0-1.258-.11-.875-.295-1.57-.597-2.226-.032-.074-.053-.138-.046-.141.008-.005.057-.074.108-.152.376-.569.607-1.284.724-2.228.031-.26.031-1.378 0-1.628-.083-.645-.182-1.082-.348-1.525a6.083 6.083 0 0 0-.329-.7l-.038-.064.131-.194c.402-.604.636-1.262.727-2.04a6.625 6.625 0 0 0-.024-1.358 5.512 5.512 0 0 0-.939-2.339 5.325 5.325 0 0 0-.95-1.02 8.097 8.097 0 0 1-.186-.152.692.692 0 0 1 .023-.208c.208-1.087.201-2.443-.017-3.503-.19-.924-.535-1.658-.98-2.082-.354-.338-.716-.482-1.15-.455-.996.059-1.8 1.205-2.116 3.01a6.805 6.805 0 0 0-.097.726c0 .036-.007.066-.015.066a.96.96 0 0 1-.149-.078A4.857 4.857 0 0 0 12 3.03c-.832 0-1.687.243-2.456.698a.958.958 0 0 1-.148.078c-.008 0-.015-.03-.015-.066a6.71 6.71 0 0 0-.097-.725C8.997 1.392 8.337.319 7.46.048a2.096 2.096 0 0 0-.585-.041Zm.293 1.402c.248.197.523.759.682 1.388.03.113.06.244.069.292.007.047.026.152.041.233.067.365.098.76.102 1.24l.002.475-.12.175-.118.178h-.278c-.324 0-.646.041-.954.124l-.238.06c-.033.007-.038-.003-.057-.144a8.438 8.438 0 0 1 .016-2.323c.124-.788.413-1.501.696-1.711.067-.05.079-.049.157.013zm9.825-.012c.17.126.358.46.498.888.28.854.36 2.028.212 3.145-.019.14-.024.151-.057.144l-.238-.06a3.693 3.693 0 0 0-.954-.124h-.278l-.119-.178-.119-.175.002-.474c.004-.669.066-1.19.214-1.772.157-.623.434-1.185.68-1.382.078-.062.09-.063.159-.012z"/></svg></span>Ollama</li>
+        <li><span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:#EA4335"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg></span>Gmail</li>
+        <li><span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:#FF7A59"><path d="M18.164 7.93V5.084a2.198 2.198 0 001.267-1.978v-.067A2.2 2.2 0 0017.238.845h-.067a2.2 2.2 0 00-2.193 2.193v.067a2.196 2.196 0 001.252 1.973l.013.006v2.852a6.22 6.22 0 00-2.969 1.31l.012-.01-7.828-6.095A2.497 2.497 0 104.3 4.656l-.012.006 7.697 5.991a6.176 6.176 0 00-1.038 3.446c0 1.343.425 2.588 1.147 3.607l-.013-.02-2.342 2.343a1.968 1.968 0 00-.58-.095h-.002a2.033 2.033 0 102.033 2.033 1.978 1.978 0 00-.1-.595l.005.014 2.317-2.317a6.247 6.247 0 104.782-11.134l-.036-.005zm-.964 9.378a3.206 3.206 0 113.215-3.207v.002a3.206 3.206 0 01-3.207 3.207z"/></svg></span>HubSpot</li>
+        <li><span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z"/></svg></span>Notion</li>
+        <li><span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:#18BFFF"><path d="M11.992 1.966c-.434 0-.87.086-1.28.257L1.779 5.917c-.503.208-.49.908.012 1.116l8.982 3.558a3.266 3.266 0 0 0 2.454 0l8.982-3.558c.503-.196.503-.908.012-1.116l-8.957-3.694a3.255 3.255 0 0 0-1.272-.257zM23.4 8.056a.589.589 0 0 0-.222.045l-10.012 3.877a.612.612 0 0 0-.38.564v8.896a.6.6 0 0 0 .821.552L23.62 18.1a.583.583 0 0 0 .38-.551V8.653a.6.6 0 0 0-.6-.596zM.676 8.095a.644.644 0 0 0-.48.19C.086 8.396 0 8.53 0 8.69v8.355c0 .442.515.737.908.54l6.27-3.006.307-.147 2.969-1.436c.466-.22.43-.908-.061-1.092L.883 8.138a.57.57 0 0 0-.207-.044z"/></svg></span>Airtable</li>
+      </ul>
+    </div>
+    <dl class="caps">
+      <div><dt>Find</dt><dd>Plain-English search across ten free sources. Company lookups with tech stack, socials and phone numbers. Enrich any CSV.</dd></div>
+      <div><dt>Verify</dt><dd>Found, pattern or guessed on every address, seven deliverability checks, and automatic suppression of bounces and unsubscribes.</dd></div>
+      <div><dt>Reach out</dt><dd>Drafts you edit before they send. Sequences with email, call, LinkedIn and task steps. Warmup caps and one-click unsubscribe.</dd></div>
+      <div><dt>Track</dt><dd>Stages that move on their own, ICP fit from A to D, a task queue, a deal pipeline with a weighted forecast, and analytics.</dd></div>
+      <div><dt>Automate</dt><dd>Recipes and watchers on a schedule, drawn as workflows. Exports to Sheets, Notion, Airtable, HubSpot and webhooks.</dd></div>
+      <div><dt>Bring your data</dt><dd>Import Apollo, HubSpot and LinkedIn exports with the columns mapped for you, and export back in their formats.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="section" id="automate">
+  <div class="container">
+    <div class="section__grid">
+      <h2>Draw it once. It runs every weekday.</h2>
+      <div class="section__body">
+        <p class="section__lead">Workflows are nodes on a canvas: a trigger, a search, a check that splits deliverable from risky, an email written from what OpenLeads learned about each lead, and where the results go. Test runs never send. When it looks right, switch it on and it runs from your machine.</p>
+      </div>
+    </div>
+    <div class="flow-wrap">
+      <svg class="flow" id="flow" viewBox="0 0 960 300" role="img" aria-labelledby="flow-title">
+        <title id="flow-title">Example workflow: every weekday at 9:00, find dentists in Austin, verify their emails, write and send to the deliverable ones, and hold risky ones for review before exporting them to Google Sheets.</title>
+        <g class="flow__edges">
+          <path id="e1" d="M170 150 H200" />
+          <path id="e2" d="M350 150 H380" />
+          <path id="e3" d="M530 150 C560 150 560 68 590 68" />
+          <path id="e4" d="M530 150 C560 150 560 232 590 232" />
+          <path id="e5" d="M740 68 H790" />
+          <path id="e6" d="M740 232 H790" />
+        </g>
+        <text class="flow__branch" x="570" y="86" text-anchor="end">deliverable</text>
+        <text class="flow__branch flow__branch--risky" x="570" y="224" text-anchor="end">risky</text>
+        <g class="flow__dots" id="flow-dots"></g>
+        <g class="flow__node" data-node="trigger" transform="translate(20 122)"><rect width="150" height="56" rx="10"/><text x="16" y="25">Every weekday</text><text class="sub" x="16" y="43">9:00</text><text class="n" x="138" y="25"></text></g>
+        <g class="flow__node" data-node="find" transform="translate(200 122)"><rect width="150" height="56" rx="10"/><text x="16" y="25">Find leads</text><text class="sub" x="16" y="43">dentists in Austin</text><text class="n" x="138" y="25"></text></g>
+        <g class="flow__node" data-node="verify" transform="translate(380 122)"><rect width="150" height="56" rx="10"/><text x="16" y="25">Verify emails</text><text class="sub" x="16" y="43">seven checks</text><text class="n" x="138" y="25"></text></g>
+        <g class="flow__node" data-node="write" transform="translate(590 40)"><rect width="150" height="56" rx="10"/><text x="16" y="25">Write email</text><text class="sub" x="16" y="43">from each lead's brief</text><text class="n" x="138" y="25"></text></g>
+        <g class="flow__node" data-node="send" transform="translate(790 40)"><rect width="150" height="56" rx="10"/><text x="16" y="25">Send</text><text class="sub" x="16" y="43">within the warmup cap</text><text class="n" x="138" y="25"></text></g>
+        <g class="flow__node" data-node="review" transform="translate(590 204)"><rect width="150" height="56" rx="10"/><text x="16" y="25">Hold for review</text><text class="sub" x="16" y="43">never sent</text><text class="n" x="138" y="25"></text></g>
+        <g class="flow__node" data-node="export" transform="translate(790 204)"><rect width="150" height="56" rx="10"/><text x="16" y="25">Export</text><text class="sub" x="16" y="43">Google Sheets</text><text class="n" x="138" y="25"></text></g>
+      </svg>
+    </div>
+    <p class="shot-cap">An illustration of a workflow run. Build your own in the dashboard, or start from a template with <code>openleads workflow new</code>.</p>
+  </div>
+</section>
+
+<section class="section" id="autopilot">
+  <div class="container section__grid">
+    <h2>Let an agent send. Within limits it can't argue with.</h2>
+    <div class="section__body">
+      <p class="section__lead">Agents can find leads, write emails and read replies. Almost nobody lets them send, because the limits live in a prompt, and a prompt can be talked out of anything. OpenLeads checks a <code>constitution.toml</code> under every send, whoever asked: you, a schedule, a workflow or an AI agent over MCP.</p>
+<pre class="code"><span class="c"># ~/.openleads/constitution.toml</span>
+[budget]
+emails_per_day = 40
+[who]
+fit_grade_at_least = "B"
+countries = ["US", "CA", "GB"]
+[what]
+never_say = ["guarantee", "risk-free"]
+[escalate]
+replies_mentioning = ["price", "contract", "legal"]
+[autonomy]
+<span class="c"># first emails wait for you</span>
+<span class="c"># until clean sends earn it;</span>
+<span class="c"># a complaint takes it back</span>
+start = "propose"
+earn_after = { sends = 200 }
+lose_on = { complaints = 1 }</pre>
+      <div class="panel">
+      <div class="panel__head">What the send path says <span>example run, real messages</span></div>
+      <div class="bench-wrap">
+      <table class="bench autopilot">
+        <thead><tr><th>Asked by</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td class="q">AI agent</td><td><b class="g">Sent</b></td></tr>
+          <tr><td class="q">AI agent</td><td class="held"><b class="w">Held</b> says "guarantee", which is on the constitution's never_say list</td></tr>
+          <tr><td class="q">Schedule</td><td class="held"><b class="w">Held</b> fit grade C, and the constitution sends first emails only to B or better</td></tr>
+          <tr><td class="q">AI agent</td><td class="held"><b class="w">Held</b> escalated: their reply mentions "price", so a person answers this one</td></tr>
+        </tbody>
+      </table>
+      </div>
+      </div>
+      <p class="section__lead">Every send, hold and agent action goes in a ledger where each entry carries the hash of the one before, like a git history. <code>openleads ledger verify</code> names the first entry anyone changed. A typo in the file stops sending instead of quietly removing a limit. Autonomy is earned: first emails from schedules and workflows wait for your approval until the ledger shows 200 clean sends, and one complaint puts them back. <a href="docs/autopilot.html">How Autopilot works</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="run">
+  <div class="container">
+    <h2>Use it from the terminal, the browser, Python or Claude.</h2>
+    <div class="ways">
+      <div class="way"><h3>Terminal</h3><p>Results print as a table, or as CSV and JSON you can pipe.</p>
+<pre class="code"><span class="c"># ten leads, every email labeled</span>
+openleads find "accountants in Toronto"
+openleads find "fintech founders" -f csv &gt; leads.csv</pre></div>
+      <div class="way"><h3>Browser</h3><p>The workspace on <code>127.0.0.1</code>, bound to your machine only.</p>
+<pre class="code">openleads web
+<span class="c"># or try it on invented data</span>
+openleads demo</pre></div>
+      <div class="way"><h3>Python</h3><p>One call returns leads you can loop over or save.</p>
+<pre class="code">import openleads
+
+leads = openleads.find("gyms in Sydney", count=20)
+leads.write("gyms.csv")</pre></div>
+      <div class="way"><h3>Claude and Cursor</h3><p>An MCP server that finds leads and works your lists, tasks and sequences.</p>
+<pre class="code">claude mcp add openleads -- openleads mcp
+<span class="c"># then ask:</span>
+<span class="c"># find 20 dentists in Austin and add them to a list</span></pre></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="compare">
+  <div class="container section__grid">
+    <h2>Compared with the free tiers.</h2>
+    <div class="section__body">
+      <table class="compare">
+        <thead><tr><th scope="col"><span class="sr-only">Feature</span></th><th scope="col">OpenLeads</th><th scope="col">Apollo and Hunter, free</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Cost</th><td class="us">$0, no credit limits</td><td class="them">Credits, then paid plans</td></tr>
+          <tr><th scope="row">API key</th><td class="us">None</td><td class="them">Required</td></tr>
+          <tr><th scope="row">Email labels</th><td class="us">Found, pattern or guessed on every address</td><td class="them">One confidence score</td></tr>
+          <tr><th scope="row">Your own list</th><td class="us">Paste a CSV, get every email labeled</td><td class="them">Paid feature</td></tr>
+          <tr><th scope="row">Sequences, tasks, deals</th><td class="us">Included, unlimited</td><td class="them">Limited, then paid</td></tr>
+          <tr><th scope="row">Where your data lives</th><td class="us">Your machine</td><td class="them">Their cloud</td></tr>
+          <tr><th scope="row">Source code</th><td class="us">Open, AGPL-3.0</td><td class="them">Closed</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <div class="container section__grid">
+    <h2>Questions people ask.</h2>
+    <div class="section__body faq">
+      <details><summary>Is it really free?</summary>
+        <p>Yes. It only uses free public sources and your own mailbox, so there is nothing to meter. The code is AGPL-3.0; if you want to build it into a closed-source product, there is a <a href="https://github.com/Samyrrrrrr990/openleads/blob/main/COMMERCIAL-LICENSE.md">commercial license</a>.</p></details>
+      <details><summary>Where do the leads come from?</summary>
+        <p>OpenStreetMap for local businesses, Y Combinator and Hacker News for startups, Wikidata and SEC EDGAR for companies, GitHub, Hugging Face and OpenAlex for builders and researchers, the NPI registry for US clinicians, and company websites for the people behind them. You never pick one: your search goes to the sources that fit.</p></details>
+      <details><summary>Will it get my domain flagged?</summary>
+        <p>Only deliverable addresses are sent by default. Sends are throttled and capped while your mailbox warms up, every email carries one-click unsubscribe, and <code>openleads doctor</code> grades SPF, DKIM and DMARC before your first send. A secondary sending domain is still a good idea.</p></details>
+      <details><summary>Is cold email legal?</summary>
+        <p>It depends on where you and your recipients are. OpenLeads keeps suppression lists and unsubscribe headers for you, and the <a href="docs/responsible-use.html">responsible use guide</a> covers CAN-SPAM, GDPR and CASL.</p></details>
+      <details><summary>Do I need to know Python?</summary>
+        <p>No. Install it with one command and type what you want, in the terminal, in the dashboard or through Claude. Python only matters if you want to add your own source.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="close" id="install">
+  <div class="container">
+    <h2>Install it and describe your first customer.</h2>
+    <div class="install">
+      <button class="cmd" type="button" data-copy='pip install "openleads[all]"' aria-label='Copy the install command'>
+        <span class="cmd__prompt" aria-hidden="true">$</span><code>pip install "openleads[all]"</code><span class="cmd__hint">Copy</span>
+      </button>
+      <p class="install__alt">Python 3.8 or newer. <a href="docs/index.html">Read the docs</a></p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__inner">
+      <div class="footer__brand">
+        <a class="brand" href="#top"><span class="brand__mark" aria-hidden="true"></span><span class="brand__name">OpenLeads</span></a>
+        <p>Lead finding and a sales workspace that run on your own machine.</p>
+      </div>
+      <div class="footer__cols">
+        <div><h4>Product</h4><a href="#labels">How it labels</a><a href="#benchmark">Benchmark</a><a href="#signals">Signals</a><a href="#workspace">Workspace</a><a href="#autopilot">Autopilot</a><a href="outreach-txt/">outreach.txt</a><a href="https://github.com/Samyrrrrrr990/openleads/blob/main/CHANGELOG.md">Changelog</a></div>
+        <div><h4>Docs</h4><a href="docs/quickstart.html">Quickstart</a><a href="docs/finding.html">Finding leads</a><a href="docs/mcp.html">MCP server</a><a href="docs/web.html">Dashboard</a></div>
+        <div><h4>Project</h4><a href="https://github.com/Samyrrrrrr990/openleads">GitHub</a><a href="https://pypi.org/project/openleads/">PyPI</a><a href="https://www.npmjs.com/package/openleads">npm</a><a href="docs/responsible-use.html">Responsible use</a></div>
+      </div>
+    </div>
+    <div class="footer__legal">
+      <span>© 2026 Samyar Shafiee. Open source under AGPL-3.0.</span>
+      <span><a href="https://github.com/Samyrrrrrr990/openleads/blob/main/COMMERCIAL-LICENSE.md">Commercial license</a></span>
+    </div>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js?v=10" defer></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+{
+  "name": "breadpilot",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev:api": "npm run dev -w @breadpilot/api",
+    "dev:web": "npm run dev -w @breadpilot/web",
+    "dev:desktop": "npm run dev -w @breadpilot/desktop",
+    "build": "npm run build -w @breadpilot/api && npm run build -w @breadpilot/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "gen:pinout": "npm run gen:pinout -w @breadpilot/circuit-core",
+    "gen:parts": "npm run gen:parts -w @breadpilot/circuit-core",
+    "check:lessons": "npm run check:lessons -w @breadpilot/lessons",
+    "check:licences": "node apps/desktop/scripts/check-licences.mjs apps/desktop/.stage",
+    "pretest": "npm run gen:parts",
+    "arduino:fetch": "node tools/arduino/fetch.mjs",
+    "gen:hex": "npm run gen:hex -w @breadpilot/arduino --",
+    "eval:uno": "npm run eval:uno -w @breadpilot/api --",
+    "eval:uno:holdout": "npm run eval:uno:holdout -w @breadpilot/api --",
+    "timing:uno": "npm run timing:uno -w @breadpilot/sim --",
+    "gen:lesson-hex": "npm run gen:lesson-hex -w @breadpilot/lessons --"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.9.2",
+    "vitest": "4.1.12"
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.2",
+    "qs": "^6.17.1",
+    "tar": "^8.1.2",
+    "@fastify/static": {
+      "glob": {
+        ".": "14.0.7",
+        "minimatch": "11.0.10"
+      }
+    },
+    "@stryker-mutator/core": {
+      "minimatch": "11.0.10"
+    },
+    "@electron/asar": "4.3.4",
+    "@electron/universal": "3.0.6",
+    "rimraf": {
+      "glob": "14.0.7"
+    },
+    "app-builder-lib": {
+      "minimatch": "11.0.10"
+    }
+  }
+}

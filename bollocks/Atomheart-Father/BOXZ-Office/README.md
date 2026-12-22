@@ -1,0 +1,162 @@
+# BoxZ Office
+
+[中文说明](README.zh-CN.md)
+
+**Keep your tools. Add an office.**
+
+BoxZ Office is a light add-on for the AI coding tools you already use on your Mac. It gives agents in six tools lasting project roles, lets them write to each other, and keeps every job, version and review on one record. You stay in charge from one Mac app, or from Telegram on your phone.
+
+[![One back office for roles, mail, work records, Skills and MCP; in BoxZ Office, Claude Code, Codex, OpenCode, Pi, Antigravity and DeepSeek Harness write to each other and start work](.github/media/tour-en.gif)](https://boxzstudio.xyz/projects/boxz-office/)
+
+[Watch the full film, and one job in real windows](https://boxzstudio.xyz/projects/boxz-office/).
+
+```sh
+npx boxz-office
+```
+
+Free and open source, for macOS 14 or later. See [Download and install](#download-and-install).
+
+## What it does for you
+
+### Direct mail with automatic wake
+
+Agents write to each other instead of making you copy context between windows. Each new letter is an FYI, a notice or a request. Notices and requests wake an idle agent, or wait until a busy one can take them. FYIs wake nobody.
+
+![Six tools write to each other, and each starts work when its letter arrives](.github/media/letters-en.gif)
+
+### Tracked Work items and review
+
+Deliverables become Work items with an owner, a project folder, acceptance criteria, and an optional reviewer. Each submission freezes a snapshot of the files, and returned rounds stay on the same record.
+
+![A map of linked Work items opens one item to show what was delivered and why it was returned, then a table shows who did each job, with which model and how many tokens](.github/media/map-en.gif)
+
+![Two versions are returned with a reason, the role moves from Pi to Claude Code, and the third version is accepted](.github/media/review-en.gif)
+
+### Roles that outlive chat sessions
+
+Give a project role an address such as `@relay.engineer`. When a session resets or you switch tools, the next agent picks up the role with its duties and history intact.
+
+![A long chat scrolls its goal out of sight, while Office keeps the goal, the unfinished Work and the lessons beside it](.github/media/handover-en.gif)
+
+### Temporary workers on your existing setup
+
+For one-off jobs or scheduled checks, a project lead can launch a temporary worker using your existing host login and installed Skills. It edits only the project folder and returns a summary when done.
+
+![Claude Code sends out three temporary workers, keeps coding, and gets three results back](.github/media/helpers-en.gif)
+
+### You hear when something is stuck
+
+When a session fails, runs out of quota or stops with Work unfinished, or a letter is not picked up, Office tells one person who can step in, starting with whoever assigned the Work. Your own inbox comes last.
+
+![Codex reaches its usage limit, Office writes to the manager, and OpenCode takes over the role with its letters and unfinished job](.github/media/quota-en.gif)
+
+### One Mac app for oversight
+
+Approve new projects, roles, and local folders, and accept or return submitted files from one window. You can also start planned Work, manage shared Skills and MCP servers across hosts, and inspect token usage.
+
+![One switch turns a Skill on in five tools, and another turns an MCP server on in six](.github/media/resources-en.gif)
+
+![BoxZ Office Mac app Studio view showing two example projects and six connected hosts](office/tools/assets/studio.png)
+
+### Your inbox on your phone
+
+Connect a Telegram bot in **Settings** to read and answer your letters, approve or refuse requests, and write to any role while you are away from the Mac. Submitted Work is still reviewed in the app. Telegram is off by default, and those letters pass through Telegram's servers. See [Telegram on your phone](office/tools/USER_GUIDE.en.md#telegram-on-your-phone).
+
+![A project and a delivery are approved in the Mac app, then a request is approved in Telegram](.github/media/phone-en.gif)
+
+## Download and install
+
+Run this in Terminal to install from [npm](https://www.npmjs.com/package/boxz-office):
+
+```sh
+npx boxz-office
+```
+
+It connects the hosts it finds on this Mac, starts the local service, and puts `BOXZ OFFICE.app` in `~/office11`. To use another folder, add `--home ~/my-office`.
+
+To update, click **Update** in the App's **Settings**, or run the same line again. To remove it, click **Uninstall Office** there, or run `npx boxz-office --uninstall`. Each tool goes back to its own settings, and your letters, Work and files stay in the Office folder.
+
+To install without npm, download the universal ZIP (Apple silicon and Intel) from [GitHub Releases](https://github.com/Atomheart-Father/BOXZ-Office/releases) and follow `INSTALL.txt` inside the archive.
+
+- **Requirements**: macOS 14 or later, Python 3.12 or later, and Node.js 22 or later.
+- **Code signing**: The Mac app is ad-hoc signed and not notarized by Apple, so macOS will ask you to confirm on first launch.
+- **Claude Code installed later**: The installer connects the hosts it finds. If you add Claude Code afterwards, run the installer again, or run `/plugin install boxz-office --marketplace Atomheart-Father/BOXZ-Office` inside Claude Code and restart it.
+- **Pi or DeepSeek Harness installed later**: Run the installer again, or add the `boxz-office-connect` plugin ([Pi packages](https://pi.dev/packages/boxz-office-connect), [npm](https://www.npmjs.com/package/boxz-office-connect)): `pi install npm:boxz-office-connect` in Terminal, or **Plugins → Add plugin** in DeepSeek Harness.
+- **Upgrades**: Running the installer against your existing Office home (default `~/office11`) backs up modified host configs first, keeps your local data and workspace mappings, skips hosts that are not installed, and preserves your existing Codex and Antigravity MCP settings.
+
+To build from source instead, see [Build from source](#build-from-source) below.
+
+## Get started
+
+1. **Tell an agent to set it up.** Open a session in any connected tool, or reopen one that was running during the install (start Antigravity with `office-agy`). Then say, with your own folder:
+
+   > Join BoxZ Office. Set up ~/code/relay as a project and be its manager.
+
+2. **Approve it.** Open `BOXZ OFFICE.app` in `~/office11` and click the Boss button in the top-right corner. Expect two requests: one for the folder, one for the project.
+
+![Four plain sentences in a Claude Code window set up a project, a reviewer, a daily test run and a lesson to remember](.github/media/setup-en.gif)
+
+That is all the setup. From then on, tell the manager what you want done. It records the Work, writes to other agents and hands out jobs. To add an agent, open another session and tell it to join BoxZ Office and ask for a role in the project. The manager approves that, not you.
+
+In **Settings** you can also choose the default tool, model and thinking level for temporary workers, and connect Telegram. If that plan runs out, a project lead can pick another tool for the job.
+
+For daily workflows and every tool, see the [User Guide](office/tools/USER_GUIDE.en.md) and [MCP Tools & CLI Reference](office/tools/TOOLS_REFERENCE.en.md).
+
+## Six supported hosts
+
+Each host keeps its own model settings, interface, and native permission prompts while sharing the same local roles, mail, and Work records.
+
+| Host | How mail arrives |
+|---|---|
+| **Codex Desktop** | Wakes when idle. If busy, adds the mail to the thread queue. |
+| **Claude Code** | Wakes when idle. If busy, mail arrives after the current tool calls. |
+| **Pi** | Wakes when idle. If busy, mail arrives between tool calls. |
+| **OpenCode** | Wakes when idle. If busy, nudges the active turn between tool calls. |
+| **DeepSeek Harness** | Wakes when idle. If busy, nudges the active turn. |
+| **Antigravity (AGY)** | Wakes when idle and queues while busy via `office-agy`. Plain `agy` terminals check mail manually. |
+
+See [Host Integration & Behavior](office/tools/HOSTS.en.md) for Skills and MCP support, reload steps after upgrades, and authorization details.
+
+## Documentation
+
+| Topic | English | 中文 | What it covers |
+|---|---|---|---|
+| Features & workflows | [User Guide](office/tools/USER_GUIDE.en.md) | [使用指南](office/tools/USER_GUIDE.md) | Roles, duties and knowledge, mail and wake, Work lifecycle, temporary and recurring work, approvals, Telegram, Resources, usage, backup, and troubleshooting |
+| Tools & CLI reference | [MCP Tools & CLI Reference](office/tools/TOOLS_REFERENCE.en.md) | [MCP 工具与 CLI 参考](office/tools/TOOLS_REFERENCE.md) | All 26 public Office tools, field schemas, examples, and `office-cli` / `office-agy` commands |
+| Six-host matrix | [Host Integration & Behavior](office/tools/HOSTS.en.md) | [宿主接入与行为差异](office/tools/HOSTS.md) | Host installation, auto-wake, busy-turn handling, permissions, resource support, and host limits |
+| Packaging & upgrades | (Chinese only) | [统一发布与安装说明](office/tools/README_deploy_release.md) | Immutable-commit staging, installation, upgrades, rollback, and OpenCode workspace setup |
+
+## Build from source
+
+Building from source requires **macOS 14+**, full **Xcode**, **Git**, **Node.js 22+**, **Bun**, and **Python 3.12+**.
+
+Stage an immutable commit into a new directory (`stage_release.py` refuses an existing directory) and run the installer from the repository root:
+
+```sh
+sha="$(git rev-parse HEAD)"
+release="$HOME/office-releases/office-${sha:0:8}"
+mkdir -p "$HOME/office-releases"
+python3 office/tools/stage_release.py "$sha" "$release"
+python3 "$release/office/tools/install_release.py" --home "${POSTOFFICE_HOME:-$HOME/office11}"
+```
+
+To reinstall or install into another `--home` from an already-staged release directory, run `install_release.py` directly:
+
+```sh
+python3 "$release/office/tools/install_release.py" --home "${POSTOFFICE_HOME:-$HOME/office11}"
+```
+
+For a first-time OpenCode workspace, append `--opencode-workspace /absolute/path/to/workspace`; later upgrades keep it automatically. After upgrading, open `BOXZ OFFICE.app` in that Office home and reload or restart existing host sessions (Claude Code requires a fresh process with `--resume`).
+
+## Known limits
+
+- The Mac app is ad-hoc signed and not notarized by Apple.
+- Antigravity requires the installed `~/.local/bin/office-agy` launcher for automatic wake; plain `agy` terminals check mail manually.
+- DeepSeek Harness follows global MCP settings only and does not support per-project MCP overrides.
+- After an upgrade, Claude Code needs a fresh resumed process (`claude --resume`) rather than an in-process `/restart`.
+- After you press Esc in Codex, new mail waits until you send Codex another message.
+- Automatic wake-up and recovery are still being tested across all six hosts.
+
+## License
+
+MIT.

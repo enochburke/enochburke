@@ -1,0 +1,165 @@
+{% extends "_settings_layout.html" %}
+{% from "_macros.html" import rate_buttons with context %}
+{% from "_settings_ui.html" import group, fold, expand, link_row, action_row, tuning_row, tuning_rows, value_select with context %}
+{% block stitle %}Profile &amp; tuning{% endblock %}
+{% block sintro %}<p class="sub">What NewsNest knows about you: your interests, and which outlets and topics it shows more or less of.</p>{% endblock %}
+{% block page %}
+{% if request.query_params.get('skipped', '0')|int(0) %}<p class="callout warn">{{ request.query_params.get('skipped') }} of the changes no longer fit your interests and were skipped.</p>{% endif %}
+{% if onboarding and cfg and not cfg.region.country %}
+{% call group('Where do you live?', footnote='The AI ranks stories for someone living there, and NewsNest offers local news for your country. You can change it later in Settings → General.') %}
+  <form method="post" action="/settings/region" class="sform" id="region-form">
+    <input type="hidden" name="next" value="/profile">
+    <input type="hidden" name="timezone" value="" data-browser-timezone>
+    <label>Country <input name="country" required placeholder="Germany" list="country-list" autocomplete="country-name"></label>
+    <label>City (optional) <input name="city" placeholder="Berlin" autocomplete="address-level2"></label>
+    <button class="button" type="submit">Continue</button>
+  </form>
+  {% include "_region_lists.html" %}
+{% endcall %}
+{% elif onboarding and local_pack and local_missing %}
+{% call group('Local news for ' ~ local_pack.country, footnote='Headlines from them show up below within about 15 minutes.') %}
+  <form method="post" action="/settings/pack/local/{{ local_pack.code }}" class="sbody-plain">
+    <input type="hidden" name="next" value="/profile">
+    <p class="muted small">{{ local_missing|map(attribute='name')|list|join(', ') }}</p>
+    <button class="button" type="submit">Add {{ local_missing|length }} feeds</button>
+  </form>
+{% endcall %}
+{% endif %}
+{% if request.query_params.get('localpack') is not none %}<p class="callout ok">Added {{ request.query_params.get('localpack') }} local feeds. Their first headlines arrive within about 15 minutes.</p>{% endif %}
+{% if onboarding %}
+{% call group('Get started: rate some headlines', footnote='Mark what you\'d want to see (👍) and what you\'d skip (👎). Aim for about 30, at least 10. Then the AI (' ~ (cfg.scoring.profile_model if cfg else '') ~ ') writes a first interests.md for you to edit.') %}
+  {% for it in items %}
+  <div class="srow">
+    <span class="srow-main"><span class="srow-title wrap">{{ it.title }}</span><span class="srow-sub">{{ it.publisher or it.source_id }}</span></span>
+    <span class="srow-end">{{ rate_buttons(it.id, it.rating) }}</span>
+  </div>
+  {% endfor %}
+  {% if not items %}<div class="srow"><span class="srow-main"><span class="srow-title">No headlines yet</span>
+    <span class="srow-sub">Check the <a href="/status">status panel</a>, or wait for the first run.</span></span></div>{% endif %}
+  <div class="srow"><span class="srow-main"><span class="srow-title"><strong id="rated-count">{{ rated }}</strong> rated so far</span></span></div>
+  <form method="post" action="/profile/draft" class="sbody-plain">
+    <button class="button" type="submit" id="draft-button" {% if rated < 10 %}disabled{% endif %}>Draft my profile</button>
+    <span class="muted small">Or write it yourself below.</span>
+  </form>
+{% endcall %}
+{% endif %}
+
+{% if proposals %}
+{% call group('Waiting for you') %}
+  {% for p in proposals %}
+  {{ link_row('/profile/proposals/' ~ p.id, 'Profile draft' if p.kind == 'draft' else 'Suggested changes' ~ (' · ' ~ p.count if p.count else ''), value=localtime(p.created_at, '%d.%m. %H:%M')) }}
+  {% endfor %}
+{% endcall %}
+{% endif %}
+
+{% macro editor(name, title, sub, rows) %}
+{% call expand(title, sub) %}
+<form method="post" action="/profile/save/{{ name }}" class="sform">
+  <label class="sr-only" for="f-{{ name }}">{{ name }}</label>
+  <textarea id="f-{{ name }}" name="text" rows="{{ rows }}" spellcheck="false">{{ files[name] }}</textarea>
+  <button class="button" type="submit">Save</button>
+</form>
+{% endcall %}
+{% endmacro %}
+
+{# A new line for interests.md: an interest or something to skip #}
+{% macro add_form(section, label, placeholder) %}
+<form method="post" action="/profile/interest/add" class="line-form">
+  <input type="hidden" name="section" value="{{ section }}">
+  <input class="line-input" name="text" aria-label="{{ label }}" placeholder="{{ placeholder }}" maxlength="200" required>
+  <button class="button small" type="submit">Add</button>
+</form>
+{% endmacro %}
+
+{# A line's words with a pencil beside them. The pencil turns the words into a field in the same place:
+   ✓ or Enter saves, ✕ or Esc puts the words back, the bin removes the line. Without JavaScript the
+   pencil is a link that opens the page with that line in its field (?edit=). #}
+{% macro line_text(section, line, index, label) %}
+{% set editing = edit == section ~ '-' ~ index %}
+<span class="line-view"{% if editing %} hidden{% endif %}><span class="srow-title wrap">{{ line }}</span>
+  <a class="iconbtn line-btn" href="/profile?edit={{ section }}-{{ index }}#interests" data-line-edit aria-label="Edit {{ label }}" title="Edit">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></svg></a></span>
+<form method="post" action="/profile/interest/edit" class="line-edit"{% if not editing %} hidden{% endif %}>
+  <input type="hidden" name="section" value="{{ section }}"><input type="hidden" name="old" value="{{ line }}">
+  <input class="line-input" name="new" value="{{ line }}" aria-label="Wording of {{ label }}" maxlength="200" required{% if editing %} autofocus{% endif %}>
+  <button class="iconbtn line-btn" type="submit" aria-label="Save" title="Save">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
+  <a class="iconbtn line-btn" href="/profile#interests" data-line-cancel aria-label="Cancel" title="Cancel">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></a>
+  <button class="iconbtn line-btn danger" type="submit" formaction="/profile/interest/remove" formnovalidate name="line" value="{{ line }}"
+          data-confirm='Remove "{{ line }}"?' aria-label="Remove {{ label }}" title="Remove">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+</form>
+{% endmacro %}
+
+{% set cutoff = '%g'|format(cfg.digest.min_final) if cfg else '5' %}
+{% call group('Your interests', id='interests', footnote='The AI reads these on every scoring call. The level moves an interest\'s stories up or down before your ' ~ cutoff ~ ' cut-off decides what gets in; top stories and your watches always get in. A level moves the whole line: to tune part of it, split it into two. The count is stories a day that got in over the last 7 days.') %}
+  {% for r in levels %}
+  <div class="srow level-row{% if r.step %} level-set{% endif %}">
+    <span class="srow-main">{{ line_text('want', r.line, loop.index0, r.label) }}{% if r.count %}<span class="srow-sub">{{ r.count }}</span>{% endif %}</span>
+    <span class="srow-end">
+      <form method="post" action="/profile/level" data-autosubmit class="srow-form"><input type="hidden" name="line" value="{{ r.line }}">
+        {{ value_select('step', 'How much of ' ~ r.label, r.step, level_names) }}
+        <noscript><button class="button small secondary" type="submit">Save</button></noscript></form>
+    </span>
+  </div>
+  {% endfor %}
+  {% call expand('Add an interest', open=not levels) %}{{ add_form('want', 'New interest', 'e.g. Local news: traffic, parking, city decisions') }}{% endcall %}
+{% endcall %}
+{% for d in dropped %}{% set label, _, level = d.rpartition(':') %}
+<p class="callout warn">{{ label }} is no longer in your list; its level ({{ level }}) was removed.</p>
+{% endfor %}
+
+{% call group('Skip', footnote='Stories about these score low.') %}
+  {% for line in skip %}
+  <div class="srow"><span class="srow-main">{{ line_text('skip', line, loop.index0, line) }}</span></div>
+  {% endfor %}
+  {% call expand('Add something to skip') %}{{ add_form('skip', 'Something to skip', 'e.g. Celebrities, horoscopes') }}{% endcall %}
+{% endcall %}
+
+<section class="sgroup" id="tuning">
+  <h2 class="sgroup-title tuning-title">How your feed is tuned</h2>
+  <p class="sgroup-foot tuning-intro">NewsNest shows more or less from these, based on what you read lately and what you pick in a story's ⋯ menu. Nothing is ever hidden.</p>
+</section>
+{% if cfg %}
+{% set lately = tuning.lately_more or tuning.lately_less %}
+{% call group('Lately', footnote='From what you read, open, save and like these weeks. It changes as you read; nothing to set.' if lately else none) %}
+  {% if lately %}
+  {% if tuning.lately_more %}<div class="srow"><span class="srow-main"><span class="srow-title">More</span><span class="srow-sub wrap">{{ tuning.lately_more|join(', ') }}</span></span></div>{% endif %}
+  {% if tuning.lately_less %}<div class="srow"><span class="srow-main"><span class="srow-title">Less</span><span class="srow-sub wrap">{{ tuning.lately_less|join(', ') }}</span></span></div>{% endif %}
+  {% elif tuning.warmup_days_left is not none %}
+  <div class="srow"><span class="srow-main"><span class="srow-title">Learning what you read lately</span>
+    <span class="srow-sub">{% if tuning.warmup_days_left > 0 %}Ready in about {{ tuning.warmup_days_left }} day{{ 's' if tuning.warmup_days_left != 1 }}{% else %}Ready after a bit more reading{% endif %}</span></span></div>
+  {% elif not cfg.drift.enabled %}
+  <div class="srow"><span class="srow-main"><span class="srow-title">Not following your reading</span>
+    <span class="srow-sub">Turned off in Settings → General</span></span></div>
+  {% else %}
+  <div class="srow"><span class="srow-main"><span class="srow-title">Nothing stands out lately</span>
+    <span class="srow-sub">You've read everything about as much as usual</span></span></div>
+  {% endif %}
+  {{ link_row('/profile/reading', "What it's based on") }}
+{% endcall %}
+{% endif %}
+{% if tuning.more or tuning.less or tuning.small %}
+{% if tuning.more %}{% call group('Showing more', icons=true) %}{{ tuning_rows(tuning.more, 'more') }}{% endcall %}{% endif %}
+{% if tuning.less %}{% call group('Showing less', icons=true) %}{{ tuning_rows(tuning.less, 'less') }}{% endcall %}{% endif %}
+{% if tuning.small %}
+{% call fold('Small adjustments', tuning.small|length, icons=true) %}
+  {% for r in tuning.small %}{{ tuning_row(r, 'more' if r.weight >= 1 else 'less') }}{% endfor %}
+{% endcall %}
+{% endif %}
+{% call group() %}
+  {{ action_row('/api/weights/reset', 'Forget all tuning', 'Back to showing everything the same', kind='danger', confirm='Forget everything NewsNest learned about what to show more or less of?') }}
+{% endcall %}
+{% else %}
+{% call group() %}
+  <div class="srow"><span class="srow-main"><span class="srow-title">Nothing yet</span>
+    <span class="srow-sub">Use ⋯ on a story → More about / Less from.</span></span></div>
+{% endcall %}
+{% endif %}
+
+{% call group('Advanced', footnote='Text inside HTML comments is ignored.') %}
+  {{ editor('interests.md', 'Edit interests as text', 'Many lines at once, or notes for yourself', 14) }}
+  {{ editor('seed_examples.md', 'Seed examples', 'About 20 headlines starting with + (want) or - (don\'t want)', 9) }}
+{% endcall %}
+{% endblock %}

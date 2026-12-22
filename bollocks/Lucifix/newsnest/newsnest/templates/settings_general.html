@@ -1,0 +1,39 @@
+{% extends "_settings_layout.html" %}
+{% from "_settings_ui.html" import group, toggle_row, input_row %}
+{% block stitle %}General{% endblock %}
+{% block page %}
+{# Every control saves as soon as it changes; without JS the Save button below does it #}
+<form method="post" action="/settings/general" data-autosave>
+  {% call group('Where you live', footnote='The AI ranks stories for someone living there, and Local news packs follow your country. The web domain is optional: feeds on it always count as Local.') %}
+    {{ input_row('country', 'Country', cfg.region.country, required=false, placeholder='Germany', list='country-list', width='9em') }}
+    {{ input_row('city', 'City', cfg.region.city, required=false, placeholder='Berlin', width='9em') }}
+    {{ input_row('timezone', 'Time zone', cfg.timezone, list='tz-list', width='11em') }}
+    {{ input_row('tld', 'Local web domain', cfg.region.tld, required=false, placeholder='.de', width='5em') }}
+  {% endcall %}
+  {% include "_region_lists.html" %}
+
+  {% call group('Reading') %}
+    {{ toggle_row('auto_read_on_scroll', 'Mark read when I scroll past', 'In the feed list. The desktop front page only marks what you open.', cfg.feed.auto_read_on_scroll) }}
+    {{ toggle_row('follow_lately', "Follow what I've been reading lately", 'Moves topics you read a lot up and ones you stopped reading down. Nothing is hidden.', cfg.drift.enabled) }}
+    {{ toggle_row('calibration_mode', 'Calibration mode', 'Show every story with its score', cfg.scoring.calibration_mode) }}
+  {% endcall %}
+
+  {% call group('Scoring', footnote='Scores run from 0 to 11. Stories below the limit stay out of your feed.') %}
+    {{ input_row('min_final', 'Hide stories below', cfg.digest.min_final, type='number', step=0.5, min=0, max=11, width='4.5em') }}
+    {{ toggle_row('auto_summaries', 'Write key points on their own', 'For stories scored %g or more. Off: only when you tap Key points.'|format(cfg.scoring.summary_threshold), cfg.scoring.auto_summaries) }}
+    {{ input_row('summary_language', 'Language of AI-written text', cfg.scoring.summary_language,
+                 sub='Summaries, scoring reasons and profile suggestions', width='8.5em') }}
+  {% endcall %}
+
+  {% call group('AI', footnote='Spent today: $%.2f. When the budget runs out, new stories show unscored until tomorrow. The provider and models are set under ai and scoring in config.yaml.'|format(spent)) %}
+    {% for t in ai_setup %}
+    <div class="srow"><span class="srow-main"><span class="srow-title">{{ t.label }} model</span><span class="srow-sub">{{ t.provider }}</span></span>
+      <span class="srow-end"><span class="srow-value">{{ t.model }}</span></span></div>
+    {% endfor %}
+    {{ input_row('daily_usd', 'Daily budget', '%.2f'|format(cfg.budget.daily_usd), type='number', unit='$', step=0.05, min=0, width='5em') }}
+  {% endcall %}
+
+  <noscript><button class="button" type="submit">Save</button></noscript>
+</form>
+<p class="sgroup-foot spage-foot">Settings are saved to <code>config.yaml</code> (the previous version is kept as a backup) and apply on the next run.</p>
+{% endblock %}
