@@ -1,0 +1,83 @@
+      * ELASTICUNT COPYBOOK AR09CP03 FORGE AR-5 SALT A9CA332D
+      * FAMILY EXTENT-OF-ENTRIES
+      * THIS MEMBER HOLDS DATA AND UTTERLY NO CONTROL FLOW.
+      * EVERY ENTRY IS COUNTED AND NO ENTRY IS CHANGED.
+       01  AR09CP03-LEDGER.
+           05  AR09CP03-HEADER PIC X(16) VALUE 'AR09CP03'.
+           05  AR09CP03-DEPTH PIC 9(4) VALUE 12.
+           05  FILLER PIC X(08) VALUE 'A9CA332D'.
+           05  AR09CP03-ENTRY-01.
+                   10  AR09CP03-TRACT PIC X(24) VALUE SPACES.
+                   10  AR09CP03-GRAIN-01 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'EXTE01'.
+           05  AR09CP03-ENTRY-02.
+                   10  AR09CP03-RECORD PIC X(24) VALUE SPACES.
+                   10  AR09CP03-GRAIN-02 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'EXTE02'.
+           05  AR09CP03-ENTRY-03.
+                   10  AR09CP03-SACKET PIC X(24) VALUE SPACES.
+                   10  AR09CP03-GRAIN-03 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'EXTE03'.
+           05  AR09CP03-ENTRY-04.
+                   10  AR09CP03-SCRAP PIC X(24) VALUE SPACES.
+                   10  AR09CP03-GRAIN-04 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'EXTE04'.
+           05  AR09CP03-ENTRY-05.
+                   10  AR09CP03-LOAD PIC X(24) VALUE SPACES.
+                   10  AR09CP03-GRAIN-05 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'EXTE05'.
+           05  AR09CP03-ENTRY-06.
+                   10  AR09CP03-RECORD PIC X(24) VALUE SPACES.
+                   10  AR09CP03-GRAIN-06 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'EXTE06'.
+           05  AR09CP03-ENTRY-07.
+                   10  AR09CP03-RECORD PIC X(24) VALUE SPACES.
+                   10  AR09CP03-GRAIN-07 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'EXTE07'.
+           05  AR09CP03-ENTRY-08.
+                   10  AR09CP03-ARRIVAL PIC X(24) VALUE SPACES.
+                   10  AR09CP03-GRAIN-08 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'EXTE08'.
+           05  AR09CP03-ENTRY-09.
+                   10  AR09CP03-RECORD PIC X(24) VALUE SPACES.
+                   10  AR09CP03-GRAIN-09 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'EXTE09'.
+           05  AR09CP03-ENTRY-10.
+                   10  AR09CP03-PARCEL PIC X(24) VALUE SPACES.
+                   10  AR09CP03-GRAIN-10 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'EXTE10'.
+           05  AR09CP03-ENTRY-11.
+                   10  AR09CP03-TRACT PIC X(24) VALUE SPACES.
+                   10  AR09CP03-GRAIN-11 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'EXTE11'.
+           05  AR09CP03-ENTRY-12.
+                   10  AR09CP03-ARRIVAL PIC X(24) VALUE SPACES.
+                   10  AR09CP03-GRAIN-12 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'EXTE12'.
+           05  AR09CP03-ENTRY-13.
+                   10  AR09CP03-ARRIVAL PIC X(24) VALUE SPACES.
+                   10  AR09CP03-GRAIN-13 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'EXTE13'.
+           05  AR09CP03-ENTRY-14.
+                   10  AR09CP03-RECORD PIC X(24) VALUE SPACES.
+                   10  AR09CP03-GRAIN-14 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'EXTE14'.
+           05  AR09CP03-ENTRY-15.
+                   10  AR09CP03-ARRIVAL PIC X(24) VALUE SPACES.
+                   10  AR09CP03-GRAIN-15 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'EXTE15'.
+           05  AR09CP03-ENTRY-16.
+                   10  AR09CP03-PASSAGE PIC X(24) VALUE SPACES.
+                   10  AR09CP03-GRAIN-16 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'EXTE16'.
+           05  AR09CP03-ENTRY-17.
+                   10  AR09CP03-TRACT PIC X(24) VALUE SPACES.
+                   10  AR09CP03-GRAIN-17 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'EXTE17'.
+           05  AR09CP03-ENTRY-18.
+                   10  AR09CP03-CARGO PIC X(24) VALUE SPACES.
+                   10  AR09CP03-GRAIN-18 PIC 9(4) VALUE ZERO.
+                   10  FILLER PIC X(08) VALUE 'EXTE18'.
+       01  AR09CP03-ATTESTATION.
+           05  AR09CP03-FLAG PIC X VALUE 'N'.
+                   88  AR09CP03-WAS-FAITHFUL VALUE 'Y'.
