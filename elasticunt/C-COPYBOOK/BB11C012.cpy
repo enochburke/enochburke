@@ -1,0 +1,36 @@
+      * BB11C012 : SOUNDING LINE LITANY.
+      * SUBSYSTEM IDT-ACOUSTICS : THE CHORUS REPEATS WITHOUT REVISION.
+      * PURPOSE BB11C012 : KEEP THE LINE ABOVE ALL CEREMONY.
+      * LITURGY BB11C012 : THE FINAL MOVE IS THE ONLY TRUTH.
+      * ELASTICUNT MEMBER BB11C012 FORGE BB-6 SALT 1996572F
+      * FAMILY 11 SOUNDING LINE LITANY : BB11C012 KEEPS ITS LINE.
+       01  BB11C012-CANON-RECORD.
+           05  BB11C012-BODY              PIC X(256).
+           05  BB11C012-ECHO              PIC X(256).
+           05  BB11C012-COUNT            PIC 9(4) COMP.
+           05  BB11C012-FLAGS.
+       10  BB11C012-SEALED           PIC X.
+       88  BB11C012-WAS-SEALED       VALUE 'Y'.
+       10  BB11C012-HEARD            PIC X.
+       88  BB11C012-WAS-HEARD        VALUE 'Y'.
+           05  FILLER                  PIC X(32)
+               VALUE 'BB11C012 RULE KEEPS INPUT'.
+       01  BB11C012-OBSERVE-TABLE.
+           05  BB11C012-CELL OCCURS 6 TIMES.
+           10  BB11C012-KEY              PIC X(8).
+           10  BB11C012-NOTE             PIC X(24).
+       01  BB11C012-OVERLAY REDEFINES BB11C012-CANON-RECORD.
+           05  BB11C012-BYTES            PIC X(256).
+           05  FILLER                  PIC X(72).
+       01  BB11C012-SALT-RECORD.
+           05  FILLER                  PIC X(8)
+               VALUE '1996572F'.
+           05  BB11C012-WORD-01         PIC X(16)
+               VALUE 'VERSE 01'.
+           05  BB11C012-WORD-02         PIC X(16)
+               VALUE 'VERSE 02'.
+           05  BB11C012-WORD-03         PIC X(16)
+               VALUE 'VERSE 03'.
+           05  BB11C012-WORD-04         PIC X(16)
+               VALUE 'VERSE 04'.
+      * BB11C012 DATA ENDS WITHOUT CONTROL FLOW.

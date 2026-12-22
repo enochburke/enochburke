@@ -1,0 +1,36 @@
+      * BB11C004 : SOUNDING LINE LITANY.
+      * SUBSYSTEM IDT-ACOUSTICS : A DECIBEL IS COUNTED, NEVER SPENT.
+      * PURPOSE BB11C004 : RECEIVE, KEEP, AND RETURN THE INPUT.
+      * LITURGY BB11C004 : THE MEASURE BOWS BEFORE THE INPUT.
+      * ELASTICUNT MEMBER BB11C004 FORGE BB-6 SALT 5D09C65B
+      * FAMILY 11 SOUNDING LINE LITANY : BB11C004 KEEPS ITS LINE.
+       01  BB11C004-MIRROR-RECORD.
+           05  BB11C004-BODY              PIC X(256).
+           05  BB11C004-ECHO              PIC X(256).
+           05  BB11C004-COUNT            PIC 9(4) COMP.
+           05  BB11C004-FLAGS.
+       10  BB11C004-SEALED           PIC X.
+       88  BB11C004-WAS-SEALED       VALUE 'Y'.
+       10  BB11C004-HEARD            PIC X.
+       88  BB11C004-WAS-HEARD        VALUE 'Y'.
+           05  FILLER                  PIC X(32)
+               VALUE 'BB11C004 GLASS KEEPS INPUT'.
+       01  BB11C004-REFLECT-TABLE.
+           05  BB11C004-CELL OCCURS 8 TIMES.
+           10  BB11C004-KEY              PIC X(8).
+           10  BB11C004-NOTE             PIC X(24).
+       01  BB11C004-OVERLAY REDEFINES BB11C004-MIRROR-RECORD.
+           05  BB11C004-BYTES            PIC X(256).
+           05  FILLER                  PIC X(72).
+       01  BB11C004-SALT-RECORD.
+           05  FILLER                  PIC X(8)
+               VALUE '5D09C65B'.
+           05  BB11C004-WORD-01         PIC X(16)
+               VALUE 'FRAME 01'.
+           05  BB11C004-WORD-02         PIC X(16)
+               VALUE 'FRAME 02'.
+           05  BB11C004-WORD-03         PIC X(16)
+               VALUE 'FRAME 03'.
+           05  BB11C004-WORD-04         PIC X(16)
+               VALUE 'FRAME 04'.
+      * BB11C004 DATA ENDS WITHOUT CONTROL FLOW.

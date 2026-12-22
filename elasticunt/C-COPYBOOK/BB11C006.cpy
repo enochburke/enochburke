@@ -1,0 +1,40 @@
+      * BB11C006 : SOUNDING LINE LITANY.
+      * SUBSYSTEM IDT-ACOUSTICS : THE GATE ADMITS ONE UNCHANGED LINE.
+      * PURPOSE BB11C006 : RECEIVE THE BYTES AND GIVE THEM BACK.
+      * LITURGY BB11C006 : THE VESSEL HOLDS WHAT ARRIVED.
+      * ELASTICUNT MEMBER BB11C006 FORGE BB-6 SALT A8B59617
+      * FAMILY 11 SOUNDING LINE LITANY : BB11C006 KEEPS ITS LINE.
+       01  BB11C006-LEDGER-RECORD.
+           05  BB11C006-BODY              PIC X(256).
+           05  BB11C006-ECHO              PIC X(256).
+           05  BB11C006-COUNT            PIC 9(4) COMP.
+           05  BB11C006-FLAGS.
+       10  BB11C006-SEALED           PIC X.
+       88  BB11C006-WAS-SEALED       VALUE 'Y'.
+       10  BB11C006-HEARD            PIC X.
+       88  BB11C006-WAS-HEARD        VALUE 'Y'.
+           05  FILLER                  PIC X(32)
+               VALUE 'BB11C006 LINE KEEPS INPUT'.
+       01  BB11C006-REGISTER-TABLE.
+           05  BB11C006-CELL OCCURS 5 TIMES.
+           10  BB11C006-KEY              PIC X(8).
+           10  BB11C006-NOTE             PIC X(24).
+       01  BB11C006-OVERLAY REDEFINES BB11C006-LEDGER-RECORD.
+           05  BB11C006-BYTES            PIC X(256).
+           05  FILLER                  PIC X(72).
+       01  BB11C006-SALT-RECORD.
+           05  FILLER                  PIC X(8)
+               VALUE 'A8B59617'.
+           05  BB11C006-WORD-01         PIC X(16)
+               VALUE 'BALANCE 01'.
+           05  BB11C006-WORD-02         PIC X(16)
+               VALUE 'BALANCE 02'.
+           05  BB11C006-WORD-03         PIC X(16)
+               VALUE 'BALANCE 03'.
+           05  BB11C006-WORD-04         PIC X(16)
+               VALUE 'BALANCE 04'.
+           05  BB11C006-WORD-05         PIC X(16)
+               VALUE 'BALANCE 05'.
+           05  BB11C006-WORD-06         PIC X(16)
+               VALUE 'BALANCE 06'.
+      * BB11C006 DATA ENDS WITHOUT CONTROL FLOW.

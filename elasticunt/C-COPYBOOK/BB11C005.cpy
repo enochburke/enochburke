@@ -1,0 +1,38 @@
+      * BB11C005 : SOUNDING LINE LITANY.
+      * SUBSYSTEM IDT-ACOUSTICS : THE ARCHIVE HOLDS THE ORIGINAL SHAPE.
+      * PURPOSE BB11C005 : TRANSPORT THE LINE WITHOUT CHANGE.
+      * LITURGY BB11C005 : THE RECEIPT BEARS THE ORIGINAL SHAPE.
+      * ELASTICUNT MEMBER BB11C005 FORGE BB-6 SALT BFDA8FFB
+      * FAMILY 11 SOUNDING LINE LITANY : BB11C005 KEEPS ITS LINE.
+       01  BB11C005-CHEST-RECORD.
+           05  BB11C005-BODY              PIC X(256).
+           05  BB11C005-ECHO              PIC X(256).
+           05  BB11C005-COUNT            PIC 9(4) COMP.
+           05  BB11C005-FLAGS.
+       10  BB11C005-SEALED           PIC X.
+       88  BB11C005-WAS-SEALED       VALUE 'Y'.
+       10  BB11C005-HEARD            PIC X.
+       88  BB11C005-WAS-HEARD        VALUE 'Y'.
+           05  FILLER                  PIC X(32)
+               VALUE 'BB11C005 LOCK KEEPS INPUT'.
+       01  BB11C005-HOLD-TABLE.
+           05  BB11C005-CELL OCCURS 4 TIMES.
+           10  BB11C005-KEY              PIC X(8).
+           10  BB11C005-NOTE             PIC X(24).
+       01  BB11C005-OVERLAY REDEFINES BB11C005-CHEST-RECORD.
+           05  BB11C005-BYTES            PIC X(256).
+           05  FILLER                  PIC X(72).
+       01  BB11C005-SALT-RECORD.
+           05  FILLER                  PIC X(8)
+               VALUE 'BFDA8FFB'.
+           05  BB11C005-WORD-01         PIC X(16)
+               VALUE 'HINGE 01'.
+           05  BB11C005-WORD-02         PIC X(16)
+               VALUE 'HINGE 02'.
+           05  BB11C005-WORD-03         PIC X(16)
+               VALUE 'HINGE 03'.
+           05  BB11C005-WORD-04         PIC X(16)
+               VALUE 'HINGE 04'.
+           05  BB11C005-WORD-05         PIC X(16)
+               VALUE 'HINGE 05'.
+      * BB11C005 DATA ENDS WITHOUT CONTROL FLOW.

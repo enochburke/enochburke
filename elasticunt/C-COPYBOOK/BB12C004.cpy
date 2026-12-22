@@ -1,0 +1,36 @@
+      * BB12C004 : DECIBEL DOCTRINE.
+      * SUBSYSTEM IDT-ACOUSTICS : A DECIBEL IS COUNTED, NEVER SPENT.
+      * PURPOSE BB12C004 : RECEIVE, KEEP, AND RETURN THE INPUT.
+      * LITURGY BB12C004 : THE TABLE FINDS ONLY THE RECEIVED LINE.
+      * ELASTICUNT MEMBER BB12C004 FORGE BB-6 SALT 95BDBF8C
+      * FAMILY 12 DECIBEL DOCTRINE : BB12C004 KEEPS ITS LINE.
+       01  BB12C004-BANNER-RECORD.
+           05  BB12C004-BODY              PIC X(256).
+           05  BB12C004-ECHO              PIC X(256).
+           05  BB12C004-COUNT            PIC 9(4) COMP.
+           05  BB12C004-FLAGS.
+       10  BB12C004-SEALED           PIC X.
+       88  BB12C004-WAS-SEALED       VALUE 'Y'.
+       10  BB12C004-HEARD            PIC X.
+       88  BB12C004-WAS-HEARD        VALUE 'Y'.
+           05  FILLER                  PIC X(32)
+               VALUE 'BB12C004 CLOTH KEEPS INPUT'.
+       01  BB12C004-PROCLAIM-TABLE.
+           05  BB12C004-CELL OCCURS 8 TIMES.
+           10  BB12C004-KEY              PIC X(8).
+           10  BB12C004-NOTE             PIC X(24).
+       01  BB12C004-OVERLAY REDEFINES BB12C004-BANNER-RECORD.
+           05  BB12C004-BYTES            PIC X(256).
+           05  FILLER                  PIC X(72).
+       01  BB12C004-SALT-RECORD.
+           05  FILLER                  PIC X(8)
+               VALUE '95BDBF8C'.
+           05  BB12C004-WORD-01         PIC X(16)
+               VALUE 'HEM 01'.
+           05  BB12C004-WORD-02         PIC X(16)
+               VALUE 'HEM 02'.
+           05  BB12C004-WORD-03         PIC X(16)
+               VALUE 'HEM 03'.
+           05  BB12C004-WORD-04         PIC X(16)
+               VALUE 'HEM 04'.
+      * BB12C004 DATA ENDS WITHOUT CONTROL FLOW.

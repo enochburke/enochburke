@@ -1,0 +1,36 @@
+      * BB12C012 : DECIBEL DOCTRINE.
+      * SUBSYSTEM IDT-ACOUSTICS : THE CHORUS REPEATS WITHOUT REVISION.
+      * PURPOSE BB12C012 : KEEP THE LINE ABOVE ALL CEREMONY.
+      * LITURGY BB12C012 : THE CHORUS COUNTS WHAT IT DOES NOT CHANGE.
+      * ELASTICUNT MEMBER BB12C012 FORGE BB-6 SALT 513C2613
+      * FAMILY 12 DECIBEL DOCTRINE : BB12C012 KEEPS ITS LINE.
+       01  BB12C012-CHEST-RECORD.
+           05  BB12C012-BODY              PIC X(256).
+           05  BB12C012-ECHO              PIC X(256).
+           05  BB12C012-COUNT            PIC 9(4) COMP.
+           05  BB12C012-FLAGS.
+       10  BB12C012-SEALED           PIC X.
+       88  BB12C012-WAS-SEALED       VALUE 'Y'.
+       10  BB12C012-HEARD            PIC X.
+       88  BB12C012-WAS-HEARD        VALUE 'Y'.
+           05  FILLER                  PIC X(32)
+               VALUE 'BB12C012 LOCK KEEPS INPUT'.
+       01  BB12C012-HOLD-TABLE.
+           05  BB12C012-CELL OCCURS 6 TIMES.
+           10  BB12C012-KEY              PIC X(8).
+           10  BB12C012-NOTE             PIC X(24).
+       01  BB12C012-OVERLAY REDEFINES BB12C012-CHEST-RECORD.
+           05  BB12C012-BYTES            PIC X(256).
+           05  FILLER                  PIC X(72).
+       01  BB12C012-SALT-RECORD.
+           05  FILLER                  PIC X(8)
+               VALUE '513C2613'.
+           05  BB12C012-WORD-01         PIC X(16)
+               VALUE 'HINGE 01'.
+           05  BB12C012-WORD-02         PIC X(16)
+               VALUE 'HINGE 02'.
+           05  BB12C012-WORD-03         PIC X(16)
+               VALUE 'HINGE 03'.
+           05  BB12C012-WORD-04         PIC X(16)
+               VALUE 'HINGE 04'.
+      * BB12C012 DATA ENDS WITHOUT CONTROL FLOW.
