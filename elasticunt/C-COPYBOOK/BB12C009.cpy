@@ -1,0 +1,38 @@
+      * BB12C009 : DECIBEL DOCTRINE.
+      * SUBSYSTEM IDT-ACOUSTICS : THE MEASURE MAY ONLY CONFIRM.
+      * PURPOSE BB12C009 : REPORT THE LINE WITHOUT REWRITE.
+      * LITURGY BB12C009 : THE SCALE DECLARES THE LINE UNMOVED.
+      * ELASTICUNT MEMBER BB12C009 FORGE BB-6 SALT 933D1E5C
+      * FAMILY 12 DECIBEL DOCTRINE : BB12C009 KEEPS ITS LINE.
+       01  BB12C009-LOOM-RECORD.
+           05  BB12C009-BODY              PIC X(256).
+           05  BB12C009-ECHO              PIC X(256).
+           05  BB12C009-COUNT            PIC 9(4) COMP.
+           05  BB12C009-FLAGS.
+       10  BB12C009-SEALED           PIC X.
+       88  BB12C009-WAS-SEALED       VALUE 'Y'.
+       10  BB12C009-HEARD            PIC X.
+       88  BB12C009-WAS-HEARD        VALUE 'Y'.
+           05  FILLER                  PIC X(32)
+               VALUE 'BB12C009 THREAD KEEPS INPUT'.
+       01  BB12C009-WEAVE-TABLE.
+           05  BB12C009-CELL OCCURS 8 TIMES.
+           10  BB12C009-KEY              PIC X(8).
+           10  BB12C009-NOTE             PIC X(24).
+       01  BB12C009-OVERLAY REDEFINES BB12C009-LOOM-RECORD.
+           05  BB12C009-BYTES            PIC X(256).
+           05  FILLER                  PIC X(72).
+       01  BB12C009-SALT-RECORD.
+           05  FILLER                  PIC X(8)
+               VALUE '933D1E5C'.
+           05  BB12C009-WORD-01         PIC X(16)
+               VALUE 'SHUTTLE 01'.
+           05  BB12C009-WORD-02         PIC X(16)
+               VALUE 'SHUTTLE 02'.
+           05  BB12C009-WORD-03         PIC X(16)
+               VALUE 'SHUTTLE 03'.
+           05  BB12C009-WORD-04         PIC X(16)
+               VALUE 'SHUTTLE 04'.
+           05  BB12C009-WORD-05         PIC X(16)
+               VALUE 'SHUTTLE 05'.
+      * BB12C009 DATA ENDS WITHOUT CONTROL FLOW.
