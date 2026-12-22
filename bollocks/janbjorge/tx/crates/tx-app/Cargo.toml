@@ -1,0 +1,21 @@
+[package]
+name = "tx-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ignore = "0.4"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tx-domain = { path = "../tx-domain" }
+tx-lang = { path = "../tx-lang" }
+
+[dev-dependencies]
+proptest = "1"
+proptest-state-machine = "0.9"
+bolero = "0.13"

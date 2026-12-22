@@ -1,0 +1,582 @@
+mod chain;
+mod hook;
+mod run;
+
+use anyhow::{Result, anyhow};
+use clap::{Parser, Subcommand};
+use std::io::{self, Read, Write};
+use std::path::PathBuf;
+use std::process;
+use std::sync::mpsc;
+use std::time::Duration;
+use tx_domain::protocol::Request;
+
+const TOP_AFTER_HELP: &str = "\
+Commands:
+  Read
+    find      Search files by regex
+    ls        List files
+    peek      Read a span or block of lines
+    outline   Show a file as closed folds
+  Edit
+    exec      Stage a program as one transaction
+    diff      Show staged edits
+    undo      Undo a staged transaction
+    commit    Write staged edits to disk
+    reload    Reload buffers from disk
+  Verify
+    run       Run a command on the disk plus your staged edits
+  Inspect
+    status    Show dirty buffers and the staged count
+    log       Show the transaction log
+    agents    List actors and their changes
+    watch     Show agent edits live in a TUI
+  Setup
+    init      Make a directory a workspace
+    hook      Redirect edits of existing files to tx
+  help        Show help for a command
+
+Workflow:
+  1. tx find 'pattern'                 # path@vN header, then LINE:TEXT hits
+  2. tx peek path 40..80               # narrow span as LINE|TEXT
+  3. tx exec <<'TX'                    # stage a program in memory as one transaction
+     sub
+       file
+         | a.rs
+       target
+         | all lines
+       find
+         | old_name
+       with
+         | new_name
+       expect
+         | 1
+     end
+     TX
+  4. tx run -- cargo test              # test staged edits; disk stays unchanged
+  5. tx commit                         # after the checks pass, write staged buffers to disk
+
+Program verbs: replace, delete, insert, move, sub, create. tx exec --help prints the notation.
+Line numbers from path@vN stay valid after edits to other lines; tx rebases them.
+Review on demand: tx diff, tx status.
+Overview of a file: tx outline path [line] (indent folds; a line opens its fold).
+List files: tx ls [path...] [--match REGEX]; one path@vN per line, exit 1 when none.
+Chain: tx find PATTERN | tx peek -   tx ls | tx find PATTERN -   tx ls | tx outline -
+A path of - reads the path@vN and LINE:TEXT lines that tx find and tx ls print.
+Blocks: indent:<line>, brace:<line>, bracket:<line>, paren:<line>, para:<line>
+Exit codes: 0 ok, 1 no match, 2 usage error, 3 program failed, 4 conflict or stale, 5 I/O failure";
+
+const PEEK_AFTER_HELP: &str = "\
+Examples:
+  tx peek src/lib.rs 1..40
+  tx peek src/lib.rs --block brace:42
+  tx peek app.py --block indent:15";
+
+#[derive(Parser)]
+#[command(
+    name = "tx",
+    version,
+    about = "File-agnostic transactional editor for agents & humans (memory-first, verified spans, live watch)",
+    after_help = TOP_AFTER_HELP,
+    help_template = "{about}\n\n{usage-heading} {usage}\n\nOptions:\n{options}\n{after-help}"
+)]
+struct Cli {
+    /// Workspace root, a directory with .tx/ (default: the nearest one at or above the current dir)
+    #[arg(long, global = true, env = "TX_ROOT")]
+    root: Option<PathBuf>,
+
+    /// Actor name recorded on transactions (default: agent)
+    #[arg(long, global = true, env = "TX_AGENT")]
+    agent: Option<String>,
+
+    #[command(subcommand)]
+    cmd: Cmd,
+}
+
+#[derive(Subcommand)]
+enum Cmd {
+    /// Make the current directory (or --root) a workspace: create .tx/ for its state
+    Init,
+    /// Search files by regex; prints path@vN, then LINE:TEXT hits
+    Find {
+        /// Regular expression to search for
+        pattern: String,
+        /// Optional file or directory paths to narrow search
+        paths: Vec<String>,
+        /// Maximum number of matches to return
+        #[arg(long, default_value_t = 50, value_parser = nonzero)]
+        max: usize,
+    },
+    /// List files as path@vN, sorted, honoring .gitignore; exit 1 when none
+    Ls {
+        /// Optional directories or files to narrow the listing
+        paths: Vec<String>,
+        /// Keep only paths that match this regular expression
+        #[arg(long = "match")]
+        pattern: Option<String>,
+        /// Maximum number of files to list
+        #[arg(long, default_value_t = 200)]
+        max: usize,
+    },
+    /// Read a narrow line span (40..90) or block (indent:40, brace:40, para:40)
+    #[command(after_help = PEEK_AFTER_HELP)]
+    Peek {
+        /// File path relative to workspace root
+        path: String,
+        /// Line range (start..end) or single line (N)
+        span: Option<String>,
+        /// Structural block selector: indent:N, brace:N, bracket:N, paren:N, or para:N
+        #[arg(long)]
+        block: Option<String>,
+    },
+    /// Show a file as closed indent folds: top-level lines, deeper runs as "... (N lines)"
+    Outline {
+        /// File path relative to workspace root
+        path: String,
+        /// Open the fold at this line, like vim zo: show its block one level deeper
+        line: Option<usize>,
+    },
+    /// Stage a program in the strict edit notation from stdin as one transaction
+    #[command(after_help = tx_app::exec_reference())]
+    Exec {
+        /// Short human-readable reason recorded in the transaction log
+        #[arg(long, default_value = "")]
+        intent: String,
+        /// Print the full diff instead of the boundary view
+        #[arg(long)]
+        diff: bool,
+    },
+    /// Show dirty buffers and staged transaction count
+    Status {
+        #[arg(long)]
+        json: bool,
+    },
+    /// Show transaction log (optionally by file or actor)
+    Log {
+        #[arg(long, default_value_t = 20)]
+        limit: usize,
+        #[arg(long)]
+        json: bool,
+        #[arg(long)]
+        by: Option<String>,
+        path: Option<String>,
+    },
+    /// List actors and their staged/committed change summaries
+    Agents {
+        #[arg(long)]
+        json: bool,
+    },
+    /// Show unified diff of staged edits (optionally by file, tx, or actor)
+    Diff {
+        path: Option<String>,
+        #[arg(long)]
+        tx: Option<u64>,
+        #[arg(long)]
+        by: Option<String>,
+    },
+    /// Undo latest (or specified) staged transaction in memory
+    ///
+    /// A bare undo refuses when another actor staged the latest transaction.
+    /// Pass its id to undo it.
+    Undo { tx_id: Option<u64> },
+    /// Write staged buffers to disk, each file atomically
+    ///
+    /// A bare commit takes the files you staged. A file that also holds
+    /// another agent's staged edits is refused; --all writes it anyway.
+    Commit {
+        paths: Vec<String>,
+        /// Also write other actors' staged edits in these files
+        #[arg(long)]
+        all: bool,
+        /// Emit structured JSON summary (files modified, line counts, transaction IDs)
+        #[arg(long)]
+        json: bool,
+    },
+    /// Reload buffer(s) from disk
+    Reload { paths: Vec<String> },
+    /// Live human TUI watching agent edits and focus
+    Watch {
+        #[arg(long)]
+        follow: Option<String>,
+        /// Session name used to save and restore TUI view state
+        #[arg(long, default_value = "default")]
+        session: String,
+    },
+    /// Run a command on a view: the disk plus your staged edits, nothing written back
+    ///
+    /// The command sees the workspace on disk and the files that your actor
+    /// staged. The actor is --agent, then `TX_AGENT`, then the Claude Code
+    /// session, then `agent`. Its writes live in memory and are lost at
+    /// exit. `target/` and `.tx/` are not in the view. The exit code is the
+    /// code of the command, or 128 plus the signal number. One line on
+    /// stderr names the actor and the number of staged files.
+    Run {
+        /// The command and its arguments, after `--`
+        #[arg(required = true, trailing_var_arg = true, allow_hyphen_values = true)]
+        cmd: Vec<String>,
+    },
+    /// `PreToolUse` guard that redirects existing-file edits to tx when `TX_ENFORCE=1`
+    Hook {
+        /// Enforce even when `TX_ENFORCE` is not set
+        #[arg(long)]
+        enforce: bool,
+    },
+}
+
+fn parse_span(raw: &str) -> Result<(usize, usize)> {
+    if let Some((left, right)) = raw.split_once("..") {
+        let start: usize = left
+            .parse()
+            .map_err(|_| anyhow!("invalid start line '{left}'"))?;
+        let end: usize = right
+            .parse()
+            .map_err(|_| anyhow!("invalid end line '{right}'"))?;
+        Ok((start, end))
+    } else {
+        let line: usize = raw
+            .parse()
+            .map_err(|_| anyhow!("invalid span '{raw}', expected start..end or line"))?;
+        Ok((line, line))
+    }
+}
+
+fn parse_opt_span(span: Option<String>) -> Result<(Option<usize>, Option<usize>)> {
+    match span {
+        Some(raw) => {
+            let (start, end) = parse_span(&raw)?;
+            Ok((Some(start), Some(end)))
+        }
+        None => Ok((None, None)),
+    }
+}
+
+fn build_exec_request(actor: String, intent: String, diff: bool) -> Result<Request> {
+    Ok(Request::Exec {
+        program: read_stdin_string("program", "pass it as a heredoc: tx exec <<'TX' ... TX")?,
+        actor,
+        intent,
+        diff,
+    })
+}
+
+fn read_stdin_string(what: &str, hint: &str) -> Result<String> {
+    let secs = std::env::var("TX_EXEC_STDIN_TIMEOUT")
+        .ok()
+        .and_then(|raw| raw.parse().ok())
+        .unwrap_or(5);
+    let (send, recv) = mpsc::channel();
+    // A thread, so a caller that never closes stdin gets an error, not a hang.
+    std::thread::spawn(move || {
+        let mut buf = String::new();
+        let _ = send.send(io::stdin().read_to_string(&mut buf).map(|_| buf));
+    });
+    let got = if secs == 0 {
+        recv.recv().ok()
+    } else {
+        recv.recv_timeout(Duration::from_secs(secs)).ok()
+    };
+    match got {
+        Some(read) => Ok(read?),
+        None => Err(anyhow!(
+            "no {what} on stdin after {secs}s; {hint} (TX_EXEC_STDIN_TIMEOUT=0 waits forever)"
+        )),
+    }
+}
+
+fn main() {
+    if let Err(err) = run() {
+        eprintln!("tx error: {err}");
+        process::exit(5);
+    }
+}
+
+/// Exit 0 and 1 (no match) print to stdout, like grep; an error, 2 and up,
+/// prints to stderr. A reader that closes the pipe early (`tx peek ... | head`)
+/// is a normal end. The request is already done, so the exit code stays the one it earned.
+pub(crate) fn print_reply(text: &str, code: i32) {
+    let written = if code >= 2 {
+        write_flushed(io::stderr().lock(), text)
+    } else {
+        write_flushed(io::stdout().lock(), text)
+    };
+    if let Err(err) = written
+        && err.kind() != io::ErrorKind::BrokenPipe
+    {
+        eprintln!("tx error: {err}");
+        process::exit(5);
+    }
+}
+
+fn write_flushed(mut out: impl Write, text: &str) -> io::Result<()> {
+    out.write_all(text.as_bytes())?;
+    out.flush()
+}
+
+fn run_async<F: std::future::Future<Output = Result<()>>>(fut: F) -> Result<()> {
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()?
+        .block_on(fut)
+}
+
+/// `TX_AGENT` names the actor. Without it, a Claude Code session is named after
+/// its session id, so parallel sessions never share the default name.
+fn resolve_actor(agent: Option<String>) -> String {
+    agent
+        .filter(|name| !name.is_empty())
+        .or_else(|| {
+            std::env::var("CLAUDE_CODE_SESSION_ID")
+                .ok()
+                .and_then(|id| hook::session_actor(&id))
+        })
+        .unwrap_or_else(|| "agent".to_string())
+}
+
+fn run() -> Result<()> {
+    let cli = Cli::parse();
+
+    if let Cmd::Hook { enforce } = cli.cmd {
+        let actor = resolve_actor(cli.agent);
+        let code = hook::run_hook(enforce, cli.root.as_deref(), &actor);
+        if code != 0 {
+            process::exit(code);
+        }
+        return Ok(());
+    }
+
+    if matches!(cli.cmd, Cmd::Init) {
+        let dir = match cli.root {
+            Some(dir) => dir,
+            None => std::env::current_dir()?,
+        };
+        let resp = tx_local::init_workspace(&dir)?;
+        print_reply(&resp.output, resp.exit_code);
+        process::exit(resp.exit_code);
+    }
+
+    let root = match tx_local::resolve_root(cli.root.as_deref(), &std::env::current_dir()?) {
+        Ok(root) => root,
+        Err(err) => {
+            eprintln!("tx error: {err:#}");
+            process::exit(2);
+        }
+    };
+
+    if let Cmd::Watch { follow, session } = cli.cmd {
+        return run_async(tx_tui::run_watch(root, follow, session));
+    }
+
+    let actor = resolve_actor(cli.agent);
+    if let Cmd::Run { cmd } = &cli.cmd {
+        match run::run_command(&root, &actor, cmd) {
+            Ok(code) => process::exit(code),
+            Err(err) => {
+                eprintln!("tx error: {err:#}");
+                process::exit(5);
+            }
+        }
+    }
+    let built = match chained_requests(&cli.cmd, &actor) {
+        Some(chained) => chained,
+        None => build_request(cli.cmd, actor).map(|req| vec![req]),
+    };
+    let requests = match built {
+        Ok(requests) => requests,
+        Err(err) => {
+            eprintln!("tx error: {err}");
+            process::exit(2);
+        }
+    };
+    if requests.is_empty() {
+        print_reply("0 addresses\n", 1);
+        process::exit(1);
+    }
+    let mut session = tx_local::LocalSession::open(&root)?;
+    let mut code = 0;
+    for req in requests {
+        let resp = session.send(req)?;
+        print_reply(&resp.output, resp.exit_code);
+        code = code.max(resp.exit_code);
+    }
+    if code != 0 {
+        process::exit(code);
+    }
+    Ok(())
+}
+
+/// A command whose path is `-` reads addresses from stdin: the lines that
+/// `tx find` and `tx ls` print. No requests means no addresses.
+fn chained_requests(cmd: &Cmd, actor: &str) -> Option<Result<Vec<Request>>> {
+    match cmd {
+        Cmd::Find {
+            pattern,
+            paths,
+            max,
+        } if *paths == ["-"] => Some(chain_find(pattern, *max, actor)),
+        Cmd::Peek { path, span, block } if path == "-" => {
+            Some(chain_peek(span.is_some() || block.is_some(), actor))
+        }
+        Cmd::Outline { path, line } if path == "-" => Some(chain_outline(line.is_some(), actor)),
+        _ => None,
+    }
+}
+
+/// A hit limit of 0 would hide matches that exist, so refuse it.
+fn nonzero(raw: &str) -> Result<usize, String> {
+    match raw.parse::<usize>() {
+        Ok(0) => Err("must be at least 1".to_string()),
+        Ok(number) => Ok(number),
+        Err(err) => Err(err.to_string()),
+    }
+}
+
+fn read_addresses() -> Result<Vec<chain::Address>> {
+    // No timeout: a pipe from a slow command is not a forgotten heredoc.
+    let mut text = String::new();
+    io::stdin().read_to_string(&mut text)?;
+    Ok(chain::parse_addresses(&text))
+}
+
+fn chain_find(pattern: &str, max: usize, actor: &str) -> Result<Vec<Request>> {
+    let paths: Vec<String> = read_addresses()?
+        .into_iter()
+        .map(|address| address.path)
+        .collect();
+    if paths.is_empty() {
+        return Ok(Vec::new());
+    }
+    Ok(vec![Request::Find {
+        pattern: pattern.to_string(),
+        paths,
+        max,
+        actor: actor.to_string(),
+    }])
+}
+
+fn chain_peek(narrowed: bool, actor: &str) -> Result<Vec<Request>> {
+    if narrowed {
+        return Err(anyhow!(
+            "peek - takes its lines from stdin: pass no span or --block"
+        ));
+    }
+    let addresses = read_addresses()?;
+    let mut requests = Vec::new();
+    for address in &addresses {
+        for (start, end) in chain::peek_windows(&address.lines) {
+            requests.push(Request::Peek {
+                path: address.path.clone(),
+                start: Some(start),
+                end: Some(end),
+                block: None,
+                actor: actor.to_string(),
+            });
+        }
+    }
+    if requests.is_empty() && !addresses.is_empty() {
+        return Err(anyhow!(
+            "peek - needs hit lines on stdin: pipe tx find into it"
+        ));
+    }
+    Ok(requests)
+}
+
+fn chain_outline(narrowed: bool, actor: &str) -> Result<Vec<Request>> {
+    if narrowed {
+        return Err(anyhow!(
+            "outline - takes its files from stdin: pass no line"
+        ));
+    }
+    let mut requests = Vec::new();
+    for address in read_addresses()? {
+        requests.push(Request::Outline {
+            path: address.path,
+            line: None,
+            actor: actor.to_string(),
+        });
+    }
+    Ok(requests)
+}
+fn build_request(cmd: Cmd, actor: String) -> Result<Request> {
+    match cmd {
+        Cmd::Find {
+            pattern,
+            paths,
+            max,
+        } => Ok(Request::Find {
+            pattern,
+            paths,
+            max,
+            actor,
+        }),
+        Cmd::Peek { path, span, block } => {
+            let (start, end) = parse_opt_span(span)?;
+            Ok(Request::Peek {
+                path,
+                start,
+                end,
+                block,
+                actor,
+            })
+        }
+        Cmd::Ls {
+            paths,
+            pattern,
+            max,
+        } => Ok(Request::Ls {
+            paths,
+            pattern,
+            max,
+        }),
+        Cmd::Outline { path, line } => Ok(Request::Outline { path, line, actor }),
+        Cmd::Exec { intent, diff } => build_exec_request(actor, intent, diff),
+        Cmd::Status { json, .. } => Ok(Request::Status { json }),
+        Cmd::Log {
+            limit,
+            json,
+            by,
+            path,
+        } => Ok(Request::Log {
+            limit,
+            json,
+            by,
+            path,
+        }),
+        Cmd::Agents { json } => Ok(Request::Agents { json }),
+        Cmd::Diff { path, tx, by, .. } => Ok(Request::Diff {
+            path,
+            tx_id: tx,
+            by,
+        }),
+        Cmd::Undo { tx_id } => Ok(Request::Undo { tx_id, actor }),
+        Cmd::Commit { paths, all, json } => Ok(Request::Commit {
+            paths,
+            actor,
+            json,
+            all,
+        }),
+        Cmd::Reload { paths } => Ok(Request::Reload { paths }),
+        Cmd::Init | Cmd::Watch { .. } | Cmd::Hook { .. } | Cmd::Run { .. } => {
+            unreachable!("handled before build_request")
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Cli, TOP_AFTER_HELP};
+    use clap::CommandFactory;
+
+    /// The top help lists commands by hand, so a new command must be added there.
+    #[test]
+    fn top_help_lists_every_command() {
+        for sub in Cli::command().get_subcommands() {
+            let line = format!("    {:<9} ", sub.get_name());
+            let help_line = format!("  {:<11} ", sub.get_name());
+            assert!(
+                TOP_AFTER_HELP.contains(&line) || TOP_AFTER_HELP.contains(&help_line),
+                "{} is missing from TOP_AFTER_HELP",
+                sub.get_name()
+            );
+        }
+    }
+}
