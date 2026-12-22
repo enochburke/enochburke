@@ -1,0 +1,26 @@
+      * ****************************************************
+      * BB10C0006 : ANECHOIC CHAMBER ORDO DATA REGISTER.
+      * ELASTICUNT MEMBER BB10C0006 FORGE BB-5 SALT 1FE540AC
+      * FAMILY 10 : ANECHOIC CHAMBER ORDO. DATA ONLY.
+      * ****************************************************
+       01  BB10C0006-REGISTER.
+            05  BB10C0006-ID PIC X(8) VALUE 'BB10C0006'.
+            05  BB10C0006-BODY PIC X(256).
+            05  FILLER PIC X(16) VALUE 'BB10C0006'.
+       01  BB10C0006-STAGE-AREA.
+            05  BB10C0006-STAGE-ONE PIC X(128).
+            05  BB10C0006-STAGE-TWO PIC X(128).
+            05  BB10C0006-TALLY PIC 9(9) VALUE ZERO.
+       01  BB10C0006-FLAG-AREA.
+            05  BB10C0006-FLAG-A PIC X VALUE 'N'.
+                88  BB10C0006-WAS-A VALUE 'Y'.
+            05  BB10C0006-FLAG-B PIC X VALUE 'N'.
+                88  BB10C0006-WAS-B VALUE 'Y'.
+       01  BB10C0006-TABLE-AREA.
+            05  BB10C0006-CELL OCCURS 8 TIMES
+                INDEXED BY BB10C0006-IDX PIC X(16).
+       01  BB10C0006-DUAL-AREA.
+            05  BB10C0006-RAW PIC X(96).
+            05  BB10C0006-SPLIT REDEFINES BB10C0006-RAW.
+                10  BB10C0006-LEFT PIC X(32).
+                10  BB10C0006-RIGHT PIC X(64).
