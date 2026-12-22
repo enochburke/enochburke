@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Finding leads: the federated engine · OpenLeads docs</title>
+<meta name="description" content="How one sentence is routed across the free sources, and what to do when a search comes back short. OpenLeads documentation." />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#131418" media="(prefers-color-scheme: dark)" />
+<meta property="og:title" content="Finding leads: the federated engine · OpenLeads docs" />
+<meta property="og:description" content="How one sentence is routed across the free sources, and what to do when a search comes back short. OpenLeads documentation." />
+<meta property="og:image" content="https://samyrrrrrr990.github.io/openleads/og.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+<link rel="preload" href="../fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../styles.css?v=18" />
+<link rel="stylesheet" href="docs.css?v=18" />
+</head>
+<body class="docs">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="gh" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol><symbol id="i-search" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.75" cy="8.75" r="5.25"/><path d="m12.75 12.75 4 4"/></symbol><symbol id="i-menu" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6h13M3.5 10h13M3.5 14h13"/></symbol><symbol id="i-close" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 10 10M15 5 5 15"/></symbol><symbol id="i-arrow-left" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10H4m5-5-5 5 5 5"/></symbol><symbol id="i-arrow-right" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12m-5-5 5 5-5 5"/></symbol><symbol id="i-external" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 13 13 7M8 7h5v5"/></symbol></svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <a class="brand" href="../index.html" aria-label="OpenLeads home"><span class="brand__mark" aria-hidden="true"></span><span class="brand__name">OpenLeads</span></a>
+  <nav class="nav__links" aria-label="Primary">
+    <a href="../index.html#labels">How it labels</a>
+    <a href="../index.html#benchmark">Benchmark</a>
+    <a href="../index.html#workspace">Workspace</a>
+    <a href="index.html" class="is-active">Docs</a>
+  </nav>
+  <div class="nav__cta">
+    <button class="dsearch" type="button" data-search-open aria-label="Search the docs" aria-keyshortcuts="Meta+K Control+K /"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><span class="dsearch__label">Search</span><kbd data-mod-k>⌘K</kbd></button>
+    <a class="gh-btn" href="https://github.com/Samyrrrrrr990/openleads" rel="noopener" aria-label="OpenLeads on GitHub">
+      <svg class="gh-mark" viewBox="0 0 16 16" aria-hidden="true"><use href="#gh"/></svg><span class="gh-btn__label">GitHub</span><span class="gh-btn__count" data-stars hidden></span>
+    </a>
+    <button class="dmenu" id="dsbToggle" type="button" aria-label="Open the docs menu" aria-controls="dsb" aria-expanded="false"><svg class="ico ico--open" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg><svg class="ico ico--close" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
+  </div>
+</header>
+<div class="docs__shell">
+<div class="docs__rail"><nav class="dsb" id="dsb" aria-label="Docs">
+<ul class="dsb__list"><li><a class="dsb__link" href="index.html">Overview</a></li></ul>
+<p class="dsb__sec" id="dsb-get-started">Get started</p><ul class="dsb__list" aria-labelledby="dsb-get-started"><li><a class="dsb__link" href="quickstart.html">Quickstart</a></li><li><a class="dsb__link" href="today.html">Today</a></li><li><a class="dsb__link" href="web.html">Web dashboard</a></li></ul>
+<p class="dsb__sec" id="dsb-guides">Guides</p><ul class="dsb__list" aria-labelledby="dsb-guides"><li><a class="dsb__link" href="customers.html">Start from your website</a></li><li><a class="dsb__link" href="known.html">Who you already know</a></li><li><a class="dsb__link" href="finding.html" aria-current="page">Finding leads</a></li><li><a class="dsb__link" href="workspace.html">Workspace</a></li><li><a class="dsb__link" href="sequences.html">Sequences</a></li><li><a class="dsb__link" href="from-apollo.html">Moving from Apollo</a></li><li><a class="dsb__link" href="workflows.html">Workflows</a></li><li><a class="dsb__link" href="sites.html">Sites</a></li><li><a class="dsb__link" href="ai.html">Your model</a></li><li><a class="dsb__link" href="writing.html">Writing emails</a></li><li><a class="dsb__link" href="outreach-txt.html">outreach.txt</a></li><li><a class="dsb__link" href="glass-box.html">Glass Box</a></li><li><a class="dsb__link" href="one-unsubscribe.html">One Unsubscribe format</a></li><li><a class="dsb__link" href="autopilot.html">Autopilot</a></li><li><a class="dsb__link" href="signals.html">Signals</a></li><li><a class="dsb__link" href="commons.html">The Commons</a></li><li><a class="dsb__link" href="deliverability.html">Deliverability</a></li><li><a class="dsb__link" href="sending.html">Sending</a></li><li><a class="dsb__link" href="timed-runs.html">Timed runs</a></li><li><a class="dsb__link" href="automation.html">Automation and assistant</a></li><li><a class="dsb__link" href="mcp.html">Claude, Cursor, and MCP</a></li><li><a class="dsb__link" href="python-api.html">Python API</a></li><li><a class="dsb__link" href="sources.html">Add a source</a></li></ul>
+<p class="dsb__sec" id="dsb-reference">Reference</p><ul class="dsb__list" aria-labelledby="dsb-reference"><li><a class="dsb__link" href="architecture.html">Architecture</a></li><li><a class="dsb__link" href="how-it-works.html">Email engine</a></li><li><a class="dsb__link" href="responsible-use.html">Responsible use</a></li><li><a class="dsb__link" href="licensing.html">Licensing</a></li></ul>
+<p class="dsb__foot"><a href="https://github.com/Samyrrrrrr990/openleads/discussions" rel="noopener">Ask the community<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-external"/></svg></a><a href="https://github.com/Samyrrrrrr990/openleads/issues/new" rel="noopener">Report an issue<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-external"/></svg></a></p>
+</nav></div>
+<div class="docs__body">
+<main class="docs__main" id="main" tabindex="-1"><article class="prose">
+<div class="dmeta"><nav class="dmeta__crumb" aria-label="Breadcrumb"><a href="index.html">Docs</a><span aria-hidden="true">/</span><span>Guides</span></nav><span class="dmeta__time">5 min read</span></div><h1 id="finding-leads-the-federated-engine">Finding leads: the federated engine</h1>
+<p class="lede">In v4, you don't pick a data source. You describe who you want, and OpenLeads <strong>federates</strong> the query across the public sources that fit it, finds the people behind each company, verifies their email, and merges the results. This is how the big tools feel like "one box that just works", done free, keyless, and locally.</p>
+<div class="codeblock"><pre class="code"><code>openleads find &quot;marketing agencies in Miami&quot;
+openleads find &quot;fintech founders, verified only&quot;
+openleads find &quot;dentists in Austin&quot;
+openleads find &quot;rust developers in Berlin&quot;</code></pre><button class="codeblock__copy" type="button" aria-label="Copy code">Copy</button></div>
+<h2 id="how-a-query-is-routed" class="anchored"><a class="hlink" href="#how-a-query-is-routed">#</a>How a query is routed</h2>
+<p>The planner reads the <em>shape</em> of your request:</p>
+<div class="tablewrap"><table><thead><tr><th>Your query looks like…</th><th>Federates across</th></tr></thead><tbody><tr><td>a place + a business category ("agencies in Miami", "law firms in London")</td><td><code>local</code> (OpenStreetMap)</td></tr><tr><td>founders / startups ("fintech founders", "YC companies")</td><td><code>yc</code> + <code>hn</code></td></tr><tr><td>an industry / companies ("video game companies in Japan")</td><td><code>companies</code> (Wikidata) + <code>edgar</code></td></tr><tr><td>developers ("rust developers")</td><td><code>github</code></td></tr><tr><td>researchers ("ML researchers")</td><td><code>openalex</code></td></tr><tr><td>doctors / clinics ("dentists in Austin")</td><td><code>npi</code> + <code>local</code></td></tr><tr><td>a typed domain ("emails at stripe.com")</td><td><code>domains</code></td></tr></tbody></table></div>
+<p>Streams are interleaved so results stay diverse, then de-duplicated by <code>(domain, person)</code>. You can always pin one source with <code>--source &lt;name&gt;</code> (or <code>/source</code> in chat), which skips federation entirely.</p>
+<h2 id="time-budget-output-and-why-so-few" class="anchored"><a class="hlink" href="#time-budget-output-and-why-so-few">#</a>Time budget, output and "why so few?"</h2>
+<p><code>--budget SECONDS</code> (default 90, <code>0</code> = no limit) is a real deadline: every network call is clamped to it, and when it runs out the search returns what already finished instead of waiting on slow sites. Late in the budget, company expansion keeps published addresses and skips team-page crawls. Transient failures (HTTP 429/5xx, timeouts) are retried briefly; OpenStreetMap queries move on to the next public Overpass mirror, then to Nominatim.</p>
+<div class="codeblock"><pre class="code"><code>openleads find &quot;agencies in Miami&quot; --format json | jq &#x27;.[].email&#x27;   # stdout is pure JSON
+openleads find &quot;agencies in Miami&quot; -q -o leads.csv                  # no progress output
+openleads find &quot;dentists in Austin&quot; --explain                       # plan, reasons, report
+openleads find &quot;dentists in Austin&quot; --report run.json               # the report as JSON</code></pre><button class="codeblock__copy" type="button" aria-label="Copy code">Copy</button></div>
+<ul><li>With <code>--format json</code>/<code>ndjson</code> (<code>jsonl</code>) or <code>-o -</code>, the leads go to stdout and all progress goes to stderr, so pipes get clean data. <code>-q</code> hides progress.</li><li><code>--explain</code> prints how the query was understood, which sources run and why, and the per-source report at the end.</li><li>Whenever a search returns fewer leads than asked, it prints one status line per source (<code>ok</code>, <code>degraded</code>, <code>empty</code>, <code>failed</code>, <code>timeout</code>, <code>skipped</code>) and a hint — e.g. "OpenStreetMap is busy right now — re-run in a minute or raise --budget". <code>--report FILE</code> saves the same report as JSON.</li><li>Common cities ("Austin, TX", "NYC", "London", "München", ~190 metros) are placed on the map offline; anything else is geocoded with OpenStreetMap's Nominatim.</li></ul>
+<p>The same report is available from Python (<code>openleads.find(...).report</code>, see <a href="python-api.html">Python API</a>) and from the MCP server.</p>
+<h2 id="from-companies-to-people" class="anchored"><a class="hlink" href="#from-companies-to-people">#</a>From companies to people</h2>
+<p>Many sources return <em>companies</em> (a name + a domain) rather than people. OpenLeads turns those into contactable humans by reading the company's own <code>/team</code>, <code>/about</code>, and <code>/leadership</code> pages and extracting <code>(name, title)</code> pairs:  JSON-LD <code>Person</code> objects plus conservative name/role heuristics. Each discovered person then goes through the <a href="how-it-works.html">email waterfall</a>. Disable this with <code>--no-people</code> to keep company-level results (and any published role addresses).</p>
+<h2 id="the-sources" class="anchored"><a class="hlink" href="#the-sources">#</a>The sources</h2>
+<p>Every source is keyless. A token (e.g. <code>GITHUB_TOKEN</code>) only raises a rate limit.</p>
+<div class="tablewrap"><table><thead><tr><th>Source</th><th>Vertical</th></tr></thead><tbody><tr><td><code>local</code></td><td>Local businesses by category + city, via OpenStreetMap/Overpass: agencies, clinics, firms, gyms, salons, restaurants, shops. Global.</td></tr><tr><td><code>yc</code></td><td>Startup founders from the open Y Combinator dataset.</td></tr><tr><td><code>hn</code></td><td>Companies hiring now, from Hacker News "Who is hiring" (often with apply emails).</td></tr><tr><td><code>companies</code></td><td>Companies by industry + country with real websites, via Wikidata SPARQL.</td></tr><tr><td><code>edgar</code></td><td>US public companies by keyword, from SEC EDGAR.</td></tr><tr><td><code>github</code></td><td>Contactable developers via the keyless GitHub API.</td></tr><tr><td><code>openalex</code></td><td>Researchers &amp; academics, via OpenAlex.</td></tr><tr><td><code>npi</code></td><td>US doctors &amp; healthcare providers, via the NPI registry.</td></tr><tr><td><code>domains</code></td><td>Hunter-style: real published emails for any domain you name.</td></tr></tbody></table></div>
+<p><code>openleads sources</code> lists them; <code>openleads sources info &lt;name&gt;</code> shows one. You can add your own by dropping a <code>*.py</code> file in <code>~/.openleads/sources/</code>. See <a href="sources.html">Add a source</a>.</p>
+<h2 id="bring-your-own-list-enrichment" class="anchored"><a class="hlink" href="#bring-your-own-list-enrichment">#</a>Bring your own list: enrichment</h2>
+<p>Already have names, companies, or domains? Run the same waterfall over your list:</p>
+<div class="codeblock"><pre class="code"><code>openleads enrich my_list.csv -o enriched.csv</code></pre><button class="codeblock__copy" type="button" aria-label="Copy code">Copy</button></div>
+<p>Headers are matched forgivingly (<code>First Name</code>, <code>company</code>, <code>Domain</code>, <code>Email</code>, …). A row with an email is verified; a row with a name + domain is resolved and verified; a row with only a domain is harvested + expanded into people. Every row comes back tiered (<code>safe</code>/<code>risky</code>/<code>bad</code>) and is saved to your local CRM.</p>
+<h2 id="make-it-hands-free-recipes-watchers" class="anchored"><a class="hlink" href="#make-it-hands-free-recipes-watchers">#</a>Make it hands-free: recipes &amp; watchers</h2>
+<p>A <strong>recipe</strong> saves an ICP + message + schedule + export and runs itself:</p>
+<div class="codeblock"><pre class="code"><code>openleads recipe add growth &quot;marketing agencies in Miami&quot; \
+  --at 09:00 --send --context &quot;our local-SEO service&quot; --export sheets
+openleads recipe run growth          # dry-run now
+openleads schedule --at 09:00        # arm the on-device daily drip</code></pre><button class="codeblock__copy" type="button" aria-label="Copy code">Copy</button></div>
+<p>The daily drip syncs your inbox (replies/bounces stop sequences), runs due recipes, fires watchers, then sends follow-ups. A <strong>watcher</strong> delivers only <em>new</em> matches each run:</p>
+<div class="codeblock"><pre class="code"><code>openleads watch add new-miami &quot;marketing agencies in Miami&quot; --sink webhook</code></pre><button class="codeblock__copy" type="button" aria-label="Copy code">Copy</button></div>
+<h2 id="export-anywhere" class="anchored"><a class="hlink" href="#export-anywhere">#</a>Export anywhere</h2>
+<div class="codeblock"><pre class="code"><code>openleads export csv --target leads.csv
+openleads export sheets                       # a Google-Sheets-ready CSV + import hint
+openleads export webhook --target https://hooks.example.com/leads
+openleads export notion                       # needs notion_token + notion_database_id
+openleads export airtable                     # needs airtable_token + airtable_base
+openleads export hubspot                      # needs hubspot_token; creates/updates contacts by email</code></pre><button class="codeblock__copy" type="button" aria-label="Copy code">Copy</button></div>
+<p><code>csv</code> · <code>json</code> · <code>ndjson</code> · <code>sheets</code> · <code>webhook</code> are keyless; <code>notion</code>, <code>airtable</code> and <code>hubspot</code> light up once you set their token in <code>openleads config</code>.</p>
+<p>For HubSpot, set <code>hubspot_token</code> in Settings → Integrations, or provide it through <code>HUBSPOT_TOKEN</code>. Use a private app token with <code>crm.objects.contacts.write</code>. No token means a clear error and no network request. Every lead needs an email; missing emails reject the export before any contacts are written.</p>
+<p>HubSpot exports name, company, job title, phone, website, city and country when present. Existing contacts are matched by email and only populated fields are updated; blank fields do not clear CRM values, and an existing primary email is left alone. New contacts receive the supplied email. Exports stop on the first failed request and report the number of confirmed contacts. A timeout or invalid response can leave the last write unconfirmed; check HubSpot before retrying. Rate limits are surfaced without automatic retries.</p>
+<hr/>
+<p>Next: <a href="how-it-works.html">Email engine</a> · <a href="deliverability.html">Deliverability</a> · <a href="automation.html">Automation &amp; assistant</a> · <a href="web.html">Web dashboard</a>.</p>
+<nav class="prevnext" aria-label="Previous and next page"><a class="pn pn--prev" href="known.html" rel="prev"><span class="pn__dir"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow-left"/></svg>Previous</span><span class="pn__title">Who you already know</span></a><a class="pn pn--next" href="workspace.html" rel="next"><span class="pn__dir">Next<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></span><span class="pn__title">Workspace</span></a></nav>
+</article></main>
+<nav class="dtoc" aria-label="On this page"><p class="dtoc__h">On this page</p><ul class="dtoc__list"><li><a class="dtoc__l2" href="#how-a-query-is-routed">How a query is routed</a></li><li><a class="dtoc__l2" href="#time-budget-output-and-why-so-few">Time budget, output and &quot;why so few?&quot;</a></li><li><a class="dtoc__l2" href="#from-companies-to-people">From companies to people</a></li><li><a class="dtoc__l2" href="#the-sources">The sources</a></li><li><a class="dtoc__l2" href="#bring-your-own-list-enrichment">Bring your own list: enrichment</a></li><li><a class="dtoc__l2" href="#make-it-hands-free-recipes-watchers">Make it hands-free: recipes &amp; watchers</a></li><li><a class="dtoc__l2" href="#export-anywhere">Export anywhere</a></li></ul><p class="dtoc__edit"><a href="https://github.com/Samyrrrrrr990/openleads/edit/main/docs/finding.md" rel="noopener">Edit this page<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-external"/></svg></a></p></nav>
+<footer class="footer dfoot">
+  <div class="footer__inner">
+    <div class="footer__brand">
+      <a class="brand" href="../index.html"><span class="brand__mark" aria-hidden="true"></span><span class="brand__name">OpenLeads</span></a>
+      <p>Lead finding and a sales workspace that run on your own machine.</p>
+    </div>
+    <div class="footer__cols">
+      <div><h4>Product</h4><a href="../index.html#labels">How it labels</a><a href="../index.html#benchmark">Benchmark</a><a href="../index.html#workspace">Workspace</a><a href="https://github.com/Samyrrrrrr990/openleads/blob/main/CHANGELOG.md">Changelog</a></div>
+      <div><h4>Project</h4><a href="https://github.com/Samyrrrrrr990/openleads">GitHub</a><a href="https://pypi.org/project/openleads/">PyPI</a><a href="https://www.npmjs.com/package/openleads">npm</a><a href="https://github.com/Samyrrrrrr990/openleads/discussions">Discussions</a></div>
+    </div>
+  </div>
+  <div class="footer__legal">
+    <span>© 2026 Samyar Shafiee. Open source under AGPL-3.0.</span>
+    <span><a href="https://github.com/Samyrrrrrr990/openleads/blob/main/COMMERCIAL-LICENSE.md">Commercial license</a></span>
+  </div>
+</footer>
+</div>
+</div>
+<div class="search" id="search" hidden>
+  <div class="search__backdrop" data-search-close></div>
+  <div class="search__panel" role="dialog" aria-modal="true" aria-label="Search the docs">
+    <div class="search__field"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
+      <input id="searchInput" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false"
+             role="combobox" aria-expanded="false" aria-controls="searchResults" aria-autocomplete="list" />
+      <button class="search__esc" type="button" data-search-close aria-label="Close search"><span>Esc</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
+    </div>
+    <ul class="search__results" id="searchResults" role="listbox" aria-label="Results"></ul>
+    <p class="search__empty" id="searchEmpty" role="status" hidden></p>
+    <p class="search__foot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span><kbd>Esc</kbd> to close</span></p>
+  </div>
+</div>
+<script src="docs.js?v=18" defer></script>
+</body>
+</html>

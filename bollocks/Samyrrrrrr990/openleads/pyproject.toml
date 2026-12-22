@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openleads"
+version = "5.29.0"
+description = "A free, local-first Apollo alternative: find B2B leads with honest email evidence from public sources (no API keys), then work them in a local CRM with lists, ICP scoring, multi-step sequences, tasks, a deal pipeline, a web dashboard and an MCP server for AI tools. $0."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "AGPL-3.0-or-later" }
+authors = [{ name = "Samyar Shafiee", email = "samyar.shafiee2009@gmail.com" }]
+keywords = [
+  "lead-generation", "email-finder", "apollo-alternative", "sales", "cli",
+  "prospecting", "cold-email", "smtp-verification", "deliverability", "yc",
+  "founders", "osint", "doctors", "researchers", "developers", "data-enrichment",
+  "email-deliverability", "cold-outreach", "local-first", "mcp", "mcp-server",
+  "hunter-alternative", "openstreetmap", "crm", "sales-engagement", "email-sequences",
+  "sales-pipeline",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
+  "Topic :: Office/Business",
+  "Topic :: Communications :: Email",
+  "Operating System :: OS Independent",
+]
+dependencies = []  # core engine + library are stdlib-only
+
+[project.optional-dependencies]
+chat = ["rich>=13.0", "prompt_toolkit>=3.0"]
+campaign = ["requests>=2.31.0", "python-dotenv>=1.0.0"]
+outreach = ["requests>=2.31.0", "python-dotenv>=1.0.0"]
+# The web dashboard server is stdlib-only; this extra just pulls the chat niceties.
+web = ["rich>=13.0", "prompt_toolkit>=3.0"]
+dev = ["pytest>=7.0", "ruff>=0.4.0", "build>=1.0", "twine>=5.0"]
+all = ["rich>=13.0", "prompt_toolkit>=3.0", "requests>=2.31.0", "python-dotenv>=1.0.0"]
+
+[project.scripts]
+openleads = "openleads.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Samyrrrrrr990/openleads"
+Repository = "https://github.com/Samyrrrrrr990/openleads"
+Issues = "https://github.com/Samyrrrrrr990/openleads/issues"
+Changelog = "https://github.com/Samyrrrrrr990/openleads/blob/main/CHANGELOG.md"
+
+[tool.setuptools.packages.find]
+include = ["openleads*"]
+
+[tool.setuptools]
+# Ship the v1 back-compat shims as importable top-level modules too.
+py-modules = ["lead_engine", "automation"]
+
+[tool.setuptools.package-data]
+# Ship the pre-built local dashboard (no Node/build needed by end users): the 5.5 app
+# (built from app/ into openleads/web/app by the release workflow) and the classic one.
+"openleads.web" = ["static/*", "static/**/*", "app/*", "app/**/*", "studio/*", "studio/**/*"]
+# Given-name list for the person-name quality gate; the offline metro gazetteer.
+"openleads.discover" = ["given_names.txt", "places.tsv"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py38"
+
+[tool.ruff.lint]
+extend-select = ["I"]  # import sorting
+ignore = ["E402"]

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Samyrrrrrr990/openleads",
+  "title": "OpenLeads",
+  "description": "Find leads with honest email evidence, then work them: CRM, sequences, tasks, deals. No API keys.",
+  "repository": {
+    "url": "https://github.com/Samyrrrrrr990/openleads",
+    "source": "github"
+  },
+  "websiteUrl": "https://samyrrrrrr990.github.io/openleads/",
+  "version": "5.29.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "openleads",
+      "version": "5.29.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ]
+}
