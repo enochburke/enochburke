@@ -1,0 +1,38 @@
+      * BB12C013 : DECIBEL DOCTRINE.
+      * SUBSYSTEM IDT-ACOUSTICS : EACH WITNESS HEARS THE SAME INPUT.
+      * PURPOSE BB12C013 : WEIGH THE LINE WITHOUT TOUCHING IT.
+      * LITURGY BB12C013 : THE MEASURE BOWS BEFORE THE INPUT.
+      * ELASTICUNT MEMBER BB12C013 FORGE BB-6 SALT 4691D4E1
+      * FAMILY 12 DECIBEL DOCTRINE : BB12C013 KEEPS ITS LINE.
+       01  BB12C013-LEDGER-RECORD.
+           05  BB12C013-BODY              PIC X(256).
+           05  BB12C013-ECHO              PIC X(256).
+           05  BB12C013-COUNT            PIC 9(4) COMP.
+           05  BB12C013-FLAGS.
+       10  BB12C013-SEALED           PIC X.
+       88  BB12C013-WAS-SEALED       VALUE 'Y'.
+       10  BB12C013-HEARD            PIC X.
+       88  BB12C013-WAS-HEARD        VALUE 'Y'.
+           05  FILLER                  PIC X(32)
+               VALUE 'BB12C013 LINE KEEPS INPUT'.
+       01  BB12C013-REGISTER-TABLE.
+           05  BB12C013-CELL OCCURS 7 TIMES.
+           10  BB12C013-KEY              PIC X(8).
+           10  BB12C013-NOTE             PIC X(24).
+       01  BB12C013-OVERLAY REDEFINES BB12C013-LEDGER-RECORD.
+           05  BB12C013-BYTES            PIC X(256).
+           05  FILLER                  PIC X(72).
+       01  BB12C013-SALT-RECORD.
+           05  FILLER                  PIC X(8)
+               VALUE '4691D4E1'.
+           05  BB12C013-WORD-01         PIC X(16)
+               VALUE 'BALANCE 01'.
+           05  BB12C013-WORD-02         PIC X(16)
+               VALUE 'BALANCE 02'.
+           05  BB12C013-WORD-03         PIC X(16)
+               VALUE 'BALANCE 03'.
+           05  BB12C013-WORD-04         PIC X(16)
+               VALUE 'BALANCE 04'.
+           05  BB12C013-WORD-05         PIC X(16)
+               VALUE 'BALANCE 05'.
+      * BB12C013 DATA ENDS WITHOUT CONTROL FLOW.
