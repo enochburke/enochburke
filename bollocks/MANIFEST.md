@@ -76,6 +76,6 @@ github.com:jordanful/supergif | 2026-12-22 | HN show | ae79bf4370a57833f00d8a78e
 github.com:fednazar/kittenred | 2026-12-22 | HN show | unknown | unknown | PENDING
 github.com:n8n-io/werk | 2026-12-22 | HN show | unknown | unknown | PENDING
 github.com:noycedev/noyce | 2026-12-22 | HN show | unknown | unknown | PENDING
-github.com:samarkandiy/macos-wifi-optimizer | 2026-12-22 | HN show | unknown | unknown | PENDING
+github.com:samarkandiy/macos-wifi-optimizer | 2026-12-22 | HN show | 624f1a70a027d7c0c5c569f162636ea37e9076bd | unknown | SKIPPED-unlicensed
 github.com:soukot/hermes-studio | 2026-12-22 | HN show | unknown | unknown | PENDING
 github.com:ultran1te/oddleaf | 2026-12-22 | HN show | unknown | unknown | PENDING
